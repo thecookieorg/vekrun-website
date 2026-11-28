@@ -27,6 +27,7 @@ import MemoryRecall from '@/components/home/MemoryRecall.astro';
 import CapabilityBento from '@/components/home/CapabilityBento.astro';
 import OrgNetwork from '@/components/teams/OrgNetwork.astro';
 import ModelHub from '@/components/home/ModelHub.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import Button from '@/components/Button.astro';
 import { site, personalCta, teamsInterestMailto, enterpriseMailto, teamsPricing, usd } from '@/data/site';
 import { ArrowRight, Check, Copy, GraduationCap, ShieldCheck, Network, Scale } from '@lucide/astro';
@@ -50,6 +51,10 @@ const structuredData = [
     operatingSystem: 'macOS', description: site.description, url: site.url,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', name: 'Vekrun Free' },
   },
+];
+const stackline: [string, string][] = [
+  ['rails', 'Rails'], ['laravel', 'Laravel'], ['django', 'Django'], ['nextjs', 'Next.js'],
+  ['expo', 'Expo'], ['flutter', 'Flutter'], ['swift', 'Swift'], ['kotlin', 'Kotlin'],
 ];
 ---
 <Base title={site.name} fullTitle={`${site.name} · ${site.headline}`} description={site.description} structuredData={structuredData} page="home">
@@ -118,7 +123,7 @@ const structuredData = [
         <p class="act-l">Your project shouldn’t be a stranger to your AI every morning. Vekrun keeps engineering decisions, architectural knowledge, verified results and lessons learned, and checks that knowledge is still current before using it again.</p>
       </div>
       <div class="mem">
-        <KnowledgeCompounds weeks={6} labels={{ d: 'Decisions retained', f: 'Verified lessons', r: 'Times knowledge was reused' }} label="Example: a project’s engineering knowledge growing and being reused over six weeks" />
+        <KnowledgeCompounds weeks={6} labels={{ d: 'Decisions retained', f: 'Verified lessons', r: 'Times knowledge was reused' }} label="A project’s engineering knowledge growing and being reused over six weeks" tag={false} scale={2.5} />
         <MemoryRecall />
       </div>
       <p class="mem-line">Not a bigger context window. <span>Engineering knowledge that survives every session.</span></p>
@@ -135,7 +140,13 @@ const structuredData = [
         <p class="act-l">A ten-year-old Rails application deserves the same care as a new idea. Vekrun understands what’s already there before it changes anything, and keeps your working environment safe while it does.</p>
       </div>
       <div class="act-stage"><CapabilityBento /></div>
-      <p class="stackline">Works in the repositories you already have: Rails, Laravel, Django, Next.js, Expo, Flutter, Swift, Kotlin and more.</p>
+      <div class="stackline">
+        <p id="stackline-title">Works in the repositories you already have:</p>
+        <ul aria-labelledby="stackline-title">
+          {stackline.map(([id, name]) => <li><IntegrationLogo id={id} name={name} monogram="" size="sm" /><span>{name}</span></li>)}
+          <li class="is-more">and more</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -147,7 +158,7 @@ const structuredData = [
         <h2 id="teams-title" class="act-h">One developer’s discovery. Everyone’s advantage.</h2>
         <p class="act-l">Connect your developers, their AI agents and your engineering knowledge. Solve a problem once, keep the decisions, and give every developer the organization’s experience.</p>
       </div>
-      <div id="team-memory" class="act-stage scroll-mt-24"><OrgNetwork /></div>
+      <div id="team-memory" class="act-stage scroll-mt-24"><OrgNetwork tag={false} /></div>
       <ul class="tg">
         {teamGains.map((g) => <li><span class="tg-ic"><g.i class="h-4 w-4" aria-hidden="true" /></span><b>{g.t}</b><span>{g.d}</span></li>)}
       </ul>
@@ -265,7 +276,12 @@ const structuredData = [
   .plan li :global(svg) { margin-top: 0.2rem; flex-shrink: 0; color: var(--accent-text); }
   .plan-a { margin-top: auto; padding-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
   .plans-note { margin-top: 1.25rem; font-size: 0.88rem; color: var(--foreground-secondary); }
-  .stackline { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--foreground-secondary); }
+  .stackline { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+  .stackline p { margin: 0; font-size: 0.9rem; color: var(--foreground-secondary); }
+  .stackline ul { margin: 1rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .stackline li { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.8rem 0.4rem 0.45rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.86rem; font-weight: 550; color: var(--foreground); }
+  .stackline li :global(> span:first-child) { border-radius: 999px; }
+  .stackline li.is-more { padding: 0.4rem 0.3rem; border: 0; background: none; font-weight: 500; color: var(--foreground-secondary); }
 
   .promise { text-align: center; background: radial-gradient(ellipse 60% 70% at 50% 100%, color-mix(in srgb, var(--accent) 9%, var(--background)) 0%, var(--background) 70%); }
   .pr-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }

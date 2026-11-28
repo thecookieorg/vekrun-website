@@ -65,7 +65,7 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
       <div class="cb-viz cb-cost" aria-hidden="true">
         <span class="cb-amt"><b>$2.38</b> / $5.00</span>
         <span class="cb-bbar"><i></i></span>
-        <span class="cb-blabel">Example task budget · spend tracked as it happens</span>
+        <span class="cb-blabel">Task budget · spend tracked as it happens</span>
       </div>
       <h3><Wallet class="h-4 w-4" aria-hidden="true" />Know what AI costs.</h3>
       <p>Set spending limits per task and see what each one actually costs with the providers you use.</p>
@@ -83,7 +83,6 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
       <a href="/product/#browser" class="cb-more link-slide">Browser and mobile checks<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </li>
   </ul>
-  <p class="cb-tag"><span>Example</span> Illustrative names, figures and budgets.</p>
 </div>
 
 <style>
@@ -99,9 +98,6 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
   .cb-viz { position: relative; height: 12rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: radial-gradient(ellipse 80% 90% at 50% 100%, color-mix(in srgb, var(--accent) 7%, var(--background)) 0%, var(--background) 70%); overflow: hidden; }
   /* Still, and in its final state, until on screen. */
   :global(.cb:not(.is-live)) .cb-viz * { animation: none !important; }
-
-  .cb-tag { margin: 1rem 0 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--foreground-secondary); }
-  .cb-tag span { padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; }
 
   /* Change impact */
   .cb-gbox { position: absolute; inset: 1.3rem 3rem 2.6rem; }

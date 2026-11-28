@@ -124,18 +124,22 @@ test.describe('homepage', () => {
     await expect(end).toBeVisible();
     for (const t of ['Your plan', 'INV-1042', 'PR #128 · Customer portal', 'Ready for your review', 'Outcome verified · Proof Pack 7f3a9c1', '1 not checked']) await expect(end).toContainText(t);
     await expect(f.locator('[data-hf-scene="request"]')).toBeHidden();
-    await expect(f.locator('.hf-tag')).toHaveText('Example');
     await noOverflow(page);
   });
 
   test('the hero film plays every scene without moving the page, and Watch it work replays it', async ({ page }) => {
+    test.setTimeout(60_000);
     await page.goto('/');
     const f = page.locator('[data-hero-flow]');
     await f.scrollIntoViewIfNeeded();
     const h = (await f.boundingBox())!.height;
     await expect(f).toHaveAttribute('data-demo', 'playing');
     await expect(f.locator('[data-hf-typed]')).toContainText('customer portal', { timeout: 5_000 });
-    for (const s of ['plan', 'build', 'verify', 'deliver']) await expect(f).toHaveAttribute('data-scene', s, { timeout: 8_000 });
+    for (const s of ['plan', 'build', 'verify', 'deliver']) {
+      await expect(f).toHaveAttribute('data-scene', s, { timeout: 12_000 });
+      // The current step is lit, Deliver included.
+      await expect(f.locator(`[data-hf-step="${s}"]`)).toHaveClass(/is-now/);
+    }
     await expect(f.locator('.hf-checks .is-pass')).toHaveCount(6);
     expect(Math.abs((await f.boundingBox())!.height - h)).toBeLessThan(2);
     await page.locator('.home-hero').getByRole('link', { name: 'Watch it work' }).click();
@@ -165,6 +169,8 @@ test.describe('homepage', () => {
     const e = page.locator('[data-evidence]');
     await expect(e).toHaveAttribute('data-demo', 'done');
     await expect(e.locator('[data-ev-state]')).toHaveText('Outcome verified');
+    await expect(e.locator('.ev-k')).toHaveText(['The agent says', 'What Vekrun does']);
+    await expect(e).not.toContainText('Claimed');
     await expect(e.locator('.ev-group')).toHaveText(['Acceptance criteria Required for the verdict', 'Additional checks Reported alongside']);
     await expect(e.locator('[data-ev-check]')).toHaveCount(6);
     await expect(e.locator('[data-ev-check].is-pass')).toHaveCount(6);
@@ -231,12 +237,17 @@ test.describe('homepage anchors and examples', () => {
     for (const id of ['watch', 'demo', 'journey', 'competitive', 'team-memory', 'outcomes', 'direct', 'evidence', 'memory', 'codebase', 'teams', 'control', 'pricing', 'models']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
   });
 
-  test('every illustration with names, figures or results is labelled as an example', async ({ page }) => {
+  test('the homepage carries no Example labels and claims no measurements', async ({ page }) => {
     await page.goto('/');
-    for (const sel of ['[data-hero-flow]', '[data-outcomes]', '[data-direct]', '[data-evidence]', '[data-compound]', '[data-recall]', '[data-bento]', '#team-memory']) {
-      await expect(page.locator(sel).first().getByText('Example', { exact: true }), sel).toHaveCount(1);
-    }
+    await expect(page.locator('main').getByText(/^Example\b/)).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(/\b(benchmark|measured|on average|customers report)\b/i);
+  });
+
+  test('the codebase section lists the stacks you already use with their logos', async ({ page }) => {
+    await page.goto('/');
+    const list = page.getByRole('list', { name: 'Works in the repositories you already have:' });
+    await expect(list.getByRole('listitem')).toHaveText(['Rails', 'Laravel', 'Django', 'Next.js', 'Expo', 'Flutter', 'Swift', 'Kotlin', 'and more']);
+    await expect(list.locator('li').filter({ has: page.locator('.logo-glyph, .vendor-glyph, .vendor-img') })).toHaveCount(8);
   });
 
   test('the resume card says the same Work Item continues from the stopped step, reusing completed work', async ({ page }) => {
@@ -344,6 +355,7 @@ test.describe('animation runtime', () => {
     await page.clock.runFor(20_000);
     await expect(f).toHaveAttribute('data-demo', 'done');
     await expect(f).toHaveAttribute('data-scene', 'deliver');
+    await expect(f.locator('[data-hf-step="deliver"]')).toHaveClass(/is-now/);
     expect(await f.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.playState === 'running').length)).toBe(0);
   });
 

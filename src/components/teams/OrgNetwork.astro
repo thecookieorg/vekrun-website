@@ -15,6 +15,12 @@
 import DemoControls from '@/components/mock/DemoControls.astro';
 import { Laptop, Cloud } from '@lucide/astro';
 
+interface Props {
+  /** Show the Example label beside the controls. */
+  tag?: boolean;
+}
+const { tag = true } = Astro.props;
+
 type Dev = { id: string; who: string; init: string; start: string };
 const devs: Dev[] = [
   { id: 'ana', who: 'Ana', init: 'AR', start: 'Building checkout-v2' },
@@ -83,7 +89,7 @@ const pts = devs.map((_, i) => {
       {events.map((e, i) => <li class="on-ev is-on" data-ev={i} data-kind={e.k}><span class="on-ev-k">{kinds[e.k]}</span>{e.t}</li>)}
     </ol>
   </div>
-  <div class="on-foot"><span class="on-tag">Example</span><DemoControls class="on-ctl" /></div>
+  <div class="on-foot">{tag && <span class="on-tag">Example</span>}<DemoControls class="on-ctl" /></div>
   <script type="application/json" data-events set:html={JSON.stringify(events.map(({ k, from, to, label, send, arrive }) => ({ k, from, to, label, send, arrive })))} />
 </figure>
 
@@ -150,6 +156,7 @@ const pts = devs.map((_, i) => {
   .on-ev.is-new { border-color: var(--border-interactive); }
   .on-ev-k { display: block; margin-bottom: 0.15rem; font-size: 0.72rem; font-weight: 600; color: var(--accent-text); }
   .on-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .on-foot > :global(:last-child) { margin-left: auto; }
   .on-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
   .on-foot :global(.on-ctl) { margin-top: 1rem; }
   @media (prefers-reduced-motion: reduce) {
