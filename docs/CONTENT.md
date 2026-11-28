@@ -88,8 +88,15 @@ Council, Factory and Proof Packs are explained on Product and How it works):
 6. Built for real engineering: the capability bento (`CapabilityBento`).
 7. From one developer to an organization: the Teams network (`OrgNetwork`)
    with registration of interest.
-8. Your AI, your rules: models, agents and machines (`ModelHub`), then the
-   three plans.
+8. Your AI, your rules: models, agents and machines (`ModelHub`), then
+   Connected engineering (`ConnectedHub`, `#connected`): project management
+   and production monitoring flow into Vekrun; pull requests, merge requests
+   and deployment targets flow out, with PR Guardian's return lane on GitHub.
+   Four scenarios (incident, feature request, PR Guardian, deployment) light
+   only the tools taking part. Copilot reviews and PR Guardian's loop are
+   GitHub only; GitLab shows merge requests. A deployment always stops at your
+   approval of the exact plan, and merging never approves one. Then the three
+   plans.
 
 It closes on the four promises: Build more. Supervise less. Ship with evidence.
 Never start from zero again. Motion follows one language: branching paths for

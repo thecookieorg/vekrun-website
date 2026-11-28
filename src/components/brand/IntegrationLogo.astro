@@ -13,11 +13,14 @@ import {
   siTauri, siExpo, siRubyonrails, siNextdotjs, siSwift, siKotlin, siAnthropic, siObsidian, siModelcontextprotocol,
   siLaravel, siDjango, siNodedotjs, siReact, siPython, siTypescript, siRuby, siPhp, siGo, siRust, siVuedotjs, siSvelte,
   siElectron, siMysql, siRedis, siApple, siAndroid, siHetzner, siDigitalocean, siVultr, siAkamai, siOkta, siGoogle,
-  siAngular, siNuxt, siFastapi, siFlask, siSymfony, siNestjs, siExpress, siXcode } from 'simple-icons';
+  siAngular, siNuxt, siFastapi, siFlask, siSymfony, siNestjs, siExpress, siXcode, siNetlify, siRender, siRailway,
+  siFlydotio, siGooglecloud, siGithubcopilot } from 'simple-icons';
 import awsLogo from '@/assets/brand/aws.svg?raw';
 import entraLogo from '@/assets/brand/microsoft-entra-id.svg?raw';
 import antigravityUrl from '@/assets/brand/antigravity-icon.svg?url';
 import slackUrl from '@/assets/brand/slack-icon.svg?url';
+import herokuOnDarkUrl from '@/assets/brand/heroku-mark-on-dark.svg?url';
+import herokuOnLightUrl from '@/assets/brand/heroku-mark-on-light.svg?url';
 import grokOnDark from '@/assets/brand/grok-logomark-light.svg?raw';
 import grokOnLight from '@/assets/brand/grok-logomark-dark.svg?raw';
 import spacexaiOnDark from '@/assets/brand/spacexai-symbol-white.svg?raw';
@@ -44,7 +47,8 @@ const map: Record<string, Icon> = {
   hetzner: siHetzner, digitalocean: siDigitalocean, vultr: siVultr, akamai: siAkamai,
   okta: siOkta, 'google-workspace': siGoogle,
   angular: siAngular, nuxt: siNuxt, fastapi: siFastapi, flask: siFlask, symfony: siSymfony, nestjs: siNestjs,
-  express: siExpress, xcode: siXcode,
+  express: siExpress, xcode: siXcode, netlify: siNetlify, render: siRender, railway: siRailway, flyio: siFlydotio,
+  'google-cloud': siGooglecloud, 'github-copilot': siGithubcopilot,
 };
 /** Vendor-supplied SVGs, inlined so `currentColor` parts follow the theme. */
 const raw: Record<string, string> = { aws: awsLogo, 'microsoft-entra-id': entraLogo };
@@ -68,6 +72,15 @@ const pair = themed[id];
  */
 const files: Record<string, string> = { antigravity: antigravityUrl, slack: slackUrl };
 const file = files[id];
+/**
+ * Official marks supplied as a light and a dark file with shared internal class names
+ * (Heroku's logo pack): served unaltered as images, the theme picks one. `scale`
+ * offsets the wide clear space drawn inside the file's canvas.
+ */
+const themedFiles: Record<string, { dark: string; light: string; scale: number }> = {
+  heroku: { dark: herokuOnDarkUrl, light: herokuOnLightUrl, scale: 4.6 },
+};
+const filePair = themedFiles[id];
 const icon = map[id];
 const luminance = (hex: string) => {
   const n = parseInt(hex, 16);
@@ -87,6 +100,11 @@ const glyph = size === 'lg' ? 'h-6 w-6' : size === 'sm' ? 'h-3.5 w-3.5' : 'h-5 w
     <>
       <span class:list={['vendor-glyph', 'on-dark', glyph, pair.wide && 'is-wide', pair.padded && 'is-padded']} set:html={pair.dark} />
       <span class:list={['vendor-glyph', 'on-light', glyph, pair.wide && 'is-wide', pair.padded && 'is-padded']} set:html={pair.light} />
+    </>
+  ) : filePair ? (
+    <>
+      <img src={filePair.dark} alt="" class:list={['vendor-img', 'on-dark', glyph]} style={`transform:scale(${filePair.scale})`} loading="lazy" decoding="async" />
+      <img src={filePair.light} alt="" class:list={['vendor-img', 'on-light', glyph]} style={`transform:scale(${filePair.scale})`} loading="lazy" decoding="async" />
     </>
   ) : file ? (
     <img src={file} alt="" class:list={['vendor-img', glyph]} loading="lazy" decoding="async" />
