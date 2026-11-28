@@ -57,7 +57,12 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   so the map stays put while the question changes. Performance figures appear
   only with their attribution (development measurements on a VS Code-sized
   repository, Vekrun 0.7.0 / 0.7.2 release notes) and are never combined into
-  new claims. Personal Engineering Memory is in Free; shared memory is Teams.
+  new claims; "under one second" is drawn to its upper bound and
+  "milliseconds" as a marker, never as an invented time. The language showcase
+  lists the owner-confirmed 21 languages and formats (full parsing, HTML/CSS/
+  SCSS structure, Vue/Svelte scripts); never add Dart, Elixir or other
+  extensionless-only languages. Personal Engineering Memory is in Free; shared
+  memory is Teams ($49 per developer per month).
   The homepage and Product `#memory`, Product `#architecture`, Teams
   `#shared-memory` and the footer link to it; `/features/engineering-memory/`
   redirects there.

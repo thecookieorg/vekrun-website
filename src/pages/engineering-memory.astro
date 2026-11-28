@@ -25,6 +25,7 @@ import ScaleBench from '@/components/memory/ScaleBench.astro';
 import MemoryLoop from '@/components/memory/MemoryLoop.astro';
 import TimeMachine from '@/components/product/TimeMachine.astro';
 import KnowledgeCompounds from '@/components/teams/KnowledgeCompounds.astro';
+import TeamsCta from '@/components/teams/TeamsCta.astro';
 import { personalCta, site } from '@/data/site';
 import { ChevronDown, ArrowRight, Laptop, WifiOff, FolderLock, FileCheck2, Lock, RefreshCw, Send } from '@lucide/astro';
 import '@/styles/product-kit.css';
@@ -48,7 +49,7 @@ const faq: [string, string][] = [
   ['How is Engineering Memory different from AI chat memory?', 'Chat memory remembers conversations. Engineering Memory understands the software: typed components and relationships from the code, decisions and verified outcomes linked to the files they concern, and freshness checked against each revision. It doesn’t treat what an AI says as fact.'],
   ['Does it work with existing repositories?', 'Yes. Open a repository and Vekrun maps it, including its Git history, so mature codebases benefit from the first day. Indexing continues in the background as the code changes.'],
   ['How does Vekrun understand my software?', 'It reads the code to find components, symbols and how they connect, and records how sure it is of each relationship: confirmed in source, a framework convention, inferred, or a possible unresolved caller. Decisions, Work Items, Proof Packs and your docs are linked on top.'],
-  ['Which programming languages are supported?', 'Engineering Memory maps projects in languages including TypeScript, Python, Ruby, Go, Rust, PHP, Swift and Kotlin.'],
+  ['Which programming languages are supported?', 'Engineering Memory maps 21 languages and formats. It fully parses source in Rust, TypeScript, TSX, JavaScript, Ruby, ERB, Python, Starlark, Go, Java, Kotlin, PHP, C#, Swift, C and C++. For HTML, CSS and SCSS it maps the structure, and for Vue and Svelte components it maps their scripts.'],
   ['Can I connect my Obsidian vault?', 'Yes. Connect a vault or selected folders, and the notes become part of the project’s Engineering Memory. Vekrun reads them without changing the originals.'],
   ['Does semantic search work offline?', 'Yes. The search model ships with Vekrun and runs on your Mac, so search works offline with no external embedding service and nothing extra to download. It combines meaning with exact matches for names, paths and identifiers.'],
   ['How does Vekrun handle outdated knowledge?', 'Every record is tied to the revision, files and conditions it was true for. When those change, the record needs revalidation: it stays visible as history but isn’t used as current knowledge until it’s checked again. Newer verified records supersede older ones.'],
@@ -126,7 +127,7 @@ const structuredData = [
     <header class="container-site ch">
       <p class="ch-n">The Git Time Machine</p>
       <h2 id="tm-title" class="ch-h">Understand how your software became what it is today.</h2>
-      <p class="ch-l">Travel through committed revisions and watch the architecture change in place: parts appear and retire, relationships form, and each change keeps the decision behind it and the evidence that settled it. The fastest way into an older codebase.</p>
+      <p class="ch-l">Travel through committed revisions and watch the architecture change in place: parts appear and retire, and relationships form. Where a revision has a recorded decision, Work Item or Proof Pack, it stays linked right there. The fastest way into an older codebase.</p>
     </header>
     <div class="container-wide ch-vis"><TimeMachine /></div>
   </section>
@@ -135,7 +136,7 @@ const structuredData = [
     <header class="container-site ch">
       <p class="ch-n">Verified Failure Learning</p>
       <h2 id="vl-title" class="ch-h">Solve the problem once. Keep the lesson.</h2>
-      <p class="ch-l">Vekrun doesn’t remember everything an AI says. A lesson is kept as verified only when the failure is shown before the repair and success after it. Proven knowledge then helps every later task that touches the same code.</p>
+      <p class="ch-l">Vekrun doesn’t remember everything an AI says. Knowledge is kept as verified only with independent evidence. For a lesson about a failure, that means the failure is shown before the repair and success after it; other learning is verified through independent checks and acceptance evidence. Proven knowledge then helps every later task that touches the same code.</p>
     </header>
     <div class="container-wide ch-vis"><VerifiedLearning /></div>
   </section>
@@ -185,7 +186,8 @@ const structuredData = [
     <div class="container-wide ch-vis">
       <KnowledgeCompounds tag={false} label="An organization’s engineering knowledge growing and being reused over twelve weeks" />
       <ul class="em-gains">{teamGains.map((g) => <li><b>{g.t}</b><span>{g.d}</span></li>)}</ul>
-      <p class="em-more"><a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/pricing/" class="link-more group">See pricing<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+      <TeamsCta title="Shared Engineering Memory is part of Vekrun Teams." text="$49 per developer per month, on Vekrun Cloud or self-hosted." pricingHref="/pricing/" />
+      <p class="em-more"><a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </div>
   </section>
 
@@ -239,7 +241,8 @@ const structuredData = [
   .em-lede { margin: 1.4rem auto 0; max-width: 44rem; font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem); line-height: 1.6; color: var(--foreground-secondary); }
   .em-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
   .em-trust { margin: 1.25rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
-  .em-hero-vis { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); text-align: left; }
+  /* Capped so the whole film fits on a laptop screen below the header. */
+  .em-hero-vis { max-width: 70rem; margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); text-align: left; }
   .em-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 560; letter-spacing: -0.015em; color: var(--foreground-secondary); }
   .em-pos b { font-weight: 650; color: var(--foreground); }
   .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }

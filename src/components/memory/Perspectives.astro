@@ -71,7 +71,8 @@ const data = views.map((v) => ({ key: v.key, hot: v.hot, start: 'start' in v ? v
         n.classList.toggle('is-alert', v.alert.includes(id));
       }
       for (const e of root.querySelectorAll<SVGElement>('[data-e]')) e.classList.toggle('is-hot', v.focus && v.edges.includes(e.dataset.e!));
-      for (const c of root.querySelectorAll<HTMLElement>('[data-card]')) c.hidden = c.dataset.card !== key;
+      // Inactive cards stay in the layout but out of sight and out of reach.
+      for (const c of root.querySelectorAll<HTMLElement>('[data-card]')) { const off = c.dataset.card !== key; c.hidden = false; c.inert = off; c.classList.toggle('is-off', off); }
       panel.setAttribute('aria-labelledby', `pv-t-${key}`);
     };
     let select: (k: string, v?: boolean) => void = () => {};
@@ -83,11 +84,15 @@ const data = views.map((v) => ({ key: v.key, hot: v.hot, start: 'start' in v ? v
 </script>
 
 <style>
-  .pv { margin: 0; }
+  /* Capped so tabs, map and inspector fit on a laptop screen together. */
+  .pv { max-width: 64rem; margin: 0 auto; }
   .pv-bar { display: flex; justify-content: center; margin-bottom: 1.25rem; }
   .pv-bar .pk-tabs { justify-content: center; }
   .pv-stage { padding: clamp(1rem, 0.5rem + 2vw, 2.25rem); }
-  .pv-panel { margin-top: 1rem; }
+  /* Every card shares one cell, so the panel keeps the tallest card's height and nothing below moves. */
+  .pv-panel { margin-top: 1rem; display: grid; }
+  .pv-panel > .pv-card { grid-area: 1 / 1; }
+  .pv-panel > .pv-card.is-off { visibility: hidden; }
   .pv-card { display: grid; gap: 1rem 2.5rem; padding: 1.25rem 1.4rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
   @media (min-width: 52rem) { .pv-card { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
   .pv-h { margin: 0.45rem 0 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; color: var(--foreground); }

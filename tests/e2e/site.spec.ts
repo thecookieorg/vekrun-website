@@ -1417,6 +1417,8 @@ test.describe('engineering memory page', () => {
     await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon|Planned)\b/);
     await expect(page.locator('#factory a[href="/product/#factory-map"]')).toBeVisible();
     for (const h of ['/teams/', '/pricing/']) await expect(page.locator(`#teams a[href="${h}"]`)).toBeVisible();
+    await expect(page.locator('#teams')).toContainText('$49 per developer per month');
+    await expect(page.locator('#teams').getByRole('link', { name: 'Bring Vekrun to your team' })).toHaveAttribute('href', /^mailto:/);
     for (const h of ['/security/', '/privacy/']) await expect(page.locator(`#privacy a[href="${h}"]`)).toBeVisible();
     await expect(page.locator('.faq-i')).toHaveCount(11);
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
@@ -1526,6 +1528,8 @@ test.describe('engineering memory page', () => {
     for (const t of ['Verified learning', 'Approved by you', 'Observed hypothesis', 'Agent claim']) await expect(vl).toContainText(t);
     await expect(vl).toContainText('Implement subscription renewal retries.');
     await expect(vl).toContainText('failed before, passed after');
+    await expect(page.locator('#verified-learning')).toContainText('other learning is verified through independent checks and acceptance evidence');
+    await expect(page.locator('#time-machine')).toContainText('Where a revision has a recorded decision, Work Item or Proof Pack');
   });
 
   test('the Factory loop can be walked stage by stage, and performance figures carry their source', async ({ page }) => {
@@ -1542,7 +1546,18 @@ test.describe('engineering memory page', () => {
     await expect(sb).toContainText('16–29 s');
     await expect(sb).toContainText('Vekrun 0.7.2');
     await expect(sb).toContainText('Development measurements on a VS Code-sized repository, from the Vekrun 0.7.0 and 0.7.2 release notes');
-    for (const l of ['TypeScript', 'Python', 'Ruby', 'Go', 'Rust', 'PHP', 'Swift', 'Kotlin']) await expect(sb.getByRole('list', { name: 'Languages' })).toContainText(l);
+    const langs = sb.locator('[data-marquee] ul:not([aria-hidden]) li');
+    await expect(langs).toHaveCount(21);
+    for (const l of ['Rust', 'TypeScript', 'TSX', 'JavaScript', 'Ruby', 'ERB', 'Python', 'Starlark', 'Go', 'Java', 'Kotlin', 'PHP', 'C#', 'Swift', 'C', 'C++', 'HTML', 'CSS', 'SCSS', 'Vue', 'Svelte']) await expect(langs.filter({ hasText: new RegExp(`^${l.replace(/[+#]/g, '\\$&')}$`) }), l).toHaveCount(1);
+    for (const l of ['Dart', 'Elixir']) await expect(sb).not.toContainText(l);
+    await expect(langs.locator('[title="C#"] img, [title="Java"] img')).toHaveCount(2);
+    await expect(sb.locator('.sb-depth')).toContainText('HTML, CSS and SCSS');
+    await expect(sb.locator('.sb-depth')).toContainText('Vue and Svelte');
+    await expect(page.locator('.faq')).toContainText('For HTML, CSS and SCSS it maps the structure');
+    // After bars show the documented upper bound or a marker, never an invented time.
+    await expect(sb.locator('.sb-fill.is-bound')).toHaveCount(1);
+    expect(await sb.locator('.sb-fill.is-bound').getAttribute('style')).toContain(`--to:${(1 / 34) * 100}%`);
+    await expect(sb.locator('.sb-mark')).toHaveCount(1);
     await expect(page.locator('[data-sources]')).toContainText('Read-only');
     await expect(page.locator('[data-sources] [title="Obsidian"]')).toHaveCount(1);
   });
@@ -1575,6 +1590,20 @@ test.describe('engineering memory page', () => {
     await expect(pv).toHaveAttribute('data-demo', 'paused');
     await page.waitForTimeout(4000);
     await expect(pv).toHaveAttribute('data-view', 'compare');
+  });
+});
+
+test.describe('connected teams network on phones', () => {
+  test('every machine name stays readable inside its card', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phones only');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const url of ['/teams/', '/product/']) {
+      await page.goto(url);
+      const names = page.locator('[data-orgnet] .on-who');
+      expect(await names.count(), url).toBeGreaterThan(0);
+      const clipped = await names.evaluateAll((els) => els.filter((e) => { const card = e.closest('.on-dev')!.getBoundingClientRect(); const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > card.right + 0.5; }).map((e) => e.textContent));
+      expect(clipped, url).toEqual([]);
+    }
   });
 });
 

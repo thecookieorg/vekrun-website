@@ -14,11 +14,13 @@ import {
   siLaravel, siDjango, siNodedotjs, siReact, siPython, siTypescript, siRuby, siPhp, siGo, siRust, siVuedotjs, siSvelte,
   siElectron, siMysql, siRedis, siApple, siAndroid, siHetzner, siDigitalocean, siVultr, siAkamai, siOkta, siGoogle,
   siAngular, siNuxt, siFastapi, siFlask, siSymfony, siNestjs, siExpress, siXcode, siNetlify, siRender, siRailway,
-  siFlydotio, siGooglecloud, siGithubcopilot } from 'simple-icons';
+  siFlydotio, siGooglecloud, siGithubcopilot, siJavascript, siC, siCplusplus, siHtml5, siCss, siSass, siBazel } from 'simple-icons';
 import awsLogo from '@/assets/brand/aws.svg?raw';
 import entraLogo from '@/assets/brand/microsoft-entra-id.svg?raw';
 import antigravityUrl from '@/assets/brand/antigravity-icon.svg?url';
 import slackUrl from '@/assets/brand/slack-icon.svg?url';
+import csharpUrl from '@/assets/brand/csharp.svg?url';
+import javaUrl from '@/assets/brand/java-cup.svg?url';
 import herokuOnDarkUrl from '@/assets/brand/heroku-mark-on-dark.svg?url';
 import herokuOnLightUrl from '@/assets/brand/heroku-mark-on-light.svg?url';
 import grokOnDark from '@/assets/brand/grok-logomark-light.svg?raw';
@@ -49,6 +51,9 @@ const map: Record<string, Icon> = {
   angular: siAngular, nuxt: siNuxt, fastapi: siFastapi, flask: siFlask, symfony: siSymfony, nestjs: siNestjs,
   express: siExpress, xcode: siXcode, netlify: siNetlify, render: siRender, railway: siRailway, flyio: siFlydotio,
   'google-cloud': siGooglecloud, 'github-copilot': siGithubcopilot,
+  // Languages and formats; TSX and ERB carry their parent language's mark, Starlark Bazel's.
+  javascript: siJavascript, tsx: siTypescript, erb: siRuby, c: siC, cpp: siCplusplus, html: siHtml5, css: siCss,
+  scss: siSass, starlark: siBazel,
 };
 /** Vendor-supplied SVGs, inlined so `currentColor` parts follow the theme. */
 const raw: Record<string, string> = { aws: awsLogo, 'microsoft-entra-id': entraLogo };
@@ -70,7 +75,9 @@ const pair = themed[id];
  * Full-colour official files with their own styles and ids, served unaltered
  * as images so nothing in them can collide with the page.
  */
-const files: Record<string, string> = { antigravity: antigravityUrl, slack: slackUrl };
+// C#: the language icon from Microsoft's .NET brand repository. Java: the cup
+// symbol from Oracle's Java logo, without the wordmark.
+const files: Record<string, string> = { antigravity: antigravityUrl, slack: slackUrl, csharp: csharpUrl, java: javaUrl };
 const file = files[id];
 /**
  * Official marks supplied as a light and a dark file with shared internal class names

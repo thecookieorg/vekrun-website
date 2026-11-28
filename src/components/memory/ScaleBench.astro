@@ -3,20 +3,31 @@
  * Built for real codebases: Engineering Memory's documented performance work,
  * each figure attributed to the release and workload it was measured on, as
  * before-and-after bars that fill when they come into view. Bars share one
- * scale (34 seconds) so the difference reads honestly. Below: automatic
- * background indexing and the languages Engineering Memory maps.
+ * scale (34 seconds). The release notes give "under one second" and
+ * "milliseconds" rather than exact times, so an after bar is either drawn to
+ * its documented upper bound or shown as a marker, never a made-up length.
+ * Below: automatic background indexing and the languages and formats
+ * Engineering Memory maps, with how deeply each kind is read.
  */
-import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import StackMarquee from '@/components/liveshare/StackMarquee.astro';
 import { RefreshCw } from '@lucide/astro';
 const max = 34;
 const bars = [
-  { t: 'Change impact inspection', v: '0.7.0', before: [18, 34], beforeT: '18–34 s', after: 0.9, afterT: 'Under 1 s' },
-  { t: 'Inspector detail', v: '0.7.0', before: [16, 29], beforeT: '16–29 s', after: 0.05, afterT: 'Milliseconds' },
+  // `bound`: drawn to the documented upper bound. `mark`: too small to draw, so a marker.
+  { t: 'Change impact inspection', v: '0.7.0', before: [18, 34], beforeT: '18–34 s', after: 'bound', bound: 1, afterT: 'Under 1 s' },
+  { t: 'Inspector detail', v: '0.7.0', before: [16, 29], beforeT: '16–29 s', after: 'mark', afterT: 'Milliseconds' },
+] as const;
+const source: [string, string][] = [
+  ['rust', 'Rust'], ['typescript', 'TypeScript'], ['tsx', 'TSX'], ['javascript', 'JavaScript'], ['ruby', 'Ruby'], ['erb', 'ERB'],
+  ['python', 'Python'], ['starlark', 'Starlark'], ['go', 'Go'], ['java', 'Java'], ['kotlin', 'Kotlin'], ['php', 'PHP'],
+  ['csharp', 'C#'], ['swift', 'Swift'], ['c', 'C'], ['cpp', 'C++'],
 ];
-const langs = [
-  { id: 'typescript', name: 'TypeScript', mono: 'Ts' }, { id: 'python', name: 'Python', mono: 'Py' }, { id: 'ruby', name: 'Ruby', mono: 'Rb' },
-  { id: 'go', name: 'Go', mono: 'Go' }, { id: 'rust', name: 'Rust', mono: 'Rs' }, { id: 'php', name: 'PHP', mono: 'Ph' },
-  { id: 'swift', name: 'Swift', mono: 'Sw' }, { id: 'kotlin', name: 'Kotlin', mono: 'Kt' },
+const structure: [string, string][] = [['html', 'HTML'], ['css', 'CSS'], ['scss', 'SCSS']];
+const scripts: [string, string][] = [['vue', 'Vue'], ['svelte', 'Svelte']];
+const depth = [
+  { t: 'Full source parsing', d: source.map(([, n]) => n).join(', ') },
+  { t: 'Structure', d: 'HTML, CSS and SCSS' },
+  { t: 'Component scripts', d: 'Vue and Svelte' },
 ];
 ---
 <div class="sb" data-bench>
@@ -29,16 +40,17 @@ const langs = [
       <div class="sb-row">
         <p class="sb-t"><b>{b.t}</b><small>Vekrun {b.v}</small></p>
         <div class="sb-line"><span class="sb-l">Before</span><span class="sb-track"><i class="sb-fill is-before" style={`--from:${(b.before[0]! / max) * 100}%;--to:${(b.before[1]! / max) * 100}%`}></i></span><span class="sb-v">{b.beforeT}</span></div>
-        <div class="sb-line"><span class="sb-l">After</span><span class="sb-track"><i class="sb-fill is-after" style={`--to:${Math.max((b.after / max) * 100, 0.8)}%`}></i></span><span class="sb-v is-after">{b.afterT}</span></div>
+        <div class="sb-line"><span class="sb-l">After</span><span class="sb-track">{b.after === 'bound' ? <i class="sb-fill is-after is-bound" style={`--to:${(b.bound / max) * 100}%`}></i> : <i class="sb-mark"></i>}</span><span class="sb-v is-after">{b.afterT}</span></div>
       </div>
     ))}
-    <p class="sb-src">Development measurements on a VS Code-sized repository, from the Vekrun 0.7.0 and 0.7.2 release notes. Bars share a 34-second scale; the shaded part of a “before” bar is its measured range.</p>
+    <p class="sb-src">Development measurements on a VS Code-sized repository, from the Vekrun 0.7.0 and 0.7.2 release notes. Bars share a 34-second scale; the shaded part of a “before” bar is its measured range. “After” shows the documented upper bound, or a marker where the time is milliseconds.</p>
   </div>
   <div class="sb-more">
     <div class="sb-card"><p class="sb-ch"><RefreshCw class="h-4 w-4" aria-hidden="true" /><b>Automatic background indexing</b></p><p>Understanding updates in the background as your software changes, so the map you open is the code you have.</p></div>
-    <div class="sb-card">
-      <p class="sb-ch"><b>Languages Engineering Memory maps</b></p>
-      <ul class="sb-langs" aria-label="Languages">{langs.map((l) => <li><IntegrationLogo id={l.id} name={l.name} monogram={l.mono} size="sm" />{l.name}</li>)}</ul>
+    <div class="sb-card sb-lang">
+      <p class="sb-ch"><b>21 languages and formats</b></p>
+      <StackMarquee label="Languages and formats Engineering Memory maps" class="sb-strip" items={[...source, ...structure, ...scripts]} />
+      <dl class="sb-depth">{depth.map((x) => <div><dt>{x.t}</dt><dd>{x.d}</dd></div>)}</dl>
     </div>
   </div>
 </div>
@@ -69,6 +81,10 @@ const langs = [
   .sb-fill.is-before { background: linear-gradient(90deg, color-mix(in srgb, var(--foreground) 22%, transparent), color-mix(in srgb, var(--foreground) 22%, transparent)); }
   .sb-fill.is-before::after { content: ''; position: absolute; inset-block: 0; right: 0; left: calc(var(--from) / var(--to) * 100%); background: color-mix(in srgb, var(--foreground) 40%, transparent); }
   .sb-fill.is-after { background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); min-width: 6px; }
+  /* An upper bound fades out towards its end rather than claiming an exact length. */
+  .sb-fill.is-bound { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent)); }
+  .sb-mark { position: absolute; left: 0.15rem; top: 50%; width: 0.5rem; height: 0.5rem; translate: 0 -50%; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); transition: opacity 600ms 900ms; }
+  .sb.is-armed:not(.is-on) .sb-mark { opacity: 0; }
   .sb.is-armed:not(.is-on) .sb-fill { width: 0; }
   .sb-src { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--foreground-secondary); }
   .sb-more { display: grid; gap: 1rem; }
@@ -76,8 +92,13 @@ const langs = [
   .sb-card { padding: 1.2rem 1.3rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
   .sb-card > p:not(.sb-ch) { margin: 0.5rem 0 0; line-height: 1.55; color: var(--foreground-secondary); }
   .sb-ch { margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--foreground); } .sb-ch :global(svg) { color: var(--accent-text); }
-  .sb-langs { margin: 0.8rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem; }
-  .sb-langs li { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.7rem 0.3rem 0.35rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); font-size: 0.86rem; font-weight: 560; color: var(--foreground); }
+  .sb-lang { min-width: 0; }
+  .sb-lang :global(.sb-strip) { margin-top: 0.9rem; }
+  .sb-depth { margin: 1rem 0 0; display: grid; gap: 0.5rem; }
+  .sb-depth div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.75rem; font-size: 0.84rem; line-height: 1.5; }
+  .sb-depth dt { font-weight: 600; color: var(--foreground); }
+  .sb-depth dd { margin: 0; color: var(--foreground-secondary); }
+  @media (max-width: 30rem) { .sb-depth div { grid-template-columns: 1fr; gap: 0.1rem; } }
   @media (max-width: 30rem) { .sb-line { grid-template-columns: 3rem minmax(0, 1fr) 5.5rem; gap: 0.5rem; } }
-  @media (prefers-reduced-motion: reduce) { .sb-fill { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .sb-fill, .sb-mark { transition: none; } }
 </style>

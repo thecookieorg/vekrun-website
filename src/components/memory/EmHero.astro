@@ -69,7 +69,13 @@ const pillars = [
   import { createSequence } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-em-hero]')) {
     const step = (n: number) => () => { root.dataset.step = String(n); };
-    createSequence(root, [0, 1, 2, 3, 4].map((n, i) => ({ t: [200, 2400, 4600, 6600, 9000][i]!, run: step(n) })), { loopAfter: 7000, reset: step(0) });
+    // Back to the start without animating, so files don't fly out of the finished map.
+    const reset = () => {
+      root.classList.add('is-snap');
+      step(0)();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-snap')));
+    };
+    createSequence(root, [0, 1, 2, 3, 4].map((n, i) => ({ t: [200, 2400, 4600, 6600, 9000][i]!, run: step(n) })), { loopAfter: 7000, reset });
   }
 </script>
 
@@ -141,4 +147,5 @@ const pillars = [
   .eh[data-step='0'] .eh-pillars li, .eh[data-step='1'] .eh-pillars li:not([data-at='1']), .eh[data-step='2'] .eh-pillars li:not([data-at='1']), .eh[data-step='3'] .eh-pillars li[data-at='4'] { opacity: 0.35; }
   .eh :global([data-demo-controls] button) { color: var(--fg); border-color: var(--line); background: transparent; }
   @media (prefers-reduced-motion: reduce) { .eh *, .eh *::before { transition: none !important; animation: none !important; } }
+  .eh.is-snap * { transition: none !important; }
 </style>
