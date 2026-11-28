@@ -169,6 +169,8 @@ test.describe('homepage', () => {
     const e = page.locator('[data-evidence]');
     await expect(e).toHaveAttribute('data-demo', 'done');
     await expect(e.locator('[data-ev-state]')).toHaveText('Outcome verified');
+    await expect(e.locator('.ev-k')).toHaveText(['The agent says', 'What Vekrun does']);
+    await expect(e).not.toContainText('Claimed');
     await expect(e.locator('.ev-group')).toHaveText(['Acceptance criteria Required for the verdict', 'Additional checks Reported alongside']);
     await expect(e.locator('[data-ev-check]')).toHaveCount(6);
     await expect(e.locator('[data-ev-check].is-pass')).toHaveCount(6);
