@@ -1137,6 +1137,13 @@ test.describe('product', () => {
     await expect(page.locator('#infrastructure')).not.toContainText(/mobile|the web|browser/i);
   });
 
+  test('gives the connected-teams network the full width on wide screens', async ({ page, isMobile }) => {
+    test.skip(!!isMobile, 'phones stack every section');
+    await page.goto('/product/');
+    const box = await page.locator('#connected [data-orgnet]').boundingBox();
+    expect(box!.width).toBeGreaterThan(900);
+  });
+
   test('closes with the central pricing', async ({ page }) => {
     await page.goto('/product/');
     const close = page.locator('.close');
