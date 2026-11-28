@@ -18,12 +18,15 @@ interface Props {
   label?: string;
   /** Show the Example label beside the controls. */
   tag?: boolean;
+  /** Multiplies the counted figures, for a busier project than the graph can draw. */
+  scale?: number;
 }
 const {
   weeks = 12,
   labels = { d: 'Decisions shared', f: 'Verified fixes', r: 'Times reused by teammates and agents' },
   label = 'Example: an organization’s engineering knowledge growing and being reused over twelve weeks',
   tag = true,
+  scale = 1,
 } = Astro.props;
 
 type Kind = 'decision' | 'fix' | 'discovery';
@@ -55,7 +58,8 @@ let reuse = 0;
 for (let w = 1; w <= weeks; w++) {
   const upTo = nodes.filter((n) => n.w <= w);
   reuse += links.filter((l) => l.w <= w).length * 2;
-  stats.push({ d: upTo.filter((n) => n.k === 'decision').length, f: upTo.filter((n) => n.k === 'fix').length, r: reuse });
+  const x = (v: number) => Math.round(v * scale);
+  stats.push({ d: x(upTo.filter((n) => n.k === 'decision').length), f: x(upTo.filter((n) => n.k === 'fix').length), r: x(reuse) });
 }
 const last = stats[weeks - 1]!;
 const maxR = last.r;
