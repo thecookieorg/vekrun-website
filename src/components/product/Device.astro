@@ -1,0 +1,28 @@
+---
+/**
+ * A device frame for application previews: a browser window, a phone or a
+ * desktop app window. The screen is a slot, so a mock screen can be swapped
+ * for a real recording (<video>) or screenshot without touching the frame.
+ */
+interface Props { kind: 'browser' | 'phone' | 'desktop'; url?: string; title?: string; class?: string }
+const { kind, url = 'portal.acme.dev/checkout', title = 'Acme Portal', class: className = '' } = Astro.props;
+---
+<div class:list={['dv', `is-${kind}`, className]}>
+  {kind === 'browser' && <div class="dv-bar"><i></i><i></i><i></i><span class="dv-url">{url}</span></div>}
+  {kind === 'desktop' && <div class="dv-bar"><i></i><i></i><i></i><span class="dv-title">{title}</span></div>}
+  {kind === 'phone' && <div class="dv-notch" aria-hidden="true"></div>}
+  <div class="dv-screen"><slot /></div>
+</div>
+
+<style>
+  .dv { position: relative; width: 100%; border: 1px solid var(--border-strong); background: var(--background); box-shadow: var(--shadow-window, var(--shadow-md)); overflow: hidden; }
+  .dv.is-browser, .dv.is-desktop { border-radius: 12px; }
+  .dv.is-phone { width: min(15rem, 100%); margin-inline: auto; padding: 0.55rem; border-radius: 2.2rem; border-width: 2px; background: var(--surface-2); }
+  .dv.is-phone .dv-screen { border-radius: 1.7rem; overflow: hidden; background: var(--background); aspect-ratio: 9 / 18.5; }
+  .dv-notch { position: absolute; z-index: 2; top: 0.95rem; left: 50%; translate: -50% 0; width: 4.5rem; height: 1.15rem; border-radius: 999px; background: var(--surface-2); }
+  .dv-bar { display: flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .dv-bar i { width: 0.6rem; height: 0.6rem; border-radius: 999px; background: var(--border-strong); }
+  .dv-url { flex: 1; margin-left: 0.6rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--background); font-size: 0.72rem; color: var(--foreground-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .dv-title { flex: 1; text-align: center; margin-right: 2.4rem; font-size: 0.74rem; font-weight: 600; color: var(--foreground-secondary); }
+  .dv-screen { position: relative; }
+</style>

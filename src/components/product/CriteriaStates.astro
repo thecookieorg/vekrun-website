@@ -1,0 +1,76 @@
+---
+/**
+ * Acceptance criteria, in three verification states a visitor can switch
+ * between: tests passed but no criterion checked (not a verified outcome),
+ * partially verified, and outcome verified. Each criterion shows its status
+ * and the evidence behind it.
+ */
+type S = 'ok' | 'fail' | 'idle';
+type Row = { t: string; s: S; ev: string };
+const states: { key: string; tab: string; badge: [string, 'ok' | 'warn' | 'fail']; tests: string; rows: Row[] }[] = [
+  { key: 'tests', tab: 'Tests passed, outcome not verified', badge: ['Outcome not verified', 'warn'], tests: '148 of 148 tests pass',
+    rows: [
+      { t: 'A coupon reduces the order total', s: 'idle', ev: 'Not checked' },
+      { t: 'Expired coupons are rejected with a clear message', s: 'idle', ev: 'Not checked' },
+      { t: 'One coupon per order', s: 'idle', ev: 'Not checked' },
+      { t: 'Removing the coupon restores the full price', s: 'idle', ev: 'Not checked' },
+    ] },
+  { key: 'partial', tab: 'Partially verified', badge: ['Partially verified: 2 of 4', 'warn'], tests: '148 of 148 tests pass',
+    rows: [
+      { t: 'A coupon reduces the order total', s: 'ok', ev: 'Browser run · 3 screenshots' },
+      { t: 'Expired coupons are rejected with a clear message', s: 'ok', ev: 'Request test · coupons_test.rb:42' },
+      { t: 'One coupon per order', s: 'idle', ev: 'Not checked' },
+      { t: 'Removing the coupon restores the full price', s: 'fail', ev: 'Browser run: total stays discounted' },
+    ] },
+  { key: 'verified', tab: 'Outcome verified', badge: ['Outcome verified', 'ok'], tests: '149 of 149 tests pass',
+    rows: [
+      { t: 'A coupon reduces the order total', s: 'ok', ev: 'Browser run · 3 screenshots' },
+      { t: 'Expired coupons are rejected with a clear message', s: 'ok', ev: 'Request test · coupons_test.rb:42' },
+      { t: 'One coupon per order', s: 'ok', ev: 'Request test · coupons_test.rb:61' },
+      { t: 'Removing the coupon restores the full price', s: 'ok', ev: 'Browser run after repair · 2 screenshots' },
+    ] },
+];
+const label: Record<S, string> = { ok: 'Verified', fail: 'Failed', idle: 'Not checked' };
+---
+<div class="cs" data-criteria>
+  <ul class="pk-tabs" role="tablist" aria-label="Verification state">
+    {states.map((s, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`cs-t-${s.key}`} aria-controls={`cs-p-${s.key}`} aria-selected={i === 2 ? 'true' : 'false'} tabindex={i === 2 ? 0 : -1} data-key={s.key}>{s.tab}</button></li>)}
+  </ul>
+  {states.map((s, i) => (
+    <div class="pk-stage cs-panel" role="tabpanel" id={`cs-p-${s.key}`} aria-labelledby={`cs-t-${s.key}`} hidden={i !== 2}>
+      <p class="cs-head"><span class={`pk-badge is-${s.badge[1]}`}>{s.badge[0]}</span><span class="cs-tests"><span class="pk-dot is-ok"></span>{s.tests}</span></p>
+      <ul class="cs-rows">
+        {s.rows.map((r) => <li class={`is-${r.s}`}><span class="pk-dot"></span><b>{r.t}</b><em>{label[r.s]}</em><small>{r.ev}</small></li>)}
+      </ul>
+      {s.key === 'tests' && <p class="cs-note">Passing tests show the code does what the tests check. Only checked criteria show it does what you asked for.</p>}
+    </div>
+  ))}
+</div>
+
+<script>
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-criteria]')) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    tabs(root.querySelector('[role="tablist"]')!, (key) => { for (const p of panels) p.hidden = p.id !== `cs-p-${key}`; });
+  }
+</script>
+
+<style>
+  .cs-panel { margin-top: 1rem; }
+  .cs-head { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; }
+  .cs-tests { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--foreground-secondary); }
+  .cs-rows { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .cs-rows li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.15rem 0.6rem; align-items: center; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); animation: cd-in 350ms var(--ease-out); }
+  .cs-rows b { font-size: 0.9rem; font-weight: 580; color: var(--foreground); }
+  .cs-rows em { font-size: 0.74rem; font-style: normal; font-weight: 640; color: var(--foreground-muted); }
+  .cs-rows small { grid-column: 2 / -1; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .cs-rows .is-ok .pk-dot { background: var(--ok); }
+  .cs-rows .is-ok em { color: var(--accent-text); }
+  .cs-rows .is-fail { border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); }
+  .cs-rows .is-fail .pk-dot { background: var(--danger); }
+  .cs-rows .is-fail em { color: var(--danger); }
+  .cs-rows .is-idle { border-style: dashed; }
+  .cs-note { margin: 1rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--foreground-secondary); }
+  @keyframes cd-in { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .cs-rows li { animation: none; } }
+</style>

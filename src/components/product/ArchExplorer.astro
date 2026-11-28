@@ -1,0 +1,182 @@
+---
+/**
+ * Architecture Intelligence: a customer portal's architecture at a chosen
+ * revision. Select any part to see what a change to it would affect (the
+ * parts that depend on it, directly or not, and the tests that cover them)
+ * and inspect its source and where each relationship is found in the code.
+ * The Git Time Machine strip steps back through revisions; positions never
+ * move, parts that didn't exist yet fade out.
+ *
+ * Wide screens draw the graph; phones get the parts as a list with the same
+ * selection and inspector. The markup is today's revision with the billing
+ * service selected, so it reads without JavaScript.
+ */
+import { nodes, edges, clusters, revisions, today, impactOf, nodeById, alive } from '@/data/archGraph';
+import { GitCommitHorizontal, FileCode2 } from '@lucide/astro';
+
+const sel = 'billing';
+const hit = new Set(impactOf(sel));
+const node = nodeById(sel);
+const order = ['client', 'service', 'data', 'test'];
+const sorted = [...nodes].sort((a, b) => order.indexOf(a.c) - order.indexOf(b.c));
+const incoming = edges.filter((e) => e.b === sel && alive(e, today));
+const pct = (x: number, y: number) => `--x:${x / 10}%; --y:${(y / 460) * 100}%`;
+const edgeCls = (a: string, b: string) => (b === sel || hit.has(b)) && hit.has(a) ? 'is-hit' : a === sel ? 'is-dep' : '';
+---
+<div class="ax" data-arch data-sel={sel} data-rev={today}>
+  <div class="ax-main">
+    <div class="pk-stage is-grid ax-graph">
+      <div class="ax-canvas">
+        <svg class="ax-svg" viewBox="0 0 1000 460" aria-hidden="true">
+          {clusters.map((c) => <g class={`ax-cl is-${c.c}`}><rect x={c.x} y={c.y} width={c.w} height={c.h} rx="18" /><text x={c.x + 16} y={c.y + 24}>{c.t}</text></g>)}
+          {edges.map((e) => {
+            const a = nodeById(e.a), b = nodeById(e.b);
+            const mx = (a.x + b.x) / 2;
+            return <path class:list={['ax-e', e.inferred && 'is-inferred', edgeCls(e.a, e.b), !alive(e, today) && 'is-ghost']} data-a={e.a} data-b={e.b} data-e={edges.indexOf(e)} d={`M${a.x} ${a.y} C${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`} />;
+          })}
+        </svg>
+        <ul class="ax-nodes" aria-label="Parts of the system">
+          {sorted.map((n) => (
+            <li style={pct(n.x, n.y)} data-c={n.c}>
+              <button type="button" class:list={['ax-n', `is-${n.c}`, n.id === sel && 'is-sel', hit.has(n.id) && 'is-hit', !alive(n, today) && 'is-ghost', n.until !== undefined && n.until <= today && 'is-gone']} disabled={!alive(n, today)} data-node={n.id} data-since={n.since} aria-pressed={n.id === sel ? 'true' : 'false'}>
+                <span class="ax-dot"></span>{n.t}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <fieldset class="ax-rev">
+        <legend><GitCommitHorizontal class="h-4 w-4" aria-hidden="true" />Git Time Machine</legend>
+        <div class="ax-revs">
+          {revisions.map((r, i) => (
+            <label><input type="radio" name="ax-rev" value={i} checked={i === today} data-rev-pick /><span><b>{r.when}</b><code>{r.sha}</code></span></label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+
+    <aside class="ax-insp pk-stage" aria-live="polite" data-insp>
+      <p class="pk-k">Change impact</p>
+      <h3 data-i-title>{node.t}</h3>
+      <p class="ax-sum" data-i-sum>A change here affects <b>{hit.size}</b> parts at <code>{revisions[today]!.sha}</code>.</p>
+      <ul class="ax-hits" data-i-hits>{[...hit].map((id) => <li class={`is-${nodeById(id).c}`}>{nodeById(id).t}</li>)}</ul>
+      <p class="pk-k ax-sub"><FileCode2 class="h-3.5 w-3.5" aria-hidden="true" />Source</p>
+      <div class="ax-src pk-card"><p data-i-file>{node.file}</p><pre data-i-code>{node.code.join('\n')}</pre></div>
+      <p class="pk-k ax-sub">Found in the code</p>
+      <ul class="ax-rel" data-i-rel>{incoming.map((e) => <li><b>{nodeById(e.a).t}</b><code>{e.src}</code>{e.inferred && <em>inferred</em>}</li>)}</ul>
+    </aside>
+  </div>
+</div>
+
+<script>
+  import { nodes, edges, revisions, impactOf, nodeById, alive } from '@/data/archGraph';
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  for (const root of document.querySelectorAll<HTMLElement>('[data-arch]')) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const render = () => {
+      const sel = root.dataset.sel!; const rev = Number(root.dataset.rev);
+      const hit = new Set(impactOf(sel, rev));
+      for (const b of root.querySelectorAll<HTMLButtonElement>('[data-node]')) {
+        const id = b.dataset.node!; const ghost = !alive(nodeById(id), rev);
+        b.classList.toggle('is-ghost', ghost); b.disabled = ghost;
+        const n = nodeById(id); b.classList.toggle('is-gone', n.until !== undefined && n.until <= rev);
+        b.classList.toggle('is-sel', id === sel); b.setAttribute('aria-pressed', String(id === sel));
+        b.classList.toggle('is-hit', hit.has(id));
+      }
+      for (const p of root.querySelectorAll<SVGPathElement>('.ax-e')) {
+        const a = p.dataset.a!, b = p.dataset.b!;
+        const ghost = !alive(edges[Number(p.dataset.e)]!, rev);
+        p.classList.toggle('is-ghost', ghost);
+        p.classList.toggle('is-hit', !ghost && hit.has(a) && (b === sel || hit.has(b)));
+        p.classList.toggle('is-dep', !ghost && a === sel);
+      }
+      const n = nodeById(sel);
+      q('[data-i-title]').textContent = n.t;
+      q('[data-i-sum]').innerHTML = hit.size ? `A change here affects <b>${hit.size}</b> part${hit.size === 1 ? '' : 's'} at <code>${revisions[rev]!.sha}</code>.` : `Nothing depends on this at <code>${revisions[rev]!.sha}</code>.`;
+      q('[data-i-hits]').innerHTML = [...hit].map((id) => `<li class="is-${nodeById(id).c}">${esc(nodeById(id).t)}</li>`).join('');
+      q('[data-i-file]').textContent = n.file;
+      q('[data-i-code]').textContent = n.code.join('\n');
+      const rel = edges.filter((e) => e.b === sel && alive(e, rev) && alive(nodeById(e.a), rev));
+      q('[data-i-rel]').innerHTML = rel.length ? rel.map((e) => `<li><b>${esc(nodeById(e.a).t)}</b><code>${esc(e.src)}</code>${e.inferred ? '<em>inferred</em>' : ''}</li>`).join('') : '<li>Nothing calls it at this revision.</li>';
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-node]');
+      if (b && !b.disabled) { root.dataset.sel = b.dataset.node!; render(); }
+    });
+    root.addEventListener('change', (e) => {
+      const r = e.target as HTMLInputElement;
+      if (!r.matches('[data-rev-pick]')) return;
+      root.dataset.rev = r.value;
+      // Keep the selection on a part that exists at this revision.
+      if (!alive(nodeById(root.dataset.sel!), Number(r.value))) root.dataset.sel = nodes.find((n) => alive(n, Number(r.value)) && n.c === 'service')!.id;
+      render();
+    });
+  }
+</script>
+
+<style>
+  .ax-main { display: grid; gap: 1rem; }
+  @media (min-width: 72rem) { .ax-main { grid-template-columns: minmax(0, 8fr) minmax(0, 3.6fr); align-items: stretch; } }
+  .ax-canvas { position: relative; }
+  .ax-svg { display: none; }
+  @media (min-width: 48rem) {
+    .ax-canvas { aspect-ratio: 1000 / 460; }
+    .ax-svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  }
+  .ax-cl rect { fill: color-mix(in srgb, var(--foreground) 2.5%, transparent); stroke: var(--border); stroke-dasharray: 4 5; }
+  .ax-cl text { font-size: 12px; font-weight: 620; letter-spacing: 0.07em; text-transform: uppercase; fill: var(--foreground-muted); }
+  .ax-e { fill: none; stroke: var(--border-strong); stroke-width: 1.4; transition: stroke 350ms, opacity 350ms, stroke-width 350ms; }
+  .ax-e.is-inferred { stroke-dasharray: 4 5; }
+  .ax-e.is-hit { stroke: var(--warning); stroke-width: 2.2; }
+  .ax-e.is-dep { stroke: var(--accent-text); stroke-width: 1.8; }
+  .ax-e.is-ghost { opacity: 0; }
+
+  .ax-nodes { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+  @media (min-width: 48rem) { .ax-nodes { display: block; position: absolute; inset: 0; } .ax-nodes li { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; } }
+  .ax-n {
+    display: inline-flex; align-items: center; gap: 0.45rem; width: 100%; padding: 0.4rem 0.7rem; border: 1px solid var(--border-strong); border-radius: 999px;
+    background: var(--surface); font-size: 0.8rem; font-weight: 560; color: var(--foreground); white-space: nowrap; cursor: pointer;
+    transition: border-color 300ms, background-color 300ms, box-shadow 300ms, opacity 350ms, transform 200ms;
+  }
+  @media (min-width: 48rem) { .ax-n { width: auto; } }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .ax-n { font-size: 0.7rem; padding: 0.3rem 0.55rem; } }
+  .ax-n:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .ax-n:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .ax-dot { width: 0.55rem; height: 0.55rem; border-radius: 3px; background: var(--foreground-muted); }
+  .ax-n.is-service .ax-dot { background: var(--accent-text); border-radius: 999px; }
+  .ax-n.is-data .ax-dot { background: var(--info, var(--foreground-secondary)); }
+  .ax-n.is-test .ax-dot { background: var(--warning); transform: rotate(45deg); border-radius: 1px; }
+  .ax-n.is-hit { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, var(--surface)); }
+  .ax-n.is-sel { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .ax-n.is-sel .ax-dot { background: var(--accent-foreground); }
+  .ax-n.is-ghost { opacity: 0.18; cursor: default; border-style: dashed; }
+  .ax-n.is-gone { opacity: 0; visibility: hidden; }
+
+  .ax-rev { margin: 1.25rem 0 0; padding: 0; border: 0; min-width: 0; }
+  .ax-rev legend { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; font-size: 0.82rem; font-weight: 620; color: var(--foreground); }
+  .ax-rev legend :global(svg) { color: var(--accent-text); }
+  .ax-revs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+  .ax-revs label { position: relative; cursor: pointer; }
+  .ax-revs input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .ax-revs span { display: grid; gap: 0.1rem; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); text-align: center; transition: all 250ms; }
+  .ax-revs b { font-size: 0.82rem; font-weight: 600; color: var(--foreground); }
+  .ax-revs code { font-size: 0.7rem; color: var(--foreground-muted); }
+  .ax-revs input:checked + span { border-color: var(--accent); background: var(--accent-subtle); }
+  .ax-revs input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  .ax-insp h3 { margin: 0.35rem 0 0; font-size: 1.3rem; font-weight: 650; letter-spacing: -0.02em; color: var(--foreground); }
+  .ax-sum { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--foreground-secondary); }
+  .ax-sum :global(b) { color: var(--warning); }
+  .ax-sum :global(code), .ax-rel :global(code) { font-size: 0.78rem; }
+  .ax-hits { margin: 0.75rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .ax-hits :global(li) { padding: 0.15rem 0.55rem; border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent); border-radius: 999px; font-size: 0.76rem; color: var(--foreground); background: color-mix(in srgb, var(--warning) 8%, transparent); }
+  .ax-sub { margin-top: 1.2rem; display: flex; align-items: center; gap: 0.35rem; }
+  .ax-src { margin-top: 0.5rem; overflow: hidden; }
+  .ax-src p { margin: 0; padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.72rem; color: var(--foreground-secondary); overflow-wrap: anywhere; }
+  .ax-src pre { margin: 0; padding: 0.6rem 0.7rem; font-size: 0.72rem; line-height: 1.6; color: var(--foreground); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ax-rel { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .ax-rel :global(li) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; }
+  .ax-rel :global(b) { font-weight: 600; color: var(--foreground); }
+  .ax-rel :global(code) { color: var(--foreground-muted); overflow-wrap: anywhere; }
+  .ax-rel :global(em) { font-size: 0.7rem; font-style: normal; color: var(--foreground-muted); border: 1px dashed var(--border-strong); border-radius: 999px; padding: 0 0.4rem; }
+</style>

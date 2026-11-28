@@ -1,0 +1,105 @@
+---
+/**
+ * Build your own AI engineering team: assign a model to each role. Choose a
+ * role, then a model for it; the team updates. Representative choices across
+ * Vekrun's native agent with local models, OpenRouter, xAI and connected
+ * coding agents. Without JavaScript the default team reads in full.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+
+const options = [
+  { id: 'anthropic', name: 'Claude', via: 'via OpenRouter', mono: 'An' },
+  { id: 'xai', name: 'Grok', via: 'via xAI', mono: 'xA' },
+  { id: 'ollama', name: 'Local model', via: 'via Ollama, on your Mac', mono: 'Ol' },
+  { id: 'openrouter', name: 'Any OpenRouter model', via: 'via OpenRouter', mono: 'OR' },
+  { id: 'claude-code', name: 'Claude Code', via: 'connected coding agent', mono: 'CC' },
+  { id: 'codex', name: 'Codex', via: 'connected coding agent', mono: 'Cx' },
+];
+const roles = [
+  { key: 'coordinator', t: 'Coordinator', d: 'Plans and supervises the work', pick: 'anthropic' },
+  { key: 'council', t: 'Council', d: 'Challenges the plan', pick: 'xai' },
+  { key: 'build', t: 'Implementation', d: 'Writes the code', pick: 'claude-code' },
+  { key: 'review', t: 'Review', d: 'Reviews independently', pick: 'xai' },
+  { key: 'verify', t: 'Verification', d: 'Checks the outcome', pick: 'ollama' },
+];
+const byId = Object.fromEntries(options.map((o) => [o.id, o]));
+---
+<div class="mr" data-model-roles data-opts={JSON.stringify(options)}>
+  <ul class="mr-roles" role="tablist" aria-label="Engineering roles" aria-orientation="vertical">
+    {roles.map((r, i) => {
+      const o = byId[r.pick]!;
+      return (
+        <li role="presentation"><button type="button" role="tab" class="mr-role" id={`mr-t-${r.key}`} aria-controls="mr-pick" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={r.key} data-pick={r.pick}>
+          <span class="mr-rt"><b>{r.t}</b><small>{r.d}</small></span>
+          <span class="mr-as" data-as><IntegrationLogo id={o.id} name={o.name} monogram={o.mono} size="sm" /><em>{o.name}</em></span>
+        </button></li>
+      );
+    })}
+  </ul>
+  <div class="pk-stage mr-pick" id="mr-pick" role="tabpanel" aria-labelledby="mr-t-coordinator">
+    <p class="pk-k">Model for <span data-role-name>Coordinator</span></p>
+    <div class="mr-opts" role="radiogroup" aria-label="Model">
+      {options.map((o) => (
+        <button type="button" role="radio" class="mr-opt" aria-checked={o.id === roles[0]!.pick ? 'true' : 'false'} data-opt={o.id}>
+          <IntegrationLogo id={o.id} name={o.name} monogram={o.mono} size="md" /><span><b>{o.name}</b><small>{o.via}</small></span>
+        </button>
+      ))}
+    </div>
+    {options.map((o) => <template data-logo={o.id}><IntegrationLogo id={o.id} name={o.name} monogram={o.mono} size="sm" /></template>)}
+    <p class="mr-note">Mix providers freely. A different model reviewing and verifying catches what the builder missed.</p>
+  </div>
+</div>
+
+<script>
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-model-roles]')) {
+    const opts: { id: string; name: string }[] = JSON.parse(root.dataset.opts!);
+    const roleBtns = [...root.querySelectorAll<HTMLElement>('.mr-role')];
+    const radios = [...root.querySelectorAll<HTMLElement>('[data-opt]')];
+    const panel = root.querySelector<HTMLElement>('[role="tabpanel"]')!;
+    let current = roleBtns[0]!;
+    const sync = () => radios.forEach((r) => r.setAttribute('aria-checked', String(r.dataset.opt === current.dataset.pick)));
+    tabs(root.querySelector('[role="tablist"]')!, (key) => {
+      current = roleBtns.find((b) => b.dataset.key === key)!;
+      panel.setAttribute('aria-labelledby', current.id);
+      root.querySelector('[data-role-name]')!.textContent = current.querySelector('b')!.textContent;
+      sync();
+    });
+    for (const r of radios) r.addEventListener('click', () => {
+      const id = r.dataset.opt!;
+      current.dataset.pick = id;
+      const logo = root.querySelector<HTMLTemplateElement>(`template[data-logo="${id}"]`)!.content.cloneNode(true);
+      const as = current.querySelector<HTMLElement>('[data-as]')!;
+      as.replaceChildren(logo, Object.assign(document.createElement('em'), { textContent: opts.find((o) => o.id === id)!.name }));
+      as.classList.remove('is-flash'); void as.offsetWidth; as.classList.add('is-flash');
+      sync();
+    });
+  }
+</script>
+
+<style>
+  .mr { display: grid; gap: 1rem; }
+  @media (min-width: 56rem) { .mr { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; } }
+  .mr-roles { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .mr-role { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); text-align: left; cursor: pointer; transition: border-color 200ms, background-color 200ms, box-shadow 200ms; }
+  .mr-role:hover { border-color: var(--border-strong); }
+  .mr-role:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .mr-role[aria-selected='true'] { border-color: var(--accent); background: var(--accent-subtle); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .mr-rt { display: grid; min-width: 0; }
+  .mr-rt b { font-size: 0.95rem; font-weight: 620; color: var(--foreground); }
+  .mr-rt small { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .mr-as { display: inline-flex; align-items: center; gap: 0.45rem; flex-shrink: 0; padding: 0.25rem 0.6rem 0.25rem 0.3rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); }
+  .mr-as :global(em) { font-size: 0.78rem; font-style: normal; font-weight: 600; color: var(--foreground); }
+  .mr-as.is-flash { animation: mr-flash 700ms var(--ease-out); }
+  @keyframes mr-flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+  .mr-opts { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.45rem; }
+  .mr-opt { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); text-align: left; cursor: pointer; transition: border-color 200ms, background-color 200ms; }
+  .mr-opt:hover { border-color: var(--border-strong); }
+  .mr-opt:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .mr-opt[aria-checked='true'] { border-color: var(--accent); background: var(--accent-subtle); }
+  .mr-opt span { display: grid; min-width: 0; }
+  .mr-opt b { font-size: 0.86rem; font-weight: 600; color: var(--foreground); }
+  .mr-opt small { font-size: 0.72rem; color: var(--foreground-secondary); }
+  .mr-note { margin: 1rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .mr-as.is-flash { animation: none; } }
+</style>

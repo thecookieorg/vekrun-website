@@ -244,14 +244,17 @@ export const footerColumns: { title: string; items: NavItem[] }[] = [
 
 /** Sections of the Product page, used for its in-page index and for redirects. */
 export const productSections: { id: string; label: string }[] = [
+  { id: 'explore', label: 'Explore' },
   { id: 'think', label: 'Think' },
   { id: 'build', label: 'Build' },
   { id: 'prove', label: 'Prove' },
   { id: 'deliver', label: 'Deliver' },
-  { id: 'remember', label: 'Remember and collaborate' },
+  { id: 'remember', label: 'Remember' },
+  { id: 'collaborate', label: 'Collaborate' },
+  { id: 'control', label: 'Control' },
 ];
 /** Anchors inside Product chapters. Older URLs point at these, so each must stay on the page. */
-export const productSubAnchors = ['competitive', 'experiments', 'improvement-lab', 'council', 'architecture', 'production', 'voice', 'board', 'work-anywhere', 'environments', 'templates', 'tools', 'apps', 'stack', 'mobile', 'proof', 'high-assurance', 'browser', 'delivery', 'guardian', 'memory', 'collaborate', 'live-share', 'vekrun-to-vekrun', 'models'];
+export const productSubAnchors = ['competitive', 'experiments', 'improvement-lab', 'council', 'architecture', 'production', 'voice', 'board', 'work-anywhere', 'environments', 'templates', 'tools', 'apps', 'stack', 'mobile', 'proof', 'high-assurance', 'browser', 'delivery', 'guardian', 'memory', 'live-share', 'vekrun-to-vekrun', 'models', 'adaptive-planning', 'factory-map', 'composer', 'resume', 'verification', 'criteria', 'adaptive-verification', 'previews', 'deploy', 'handoff', 'reuse', 'failure-learning', 'context', 'time-machine', 'connected', 'spending', 'security', 'infrastructure'];
 
 /** Sections of How It Works: the six stages, in order. */
 export const howSections: { id: string; label: string }[] = [

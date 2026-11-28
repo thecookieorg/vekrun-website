@@ -1,0 +1,118 @@
+---
+/**
+ * Automatic environments: choose a kind of project and watch Vekrun read its
+ * configuration and assemble an isolated environment around it, with the
+ * runtime, dependencies, database, services and tests. A prerequisite that
+ * needs the developer, such as Xcode, is called out in amber.
+ *
+ * The markup is the finished Rails environment; choosing another stack
+ * replays the assembly with its own toolchain.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Cpu, Package, Database, Server, FlaskConical, Hand } from '@lucide/astro';
+
+type Stack = { key: string; name: string; mono: string; logo: string; repo: string; reads: string; parts: [string, string, string, string, string]; pre?: string };
+const stacks: Stack[] = [
+  { key: 'rails', name: 'Rails', mono: 'Rb', logo: 'rails', repo: 'acme/portal', reads: 'Gemfile · .ruby-version · database.yml', parts: ['Ruby 3.3', '142 gems installed', 'PostgreSQL 16, test database created', 'Redis for background jobs', 'Minitest: 412 tests run'] },
+  { key: 'laravel', name: 'Laravel', mono: 'La', logo: 'laravel', repo: 'acme/billing', reads: 'composer.json · package.json · .env.example', parts: ['PHP 8.3', 'Composer and npm packages', 'MySQL 8, migrated and seeded', 'Redis queue worker', 'Pest: 286 tests run'] },
+  { key: 'django', name: 'Django', mono: 'Dj', logo: 'django', repo: 'acme/analytics', reads: 'pyproject.toml · settings.py', parts: ['Python 3.12', '64 packages in a virtual environment', 'PostgreSQL 16', 'Celery with Redis', 'pytest: 530 tests run'] },
+  { key: 'nextjs', name: 'Next.js', mono: 'Nx', logo: 'nextjs', repo: 'acme/storefront', reads: 'package.json · prisma/schema.prisma', parts: ['Node 20', 'pnpm workspace installed', 'PostgreSQL through Prisma', 'Dev server on a private port', 'Vitest and Playwright run'] },
+  { key: 'expo', name: 'Expo', mono: 'Ex', logo: 'expo', repo: 'acme/mobile', reads: 'app.json · package.json · eas.json', parts: ['Node 20 and the Expo SDK', 'npm packages installed', 'On-device SQLite', 'Metro bundler', 'Jest, then checks in the simulator'], pre: 'Xcode, for the iOS Simulator' },
+  { key: 'flutter', name: 'Flutter', mono: 'Fl', logo: 'flutter', repo: 'acme/field-app', reads: 'pubspec.yaml · analysis_options.yaml', parts: ['Flutter and Dart', 'pub packages fetched', 'Local Firebase emulator', 'Android emulator', 'Unit and integration tests run'], pre: 'The Android SDK or Xcode, installed once' },
+  { key: 'workers', name: 'Cloudflare Workers', mono: 'Cf', logo: 'cloudflare', repo: 'acme/edge-api', reads: 'wrangler.toml · package.json', parts: ['Node 20 and Wrangler', 'npm packages installed', 'Local D1 database', 'Local KV and Durable Objects', 'Vitest in the Workers runtime'] },
+];
+const slots = [
+  { i: Cpu, k: 'Runtime' },
+  { i: Package, k: 'Dependencies' },
+  { i: Database, k: 'Database' },
+  { i: Server, k: 'Services' },
+  { i: FlaskConical, k: 'Tests' },
+];
+const s0 = stacks[0]!;
+---
+<div class="ea" data-env-assemble data-stack={s0.key} data-stacks={JSON.stringify(Object.fromEntries(stacks.map((s) => [s.key, s])))}>
+  <ul class="pk-tabs ea-tabs" role="tablist" aria-label="Kind of project">
+    {stacks.map((s, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={s.key} aria-controls="ea-panel"><IntegrationLogo id={s.logo} name={s.name} monogram={s.mono} size="sm" />{s.name}</button></li>)}
+  </ul>
+
+  <div class="pk-stage is-grid ea-stage" id="ea-panel" role="tabpanel" data-run>
+    <div class="ea-core">
+      <span class="ea-logos">{stacks.map((s) => <span data-logo={s.key} hidden={s.key !== s0.key}><IntegrationLogo id={s.logo} name={s.name} monogram={s.mono} size="lg" /></span>)}</span>
+      <b data-repo>{s0.repo}</b>
+      <small>Reads <span data-reads>{s0.reads}</span></small>
+      <span class="ea-iso">Isolated environment</span>
+    </div>
+    <ul class="ea-parts" aria-label="What Vekrun prepares">
+      {slots.map((sl, i) => (
+        <li class="ea-part is-on" data-part={i} style={`--i:${i}`}>
+          <span class="ea-ic"><sl.i class="h-4 w-4" aria-hidden="true" /></span>
+          <div><p class="pk-k">{sl.k}</p><p data-val>{s0.parts[i]}</p></div>
+        </li>
+      ))}
+      <li class="ea-part is-pre is-on" data-pre hidden={!s0.pre}>
+        <span class="ea-ic"><Hand class="h-4 w-4" aria-hidden="true" /></span>
+        <div><p class="pk-k">Needs you</p><p data-pre-val>{s0.pre}</p></div>
+      </li>
+    </ul>
+    <p class="ea-ready is-on" data-ready><span class="pk-badge is-ok">Ready</span> Engineering starts in a working environment.</p>
+    <DemoControls />
+  </div>
+</div>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { tabs, live } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-env-assemble]')) {
+    const data: Record<string, { repo: string; reads: string; parts: string[]; pre?: string }> = JSON.parse(root.dataset.stacks!);
+    const run = root.querySelector<HTMLElement>('[data-run]')!;
+    const parts = [...root.querySelectorAll<HTMLElement>('[data-part]')];
+    const pre = root.querySelector<HTMLElement>('[data-pre]')!;
+    const ready = root.querySelector<HTMLElement>('[data-ready]')!;
+    const fill = (key: string) => {
+      const d = data[key]!;
+      root.dataset.stack = key;
+      root.querySelector('[data-repo]')!.textContent = d.repo;
+      root.querySelector('[data-reads]')!.textContent = d.reads;
+      for (const l of root.querySelectorAll<HTMLElement>('[data-logo]')) l.hidden = l.dataset.logo !== key;
+      parts.forEach((p, i) => { p.querySelector('[data-val]')!.textContent = d.parts[i]!; });
+      pre.hidden = !d.pre;
+      root.querySelector('[data-pre-val]')!.textContent = d.pre ?? '';
+    };
+    const steps: Step[] = [
+      ...parts.map((p, i) => ({ t: 500 + i * 650, run: () => p.classList.add('is-on') })),
+      { t: 500 + parts.length * 650, run: () => pre.classList.add('is-on') },
+      { t: 900 + parts.length * 650, run: () => ready.classList.add('is-on') },
+    ];
+    live(run);
+    const seq = createSequence(run, steps, { loopAfter: 6000, reset: () => { [...parts, pre, ready].forEach((p) => p.classList.remove('is-on')); } });
+    tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { fill(key); if (byVisitor) seq.replay(); });
+  }
+</script>
+
+<style>
+  .ea-tabs { margin-bottom: 1rem; }
+  .ea-stage { display: grid; gap: 1rem; }
+  @media (min-width: 56rem) { .ea-stage { grid-template-columns: 16rem minmax(0, 1fr); gap: 1.5rem 2rem; align-items: center; } .ea-ready, .ea-stage > :last-child { grid-column: 1 / -1; } }
+  .ea-core { position: relative; display: grid; justify-items: center; gap: 0.35rem; padding: 1.5rem 1rem; border: 1px solid var(--accent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent) 8%, var(--background)); text-align: center; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 8%, transparent), var(--shadow-md); }
+  .ea-logos { margin-bottom: 0.4rem; }
+  .ea-core b { font-family: var(--font-mono); font-size: 0.95rem; color: var(--foreground); }
+  .ea-core small { font-size: 0.76rem; line-height: 1.4; color: var(--foreground-secondary); }
+  .ea-iso { margin-top: 0.4rem; padding: 0.12rem 0.55rem; border: 1px dashed var(--accent-text); border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: var(--accent-text); }
+  :global(.ea-stage.is-live) .ea-iso { animation: ea-breathe 2.4s ease-in-out infinite; }
+  @keyframes ea-breathe { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent); } }
+
+  .ea-parts { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
+  @media (min-width: 40rem) { .ea-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .ea-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .ea-part { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.8rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); opacity: 0.3; transform: translateX(-10px) scale(0.97); transition: opacity 450ms var(--ease-out), transform 500ms var(--ease-out), border-color 350ms; }
+  .ea-part.is-on { opacity: 1; transform: none; border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .ea-part[hidden] { display: none; }
+  .ea-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .ea-part p:not(.pk-k) { margin: 0.15rem 0 0; font-size: 0.88rem; line-height: 1.4; color: var(--foreground); }
+  .ea-part.is-pre.is-on { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); border-style: dashed; }
+  .ea-part.is-pre .ea-ic { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); }
+  .ea-ready { margin: 0; display: flex; align-items: center; gap: 0.6rem; font-size: 0.92rem; color: var(--foreground-secondary); opacity: 0; transition: opacity 400ms; }
+  .ea-ready.is-on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .ea-part { transition: none; } }
+</style>

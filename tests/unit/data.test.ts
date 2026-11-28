@@ -195,7 +195,7 @@ describe('capabilities', () => {
     for (const c of comparisons) for (const k of ['before', 'after', 'beforeDetail', 'afterDetail'] as const) expect(c[k].length, `${c.id}.${k}`).toBeGreaterThan(10);
   });
   it('lists the Product chapters in order, with every older section kept as an anchor and no roadmap', () => {
-    expect(productSections.map((s) => s.label)).toEqual(['Think', 'Build', 'Prove', 'Deliver', 'Remember and collaborate']);
+    expect(productSections.map((s) => s.label)).toEqual(['Explore', 'Think', 'Build', 'Prove', 'Deliver', 'Remember', 'Collaborate', 'Control']);
     const all = [...productSections.map((s) => s.id), ...productSubAnchors];
     for (const a of ['collaborate', 'models', 'council', 'competitive', 'memory', 'live-share', 'browser', 'proof', 'production', 'delivery', 'work-anywhere', 'environments', 'voice', 'apps', 'stack', 'mobile', 'tools', 'architecture', 'board', 'experiments', 'improvement-lab', 'high-assurance', 'guardian', 'templates']) expect(all, a).toContain(a);
     expect(all).not.toContain('next');

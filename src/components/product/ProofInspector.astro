@@ -1,0 +1,99 @@
+---
+/**
+ * A Proof Pack to explore: acceptance criteria, test results, screenshots,
+ * the independent review, the tested revision and the gaps that remain, each
+ * a tab. Reviewing this is the point: evidence instead of a completion
+ * message. The screenshots tab uses a real capture from the Vekrun app.
+ */
+import { ShieldCheck } from '@lucide/astro';
+const tabsList = [
+  { key: 'criteria', t: 'Criteria', n: '6/6' },
+  { key: 'tests', t: 'Tests', n: '412' },
+  { key: 'shots', t: 'Screenshots', n: '6' },
+  { key: 'review', t: 'Review', n: '2' },
+  { key: 'revision', t: 'Revision', n: '' },
+  { key: 'gaps', t: 'Gaps', n: '1' },
+];
+const criteria = ['Owners can add and remove seats', 'Invites stop at the seat limit', 'Invoices list every seat change', 'Annual plans prorate correctly', 'Only owners and admins see billing', 'Existing invoices are unchanged'];
+---
+<div class="pi" data-proof>
+  <div class="pi-head">
+    <span class="pi-ic"><ShieldCheck class="h-5 w-5" aria-hidden="true" /></span>
+    <div><b>Proof Pack · PR #512</b><small>Team billing · tested on <code>a41c9e2</code></small></div>
+    <span class="pk-badge is-ok">Outcome verified</span>
+  </div>
+  <ul class="pk-tabs pi-tabs" role="tablist" aria-label="Proof Pack sections">
+    {tabsList.map((t, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`pi-t-${t.key}`} aria-controls={`pi-p-${t.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={t.key}>{t.t}{t.n && <em>{t.n}</em>}</button></li>)}
+  </ul>
+  <div class="pk-stage pi-body">
+    <div role="tabpanel" id="pi-p-criteria" aria-labelledby="pi-t-criteria">
+      <ul class="pi-list">{criteria.map((c, i) => <li><span class="pk-dot is-ok"></span>{c}<small>{['browser run', 'request test', 'browser run', 'unit test', 'policy test', 'data check'][i]}</small></li>)}</ul>
+    </div>
+    <div role="tabpanel" id="pi-p-tests" aria-labelledby="pi-t-tests" hidden>
+      <ul class="pi-list">
+        <li><span class="pk-dot is-ok"></span>Unit and request tests<small>398 passed · 2m 41s</small></li>
+        <li><span class="pk-dot is-ok"></span>Browser checks<small>14 passed · 3 screen sizes</small></li>
+        <li><span class="pk-dot is-ok"></span>Mutation challenge<small>18 of 18 caught</small></li>
+        <li><span class="pk-dot is-fail"></span>Seat limit on invite<small>failed on 7c2e01b · passed after repair on a41c9e2</small></li>
+      </ul>
+    </div>
+    <div role="tabpanel" id="pi-p-shots" aria-labelledby="pi-t-shots" hidden>
+      <figure class="pi-shot">
+        <img src="/shots/browser-verified-960.webp" width="960" height="600" alt="The Vekrun desktop app's browser showing a page checked during verification" loading="lazy" decoding="async" />
+        <figcaption>Captured during verification, attached to the criterion it proves.</figcaption>
+      </figure>
+    </div>
+    <div role="tabpanel" id="pi-p-review" aria-labelledby="pi-t-review" hidden>
+      <ul class="pi-list">
+        <li><span class="pk-dot is-ok"></span>Independent review: no blocking objections<small>a model from another AI developer</small></li>
+        <li><span class="pk-dot is-warn"></span>Suggestion: index invoices by team<small>kept as a follow-up Work Item</small></li>
+      </ul>
+    </div>
+    <div role="tabpanel" id="pi-p-revision" aria-labelledby="pi-t-revision" hidden>
+      <dl class="pi-dl">
+        <div><dt>Tested revision</dt><dd><code>a41c9e2</code></dd></div>
+        <div><dt>Branch</dt><dd><code>vekrun/team-billing</code></dd></div>
+        <div><dt>Base</dt><dd><code>main</code> at <code>9b61375</code></dd></div>
+        <div><dt>Evidence matches the pull request head</dt><dd>Yes</dd></div>
+      </dl>
+    </div>
+    <div role="tabpanel" id="pi-p-gaps" aria-labelledby="pi-t-gaps" hidden>
+      <ul class="pi-list">
+        <li><span class="pk-dot"></span>Load under peak traffic<small>not checked: no load profile configured</small></li>
+      </ul>
+      <p class="pi-note">What wasn’t checked is listed, never hidden.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-proof]')) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    tabs(root.querySelector('[role="tablist"]')!, (key) => { for (const p of panels) p.hidden = p.id !== `pi-p-${key}`; });
+  }
+</script>
+
+<style>
+  .pi-head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .pi-head b { display: block; font-size: 1.02rem; color: var(--foreground); }
+  .pi-head small { font-size: 0.82rem; color: var(--foreground-secondary); }
+  .pi-head .pk-badge { margin-left: auto; }
+  .pi-ic { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-foreground); }
+  .pi-tabs .pk-tab em { font-style: normal; font-size: 0.72rem; font-weight: 650; color: var(--foreground-muted); }
+  .pi-body { margin-top: 0.75rem; min-height: 17rem; }
+  .pi-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .pi-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.9rem; color: var(--foreground); animation: cd-in 350ms var(--ease-out); }
+  .pi-list small { font-size: 0.76rem; text-align: right; color: var(--foreground-secondary); }
+  @media (max-width: 36rem) { .pi-list li { grid-template-columns: auto minmax(0, 1fr); } .pi-list small { grid-column: 2; text-align: left; } }
+  .pi-shot { margin: 0; }
+  .pi-shot img { width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+  .pi-shot figcaption { margin-top: 0.5rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .pi-dl { margin: 0; display: grid; gap: 0.5rem; }
+  .pi-dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.9rem; }
+  .pi-dl dt { color: var(--foreground-secondary); }
+  .pi-dl dd { margin: 0; color: var(--foreground); }
+  .pi-note { margin: 0.9rem 0 0; font-size: 0.88rem; color: var(--foreground-secondary); }
+  @keyframes cd-in { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .pi-list li { animation: none; } }
+</style>

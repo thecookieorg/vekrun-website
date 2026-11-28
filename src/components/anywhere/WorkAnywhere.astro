@@ -10,6 +10,12 @@
  */
 import { Laptop, Lock, Server, Box, ShieldCheck, Check } from '@lucide/astro';
 import DemoControls from '@/components/mock/DemoControls.astro';
+
+interface Props {
+  /** Show the Example label in the header. */
+  tag?: boolean;
+}
+const { tag = true } = Astro.props;
 const stages = [
   { i: Laptop, t: 'Vekrun on your laptop', now: 'Sending “Rebuild search index” to your server', done: 'Work Item sent' },
   { i: Lock, t: 'Private connection', now: 'Connecting over your private network', done: 'Authenticated, not public' },
@@ -18,10 +24,10 @@ const stages = [
   { i: ShieldCheck, t: 'Verified result', now: 'Returning the Proof Pack to your laptop', done: 'Proof Pack ready for review' },
 ];
 ---
-<figure class="wa" data-anywhere data-stage="5" aria-label="Example: a Work Item runs on your own server and returns verified">
+<figure class="wa" data-anywhere data-stage="5" aria-label={`${tag ? 'Example: a' : 'A'} Work Item runs on your own server and returns verified`}>
   <div class="wa-head">
     <span class="wa-k"><span class="wa-dot" aria-hidden="true"></span>build-01 · your server</span>
-    <span class="wa-tag">Example</span>
+    {tag && <span class="wa-tag">Example</span>}
   </div>
   <ol class="wa-flow">
     {stages.map((s, n) => (

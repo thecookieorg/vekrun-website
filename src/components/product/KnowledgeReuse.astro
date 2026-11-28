@@ -1,0 +1,81 @@
+---
+/**
+ * Knowledge reuse: a finished Work Item keeps its decision, the failure it
+ * hit and the verified repair. Weeks later a new request recalls them, each
+ * is checked for freshness against today's code, and they shape the plan.
+ *
+ * The markup is the finished plan; the script plays retain, recall, check
+ * and plan in turn.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { ArrowRight } from '@lucide/astro';
+
+const kept = [
+  { k: 'Decision', t: 'Proration uses the current billing period', fresh: 'Still current at a41c9e2', tone: 'ok' },
+  { k: 'Failure', t: 'Monthly plans have no end date', fresh: 'Still current at a41c9e2', tone: 'ok' },
+  { k: 'Verified repair', t: 'Regression test: monthly proration', fresh: 'Test moved; re-linked and still passing', tone: 'warn' },
+];
+const plan = ['Reuse current_period_end for annual plans', 'Add an annual case to the proration regression test', 'No end-date assumption anywhere in billing'];
+---
+<figure class="kr" data-reuse data-phase="plan" aria-label="An earlier Work Item retains a decision, a failure and its verified repair; a later request recalls them, checks each is still current, and uses them in its plan">
+  <div class="kr-grid">
+    <section class="pk-stage kr-col" aria-label="Earlier work">
+      <p class="pk-k">Three weeks ago</p>
+      <p class="kr-t">WI-19 · Prorate monthly plans</p>
+      <p class="kr-st"><span class="pk-badge is-ok">Verified</span> Kept in Engineering Memory</p>
+    </section>
+    <div class="kr-mid">
+      <ul class="kr-kept">
+        {kept.map((k, i) => (
+          <li class={`is-${k.tone}`} style={`--i:${i}`}>
+            <em>{k.k}</em><b>{k.t}</b>
+            <small data-fresh><span class="pk-dot"></span>{k.fresh}</small>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <section class="pk-stage kr-col is-new" aria-label="New request">
+      <p class="pk-k">Today</p>
+      <p class="kr-t">Add annual billing</p>
+      <ol class="kr-plan">{plan.map((p) => <li><ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />{p}</li>)}</ol>
+    </section>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reuse]')) {
+    const phases = ['retain', 'recall', 'check', 'plan'];
+    createSequence(root, phases.map((p, i) => ({ t: 400 + i * 2200, run: () => { root.dataset.phase = p; } })), { loopAfter: 5000, reset: () => { root.dataset.phase = 'start'; } });
+  }
+</script>
+
+<style>
+  .kr { margin: 0; }
+  .kr-grid { display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 60rem) { .kr-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1fr); } }
+  .kr-t { margin: 0.4rem 0 0; font-size: 1.05rem; font-weight: 640; color: var(--foreground); }
+  .kr-st { margin: 0.7rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .kr-kept { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  .kr-kept li { display: grid; gap: 0.15rem; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: transform 700ms var(--ease-out), opacity 500ms, border-color 400ms; transition-delay: calc(var(--i) * 120ms); }
+  .kr-kept em { font-size: 0.7rem; font-style: normal; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--foreground-muted); }
+  .kr-kept b { font-size: 0.88rem; font-weight: 600; color: var(--foreground); }
+  .kr-kept small { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem; font-size: 0.76rem; color: var(--foreground-secondary); transition: opacity 400ms; }
+  .kr-kept .is-ok .pk-dot { background: var(--ok); }
+  .kr-kept .is-warn .pk-dot { background: var(--warning); }
+  .kr-plan { margin: 0.9rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 0.86rem; color: var(--foreground); }
+  .kr-plan li { display: flex; gap: 0.45rem; align-items: flex-start; transition: opacity 400ms; }
+  .kr-plan :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--accent-text); }
+  .kr-col.is-new { transition: border-color 400ms, box-shadow 400ms; }
+
+  :global(.kr[data-phase='start']) .kr-kept li { opacity: 0; transform: translateX(-30px); }
+  :global(.kr[data-phase='retain']) .kr-kept li { transform: translateX(-12px); }
+  :global(.kr[data-phase='start']) .kr-kept small, :global(.kr[data-phase='retain']) .kr-kept small, :global(.kr[data-phase='recall']) .kr-kept small { opacity: 0; }
+  :global(.kr[data-phase='recall']) .kr-kept li, :global(.kr[data-phase='check']) .kr-kept li { transform: translateX(12px); border-color: var(--accent); }
+  :global(.kr[data-phase='check']) .kr-kept .is-warn { border-color: var(--warning); }
+  :global(.kr:not([data-phase='plan'])) .kr-plan li { opacity: 0; }
+  :global(.kr[data-phase='plan']) .kr-col.is-new { border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent); }
+  :global(.kr[data-phase='plan']) .kr-kept li { border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
+  @media (prefers-reduced-motion: reduce) { .kr-kept li { transition: none; } }
+</style>

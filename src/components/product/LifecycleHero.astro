@@ -1,0 +1,171 @@
+---
+/**
+ * The Product hero: the whole engineering lifecycle as one continuous system.
+ * A request enters, Engineering Memory retrieves what applies, the
+ * Coordinator plans, the Factory builds Work Items in parallel, independent
+ * verification checks the outcome, the change is delivered, and what was
+ * learned flows back into memory for the next request.
+ *
+ * Wide screens get a branching diagram; phones get the same stages as a
+ * vertical timeline. Both follow the root's `data-step`. The markup is the
+ * finished loop, so it reads in full without JavaScript and under reduced
+ * motion.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { MessageSquareText, Brain, Compass, Boxes, ShieldCheck, GitPullRequest } from '@lucide/astro';
+
+const stages = [
+  { k: 'req', i: MessageSquareText, t: 'Request', d: 'Add team billing', say: 'A request enters Vekrun.' },
+  { k: 'know', i: Brain, t: 'Knowledge', d: 'Decisions · lessons', say: 'Engineering Memory retrieves the decisions, conventions and lessons that apply.' },
+  { k: 'coord', i: Compass, t: 'Coordinator', d: 'Assesses and plans', say: 'The Coordinator assesses the work and plans it into Work Items.' },
+  { k: 'factory', i: Boxes, t: 'AI Factory', d: 'Parallel Work Items', say: 'The Factory builds independent Work Items in parallel.' },
+  { k: 'ver', i: ShieldCheck, t: 'Verification', d: 'Independent checks', say: 'Independent verification checks the outcome against what you asked for.' },
+  { k: 'del', i: GitPullRequest, t: 'Delivery', d: 'PR with Proof Pack', say: 'The verified change is delivered as a pull request with its evidence.' },
+  { k: 'mem', i: Brain, t: 'Engineering Memory', d: 'Learns from every outcome', say: 'What was learned flows back, so the next request starts smarter.' },
+];
+const last = stages.length - 1;
+// Diagram geometry, in a 1160 × 360 box.
+const W = 140, H = 58;
+const pos: Record<string, [number, number]> = { req: [85, 140], know: [260, 140], coord: [435, 140], ver: [865, 140], del: [1065, 140] };
+const lanes = [
+  { y: 58, t: 'Billing API' },
+  { y: 140, t: 'Team settings UI' },
+  { y: 222, t: 'Invoices migration' },
+];
+const fx = 650;
+// Each wire lights when its target stage is reached.
+const wires: { d: string; at: number; loop?: boolean }[] = [
+  { d: `M${85 + W / 2} 140 H${260 - W / 2}`, at: 1 },
+  { d: `M${260 + W / 2} 140 H${435 - W / 2}`, at: 2 },
+  ...lanes.map((l) => ({ d: `M${435 + W / 2} 140 C${545} 140 ${535} ${l.y} ${fx - W / 2} ${l.y}`, at: 3 })),
+  ...lanes.map((l) => ({ d: `M${fx + W / 2} ${l.y} C${765} ${l.y} ${755} 140 ${865 - W / 2} 140`, at: 4 })),
+  { d: `M${865 + W / 2} 140 H${1065 - W / 2}`, at: 5 },
+  { d: `M1065 ${140 + H / 2} C1065 300 900 318 ${fx + 110} 318`, at: 6, loop: true },
+  { d: `M${fx - 110} 318 C380 318 260 300 260 ${140 + H / 2}`, at: 6, loop: true },
+];
+---
+<figure class="lh" data-lifecycle data-step={last} aria-label="The Vekrun engineering lifecycle: request, knowledge, Coordinator, AI Factory, verification and delivery, with Engineering Memory feeding what was learned back into the next request">
+  <svg class="lh-svg" viewBox="0 0 1160 360" aria-hidden="true">
+    <defs>
+      <linearGradient id="lh-loop" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0.15" /><stop offset="0.5" stop-color="var(--accent)" stop-opacity="0.9" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0.15" /></linearGradient>
+    </defs>
+    <rect class="lh-zone" x={fx - W / 2 - 18} y="18" width={W + 36} height="248" rx="18" />
+    <text class="lh-zone-t" x={fx} y="288" text-anchor="middle">AI Factory</text>
+    {wires.map((w) => (
+      <g class:list={['lh-w', w.loop && 'is-loop', 'is-on']} data-at={w.at}>
+        <path class="pk-wire" d={w.d} />
+        <circle class="lh-p" r="3.2" style={`offset-path: path('${w.d}')`} />
+      </g>
+    ))}
+    {Object.entries(pos).map(([k, [x, y]]) => {
+      const s = stages.find((s) => s.k === k)!;
+      return (
+        <g class="lh-n is-done" data-at={stages.indexOf(s)} transform={`translate(${x - W / 2} ${y - H / 2})`}>
+          <rect width={W} height={H} rx="14" />
+          <text class="lh-t" x="16" y="25">{s.t}</text>
+          <text class="lh-d" x="16" y="43">{s.d}</text>
+        </g>
+      );
+    })}
+    {lanes.map((l, i) => (
+      <g class="lh-n is-lane is-done" data-at="3" transform={`translate(${fx - W / 2} ${l.y - 22})`} style={`--i:${i}`}>
+        <rect width={W} height="44" rx="12" />
+        <circle class="lh-led" cx="16" cy="22" r="4" />
+        <text class="lh-t is-sm" x="28" y="26">{l.t}</text>
+      </g>
+    ))}
+    <g class="lh-n is-mem is-done" data-at="6" transform={`translate(${fx - 110} 296)`}>
+      <rect width="220" height="44" rx="22" />
+      <text class="lh-t" x="110" y="27" text-anchor="middle">Engineering Memory</text>
+    </g>
+  </svg>
+
+  <ol class="lh-list">
+    {stages.map((s, i) => (
+      <li class="is-done" data-at={i}>
+        <span class="lh-ic"><s.i class="h-4 w-4" aria-hidden="true" /></span>
+        <div><b>{s.t}</b><span>{s.d}</span>{s.k === 'factory' && <ul class="lh-lanes">{lanes.map((l) => <li>{l.t}</li>)}</ul>}</div>
+      </li>
+    ))}
+  </ol>
+
+  <figcaption class="lh-say" aria-live="polite" data-say>{stages[last]!.say}</figcaption>
+  <DemoControls class="lh-ctl" />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  import { live } from '@/scripts/product';
+  const says = [
+    'A request enters Vekrun.',
+    'Engineering Memory retrieves the decisions, conventions and lessons that apply.',
+    'The Coordinator assesses the work and plans it into Work Items.',
+    'The Factory builds independent Work Items in parallel.',
+    'Independent verification checks the outcome against what you asked for.',
+    'The verified change is delivered as a pull request with its evidence.',
+    'What was learned flows back, so the next request starts smarter.',
+  ];
+  for (const root of document.querySelectorAll<HTMLElement>('[data-lifecycle]')) {
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const set = (n: number) => {
+      root.dataset.step = String(n);
+      for (const el of root.querySelectorAll<SVGElement | HTMLElement>('[data-at]')) {
+        const at = Number(el.dataset.at);
+        el.classList.toggle('is-done', at < n || (at === n && n === says.length - 1));
+        el.classList.toggle('is-now', at === n);
+        el.classList.toggle('is-on', at <= n);
+      }
+      say.textContent = n < 0 ? '' : says[n]!;
+    };
+    live(root);
+    createSequence(root, says.map((_, i) => ({ t: 400 + i * 2300, run: () => set(i) })), { reset: () => set(-1), loopAfter: 3200 });
+  }
+</script>
+
+<style>
+  .lh { margin: 0; }
+  .lh-svg { display: none; width: 100%; height: auto; overflow: visible; }
+  @media (min-width: 56rem) { .lh-svg { display: block; } }
+  .lh-zone { fill: color-mix(in srgb, var(--accent) 4%, transparent); stroke: var(--border-strong); stroke-dasharray: 5 5; }
+  .lh-zone-t { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--foreground-muted); }
+
+  .lh-w .pk-wire { transition: stroke 400ms; }
+  .lh-w:not(.is-on) .pk-wire { stroke: var(--border); }
+  .lh-w.is-on .pk-wire { stroke: var(--accent-text); }
+  .lh-w.is-loop.is-on .pk-wire { stroke: url(#lh-loop); stroke-width: 2; stroke-dasharray: 5 6; }
+  .lh-p { fill: var(--accent); opacity: 0; offset-rotate: 0deg; filter: drop-shadow(0 0 5px var(--accent)); }
+  :global(.lh.is-live) .lh-w.is-on .pk-wire { animation: pk-flow 1.2s linear infinite; }
+  :global(.lh.is-live) .lh-w.is-on .lh-p { animation: pk-travel 2.2s var(--ease-out) infinite; }
+  :global(.lh.is-live) .lh-w.is-loop.is-on .lh-p { animation-duration: 3.2s; }
+
+  .lh-n rect { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.2; transition: fill 400ms, stroke 400ms; }
+  .lh-n .lh-t { font-size: 14px; font-weight: 640; fill: var(--foreground); }
+  .lh-n .lh-t.is-sm { font-size: 12.5px; font-weight: 580; }
+  .lh-n .lh-d { font-size: 11px; fill: var(--foreground-secondary); }
+  .lh-n { transition: opacity 400ms; }
+  .lh-n:not(.is-done):not(.is-now) { opacity: 0.45; }
+  .lh-n.is-done rect { stroke: color-mix(in srgb, var(--accent-text) 55%, var(--border)); }
+  .lh-n.is-now rect { fill: var(--accent-subtle); stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent)); }
+  .lh-led { fill: var(--border-strong); transition: fill 300ms; }
+  .lh-n.is-now .lh-led, .lh-n.is-done .lh-led { fill: var(--accent); }
+  :global(.lh.is-live) .lh-n.is-lane.is-now .lh-led { animation: lh-blink 0.9s ease-in-out infinite; animation-delay: calc(var(--i) * 0.2s); }
+  @keyframes lh-blink { 50% { opacity: 0.3; } }
+  .lh-n.is-mem rect { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); stroke: var(--accent); }
+
+  .lh-list { position: relative; margin: 0; padding: 0; list-style: none; display: grid; gap: 0.9rem; }
+  .lh-list::before { content: ''; position: absolute; left: 1rem; top: 1rem; bottom: 1rem; width: 1px; background: linear-gradient(var(--accent), var(--border)); }
+  .lh-list > li { position: relative; display: flex; gap: 0.85rem; align-items: flex-start; transition: opacity 400ms; }
+  .lh-list > li:not(.is-done):not(.is-now) { opacity: 0.45; }
+  .lh-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--foreground-secondary); transition: all 300ms; }
+  .lh-list > li.is-now .lh-ic, .lh-list > li.is-done .lh-ic { border-color: var(--accent); color: var(--accent-text); background: var(--accent-subtle); }
+  .lh-list > li.is-now .lh-ic { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .lh-list b { display: block; font-size: 0.98rem; font-weight: 620; color: var(--foreground); }
+  .lh-list div > span { display: block; font-size: 0.86rem; color: var(--foreground-secondary); }
+  .lh-lanes { margin: 0.45rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .lh-lanes li { padding: 0.15rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem; color: var(--foreground-secondary); }
+  @media (min-width: 56rem) {
+    .lh-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  .lh-say { margin: 1.5rem auto 0; min-height: 1.6em; max-width: 44rem; text-align: center; font-size: 1.02rem; color: var(--foreground-secondary); }
+  .lh-ctl { justify-content: center !important; }
+</style>

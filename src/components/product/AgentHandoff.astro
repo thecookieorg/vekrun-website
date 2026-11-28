@@ -1,0 +1,61 @@
+---
+/**
+ * External agent handoff: work started in a coding agent you already use
+ * arrives in Vekrun through MCP with its requirements, constraints and
+ * context intact, and the Factory takes responsibility for execution,
+ * verification and delivery.
+ *
+ * The markup is the completed handoff; packets flow while on screen.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import { Check } from '@lucide/astro';
+const agents = [
+  { id: 'claude-code', name: 'Claude Code', mono: 'CC' },
+  { id: 'codex', name: 'Codex', mono: 'Cx' },
+];
+const kept = ['Requirements', 'Constraints', 'Relevant files and decisions'];
+const then = ['Execution in the Factory', 'Independent verification', 'Delivery with evidence'];
+---
+<figure class="ah pk-stage is-grid" data-handoff aria-label="Work from Claude Code or Codex arrives in Vekrun through MCP with its requirements, constraints and context, and the Factory executes, verifies and delivers it">
+  <ul class="ah-agents" aria-label="Coding agents">
+    {agents.map((a, i) => <li style={`--i:${i}`}><IntegrationLogo id={a.id} name={a.name} monogram={a.mono} size="sm" />{a.name}</li>)}
+  </ul>
+  <div class="ah-pipe" aria-hidden="true"><span class="ah-mcp"><IntegrationLogo id="mcp" name="MCP" monogram="MC" size="sm" />MCP</span><i></i><i></i><i></i></div>
+  <div class="ah-factory">
+    <p class="ah-h"><Logo size={22} wordmark={false} /><b>Vekrun Factory</b></p>
+    <p class="pk-k">Arrives with</p>
+    <ul>{kept.map((k) => <li><Check class="h-3.5 w-3.5" aria-hidden="true" />{k}</li>)}</ul>
+    <p class="pk-k">Then takes on</p>
+    <ul class="is-then">{then.map((k) => <li><span class="pk-dot is-ok"></span>{k}</li>)}</ul>
+  </div>
+</figure>
+
+<script>
+  import { live } from '@/scripts/product';
+  document.querySelectorAll<HTMLElement>('[data-handoff]').forEach((el) => live(el));
+</script>
+
+<style>
+  .ah { margin: 0; display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 56rem) { .ah { grid-template-columns: minmax(0, 1fr) 9rem minmax(0, 1.2fr); gap: 1.5rem; } }
+  .ah-agents { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .ah-agents li { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.88rem; font-weight: 560; color: var(--foreground); }
+  :global(.ah.is-live) .ah-agents li { animation: ah-glow 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * 1.4s); }
+  @keyframes ah-glow { 0%, 44%, 100% { border-color: var(--border); } 16% { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); } }
+  .ah-pipe { position: relative; display: grid; place-items: center; height: 3rem; }
+  .ah-pipe::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--border-strong); }
+  .ah-mcp { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem 0.25rem 0.3rem; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); font-size: 0.75rem; font-weight: 640; color: var(--foreground); }
+  .ah-pipe i { position: absolute; top: 50%; left: 0; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border-radius: 999px; background: var(--accent); opacity: 0; }
+  :global(.ah.is-live) .ah-pipe i { animation: ah-move 1.8s linear infinite; }
+  .ah-pipe i:nth-of-type(2) { animation-delay: 0.6s !important; }
+  .ah-pipe i:nth-of-type(3) { animation-delay: 1.2s !important; }
+  @keyframes ah-move { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @media (max-width: 55.99rem) { .ah-pipe { height: 3.5rem; } .ah-pipe::before { left: 50%; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 2px dashed var(--border-strong); } .ah-pipe i { display: none; } }
+  .ah-factory { padding: 1.1rem 1.2rem; border: 1px solid var(--accent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent) 7%, var(--background)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 8%, transparent); }
+  .ah-h { margin: 0 0 0.8rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; color: var(--foreground); }
+  .ah-factory .pk-k { margin-top: 0.7rem; }
+  .ah-factory ul { margin: 0.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; font-size: 0.88rem; color: var(--foreground); }
+  .ah-factory li { display: flex; align-items: center; gap: 0.5rem; }
+  .ah-factory li :global(svg) { color: var(--accent-text); }
+</style>

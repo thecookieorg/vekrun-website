@@ -1,0 +1,239 @@
+---
+/**
+ * The AI Factory, as its Map: an outcome becomes an environment, a plan and
+ * Work Items. Independent Work Items run at the same time; one that depends
+ * on others waits for them. Independent verification finds an unmet
+ * criterion, sends it back for repair, re-checks it and only then delivers.
+ * Every stage can be selected to see what happened in it.
+ *
+ * The four perspectives of the app sit above: Map (the animation), Workspace,
+ * Timeline and Conversation. Wide screens draw the graph; phones get the
+ * stages as a list with the same states. The markup is the finished run.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Map as MapIcon, PanelsTopLeft, ListOrdered, MessagesSquare } from '@lucide/astro';
+
+type N = { id: string; t: string; x: number; y: number; done: string; info: [string, string][] };
+const nodes: N[] = [
+  { id: 'outcome', t: 'Outcome', x: 75, y: 200, done: 'Team billing for the portal', info: [['Asked for', 'Team billing with seats, invoices and roles'], ['Acceptance criteria', '6, agreed with you'], ['Approved by', 'You, before work started']] },
+  { id: 'env', t: 'Environment', x: 220, y: 200, done: 'Ruby, Postgres, Redis ready', info: [['Detected', 'Rails 7.2 · PostgreSQL 16 · Redis'], ['Prepared', 'Dependencies, test database, services'], ['Isolation', 'Its own environment, nothing shared']] },
+  { id: 'plan', t: 'Plan', x: 365, y: 200, done: '4 Work Items, 2 dependencies', info: [['Coordinator', 'Split into 4 Work Items'], ['Dependencies', 'Settings UI waits for the API and the migration'], ['Memory used', '3 decisions, 1 earlier lesson']] },
+  { id: 'wi1', t: 'Billing API', x: 540, y: 75, done: 'Done · 31 tests', info: [['Agent', 'Vekrun agent'], ['Changed', '+412 −36 in 9 files'], ['Tests', '31 new, all passing']] },
+  { id: 'wi2', t: 'Invoices migration', x: 540, y: 200, done: 'Done · rollback rehearsed', info: [['Agent', 'Codex'], ['Migration', 'Reversible, rehearsed on a copy'], ['Data', 'Existing invoices unchanged']] },
+  { id: 'wi4', t: 'Seat permissions', x: 540, y: 325, done: 'Done · repaired once', info: [['Agent', 'Claude Code'], ['Repair', 'Seat limit now enforced on invite'], ['Tests', '12 passing, 1 added by the repair']] },
+  { id: 'wi3', t: 'Team settings UI', x: 710, y: 137, done: 'Done · browser checked', info: [['Waited for', 'Billing API and Invoices migration'], ['Checked', 'In the browser at 3 screen sizes'], ['Screenshots', '6, attached to the evidence']] },
+  { id: 'verify', t: 'Verification', x: 870, y: 200, done: '6 of 6 criteria verified', info: [['First pass', '5 of 6: the seat limit wasn’t enforced'], ['After repair', '6 of 6 verified'], ['Reviewer', 'A model from another AI developer']] },
+  { id: 'repair', t: 'Repair', x: 870, y: 330, done: 'Seat limit fixed', info: [['Found by', 'Independent verification'], ['Sent to', 'Seat permissions'], ['Result', 'Re-checked and verified']] },
+  { id: 'deliver', t: 'Delivery', x: 1030, y: 200, done: 'PR #512 with its Proof Pack', info: [['Pull request', '#512 on GitHub'], ['Evidence', 'Proof Pack on the tested revision'], ['Merge', 'Waits for your review']] },
+];
+const edges: [string, string, string?][] = [
+  ['outcome', 'env'], ['env', 'plan'], ['plan', 'wi1'], ['plan', 'wi2'], ['plan', 'wi4'],
+  ['wi1', 'wi3'], ['wi2', 'wi3'], ['wi3', 'verify'], ['wi4', 'verify'], ['verify', 'repair', 'fail'], ['repair', 'wi4', 'fail'], ['verify', 'deliver'],
+];
+const at = (id: string) => nodes.find((n) => n.id === id)!;
+const curve = (a: N, b: N) => {
+  if (a.id === 'repair' && b.id === 'wi4') return `M${a.x} ${a.y} C${760} ${a.y + 40} ${640} ${b.y + 40} ${b.x} ${b.y}`;
+  const mx = (a.x + b.x) / 2;
+  return `M${a.x} ${a.y} C${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`;
+};
+const views = [
+  { key: 'map', t: 'Map', i: MapIcon },
+  { key: 'workspace', t: 'Workspace', i: PanelsTopLeft },
+  { key: 'timeline', t: 'Timeline', i: ListOrdered },
+  { key: 'conversation', t: 'Conversation', i: MessagesSquare },
+];
+const timeline = [
+  ['09:02', 'Outcome approved with 6 acceptance criteria'],
+  ['09:04', 'Environment ready: Rails, PostgreSQL, Redis'],
+  ['09:05', 'Plan: 4 Work Items; Settings UI waits for 2 of them'],
+  ['09:05', 'Billing API, Invoices migration and Seat permissions start in parallel'],
+  ['09:31', 'Team settings UI starts once its prerequisites are done'],
+  ['09:48', 'Verification: 5 of 6, seat limit not enforced'],
+  ['09:55', 'Repair verified: 6 of 6'],
+  ['09:57', 'PR #512 opened with its Proof Pack'],
+];
+const chat = [
+  { who: 'You', t: 'Add team billing: seats, invoices and roles.' },
+  { who: 'Coordinator', t: 'Four Work Items. The settings UI waits for the API and the migration; the rest start now.' },
+  { who: 'Coordinator', t: 'Verification found the seat limit isn’t enforced on invite. Repairing it before anything is delivered.' },
+  { who: 'Coordinator', t: 'All 6 criteria verified. PR #512 is ready for your review.' },
+];
+const sel = 'verify';
+---
+<div class="fm" data-factory-map>
+  <ul class="pk-tabs fm-views" role="tablist" aria-label="Factory perspectives">
+    {views.map((v, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`fm-t-${v.key}`} aria-controls={`fm-p-${v.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={v.key}><v.i class="h-4 w-4" aria-hidden="true" />{v.t}</button></li>)}
+  </ul>
+
+  <div class="pk-stage is-grid fm-stage">
+    <div role="tabpanel" id="fm-p-map" aria-labelledby="fm-t-map" class="fm-map" data-run>
+      <div class="fm-canvas">
+        <svg class="fm-svg" viewBox="0 0 1100 400" aria-hidden="true">
+          {edges.map(([a, b, tone]) => <path class:list={['pk-wire', 'fm-e', !tone && 'is-on', tone && `is-${tone}`]} data-from={a} data-to={b} d={curve(at(a), at(b))} />)}
+        </svg>
+        <ul class="fm-nodes" aria-label="Stages of the run">
+          {nodes.map((n) => (
+            <li style={`--x:${(n.x / 1100) * 100}%; --y:${(n.y / 400) * 100}%`}>
+              <button type="button" class:list={['fm-n', n.id === sel && 'is-sel']} data-node={n.id} data-s="done" aria-pressed={n.id === sel ? 'true' : 'false'}>
+                <span class="fm-ring"></span>
+                <b>{n.t}</b>
+                <small data-label>{n.done}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="fm-insp pk-card" aria-live="polite">
+        {nodes.map((n) => (
+          <div data-insp={n.id} hidden={n.id !== sel}>
+            <p class="pk-k">{n.t}</p>
+            <dl>{n.info.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          </div>
+        ))}
+      </div>
+      <DemoControls />
+    </div>
+
+    <div role="tabpanel" id="fm-p-workspace" aria-labelledby="fm-t-workspace" class="fm-ws" hidden>
+      <ul class="fm-tree" aria-label="Changed files">
+        {['app/models/seat.rb', 'app/policies/team_policy.rb', 'app/controllers/invites_controller.rb', 'test/models/seat_test.rb'].map((f, i) => <li class:list={[i === 2 && 'is-sel']}>{f}</li>)}
+      </ul>
+      <div class="fm-diff pk-card">
+        <p>app/controllers/invites_controller.rb</p>
+        <pre><span>  def create</span><span class="is-add">+   return seat_limit_reached! if team.seats_full?</span><span>    invite = team.invites.create!(invite_params)</span></pre>
+        <p>Terminal · Seat permissions</p>
+        <pre class="fm-term"><span>$ bin/rails test test/models/seat_test.rb</span><span class="is-ok">13 runs, 41 assertions, 0 failures</span></pre>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="fm-p-timeline" aria-labelledby="fm-t-timeline" hidden>
+      <ol class="fm-tl">{timeline.map(([t, e]) => <li><time>{t}</time><span>{e}</span></li>)}</ol>
+    </div>
+
+    <div role="tabpanel" id="fm-p-conversation" aria-labelledby="fm-t-conversation" hidden>
+      <ol class="fm-chat">{chat.map((c) => <li class:list={[c.who === 'You' && 'is-you']}><b>{c.who}</b><p>{c.t}</p></li>)}</ol>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { tabs, live } from '@/scripts/product';
+  type St = 'idle' | 'run' | 'wait' | 'done' | 'fail';
+  // [time, { node: [state, label] }]
+  const script: [number, Record<string, [St, string]>][] = [
+    [300, { outcome: ['done', 'Team billing for the portal'] }],
+    [1300, { env: ['run', 'Preparing toolchain…'] }],
+    [2900, { env: ['done', 'Ruby, Postgres, Redis ready'], plan: ['run', 'Coordinator planning…'] }],
+    [4400, { plan: ['done', '4 Work Items, 2 dependencies'], wi1: ['run', 'Building…'], wi2: ['run', 'Building…'], wi4: ['run', 'Building…'], wi3: ['wait', 'Waits for 2 prerequisites'] }],
+    [6600, { wi2: ['done', 'Done · rollback rehearsed'], wi4: ['done', 'Done · 12 tests'] }],
+    [7800, { wi1: ['done', 'Done · 31 tests'], wi3: ['run', 'Building…'] }],
+    [9600, { wi3: ['done', 'Done · browser checked'], verify: ['run', 'Checking 6 criteria…'] }],
+    [11200, { verify: ['fail', '5 of 6: seat limit not enforced'], repair: ['run', 'Repairing seat limit…'] }],
+    [12900, { repair: ['done', 'Seat limit fixed'], wi4: ['done', 'Done · repaired once'], verify: ['run', 'Re-checking…'] }],
+    [14400, { verify: ['done', '6 of 6 criteria verified'], deliver: ['done', 'PR #512 with its Proof Pack'] }],
+  ];
+  for (const root of document.querySelectorAll<HTMLElement>('[data-factory-map]')) {
+    const map = root.querySelector<HTMLElement>('[data-run]')!;
+    const btns = new Map([...root.querySelectorAll<HTMLElement>('[data-node]')].map((b) => [b.dataset.node!, b]));
+    const wires = [...root.querySelectorAll<SVGPathElement>('.fm-e')];
+    const state = new Map<string, St>();
+    const paint = () => {
+      for (const [id, b] of btns) b.dataset.s = state.get(id) ?? 'idle';
+      for (const w of wires) {
+        const from = state.get(w.dataset.from!) ?? 'idle';
+        const fail = w.classList.contains('is-fail');
+        w.classList.toggle('is-on', fail ? from === 'fail' || state.get('repair') === 'run' : from === 'done');
+      }
+    };
+    const set = (patch: Record<string, [St, string]>) => {
+      for (const [id, [s, label]] of Object.entries(patch)) { state.set(id, s); btns.get(id)!.querySelector('[data-label]')!.textContent = label; }
+      paint();
+    };
+    const steps: Step[] = script.map(([t, patch]) => ({ t, run: () => set(patch) }));
+    live(map);
+    createSequence(map, steps, {
+      loopAfter: 5000,
+      reset: () => { state.clear(); for (const b of btns.values()) b.querySelector('[data-label]')!.textContent = 'Queued'; paint(); },
+    });
+    // Inspecting a stage.
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-node]');
+      if (!b) return;
+      for (const x of btns.values()) { x.classList.toggle('is-sel', x === b); x.setAttribute('aria-pressed', String(x === b)); }
+      for (const p of root.querySelectorAll<HTMLElement>('[data-insp]')) p.hidden = p.dataset.insp !== b.dataset.node;
+    });
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    tabs(root.querySelector('[role="tablist"]')!, (key) => { for (const p of panels) p.hidden = p.id !== `fm-p-${key}`; });
+  }
+</script>
+
+<style>
+  .fm-views { margin-bottom: 1rem; }
+  .fm-stage { min-height: 24rem; }
+  .fm-map { display: grid; gap: 1rem; }
+  .fm-canvas { position: relative; }
+  .fm-svg { display: none; }
+  @media (min-width: 64rem) {
+    .fm-canvas { aspect-ratio: 1100 / 400; }
+    .fm-svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  }
+  .fm-e { transition: stroke 350ms; }
+  .fm-e:not(.is-on) { stroke: var(--border); }
+  .fm-e.is-fail:not(.is-on) { opacity: 0; }
+
+  .fm-nodes { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .fm-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .fm-nodes { display: block; position: absolute; inset: 0; } .fm-nodes li { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; } }
+  .fm-n {
+    position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.55rem; align-items: center; width: 100%; padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); text-align: left; cursor: pointer;
+    transition: border-color 350ms, background-color 350ms, box-shadow 350ms, opacity 350ms;
+  }
+  @media (min-width: 64rem) { .fm-n { width: 9.4rem; } }
+  .fm-n:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .fm-n b { font-size: 0.8rem; font-weight: 640; color: var(--foreground); }
+  .fm-n small { grid-column: 2; font-size: 0.68rem; line-height: 1.3; color: var(--foreground-secondary); }
+  .fm-ring { grid-row: span 2; width: 0.7rem; height: 0.7rem; border-radius: 999px; border: 2px solid var(--border-strong); transition: all 300ms; }
+  .fm-n[data-s='idle'] { opacity: 0.5; }
+  .fm-n[data-s='run'] { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .fm-n[data-s='run'] .fm-ring { border-color: var(--accent); border-top-color: transparent; }
+  :global(.fm-map.is-live) .fm-n[data-s='run'] .fm-ring { animation: fm-spin 0.9s linear infinite; }
+  @keyframes fm-spin { to { transform: rotate(360deg); } }
+  .fm-n[data-s='wait'] { border-style: dashed; }
+  .fm-n[data-s='wait'] .fm-ring { border-color: var(--warning); }
+  .fm-n[data-s='wait'] small { color: var(--warning); }
+  .fm-n[data-s='done'] .fm-ring { border-color: var(--ok); background: var(--ok); }
+  .fm-n[data-s='done'] { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .fm-n[data-s='fail'] { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 14%, transparent); }
+  .fm-n[data-s='fail'] .fm-ring { border-color: var(--danger); background: var(--danger); }
+  .fm-n[data-s='fail'] small { color: var(--danger); }
+  .fm-n.is-sel { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .fm-insp { padding: 1rem; align-self: start; }
+  .fm-insp dl { margin: 0.6rem 0 0; display: grid; gap: 0.6rem; }
+  @media (min-width: 48rem) { .fm-insp dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .fm-insp dt { font-size: 0.75rem; color: var(--foreground-muted); }
+  .fm-insp dd { margin: 0.1rem 0 0; font-size: 0.88rem; line-height: 1.4; color: var(--foreground); }
+
+  .fm-ws { display: grid; gap: 1rem; }
+  @media (min-width: 48rem) { .fm-ws { grid-template-columns: 15rem minmax(0, 1fr); } }
+  .fm-tree { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--foreground-secondary); }
+  .fm-tree li { padding: 0.35rem 0.55rem; border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+  .fm-tree li.is-sel { background: var(--accent-subtle); color: var(--foreground); }
+  .fm-diff { overflow: hidden; }
+  .fm-diff > p { margin: 0; padding: 0.45rem 0.8rem; border-block: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.72rem; color: var(--foreground-secondary); }
+  .fm-diff > p:first-child { border-top: 0; }
+  .fm-diff pre { margin: 0; padding: 0.6rem 0; font-size: 0.76rem; line-height: 1.7; overflow-x: auto; }
+  .fm-diff pre span { display: block; padding: 0 0.8rem; white-space: pre; color: var(--foreground); }
+  .fm-diff .is-add { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .fm-diff .is-ok { color: var(--accent-text); }
+  .fm-tl { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
+  .fm-tl li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--foreground); }
+  .fm-tl time { font-family: var(--font-mono); font-size: 0.78rem; color: var(--foreground-muted); }
+  .fm-chat { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; max-width: 40rem; }
+  .fm-chat li { padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .fm-chat li.is-you { justify-self: end; background: var(--accent-subtle); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .fm-chat b { font-size: 0.76rem; color: var(--foreground-secondary); }
+  .fm-chat p { margin: 0.25rem 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--foreground); }
+</style>

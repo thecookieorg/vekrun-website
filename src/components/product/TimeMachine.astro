@@ -1,0 +1,101 @@
+---
+/**
+ * The Architecture Time Machine: drag through the repository's history and
+ * watch the system become what it is today. Parts appear, one is retired,
+ * relationships form, and each revision carries the decision that shaped it
+ * and the evidence behind that decision.
+ *
+ * Uses the same representative system as the architecture explorer. The
+ * markup shows today; the script plays the history once while on screen.
+ */
+import { nodes, edges, clusters, revisions, today, nodeById, alive } from '@/data/archGraph';
+import DemoControls from '@/components/mock/DemoControls.astro';
+const r = revisions[today]!;
+---
+<figure class="tm pk-stage is-grid" data-time-machine data-rev={today} aria-label="The architecture at four revisions, from the first release to today, with the decision and evidence behind each change">
+  <div class="tm-grid">
+    <svg class="tm-svg" viewBox="0 0 1000 460" aria-hidden="true">
+      {clusters.map((c) => <g class="tm-cl"><rect x={c.x} y={c.y} width={c.w} height={c.h} rx="14" /><text x={c.x + 14} y={c.y + 24}>{c.t}</text></g>)}
+      {edges.map((e, i) => { const a = nodeById(e.a), b = nodeById(e.b); return <line class:list={['tm-e', !alive(e, today) && 'is-off']} data-e={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />; })}
+      {nodes.map((n) => (
+        <g class:list={['tm-n', `is-${n.c}`, !alive(n, today) && 'is-off']} data-n={n.id} transform={`translate(${n.x} ${n.y})`}>
+          <rect x="-70" y="-17" width="140" height="34" rx="9" /><text text-anchor="middle" y="5">{n.t}</text>
+        </g>
+      ))}
+    </svg>
+    <div class="tm-side">
+      <p class="pk-k" data-tm-when>{r.when} · <code>{r.sha}</code></p>
+      <p class="tm-t" data-tm-t>{r.t}</p>
+      <p class="tm-note" data-tm-note>{r.note}</p>
+      <dl class="tm-dl">
+        <div><dt>Decision</dt><dd data-tm-dec>{r.decision}</dd></div>
+        <div><dt>Evidence</dt><dd data-tm-ev>{r.evidence}</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="tm-track">
+    <input type="range" min="0" max={today} step="1" value={today} aria-label="Revision" aria-valuetext={`${r.when}: ${r.t}`} data-tm-range />
+    <ol class="tm-ticks" aria-hidden="true">{revisions.map((v) => <li><b>{v.when}</b><code>{v.sha}</code></li>)}</ol>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { nodes, edges, revisions, today, alive } from '@/data/archGraph';
+  import { createSequence } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-time-machine]')) {
+    const range = root.querySelector<HTMLInputElement>('[data-tm-range]')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const show = (rev: number) => {
+      const r = revisions[rev]!;
+      root.dataset.rev = String(rev); range.value = String(rev); range.setAttribute('aria-valuetext', `${r.when}: ${r.t}`);
+      q('[data-tm-when]').innerHTML = `${r.when} · <code>${r.sha}</code>`;
+      q('[data-tm-t]').textContent = r.t; q('[data-tm-note]').textContent = r.note;
+      q('[data-tm-dec]').textContent = r.decision; q('[data-tm-ev]').textContent = r.evidence;
+      root.querySelectorAll<SVGElement>('[data-n]').forEach((g) => {
+        const n = nodes.find((x) => x.id === g.dataset.n)!;
+        g.classList.toggle('is-off', !alive(n, rev)); g.classList.toggle('is-new', n.since === rev && rev > 0);
+      });
+      root.querySelectorAll<SVGElement>('[data-e]').forEach((l) => {
+        const e = edges[Number(l.dataset.e)]!;
+        l.classList.toggle('is-off', !alive(e, rev) || !alive(nodes.find((x) => x.id === e.a)!, rev));
+      });
+    };
+    const seq = createSequence(root, revisions.map((_, i) => ({ t: 300 + i * 2600, run: () => show(i) })), { loopAfter: 5000, reset: () => show(0) });
+    range.addEventListener('input', () => { seq.pause(); show(Number(range.value)); });
+    show(today);
+  }
+</script>
+
+<style>
+  .tm { margin: 0; }
+  .tm-grid { display: grid; gap: 1.25rem; align-items: center; }
+  @media (min-width: 64rem) { .tm-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2rem; } }
+  .tm-svg { display: block; width: 100%; height: auto; }
+  .tm-cl rect { fill: color-mix(in srgb, var(--surface-2) 45%, transparent); stroke: var(--border); stroke-dasharray: 4 5; }
+  .tm-cl text { font-size: 15px; font-weight: 600; fill: var(--foreground-muted); }
+  .tm-e { stroke: var(--border-strong); stroke-width: 1.6; transition: opacity 600ms; }
+  .tm-n rect { fill: var(--background); stroke: var(--border-strong); stroke-width: 1.4; transition: stroke 400ms, fill 400ms; }
+  .tm-n text { font-size: 12.5px; font-weight: 600; fill: var(--foreground); }
+  .tm-n { transition: opacity 600ms; }
+  .tm-n.is-new rect { stroke: var(--accent); stroke-width: 2.4; fill: color-mix(in srgb, var(--accent) 12%, var(--background)); }
+  .tm-svg .is-off { opacity: 0; }
+  .tm-side .pk-k code { font-size: 0.95em; }
+  .tm-t { margin: 0.4rem 0 0; font-size: 1.3rem; font-weight: 650; letter-spacing: -0.01em; color: var(--foreground); }
+  .tm-note { margin: 0.5rem 0 0; font-size: 0.94rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .tm-dl { margin: 1rem 0 0; display: grid; gap: 0.5rem; }
+  .tm-dl div { padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .tm-dl dt { font-size: 0.7rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--foreground-muted); }
+  .tm-dl div:first-child dt { color: var(--warning); }
+  .tm-dl div:last-child dt { color: var(--accent-text); }
+  .tm-dl dd { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.45; color: var(--foreground); }
+  .tm-track { margin-top: 1.25rem; }
+  .tm-track input { width: 100%; accent-color: var(--accent); }
+  .tm-ticks { margin: 0.3rem 0 0; padding: 0; list-style: none; display: flex; justify-content: space-between; }
+  .tm-ticks li { display: grid; text-align: center; font-size: 0.74rem; color: var(--foreground-secondary); }
+  .tm-ticks li:first-child { text-align: left; }
+  .tm-ticks li:last-child { text-align: right; }
+  .tm-ticks b { font-weight: 620; color: var(--foreground); }
+  .tm-ticks code { font-size: 0.68rem; }
+  @media (prefers-reduced-motion: reduce) { .tm-n, .tm-e { transition: none; } }
+</style>

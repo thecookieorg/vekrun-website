@@ -1,0 +1,162 @@
+---
+/**
+ * Production-to-Code Intelligence, zooming in: an error from your monitoring
+ * tool, the part of the architecture it comes from, the line of code behind
+ * it, the Work Item that investigates it and the repair that's verified.
+ * Each frame grows out of the one before. Pick the monitoring tool the error
+ * comes from.
+ *
+ * Frames share one grid cell, so the stage keeps the height of the tallest.
+ * The markup shows the final frame with every step on the rail done.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Check } from '@lucide/astro';
+
+const sources = [
+  { id: 'honeybadger', name: 'Honeybadger', mono: 'Hb' },
+  { id: 'appsignal', name: 'AppSignal', mono: 'AS' },
+  { id: 'sentry', name: 'Sentry', mono: 'Se' },
+  { id: 'datadog', name: 'Datadog', mono: 'Dd' },
+];
+const rail = ['Production error', 'Architecture', 'Source', 'Work Item', 'Verified repair'];
+const bars = [2, 3, 2, 4, 3, 5, 9, 14, 18, 16, 21, 19];
+const last = rail.length - 1;
+---
+<figure class="pc" data-prod data-at={last} aria-label="A production error from a monitoring tool is traced to the billing service, then to the line of code behind it, becomes a Work Item, and is repaired and verified">
+  <div class="pc-src" role="radiogroup" aria-label="Where the error comes from">
+    {sources.map((s, i) => (
+      <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="pk-tab" data-src={s.name}><IntegrationLogo id={s.id} name={s.name} monogram={s.mono} size="sm" />{s.name}</button>
+    ))}
+  </div>
+
+  <div class="pk-stage is-grid pc-stage">
+    <div class="pc-f" data-f="0">
+      <div class="pc-card is-fail">
+        <p class="pc-meta"><span class="pk-dot is-fail"></span><b data-src-name>Honeybadger</b> · production</p>
+        <p class="pc-err">NoMethodError in Billing::Invoice#prorate</p>
+        <p class="pc-sub">undefined method ‘-’ for nil · 142 occurrences · 38 teams</p>
+        <div class="pc-bars" aria-hidden="true">{bars.map((b) => <i style={`--h:${b * 4.5}%`}></i>)}</div>
+        <p class="pc-sub">Started after deploy <code>a41c9e2</code></p>
+      </div>
+    </div>
+
+    <div class="pc-f" data-f="1">
+      <div class="pc-arch" aria-hidden="true">
+        {['Admin portal', 'API gateway', 'Billing service', 'Billing database'].map((t, i) => <><span class:list={['pc-node', i === 2 && 'is-fail']}>{t}</span>{i < 3 && <span class="pc-arrow"></span>}</>)}
+      </div>
+      <p class="pc-cap">Traced to the <b>Billing service</b>, changed in <code>a41c9e2</code>.</p>
+    </div>
+
+    <div class="pc-f" data-f="2">
+      <div class="pc-code pk-card">
+        <p class="pc-file">billing/app/models/invoice.rb</p>
+        <pre><span><i>40</i>def prorate(plan)</span><span><i>41</i>  return total if plan.free?</span><span class="is-fail"><i>42</i>  days_left = plan.ends_on - Date.current</span><span><i>43</i>  total * days_left / plan.length_in_days</span><span><i>44</i>end</span></pre>
+      </div>
+      <p class="pc-cap">Monthly plans have no end date, so <code>ends_on</code> is nil.</p>
+    </div>
+
+    <div class="pc-f" data-f="3">
+      <div class="pc-card">
+        <p class="pc-meta"><span class="pk-dot is-warn"></span>WI-58 · Investigating</p>
+        <p class="pc-err">Prorate monthly plans without an end date</p>
+        <ul class="pc-list">
+          <li><Check class="h-3.5 w-3.5" aria-hidden="true" />Reproduced with a monthly team plan</li>
+          <li><Check class="h-3.5 w-3.5" aria-hidden="true" />Root cause: no end date on monthly plans</li>
+          <li><Check class="h-3.5 w-3.5" aria-hidden="true" />Related lesson recalled from Engineering Memory</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pc-f is-on" data-f="4">
+      <div class="pc-code pk-card">
+        <p class="pc-file">billing/app/models/invoice.rb</p>
+        <pre><span class="is-del"><i>−</i>  days_left = plan.ends_on - Date.current</span><span class="is-add"><i>+</i>  days_left = plan.current_period_end - Date.current</span></pre>
+      </div>
+      <ul class="pc-checks">
+        <li><span class="pk-dot is-ok"></span>Regression test: monthly plan proration</li>
+        <li><span class="pk-dot is-ok"></span>Billing tests: 54 of 54</li>
+        <li><span class="pk-dot is-ok"></span>The original error no longer reproduces</li>
+      </ul>
+      <p class="pc-done"><span class="pk-badge is-ok">Verified</span> Ready for a pull request</p>
+    </div>
+  </div>
+
+  <ol class="pc-rail">{rail.map((r, i) => <li class="is-done" data-r={i}><span></span>{r}</li>)}</ol>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-prod]')) {
+    const frames = [...root.querySelectorAll<HTMLElement>('[data-f]')];
+    const rail = [...root.querySelectorAll<HTMLElement>('[data-r]')];
+    const set = (n: number) => {
+      root.dataset.at = String(n);
+      frames.forEach((f, i) => { f.classList.toggle('is-on', i === n); f.classList.toggle('is-past', i < n); });
+      rail.forEach((r, i) => { r.classList.toggle('is-done', i < n || (n === frames.length - 1 && i === n)); r.classList.toggle('is-now', i === n); });
+    };
+    const seq = createSequence(root, frames.map((_, i) => ({ t: 200 + i * 2800, run: () => set(i) })), { reset: () => set(-1), loopAfter: 4500 });
+    // Choosing a monitoring tool replays the story from that tool.
+    const radios = [...root.querySelectorAll<HTMLButtonElement>('[data-src]')];
+    const pick = (b: HTMLButtonElement) => {
+      radios.forEach((r) => { r.setAttribute('aria-checked', String(r === b)); r.tabIndex = r === b ? 0 : -1; });
+      root.querySelector('[data-src-name]')!.textContent = b.dataset.src!;
+      seq.replay();
+    };
+    radios.forEach((b, i) => {
+      b.addEventListener('click', () => pick(b));
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault(); const n = radios[(i + d + radios.length) % radios.length]!; n.focus(); pick(n);
+      });
+    });
+  }
+</script>
+
+<style>
+  .pc { margin: 0; }
+  .pc-src { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  .pc-src [aria-checked='true'] { color: var(--foreground); border-color: var(--accent); background: var(--accent-subtle); }
+  .pc-stage { display: grid; place-items: center; min-height: 19rem; padding-block: 2rem; }
+  .pc-f { grid-area: 1 / 1; width: 100%; max-width: 34rem; opacity: 0; transform: scale(0.82); pointer-events: none; transition: opacity 600ms var(--ease-out), transform 800ms var(--ease-out); }
+  .pc-f.is-on { opacity: 1; transform: none; pointer-events: auto; }
+  .pc-f.is-past { opacity: 0; transform: scale(1.35); }
+  .pc-card { padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); box-shadow: var(--shadow-md); }
+  .pc-card.is-fail { border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); }
+  .pc-meta { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .pc-meta b { color: var(--foreground); }
+  .pc-err { margin: 0.5rem 0 0; font-size: 1.05rem; font-weight: 640; color: var(--foreground); }
+  .pc-sub { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .pc-bars { display: flex; align-items: flex-end; gap: 4px; height: 3.5rem; margin-top: 0.9rem; }
+  .pc-bars i { flex: 1; height: var(--h); border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--danger) 70%, transparent); }
+  .pc-arch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
+  .pc-node { padding: 0.55rem 0.8rem; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--background); font-size: 0.85rem; font-weight: 560; color: var(--foreground-secondary); }
+  .pc-node.is-fail { border-color: var(--danger); color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, var(--background)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--danger) 12%, transparent); transform: scale(1.08); }
+  .pc-arrow { width: 1.25rem; height: 1px; background: var(--border-strong); }
+  .pc-cap { margin: 1rem 0 0; text-align: center; font-size: 0.92rem; color: var(--foreground-secondary); }
+  .pc-cap b { color: var(--foreground); }
+  .pc-code { overflow: hidden; box-shadow: var(--shadow-md); }
+  .pc-file { margin: 0; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.75rem; color: var(--foreground-secondary); }
+  .pc-code pre { margin: 0; padding: 0.6rem 0; font-size: 0.78rem; line-height: 1.75; overflow-x: auto; }
+  .pc-code pre span { display: block; padding: 0 0.8rem; white-space: pre; color: var(--foreground); }
+  .pc-code pre i { display: inline-block; width: 1.8rem; font-style: normal; color: var(--foreground-muted); }
+  .pc-code pre .is-fail { background: color-mix(in srgb, var(--danger) 14%, transparent); outline: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); outline-offset: -1px; }
+  .pc-code pre .is-del { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--foreground-secondary); }
+  .pc-code pre .is-add { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .pc-list, .pc-checks { margin: 0.9rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; font-size: 0.86rem; color: var(--foreground); }
+  .pc-list li, .pc-checks li { display: flex; align-items: center; gap: 0.5rem; }
+  .pc-list :global(svg) { color: var(--accent-text); }
+  .pc-done { margin: 0.9rem 0 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 560; color: var(--foreground); }
+
+  .pc-rail { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+  .pc-rail li { display: grid; gap: 0.4rem; font-size: 0.76rem; color: var(--foreground-muted); text-align: center; transition: color 300ms; }
+  .pc-rail span { height: 3px; border-radius: 999px; background: var(--border); transition: background-color 400ms; }
+  .pc-rail li.is-done, .pc-rail li.is-now { color: var(--foreground); }
+  .pc-rail li.is-done span { background: var(--accent-text); }
+  .pc-rail li.is-now span { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .pc-rail li:first-child.is-now span { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  @media (max-width: 30rem) { .pc-rail li { font-size: 0.66rem; } }
+  @media (prefers-reduced-motion: reduce) { .pc-f { transition: none; } }
+</style>

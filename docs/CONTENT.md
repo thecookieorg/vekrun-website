@@ -41,10 +41,13 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
 - `primaryNav`, `footerColumns`: Product, Teams, Pricing, Integrations; How It
   Works and Before & After live in the footer and in contextual links, with
   the utility pages.
-- `productSections`: the Product page's five chapters (Think, Build, Prove,
-  Deliver, Remember and collaborate), closed by Models. `productSubAnchors` lists the
-  older section ids that now live inside a chapter; old URLs redirect to
-  either list, and every id must stay on the page. There is no roadmap section.
+- `productSections`: the Product page's numbered chapters after the hero
+  (02 Explore, 03 Think, 04 Build, 05 Prove, 06 Deliver, 07 Remember,
+  08 Collaborate, 09 Control), closed by central pricing. `productSubAnchors`
+  lists every section id inside a chapter, including older ones kept as empty
+  anchors; old URLs redirect to either list, and every id must stay on the
+  page. There is no roadmap section. Product components live in
+  `src/components/product/` and share `src/styles/product-kit.css`.
 
 `src/data/capabilities.ts` holds content shared between pages: project
 examples and the eight Before & After comparisons.
@@ -148,7 +151,9 @@ unaltered as images because the files carry their own styles and ids.
 
 Concept visuals in `src/components/` use demonstration data. They carry no
 "illustrative concept" notice (the owner removed them); a small "Example" or
-"Concept" tag on a mock that could pass for a working control is enough. Real screenshots go in
+"Concept" tag on a mock that could pass for a working control is enough, except
+on the homepage and Product, which carry no Example tags at all
+(shared components take `tag={false}` there). Real screenshots go in
 `public/shots/` as `{name}-1440.webp` and `{name}-960.webp` and are placed with
 `<Screenshot name="…" alt="…" />`.
 

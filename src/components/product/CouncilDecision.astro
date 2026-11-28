@@ -1,0 +1,116 @@
+---
+/**
+ * The Council, as a decision getting better: three models from different AI
+ * developers propose, challenge and amend, and the plan visibly changes
+ * from its first version into a stronger one. A weakness is found (red),
+ * answered (green), and the objection stays on the record.
+ *
+ * The markup is the improved plan; the script replays the deliberation from
+ * the first draft.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Check, X, TriangleAlert } from '@lucide/astro';
+
+const seats = [
+  { id: 'anthropic', name: 'Claude', mono: 'Cl', role: 'Proposes', say: 'Queue the webhooks and retry with backoff, so a provider outage never loses an order.', at: 1, tone: 'ok' },
+  { id: 'xai', name: 'Grok', mono: 'Gr', role: 'Challenges', say: 'Retries will deliver the same payment twice. As written, that charges customers twice.', at: 2, tone: 'fail' },
+  { id: 'ollama', name: 'Local model', mono: 'Lo', role: 'Amends', say: 'Keep the queue, but make the handler idempotent and prove it with a duplicate-delivery test.', at: 3, tone: 'warn' },
+];
+// Each line of the plan: when it appears and, if it does, when it's replaced or resolved.
+const lines = [
+  { t: 'Process payment webhooks inside the request', add: 0, gone: 1 },
+  { t: 'Queue webhooks and retry with backoff', add: 1 },
+  { t: 'Retries can charge a customer twice', add: 2, risk: true, gone: 3 },
+  { t: 'Idempotency key on every charge', add: 3, fresh: true },
+  { t: 'Acceptance criterion: a duplicate delivery charges once', add: 4, fresh: true },
+];
+const final = 4;
+---
+<figure class="cd" data-council-decision data-at={final} aria-label="Three models deliberate: one proposes a queue with retries, one finds that retries could charge customers twice, one amends the plan with an idempotency key; the plan improves from its first version">
+  <div class="cd-grid">
+    <ol class="cd-seats">
+      {seats.map((s) => (
+        <li class:list={['cd-seat', `is-${s.tone}`, 'is-on']} data-at={s.at}>
+          <p class="cd-who"><IntegrationLogo id={s.id} name={s.name} monogram={s.mono} size="sm" /><b>{s.name}</b><span class:list={['pk-badge', `is-${s.tone}`]}>{s.role}</span></p>
+          <p class="cd-say">{s.say}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="cd-plan pk-stage">
+      <p class="cd-head"><span class="pk-k">Engineering plan</span><span class="cd-v" data-v>Version 2</span></p>
+      <p class="cd-q">How should checkout handle payment webhooks that arrive late or twice?</p>
+      <ul class="cd-lines">
+        {lines.map((l) => (
+          <li class:list={['cd-line', l.risk && 'is-risk', l.fresh && 'is-fresh', l.gone !== undefined && l.gone <= final && 'is-gone', l.add <= final && 'is-on']} data-add={l.add} data-gone={l.gone}>
+            <span class="cd-ic">{l.risk ? <TriangleAlert class="h-3.5 w-3.5" aria-hidden="true" /> : l.gone !== undefined ? <X class="h-3.5 w-3.5" aria-hidden="true" /> : <Check class="h-3.5 w-3.5" aria-hidden="true" />}</span>
+            <span class="cd-t">{l.t}</span>
+            {l.risk && <em class="cd-tag">Resolved</em>}
+          </li>
+        ))}
+      </ul>
+      <p class="cd-out" data-out><b>A stronger decision.</b> The objection that changed it stays on the record.</p>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-council-decision]')) {
+    const seats = [...root.querySelectorAll<HTMLElement>('.cd-seat')];
+    const lines = [...root.querySelectorAll<HTMLElement>('.cd-line')];
+    const v = root.querySelector<HTMLElement>('[data-v]')!;
+    const set = (n: number) => {
+      root.dataset.at = String(n);
+      seats.forEach((s) => { const at = Number(s.dataset.at); s.classList.toggle('is-on', at <= n); s.classList.toggle('is-now', at === n); });
+      lines.forEach((l) => {
+        l.classList.toggle('is-on', Number(l.dataset.add) <= n);
+        l.classList.toggle('is-new', Number(l.dataset.add) === n && n > 0);
+        l.classList.toggle('is-gone', l.dataset.gone !== undefined && Number(l.dataset.gone) <= n);
+      });
+      v.textContent = n >= 3 ? 'Version 2' : 'Version 1';
+      root.classList.toggle('is-final', n >= 4);
+    };
+    createSequence(root, [0, 1, 2, 3, 4].map((n) => ({ t: 300 + n * 2600, run: () => set(n) })), { reset: () => set(-1), loopAfter: 5000, onFinish: () => set(4) });
+  }
+</script>
+
+<style>
+  .cd { margin: 0; }
+  .cd-grid { display: grid; gap: 1rem; }
+  @media (min-width: 64rem) { .cd-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; align-items: center; } }
+  .cd-seats { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.7rem; }
+  .cd-seat { padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); opacity: 0.35; transform: translateX(-6px); transition: opacity 450ms, transform 450ms var(--ease-out), border-color 300ms, box-shadow 300ms; }
+  .cd-seat.is-on { opacity: 1; transform: none; }
+  .cd-seat.is-now.is-ok { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .cd-seat.is-now.is-fail { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 12%, transparent); }
+  .cd-seat.is-now.is-warn { border-color: var(--warning); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning) 14%, transparent); }
+  .cd-who { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--foreground); }
+  .cd-who .pk-badge { margin-left: auto; }
+  .cd-say { margin: 0.5rem 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--foreground-secondary); }
+
+  .cd-head { margin: 0; display: flex; justify-content: space-between; align-items: center; }
+  .cd-v { font-size: 0.78rem; font-weight: 640; color: var(--accent-text); }
+  .cd-q { margin: 0.6rem 0 0; font-size: 1.05rem; font-weight: 620; line-height: 1.4; color: var(--foreground); }
+  .cd-lines { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .cd-line { display: none; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.9rem; color: var(--foreground); transition: all 400ms var(--ease-out); }
+  .cd-line.is-on { display: flex; animation: cd-in 450ms var(--ease-out); }
+  @keyframes cd-in { from { opacity: 0; transform: translateY(-4px); } }
+  .cd-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.35rem; height: 1.35rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); }
+  .cd-line.is-fresh { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+  .cd-line.is-new.is-fresh { background: color-mix(in srgb, var(--ok) 10%, var(--background)); }
+  .cd-line.is-risk { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--background)); color: var(--danger); }
+  .cd-line.is-risk .cd-ic { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+  .cd-tag { display: none; margin-left: auto; font-size: 0.72rem; font-style: normal; font-weight: 640; color: var(--accent-text); }
+  .cd-line.is-risk.is-gone { border-color: var(--border); background: var(--background); color: var(--foreground-secondary); }
+  .cd-line.is-risk.is-gone .cd-t { text-decoration: line-through; }
+  .cd-line.is-risk.is-gone .cd-tag { display: inline; }
+  .cd-line.is-gone:not(.is-risk) { opacity: 0.5; }
+  .cd-line.is-gone:not(.is-risk) .cd-t { text-decoration: line-through; }
+  .cd-line.is-gone:not(.is-risk) .cd-ic { background: var(--surface-2); color: var(--foreground-muted); }
+  .cd-out { margin: 1.1rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); opacity: 0; transition: opacity 500ms; }
+  .cd-out b { color: var(--accent-text); }
+  :global(.cd.is-final) .cd-out, :global(.cd:not([data-demo])) .cd-out { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .cd-line.is-on { animation: none; } }
+</style>
