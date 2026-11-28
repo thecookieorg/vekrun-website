@@ -1,0 +1,108 @@
+---
+/**
+ * Knowledge that knows when it's outdated. A verified decision is tied to the
+ * revision and files it was true for. When that code changes, the link turns
+ * amber and the record needs revalidation: still visible as history, no
+ * longer used as current. When new evidence arrives, a newer verified record
+ * supersedes it and the old one stays in the history.
+ *
+ * Visitors switch states; otherwise it plays through them while on screen.
+ * The markup shows the last state.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { FileCheck2, FileCode, GitCommitHorizontal, CircleCheck, TriangleAlert, History } from '@lucide/astro';
+const states = [
+  { key: 'current', t: 'Current', note: 'The files and conditions it depends on are unchanged, so it’s used as current knowledge.' },
+  { key: 'changed', t: 'Code changed', note: 'The code it describes changed in c7d19f0. It stays visible as history but isn’t used as current knowledge until it’s checked again.' },
+  { key: 'evidence', t: 'New evidence', note: 'A newer verified record now applies to future work. The older one stays in the history, tied to the revision it was true for.' },
+];
+---
+<figure class="fr" data-fresh data-state="evidence" aria-label="A verified decision linked to its source file is current; when the file changes it needs revalidation; new evidence supersedes it while the older record stays in history">
+  <ul class="pk-tabs fr-tabs" role="tablist" aria-label="State">
+    {states.map((s, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`fr-t-${s.key}`} aria-controls="fr-panel" aria-selected={i === 2 ? 'true' : 'false'} tabindex={i === 2 ? 0 : -1} data-key={s.key}>{s.t}</button></li>)}
+  </ul>
+  <div class="pk-stage is-grid fr-stage" id="fr-panel" role="tabpanel" aria-labelledby="fr-t-evidence">
+    <div class="fr-grid">
+      <div class="fr-recs">
+        <article class="fr-rec is-old">
+          <p class="fr-h"><FileCheck2 class="h-4 w-4" aria-hidden="true" /><b>Payment retry decision</b>
+            <span class="pk-badge is-ok fr-b" data-b="current"><CircleCheck class="h-3 w-3" aria-hidden="true" />Current</span>
+            <span class="pk-badge is-warn fr-b" data-b="changed"><TriangleAlert class="h-3 w-3" aria-hidden="true" />Needs revalidation</span>
+            <span class="pk-badge fr-b" data-b="evidence"><History class="h-3 w-3" aria-hidden="true" />Superseded · history</span>
+          </p>
+          <p class="fr-d">Payment retries are protected by a database uniqueness constraint.</p>
+          <p class="fr-m">Verified at a41c9e2 · WI-142</p>
+        </article>
+        <article class="fr-rec is-new">
+          <p class="fr-h"><FileCheck2 class="h-4 w-4" aria-hidden="true" /><b>Payment retry decision</b><span class="pk-badge is-ok"><CircleCheck class="h-3 w-3" aria-hidden="true" />Current</span></p>
+          <p class="fr-d">Retries are keyed per event and per renewal period, so renewals can retry safely.</p>
+          <p class="fr-m">Verified at e52b0aa · WI-231 · supersedes the record above</p>
+        </article>
+      </div>
+      <svg class="fr-link" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 L100 10" /></svg>
+      <div class="fr-src">
+        <p class="fr-f"><FileCode class="h-4 w-4" aria-hidden="true" /><code>billing/payments/idempotency.rb</code></p>
+        <ol class="fr-revs">
+          <li><GitCommitHorizontal class="h-4 w-4" aria-hidden="true" /><code>a41c9e2</code><span>Record verified</span></li>
+          <li data-r="changed"><GitCommitHorizontal class="h-4 w-4" aria-hidden="true" /><code>c7d19f0</code><span>File changed · renewal retries</span></li>
+          <li data-r="evidence"><GitCommitHorizontal class="h-4 w-4" aria-hidden="true" /><code>e52b0aa</code><span>Checked again · new evidence</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="fr-notes" aria-live="polite">{states.map((s) => <p data-note={s.key}>{s.note}</p>)}</div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-fresh]')) {
+    const panel = root.querySelector<HTMLElement>('#fr-panel')!;
+    let select: (k: string, v?: boolean) => void = () => {};
+    const seq = createSequence(root, ['current', 'changed', 'evidence'].map((k, i) => ({ t: 300 + i * 3200, run: () => select(k) })), { loopAfter: 5000, reset: () => select('current') });
+    select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => {
+      if (byVisitor) seq.pause();
+      root.dataset.state = key; panel.setAttribute('aria-labelledby', `fr-t-${key}`);
+    });
+  }
+</script>
+
+<style>
+  .fr { margin: 0; }
+  .fr-tabs { justify-content: center; margin-bottom: 1.1rem; }
+  .fr-grid { display: grid; gap: 0.5rem; align-items: center; }
+  @media (min-width: 58rem) { .fr-grid { grid-template-columns: minmax(0, 1.2fr) 5rem minmax(0, 1fr); gap: 0; } }
+  .fr-recs { display: grid; gap: 0.7rem; }
+  .fr-rec { padding: 1rem 1.1rem; border: 1.5px solid var(--accent); border-radius: var(--radius-lg); background: var(--background); transition: border-color 450ms, opacity 450ms, transform 450ms var(--ease-out), max-height 500ms var(--ease-out), padding 400ms, margin 400ms; }
+  .fr-h { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; color: var(--foreground); }
+  .fr-h :global(svg) { color: var(--accent-text); }
+  .fr-h b { font-size: 1rem; margin-right: auto; }
+  .fr-d { margin: 0.5rem 0 0; line-height: 1.5; color: var(--foreground); }
+  .fr-m { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .fr-b { display: none; }
+  .fr[data-state='current'] [data-b='current'], .fr[data-state='changed'] [data-b='changed'], .fr[data-state='evidence'] [data-b='evidence'] { display: inline-flex; }
+  .fr[data-state='changed'] .fr-rec.is-old { border-color: var(--warning); }
+  .fr[data-state='evidence'] .fr-rec.is-old { border-color: var(--border); border-style: dashed; opacity: 0.7; }
+  .fr-rec.is-new { overflow: hidden; }
+  .fr:not([data-state='evidence']) .fr-rec.is-new { max-height: 0; padding-block: 0; border-width: 0; opacity: 0; }
+  .fr[data-state='evidence'] .fr-rec.is-new { max-height: 14rem; }
+  .fr-link { width: 100%; height: 1.25rem; overflow: visible; }
+  .fr-link path { stroke: var(--accent-text); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-dasharray: 6 6; transition: stroke 450ms; }
+  .fr[data-state='changed'] .fr-link path { stroke: var(--warning); }
+  @media (max-width: 57.99rem) { .fr-link { height: 2rem; width: 1.25rem; justify-self: center; transform: rotate(90deg); } }
+  .fr-src { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); }
+  .fr-f { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.86rem; color: var(--foreground); overflow-wrap: anywhere; }
+  .fr-f :global(svg) { flex-shrink: 0; color: var(--foreground-secondary); }
+  .fr[data-state='changed'] .fr-f { color: var(--warning); }
+  .fr-revs { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .fr-revs li { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--foreground-secondary); transition: opacity 400ms; }
+  .fr-revs code { font-size: 0.78rem; color: var(--foreground); }
+  .fr-revs :global(svg) { color: var(--accent-text); }
+  .fr-revs li[data-r='changed'] :global(svg) { color: var(--warning); }
+  .fr[data-state='current'] [data-r='changed'], .fr[data-state='current'] [data-r='evidence'], .fr[data-state='changed'] [data-r='evidence'] { opacity: 0.25; }
+  .fr-notes { margin-top: 1.1rem; }
+  .fr-notes p { margin: 0; display: none; font-size: 0.92rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .fr[data-state='current'] [data-note='current'], .fr[data-state='changed'] [data-note='changed'], .fr[data-state='evidence'] [data-note='evidence'] { display: block; }
+  @media (prefers-reduced-motion: reduce) { .fr-rec, .fr-link path, .fr-revs li { transition: none; } }
+</style>

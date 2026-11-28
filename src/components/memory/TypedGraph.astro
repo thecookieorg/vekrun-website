@@ -1,0 +1,73 @@
+---
+/**
+ * The Engineering Memory page's system graph: typed cards on a stable layout,
+ * with typed relationships between them. It draws twice, a wide canvas and a
+ * two-column phone canvas, and the sections that use it change only classes:
+ * `data-focus` on the root dims everything not marked `is-hot`; nodes take
+ * `is-hot`, `is-start`, `is-changed`, `is-added`, `is-alert` and `--w` (a wave
+ * delay); edges take `is-hot`.
+ */
+import { sysNodes, sysEdges, sysNode, edgeKey, kindLabel } from '@/data/memorySystem';
+interface Props { label: string; class?: string }
+const { label, class: cls = '' } = Astro.props;
+const curve = (ax: number, ay: number, bx: number, by: number) => {
+  const my = (ay + by) / 2;
+  return Math.abs(ay - by) < 4 ? `M${ax} ${ay} L${bx} ${by}` : `M${ax} ${ay} C${ax} ${my} ${bx} ${my} ${bx} ${by}`;
+};
+const views = [
+  { cls: 'tg-d', vb: '0 0 1000 470', w: 170, x: 'x', y: 'y' },
+  { cls: 'tg-m', vb: '0 0 400 650', w: 180, x: 'mx', y: 'my' },
+] as const;
+---
+<div class:list={['tg', cls]} role="img" aria-label={label}>
+  {views.map((v) => (
+    <svg class={v.cls} viewBox={v.vb} aria-hidden="true">
+      <g class="tg-edges">
+        {sysEdges.map((e) => { const a = sysNode(e.a), b = sysNode(e.b); return <path class={`tg-e is-${e.r}`} data-e={edgeKey(e)} d={curve(a[v.x], a[v.y], b[v.x], b[v.y])} />; })}
+      </g>
+      {sysNodes.map((n) => (
+        <g class={`tg-n is-${n.k}`} data-n={n.id} transform={`translate(${n[v.x]} ${n[v.y]})`}>
+          <rect class="tg-r" x={-v.w / 2} y="-27" width={v.w} height="54" rx="11" />
+          <circle class="tg-dot" cx={-v.w / 2 + 15} cy="-9" r="4" />
+          <text class="tg-k" x={-v.w / 2 + 25} y="-5">{kindLabel[n.k]}</text>
+          <text class="tg-t" x={-v.w / 2 + 14} y="15">{n.t}</text>
+          <circle class="tg-ring" r="0" />
+        </g>
+      ))}
+    </svg>
+  ))}
+</div>
+
+<style>
+  .tg { --c-client: #5b8def; --c-service: var(--accent-text); --c-data: #8b93a7; --c-test: #2f9d84; --c-decision: var(--warning); --c-learning: #4ca06a; --c-outcome: #8c6ed6; position: relative; }
+  .tg svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tg-m { display: none !important; max-width: 26rem; margin-inline: auto; }
+  @media (max-width: 40rem) { .tg-d { display: none !important; } .tg-m { display: block !important; } }
+  .tg-e { fill: none; stroke: var(--border-strong); stroke-width: 1.6; transition: stroke 400ms, opacity 400ms, stroke-width 400ms; }
+  .tg-e.is-convention { stroke-dasharray: 9 5; }
+  .tg-e.is-inferred { stroke-dasharray: 2 5; stroke-linecap: round; }
+  .tg-e.is-unresolved { stroke-dasharray: 2 5; stroke-linecap: round; stroke: color-mix(in srgb, var(--warning) 60%, var(--border-strong)); }
+  .tg-e.is-record { stroke-dasharray: 1 4; stroke-linecap: round; }
+  .tg-e.is-hot { stroke: var(--accent-text); stroke-width: 2.4; }
+  .tg-e.is-hot.is-unresolved { stroke: var(--warning); }
+  .tg-n { --c: var(--c-service); transition: opacity 450ms var(--ease-out); }
+  .tg-n.is-client { --c: var(--c-client); } .tg-n.is-data { --c: var(--c-data); } .tg-n.is-test { --c: var(--c-test); }
+  .tg-n.is-decision { --c: var(--c-decision); } .tg-n.is-learning { --c: var(--c-learning); } .tg-n.is-outcome { --c: var(--c-outcome); }
+  .tg-r { fill: var(--background); stroke: color-mix(in srgb, var(--c) 45%, var(--border)); stroke-width: 1.4; transition: stroke 400ms, fill 400ms, stroke-width 400ms; transition-delay: var(--w, 0ms); }
+  .tg-dot { fill: var(--c); }
+  .tg-k { font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; fill: var(--foreground-secondary); }
+  .tg-t { font-size: 14px; font-weight: 620; letter-spacing: -0.012em; fill: var(--foreground); }
+  .tg-ring { fill: none; stroke: var(--accent-text); stroke-width: 2; opacity: 0; }
+  .tg[data-focus] .tg-n:not(.is-hot) { opacity: 0.32; }
+  .tg[data-focus] .tg-e:not(.is-hot) { opacity: 0.25; }
+  .tg-n.is-hot .tg-r { stroke: var(--c); stroke-width: 2; fill: color-mix(in srgb, var(--c) 9%, var(--background)); }
+  .tg-n.is-start .tg-r { stroke: var(--warning); stroke-width: 2.6; fill: color-mix(in srgb, var(--warning) 12%, var(--background)); }
+  .tg-n.is-changed .tg-r { stroke: var(--warning); stroke-width: 2.4; stroke-dasharray: 6 4; }
+  .tg-n.is-added .tg-r { stroke: var(--accent-text); stroke-width: 2.4; fill: color-mix(in srgb, var(--accent) 16%, var(--background)); }
+  .tg-n.is-alert .tg-r { stroke: var(--danger); stroke-width: 2.6; fill: color-mix(in srgb, var(--danger) 9%, var(--background)); }
+  .tg-n.is-gone { opacity: 0.18 !important; }
+  .tg-n.is-gone .tg-r { stroke-dasharray: 3 4; }
+  :global(.is-live) .tg-n.is-hot .tg-ring, :global([data-demo='playing']) .tg-n.is-hot .tg-ring { animation: tg-ping 1.6s var(--ease-out) var(--w, 0ms) 1; }
+  @keyframes tg-ping { 0% { r: 20px; opacity: 0.55; } 100% { r: 70px; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tg-n, .tg-e, .tg-r { transition: none; } .tg-ring { animation: none !important; } }
+</style>

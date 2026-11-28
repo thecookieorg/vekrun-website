@@ -1,0 +1,85 @@
+---
+/**
+ * Better context, better-informed engineering. A request arrives; across the
+ * project's code, decisions, tests and verified learning, what matters is
+ * picked out and the rest steps back; the relevant knowledge is assembled,
+ * with its sources, for the Factory. No reconstructing the project from
+ * scratch for every task.
+ *
+ * The markup is the assembled context; the script plays the selection.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Sparkles, Code2, Scale, ShieldCheck, FlaskConical, ClipboardCheck, FileText, ArrowRight } from '@lucide/astro';
+import Logo from '@/components/Logo.astro';
+type It = { t: string; k: 'code' | 'decision' | 'learning' | 'test' | 'work' | 'doc'; rel?: boolean; why?: string };
+const pool: It[] = [
+  { t: 'billing_service.rb', k: 'code', rel: true, why: 'Changes plans and prices' },
+  { t: 'accounts/session.rb', k: 'code' },
+  { t: 'ADR-012 Billing owns its data', k: 'decision', rel: true, why: 'Totals belong to billing' },
+  { t: 'mailer.rb', k: 'code' },
+  { t: 'invoices/renew.rb', k: 'code', rel: true, why: 'Issues renewal invoices' },
+  { t: 'ADR-003 Structured logging', k: 'decision' },
+  { t: 'WI-142 Idempotent webhooks', k: 'learning', rel: true, why: 'Verified: one key per event' },
+  { t: 'users_controller.rb', k: 'code' },
+  { t: 'billing_service_spec.rb', k: 'test', rel: true, why: 'Covers plan changes' },
+  { t: 'Onboarding guide', k: 'doc' },
+  { t: 'WI-198 Monthly proration', k: 'work', rel: true, why: 'Earlier work on the same code' },
+  { t: 'roles.rb', k: 'code' },
+  { t: 'auth_spec.rb', k: 'test' },
+  { t: 'Deploy runbook', k: 'doc' },
+];
+const icon = { code: Code2, decision: Scale, learning: ShieldCheck, test: FlaskConical, work: ClipboardCheck, doc: FileText };
+const picked = pool.filter((p) => p.rel);
+---
+<figure class="ce" data-context data-phase="3" aria-label="A request for annual billing selects the relevant code, decision, verified learning, tests and earlier work from the project, and hands them to the Factory with their sources">
+  <p class="ce-req"><Sparkles class="h-4 w-4" aria-hidden="true" /><span><small>New request</small>Add annual subscription billing.</span></p>
+  <div class="ce-grid">
+    <div class="pk-stage is-grid ce-pool">
+      <p class="pk-k">Across the project</p>
+      <ul>{pool.map((p, i) => { const I = icon[p.k]; return <li class:list={[`is-${p.k}`, p.rel && 'is-rel']} style={`--i:${i}`}><I class="h-3.5 w-3.5" aria-hidden="true" />{p.t}</li>; })}</ul>
+    </div>
+    <div class="ce-arrow" aria-hidden="true"><ArrowRight class="h-5 w-5" /></div>
+    <div class="ce-out">
+      <p class="ce-h"><Logo size={22} wordmark={false} /><b>Relevant engineering context</b></p>
+      <p class="ce-sub">Ready for the Factory · every item cites its source</p>
+      <ul>{picked.map((p, i) => { const I = icon[p.k]; return <li style={`--i:${i}`}><I class="h-4 w-4" aria-hidden="true" /><span><b>{p.t}</b><small>{p.why}</small></span></li>; })}</ul>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-context]')) {
+    const at = (p: number) => () => { root.dataset.phase = String(p); };
+    createSequence(root, [0, 1, 2, 3].map((p, i) => ({ t: [200, 1400, 3200, 4800][i]!, run: at(p) })), { loopAfter: 6000, reset: at(0) });
+  }
+</script>
+
+<style>
+  .ce { margin: 0; }
+  .ce-req { margin: 0 auto 1.25rem; width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 1.1rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-weight: 650; transition: opacity 500ms, transform 500ms var(--ease-out); }
+  .ce-req span { display: grid; line-height: 1.2; } .ce-req small { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+  .ce-grid { display: grid; gap: 0.75rem; align-items: center; }
+  @media (min-width: 60rem) { .ce-grid { grid-template-columns: minmax(0, 1.25fr) 2.5rem minmax(0, 1fr); } }
+  .ce-pool ul { margin: 0.8rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ce-pool li { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); font-size: 0.8rem; color: var(--foreground); transition: opacity 500ms, border-color 400ms, background-color 400ms, box-shadow 400ms; transition-delay: calc(var(--i) * 40ms); }
+  .ce-pool li :global(svg) { color: var(--foreground-secondary); }
+  .ce-pool li.is-decision :global(svg) { color: var(--warning); } .ce-pool li.is-learning :global(svg), .ce-pool li.is-code :global(svg) { color: var(--accent-text); }
+  .ce[data-phase='2'] .ce-pool li, .ce[data-phase='3'] .ce-pool li { opacity: 0.32; }
+  .ce[data-phase='2'] .ce-pool li.is-rel, .ce[data-phase='3'] .ce-pool li.is-rel { opacity: 1; border-color: var(--accent); background: var(--accent-subtle); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .ce[data-phase='1'] .ce-pool li { animation: ce-scan 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms); }
+  @keyframes ce-scan { 50% { border-color: var(--border-strong); } }
+  .ce-arrow { display: grid; place-items: center; color: var(--accent-text); }
+  @media (max-width: 59.99rem) { .ce-arrow { transform: rotate(90deg); } }
+  .ce-out { padding: 1.1rem 1.2rem; border: 1.5px solid var(--accent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent) 7%, var(--background)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 8%, transparent); }
+  .ce-h { margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--foreground); }
+  .ce-sub { margin: 0.3rem 0 0; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .ce-out ul { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .ce-out li { display: flex; align-items: flex-start; gap: 0.55rem; transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out); transition-delay: calc(var(--i) * 130ms); }
+  .ce-out li :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--accent-text); }
+  .ce-out li span { display: grid; } .ce-out b { font-size: 0.88rem; font-weight: 600; color: var(--foreground); } .ce-out small { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .ce:not([data-phase='3']) .ce-out li { opacity: 0; transform: translateX(-8px); }
+  .ce[data-phase='0'] .ce-req { opacity: 0; transform: translateY(-8px); }
+  @media (prefers-reduced-motion: reduce) { .ce *, .ce-req { transition: none !important; animation: none !important; } }
+</style>

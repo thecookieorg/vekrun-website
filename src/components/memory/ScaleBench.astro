@@ -1,0 +1,104 @@
+---
+/**
+ * Built for real codebases: Engineering Memory's documented performance work,
+ * each figure attributed to the release and workload it was measured on, as
+ * before-and-after bars that fill when they come into view. Bars share one
+ * scale (34 seconds). The release notes give "under one second" and
+ * "milliseconds" rather than exact times, so an after bar is either drawn to
+ * its documented upper bound or shown as a marker, never a made-up length.
+ * Below: automatic background indexing and the languages and formats
+ * Engineering Memory maps, with how deeply each kind is read.
+ */
+import StackMarquee from '@/components/liveshare/StackMarquee.astro';
+import { RefreshCw } from '@lucide/astro';
+const max = 34;
+const bars = [
+  // `bound`: drawn to the documented upper bound. `mark`: too small to draw, so a marker.
+  { t: 'Change impact inspection', v: '0.7.0', before: [18, 34], beforeT: '18–34 s', after: 'bound', bound: 1, afterT: 'Under 1 s' },
+  { t: 'Inspector detail', v: '0.7.0', before: [16, 29], beforeT: '16–29 s', after: 'mark', afterT: 'Milliseconds' },
+] as const;
+const source: [string, string][] = [
+  ['rust', 'Rust'], ['typescript', 'TypeScript'], ['tsx', 'TSX'], ['javascript', 'JavaScript'], ['ruby', 'Ruby'], ['erb', 'ERB'],
+  ['python', 'Python'], ['starlark', 'Starlark'], ['go', 'Go'], ['java', 'Java'], ['kotlin', 'Kotlin'], ['php', 'PHP'],
+  ['csharp', 'C#'], ['swift', 'Swift'], ['c', 'C'], ['cpp', 'C++'],
+];
+const structure: [string, string][] = [['html', 'HTML'], ['css', 'CSS'], ['scss', 'SCSS']];
+const scripts: [string, string][] = [['vue', 'Vue'], ['svelte', 'Svelte']];
+const depth = [
+  { t: 'Full source parsing', d: source.map(([, n]) => n).join(', ') },
+  { t: 'Structure', d: 'HTML, CSS and SCSS' },
+  { t: 'Component scripts', d: 'Vue and Svelte' },
+];
+---
+<div class="sb" data-bench>
+  <div class="sb-stats">
+    <div class="sb-stat"><b>~0.1 s</b><span>to open the Engineering Memory Graph</span><small>Vekrun 0.7.2 · VS Code-sized project</small></div>
+    <div class="sb-stat"><b>Under 1 s</b><span>to inspect a change’s impact, down from 18–34 seconds</span><small>Vekrun 0.7.0 · VS Code-sized repository</small></div>
+  </div>
+  <div class="sb-bars pk-stage">
+    {bars.map((b) => (
+      <div class="sb-row">
+        <p class="sb-t"><b>{b.t}</b><small>Vekrun {b.v}</small></p>
+        <div class="sb-line"><span class="sb-l">Before</span><span class="sb-track"><i class="sb-fill is-before" style={`--from:${(b.before[0]! / max) * 100}%;--to:${(b.before[1]! / max) * 100}%`}></i></span><span class="sb-v">{b.beforeT}</span></div>
+        <div class="sb-line"><span class="sb-l">After</span><span class="sb-track">{b.after === 'bound' ? <i class="sb-fill is-after is-bound" style={`--to:${(b.bound / max) * 100}%`}></i> : <i class="sb-mark"></i>}</span><span class="sb-v is-after">{b.afterT}</span></div>
+      </div>
+    ))}
+    <p class="sb-src">Development measurements on a VS Code-sized repository, from the Vekrun 0.7.0 and 0.7.2 release notes. Bars share a 34-second scale; the shaded part of a “before” bar is its measured range. “After” shows the documented upper bound, or a marker where the time is milliseconds.</p>
+  </div>
+  <div class="sb-more">
+    <div class="sb-card"><p class="sb-ch"><RefreshCw class="h-4 w-4" aria-hidden="true" /><b>Automatic background indexing</b></p><p>Understanding updates in the background as your software changes, so the map you open is the code you have.</p></div>
+    <div class="sb-card sb-lang">
+      <p class="sb-ch"><b>21 languages and formats</b></p>
+      <StackMarquee label="Languages and formats Engineering Memory maps" class="sb-strip" items={[...source, ...structure, ...scripts]} />
+      <dl class="sb-depth">{depth.map((x) => <div><dt>{x.t}</dt><dd>{x.d}</dd></div>)}</dl>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { whileSeen } from '@/scripts/sequence';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-bench]')) {
+    el.classList.add('is-armed');
+    whileSeen(el.querySelector('.sb-bars')!, (on) => { if (on) el.classList.add('is-on'); }, { threshold: 0.4, motion: false });
+  }
+</script>
+
+<style>
+  .sb { display: grid; gap: 1rem; }
+  .sb-stats { display: grid; gap: 1rem; }
+  @media (min-width: 48rem) { .sb-stats { grid-template-columns: 1fr 1fr; } }
+  .sb-stat { display: grid; gap: 0.35rem; padding: 1.4rem 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: radial-gradient(ellipse 80% 80% at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--surface); }
+  .sb-stat b { font-size: clamp(2.4rem, 1.6rem + 3vw, 3.6rem); line-height: 1; font-weight: 720; letter-spacing: -0.04em; color: var(--accent-text); }
+  .sb-stat span { font-size: 1rem; color: var(--foreground); }
+  .sb-stat small { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .sb-bars { display: grid; gap: 1.4rem; }
+  .sb-t { margin: 0 0 0.5rem; display: flex; align-items: baseline; gap: 0.6rem; } .sb-t b { color: var(--foreground); } .sb-t small { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .sb-line { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 6.5rem; align-items: center; gap: 0.75rem; margin-top: 0.35rem; }
+  .sb-l { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .sb-v { font-size: 0.88rem; font-weight: 620; color: var(--foreground); text-align: right; } .sb-v.is-after { color: var(--accent-text); }
+  .sb-track { position: relative; height: 0.8rem; border-radius: 999px; background: var(--background); border: 1px solid var(--border); overflow: hidden; }
+  .sb-fill { position: absolute; inset-block: 0; left: 0; width: var(--to); border-radius: 999px; transition: width 1.4s var(--ease-out); }
+  .sb-fill.is-before { background: linear-gradient(90deg, color-mix(in srgb, var(--foreground) 22%, transparent), color-mix(in srgb, var(--foreground) 22%, transparent)); }
+  .sb-fill.is-before::after { content: ''; position: absolute; inset-block: 0; right: 0; left: calc(var(--from) / var(--to) * 100%); background: color-mix(in srgb, var(--foreground) 40%, transparent); }
+  .sb-fill.is-after { background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); min-width: 6px; }
+  /* An upper bound fades out towards its end rather than claiming an exact length. */
+  .sb-fill.is-bound { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent)); }
+  .sb-mark { position: absolute; left: 0.15rem; top: 50%; width: 0.5rem; height: 0.5rem; translate: 0 -50%; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); transition: opacity 600ms 900ms; }
+  .sb.is-armed:not(.is-on) .sb-mark { opacity: 0; }
+  .sb.is-armed:not(.is-on) .sb-fill { width: 0; }
+  .sb-src { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .sb-more { display: grid; gap: 1rem; }
+  @media (min-width: 48rem) { .sb-more { grid-template-columns: 1fr 1.6fr; } }
+  .sb-card { padding: 1.2rem 1.3rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .sb-card > p:not(.sb-ch) { margin: 0.5rem 0 0; line-height: 1.55; color: var(--foreground-secondary); }
+  .sb-ch { margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--foreground); } .sb-ch :global(svg) { color: var(--accent-text); }
+  .sb-lang { min-width: 0; }
+  .sb-lang :global(.sb-strip) { margin-top: 0.9rem; }
+  .sb-depth { margin: 1rem 0 0; display: grid; gap: 0.5rem; }
+  .sb-depth div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.75rem; font-size: 0.84rem; line-height: 1.5; }
+  .sb-depth dt { font-weight: 600; color: var(--foreground); }
+  .sb-depth dd { margin: 0; color: var(--foreground-secondary); }
+  @media (max-width: 30rem) { .sb-depth div { grid-template-columns: 1fr; gap: 0.1rem; } }
+  @media (max-width: 30rem) { .sb-line { grid-template-columns: 3rem minmax(0, 1fr) 5.5rem; gap: 0.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .sb-fill, .sb-mark { transition: none; } }
+</style>

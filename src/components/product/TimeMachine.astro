@@ -2,8 +2,8 @@
 /**
  * The Architecture Time Machine: drag through the repository's history and
  * watch the system become what it is today. Parts appear, one is retired,
- * relationships form, and each revision carries the decision that shaped it
- * and the evidence behind that decision.
+ * relationships form, and each revision shown carries the decision recorded for
+ * it and the evidence behind that decision.
  *
  * Uses the same representative system as the architecture explorer. The
  * markup shows today; the script plays the history once while on screen.
@@ -12,7 +12,7 @@ import { nodes, edges, clusters, revisions, today, nodeById, alive } from '@/dat
 import DemoControls from '@/components/mock/DemoControls.astro';
 const r = revisions[today]!;
 ---
-<figure class="tm pk-stage is-grid" data-time-machine data-rev={today} aria-label="The architecture at four revisions, from the first release to today, with the decision and evidence behind each change">
+<figure class="tm pk-stage is-grid" data-time-machine data-rev={today} aria-label="The architecture at four revisions, from the first release to today, with the decisions and evidence recorded for them">
   <div class="tm-grid">
     <svg class="tm-svg" viewBox="0 0 1000 460" aria-hidden="true">
       {clusters.map((c) => <g class="tm-cl"><rect x={c.x} y={c.y} width={c.w} height={c.h} rx="14" /><text x={c.x + 14} y={c.y + 24}>{c.t}</text></g>)}

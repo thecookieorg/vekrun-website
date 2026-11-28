@@ -8,7 +8,7 @@ const noOverflow = async (page: Page) => {
 const purchase = /buy|checkout|subscribe|start trial|free trial|sign up/i;
 const statusWords = /\b(in development|planned feature|under consideration|not (yet )?implemented|verified in development|status:)\b/i;
 
-const pages = ['/', '/product/', '/live-share/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
+const pages = ['/', '/product/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
 
 test.describe('every page', () => {
   for (const path of pages) {
@@ -1309,7 +1309,7 @@ test.describe('retired routes and SEO', () => {
       ['/features/factory/', /\/how-it-works\/#factory$/],
       ['/features/planning/', /\/how-it-works\/#council$/],
       ['/features/insights/', /\/product\/#board$/],
-      ['/features/engineering-memory/', /\/product\/#memory$/],
+      ['/features/engineering-memory/', /\/engineering-memory\/$/],
       ['/cloud/', /\/teams\/$/],
       ['/benefits/', /\/before-and-after\/$/],
       ['/open-source/', /\/license\/$/],
@@ -1410,6 +1410,208 @@ test.describe('live share page', () => {
     await expect(gm).toContainText('Verified');
   });
 
+});
+
+test.describe('engineering memory page', () => {
+  test('tells the Engineering Memory story with its SEO, sections and incoming links', async ({ page }) => {
+    await page.goto('/engineering-memory/');
+    await expect(page).toHaveTitle('Vekrun Engineering Memory — AI That Understands Your Codebase');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /living architecture graphs, local semantic search, Git history/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Your software evolves\.\s*So does its intelligence\./);
+    await expect(page.locator('main')).toContainText('Local-first · Semantic search · Evidence-backed knowledge');
+    for (const t of ['From the entire architecture to a single function.', 'Find what you mean. Even when you don’t know what it’s called.', 'Know what your change could break before you write it.', 'Never lose the reasoning behind your software.', 'Understand how your software became what it is today.', 'Solve the problem once. Keep the lesson.', 'Better context. Better-informed engineering.', 'From your first commit to millions of lines of code.', 'Every completed Work Item makes the project better understood.', 'One developer’s discovery. Everyone’s advantage.', 'Your knowledge stays yours.']) await expect(page.getByRole('heading', { name: t }), t).toBeVisible();
+    await expect(page.locator('#close-title')).toHaveText(/Know your software\.\s*Remember what matters\.\s*Never start from zero again\./);
+    await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon|Planned)\b/);
+    await expect(page.locator('#factory a[href="/product/#factory-map"]')).toBeVisible();
+    for (const h of ['/teams/', '/pricing/']) await expect(page.locator(`#teams a[href="${h}"]`)).toBeVisible();
+    await expect(page.locator('#teams')).toContainText('$49 per developer per month');
+    await expect(page.locator('#teams').getByRole('link', { name: 'Bring Vekrun to your team' })).toHaveAttribute('href', /^mailto:/);
+    for (const h of ['/security/', '/privacy/']) await expect(page.locator(`#privacy a[href="${h}"]`)).toBeVisible();
+    await expect(page.locator('.faq-i')).toHaveCount(11);
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
+    expect(ld).toContain('FAQPage');
+    expect(ld).toContain('Vekrun Engineering Memory');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/engineering-memory\.png$/);
+    expect((await page.request.get('/og/engineering-memory.png')).status()).toBe(200);
+    await page.goto('/');
+    await expect(page.locator('#memory').getByRole('link', { name: 'Explore Engineering Memory' })).toHaveAttribute('href', '/engineering-memory/');
+    await page.goto('/product/');
+    await expect(page.locator('#memory').getByRole('link', { name: 'Explore Engineering Memory' })).toHaveAttribute('href', '/engineering-memory/');
+    await expect(page.locator('#architecture a[href="/engineering-memory/#architecture"]')).toHaveCount(1);
+    await page.goto('/teams/');
+    await expect(page.locator('#shared-memory a[href="/engineering-memory/"]')).toHaveCount(1);
+    await expect(page.locator('footer').getByRole('link', { name: 'Engineering Memory', exact: true })).toHaveAttribute('href', '/engineering-memory/');
+  });
+
+  test('the architecture zooms level by level, by tab, keyboard and the next part', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/engineering-memory/');
+    const az = page.locator('[data-arch-zoom]');
+    await az.getByRole('tab', { name: /Domain/ }).click();
+    await expect(az).toHaveAttribute('data-l', '1');
+    await expect(az.getByRole('tab', { name: /Domain/ })).toHaveAttribute('aria-selected', 'true');
+    await az.getByRole('tab', { name: /Domain/ }).press('ArrowRight');
+    await expect(az).toHaveAttribute('data-l', '2');
+    await az.getByRole('tab', { name: /Module/ }).press('End');
+    await expect(az).toHaveAttribute('data-l', '4');
+    await expect(az.getByRole('tabpanel')).toContainText('claim!');
+    await az.getByRole('tab', { name: /Repository/ }).click();
+    await expect(az).toHaveAttribute('data-l', '0');
+    await az.locator('.az-svg .is-next').click();
+    await expect(az).toHaveAttribute('data-l', '1');
+  });
+
+  test('perspectives relight one architecture without moving it; incidents come from a connected monitoring tool', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/engineering-memory/');
+    const pv = page.locator('[data-perspectives]');
+    await expect(pv.getByRole('tab')).toHaveCount(6);
+    const node = pv.locator('.tg-d [data-n="billing"]');
+    const before = await node.getAttribute('transform');
+    await pv.getByRole('tab', { name: 'PR Review' }).click();
+    await expect(pv).toHaveAttribute('data-view', 'pr');
+    await expect(pv.getByRole('tabpanel')).toContainText('#391');
+    await expect(node).toHaveClass(/is-changed/);
+    await expect(node).toHaveAttribute('transform', before!);
+    await pv.getByRole('tab', { name: 'Incident' }).click();
+    await expect(pv.getByRole('tabpanel')).toContainText('connected monitoring tool');
+    await expect(pv.locator('[title="Sentry"]')).toHaveCount(1);
+    await pv.getByRole('tab', { name: 'Incident' }).press('Home');
+    await expect(pv).toHaveAttribute('data-view', 'explore');
+  });
+
+  test('search answers each question by meaning with source-linked records, offline', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/engineering-memory/');
+    const ss = page.locator('[data-search]');
+    await ss.getByRole('tab', { name: 'How do we prevent duplicate payments?' }).click();
+    const panel = ss.getByRole('tabpanel');
+    await expect(panel).toContainText('no matches');
+    await expect(panel).toContainText('IdempotencyKey.claim!');
+    await panel.getByRole('button', { name: /Webhooks charged twice/ }).click();
+    await expect(panel.getByRole('button', { name: /Webhooks charged twice/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(panel.locator('[data-src]:visible')).toContainText('Repair: a unique key per event');
+    await ss.getByRole('tab', { name: 'Why did we change checkout?' }).click();
+    await expect(ss.getByRole('tabpanel')).toContainText('ADR-012');
+    await expect(ss).toContainText('works offline');
+    await expect(ss).toContainText('no external embedding service');
+  });
+
+  test('change impact lists what a change could reach and how sure each relationship is', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/engineering-memory/');
+    const ip = page.locator('[data-impact]');
+    for (const r of ['Confirmed in source', 'Framework convention', 'Inferred', 'Possible unresolved caller']) await expect(ip.getByRole('list', { name: 'How sure each relationship is' })).toContainText(r);
+    const count = Number(await ip.locator('[data-count]').textContent());
+    expect(count).toBeGreaterThan(1);
+    await ip.getByRole('tab', { name: 'Change authentication' }).click();
+    await expect(ip).toHaveAttribute('data-start', 'auth');
+    const items = ip.getByRole('list', { name: 'Affected parts' }).getByRole('button');
+    await expect(items).toHaveCount(Number(await ip.locator('[data-count]').textContent()));
+    await items.last().click();
+    await expect(items.last()).toHaveAttribute('aria-pressed', 'true');
+    await expect(ip.locator('[data-why-t]')).toHaveText((await items.last().locator('b').textContent())!);
+    await expect(ip).toContainText('Possible unresolved callers are shown, not hidden');
+  });
+
+  test('the Time Machine moves between revisions, and freshness and learning show their trust states', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/engineering-memory/');
+    const tm = page.locator('#time-machine [data-time-machine]');
+    const range = tm.locator('[data-tm-range]');
+    const latest = await tm.locator('[data-tm-t]').textContent();
+    await range.fill('0');
+    await expect(tm).toHaveAttribute('data-rev', '0');
+    await expect(tm.locator('[data-tm-t]')).not.toHaveText(latest!);
+    const fr = page.locator('[data-fresh]');
+    await fr.getByRole('tab', { name: 'Code changed' }).click();
+    await expect(fr).toHaveAttribute('data-state', 'changed');
+    await expect(fr.locator('[data-b="changed"]')).toBeVisible();
+    await expect(fr.locator('[data-note="changed"]')).toContainText('isn’t used as current knowledge until it’s checked again');
+    await fr.getByRole('tab', { name: 'New evidence' }).click();
+    await expect(fr.locator('.fr-rec.is-new')).toBeVisible();
+    await expect(fr.locator('[data-b="evidence"]')).toContainText('Superseded');
+    const vl = page.locator('[data-learning]');
+    for (const t of ['Verified learning', 'Approved by you', 'Observed hypothesis', 'Agent claim']) await expect(vl).toContainText(t);
+    await expect(vl).toContainText('Implement subscription renewal retries.');
+    await expect(vl).toContainText('failed before, passed after');
+    await expect(page.locator('#verified-learning')).toContainText('other learning is verified through independent checks and acceptance evidence');
+    await expect(page.locator('#time-machine')).toContainText('Where a revision has a recorded decision, Work Item or Proof Pack');
+  });
+
+  test('the Factory loop can be walked stage by stage, and performance figures carry their source', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/engineering-memory/');
+    const ml = page.locator('[data-mem-loop]');
+    await expect(ml.getByRole('tab')).toHaveCount(5);
+    await ml.getByRole('tab', { name: 'Factory execution' }).click();
+    await expect(ml.getByRole('tabpanel')).toContainText('WI-214');
+    await ml.getByRole('tab', { name: 'Factory execution' }).press('ArrowRight');
+    await expect(ml.getByRole('tab', { name: 'Independent verification' })).toHaveAttribute('aria-selected', 'true');
+    const sb = page.locator('[data-bench]');
+    await expect(sb).toContainText('18–34 s');
+    await expect(sb).toContainText('16–29 s');
+    await expect(sb).toContainText('Vekrun 0.7.2');
+    await expect(sb).toContainText('Development measurements on a VS Code-sized repository, from the Vekrun 0.7.0 and 0.7.2 release notes');
+    const langs = sb.locator('[data-marquee] ul:not([aria-hidden]) li');
+    await expect(langs).toHaveCount(21);
+    for (const l of ['Rust', 'TypeScript', 'TSX', 'JavaScript', 'Ruby', 'ERB', 'Python', 'Starlark', 'Go', 'Java', 'Kotlin', 'PHP', 'C#', 'Swift', 'C', 'C++', 'HTML', 'CSS', 'SCSS', 'Vue', 'Svelte']) await expect(langs.filter({ hasText: new RegExp(`^${l.replace(/[+#]/g, '\\$&')}$`) }), l).toHaveCount(1);
+    for (const l of ['Dart', 'Elixir']) await expect(sb).not.toContainText(l);
+    await expect(langs.locator('[title="C#"] img, [title="Java"] img')).toHaveCount(2);
+    await expect(sb.locator('.sb-depth')).toContainText('HTML, CSS and SCSS');
+    await expect(sb.locator('.sb-depth')).toContainText('Vue and Svelte');
+    await expect(page.locator('.faq')).toContainText('For HTML, CSS and SCSS it maps the structure');
+    // After bars show the documented upper bound or a marker, never an invented time.
+    await expect(sb.locator('.sb-fill.is-bound')).toHaveCount(1);
+    expect(await sb.locator('.sb-fill.is-bound').getAttribute('style')).toContain(`--to:${(1 / 34) * 100}%`);
+    await expect(sb.locator('.sb-mark')).toHaveCount(1);
+    await expect(page.locator('[data-sources]')).toContainText('Read-only');
+    await expect(page.locator('[data-sources] [title="Obsidian"]')).toHaveCount(1);
+  });
+
+  test('every demo settles on its final state under reduced motion and reads without JavaScript', async ({ page, browser }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/engineering-memory/');
+    for (const sel of ['[data-em-hero]', '[data-arch-zoom]', '[data-perspectives]', '[data-search]', '[data-impact]', '[data-learning]', '[data-fresh]', '[data-context]', '[data-mem-loop]', '#time-machine [data-time-machine]']) {
+      await page.locator(sel).scrollIntoViewIfNeeded();
+      await expect(page.locator(sel), sel).toHaveAttribute('data-demo', 'done');
+    }
+    await expect(page.locator('[data-em-hero]')).toHaveAttribute('data-step', '4');
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const p = await ctx.newPage();
+    await p.goto('/engineering-memory/');
+    await expect(p.locator('[data-em-hero] .eh-fac')).toBeVisible();
+    await expect(p.locator('[data-search]')).toContainText('JobDispatcher');
+    await expect(p.locator('[data-context] .ce-out')).toContainText('WI-142 Idempotent webhooks');
+    await expect(p.locator('[data-fresh]')).toContainText('supersedes the record above');
+    await expect(p.locator('[data-bench] .sb-fill.is-after').first()).toBeVisible();
+    await ctx.close();
+  });
+
+  test('a visitor’s choice pauses the perspectives tour', async ({ page }) => {
+    await page.goto('/engineering-memory/');
+    const pv = page.locator('[data-perspectives]');
+    await pv.scrollIntoViewIfNeeded();
+    await expect(pv).toHaveAttribute('data-demo', 'playing');
+    await pv.getByRole('tab', { name: 'Compare' }).click();
+    await expect(pv).toHaveAttribute('data-demo', 'paused');
+    await page.waitForTimeout(4000);
+    await expect(pv).toHaveAttribute('data-view', 'compare');
+  });
+});
+
+test.describe('connected teams network on phones', () => {
+  test('every machine name stays readable inside its card', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phones only');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const url of ['/teams/', '/product/']) {
+      await page.goto(url);
+      const names = page.locator('[data-orgnet] .on-who');
+      expect(await names.count(), url).toBeGreaterThan(0);
+      const clipped = await names.evaluateAll((els) => els.filter((e) => { const card = e.closest('.on-dev')!.getBoundingClientRect(); const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > card.right + 0.5; }).map((e) => e.textContent));
+      expect(clipped, url).toEqual([]);
+    }
+  });
 });
 
 test.describe('home stacks', () => {

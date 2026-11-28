@@ -7,8 +7,9 @@ import Button from '@/components/Button.astro';
 import { ArrowRight } from '@lucide/astro';
 import { teamsInterestMailto } from '@/data/site';
 
-interface Props { title: string; text: string }
-const { title, text } = Astro.props;
+/** `pricingHref` defaults to the Teams page's own pricing section. */
+interface Props { title: string; text: string; pricingHref?: string }
+const { title, text, pricingHref = '#pricing' } = Astro.props;
 ---
 <aside class="tc" aria-label={title}>
   <div class="tc-copy">
@@ -17,7 +18,7 @@ const { title, text } = Astro.props;
   </div>
   <div class="tc-go">
     <Button href={teamsInterestMailto} size="lg">Bring Vekrun to your team</Button>
-    <a href="#pricing" class="tc-link link-slide">See Teams pricing <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+    <a href={pricingHref} class="tc-link link-slide">See Teams pricing <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
   </div>
 </aside>
 
