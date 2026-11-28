@@ -1,8 +1,9 @@
 ---
 /**
- * The three plans side by side: Free (the individual platform, as it
- * exists), Teams (fixed price, managed Vekrun Cloud) and Enterprise
- * (customer-hosted Vekrun Cloud, custom pricing). There is no checkout.
+ * The two plans side by side: Free (the complete individual platform) and
+ * Teams (per developer, on Vekrun Cloud or self-hosted), with Teams in the
+ * Vekrun green. Enterprise requirements are a conversation, not a plan, and
+ * live with the hosting choice. There is no checkout.
  * `compact` shows a short list; the Pricing page shows everything.
  */
 import { Check } from '@lucide/astro';
@@ -26,7 +27,8 @@ const { compact = false, class: className = '' } = Astro.props;
       <ul class:list={['plan-list', p.lead && 'has-lead']} aria-label={`${p.name} includes`}>
         {(compact ? p.features.slice(0, 4) : p.features).map((i) => <li><Check class="h-4 w-4" aria-hidden="true" />{i}</li>)}
       </ul>
-      <div class="plan-go"><Button href={p.cta.href} variant={p.key === 'free' ? 'primary' : 'secondary'}>{p.cta.label}</Button>{p.more && <a href={p.more.href} class="plan-more link-slide text-accent">{p.more.label}</a>}</div>
+      {p.fine && <p class="plan-fine">{p.fine}</p>}
+      <div class="plan-go"><Button href={p.cta.href} variant={p.key === 'teams' ? 'primary' : 'secondary'}>{p.cta.label}</Button>{p.more && <a href={p.more.href} class="plan-more link-slide text-accent">{p.more.label}</a>}</div>
     </article>
   ))}
 </div>
@@ -34,11 +36,8 @@ const { compact = false, class: className = '' } = Astro.props;
 <style>
   .plans { display: grid; gap: 1rem; }
   @media (min-width: 52rem) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 68rem) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 52rem) and (max-width: 67.99rem) { .plan.is-enterprise { grid-column: 1 / -1; } }
   .plan { display: flex; flex-direction: column; padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-  .plan.is-free { border-color: var(--border-interactive); box-shadow: var(--glow-accent); }
-  .plan.is-enterprise { border-style: dashed; border-color: var(--border-strong); }
+  .plan.is-teams { border-color: var(--accent); background: radial-gradient(ellipse 90% 60% at 50% 0%, color-mix(in srgb, var(--accent) 10%, var(--surface)) 0%, var(--surface) 70%); box-shadow: var(--glow-accent), 0 24px 60px -32px color-mix(in srgb, var(--accent) 45%, transparent); }
   .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .plan-n { margin: 0; font-size: 1.35rem; font-weight: 620; letter-spacing: -0.02em; color: var(--foreground); }
   .plan-status { padding: 0.2rem 0.5rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 540; color: var(--foreground-secondary); }
@@ -51,7 +50,7 @@ const { compact = false, class: className = '' } = Astro.props;
   .plan-list { margin: 1.2rem 0 0; padding: 1.2rem 0 0; border-top: 1px solid var(--border); list-style: none; display: grid; gap: 0.5rem; font-size: 0.92rem; color: var(--foreground); }
   .plan-list li { display: flex; gap: 0.55rem; align-items: flex-start; }
   .plan-list :global(svg) { margin-top: 0.2rem; flex-shrink: 0; color: var(--accent-text); }
-  .plan:not(.is-free) .plan-list :global(svg) { color: var(--foreground-muted); }
+  .plan-fine { margin: 1.1rem 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--foreground-secondary); }
   .plan-lead { margin: 1.2rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--border); font-size: 0.88rem; font-weight: 560; color: var(--foreground-secondary); }
   .plan-list.has-lead { margin-top: 0.6rem; padding-top: 0; border-top: 0; }
   .plan-note { margin: 1rem 0 0; font-size: 0.8125rem; color: var(--foreground-muted); }

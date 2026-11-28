@@ -16,70 +16,54 @@ const pageExists = (route: string) => {
 };
 
 describe('plans and pricing', () => {
-  it('has exactly three plans: Free, Teams and Enterprise, in that order', () => {
-    expect(plans.map((p) => p.name)).toEqual(['Free', 'Teams', 'Enterprise']);
+  it('has exactly two plans, Free and Teams; Enterprise is a conversation, not a plan', () => {
+    expect(plans.map((p) => p.name)).toEqual(['Free', 'Teams']);
+    expect(JSON.stringify(plans)).not.toMatch(/Enterprise|Custom pricing/);
   });
-  it('makes Enterprise customer-hosted Vekrun Cloud at custom pricing, on top of Teams', () => {
-    const ent = plans[2]!;
-    expect(ent).toMatchObject({ key: 'enterprise', price: 'Custom', priceNote: 'pricing', lead: 'Everything in Teams, plus:' });
-    expect(ent.features).toEqual(['Customer-hosted Vekrun Cloud', 'Deployment by Vekrun, with your team', 'Dedicated infrastructure', 'Custom security requirements', 'Tailored support agreements']);
-    expect(ent.cta).toEqual({ label: 'Talk to us', href: enterpriseMailto });
-    expect([plans[1]!.summary, ...plans[1]!.features].join(' ')).not.toMatch(/customer-hosted|own infrastructure/i);
-  });
-  it('makes Free $0 forever for individuals and Teams a planned team plan', () => {
+  it('makes Free $0 forever for individuals and Teams $49 per developer per month', () => {
     const [free, teams] = plans;
-    expect(free).toMatchObject({ price: '$0', priceNote: 'forever', planned: false, audience: 'For individual developers' });
-    expect(teams).toMatchObject({ price: '$199', priceNote: 'per month, includes 5 developers', planned: true });
+    expect(free).toMatchObject({ price: '$0', priceNote: 'forever', planned: false, audience: 'For individual developers', summary: 'Your own AI engineering team, running on your machine.' });
+    expect(teams).toMatchObject({ price: '$49', priceNote: '/ developer / month', priceAlt: 'USD · No minimum seats · No base fee', audience: 'For engineering organizations', summary: 'Your entire engineering team. One shared intelligence.' });
+    expect(teams!.fine).toBe('No per-agent, per-task or per-PR fees. Bring your own models and compute.');
     expect(JSON.stringify(plans)).not.toMatch(/Planned/);
-    expect(teams!.priceAlt).toBe('USD. $29 per month for each additional developer.');
   });
-  it('gives each plan its support: community, email and tailored agreements', () => {
-    expect(plans[0]!.features).toContain('Community support');
-    expect(plans[1]!.features).toContain('Email support');
-    expect(plans[2]!.features).toContain('Tailored support agreements');
+  it('keeps the complete personal engineering platform in Free', () => {
+    const free = plans[0]!;
+    expect(free.lead).toBe('Your complete personal engineering platform');
+    expect(free.features).toEqual(['AI Factory and Coordinator', 'Multi-model Council', 'Competitive Engineering', 'Personal Engineering Memory', 'Architecture Explorer and Time Machine', 'Change Impact Intelligence', 'Proof Packs and verification', 'PR automation and workflows', 'Live Share', 'Remote execution on your VPS', 'CLI and MCP integrations', 'Community support']);
   });
-  it('keeps the full individual engineering platform in Free', () => {
-    const f = plans[0]!.features.join(' ');
-    for (const k of ['Factory', 'Coordinator', 'Council', 'Competitive Engineering', 'Work Items', 'Git', 'Engineering Memory', 'Architecture Explorer', 'Time Machine', 'Change Impact Intelligence', 'Proof Packs', 'Workflow Templates', 'Live Share', 'CLI', 'MCP']) expect(f).toContain(k);
-  });
-  it('leads Teams with connected Factories, includes SSO and Vekrun Cloud', () => {
+  it('gives Teams everything in Free plus the organization, hosted or self-hosted', () => {
     const teams = plans[1]!;
-    expect(teams.features[0]).toBe('Connected AI Factories across every developer');
-    expect(teams.lead).toBe('Everything in Free, plus:');
-    const t = [teams.summary, ...teams.features].join(' ');
-    expect(teams.summary).toMatch(/^Your entire engineering team, one shared intelligence\./);
-    for (const k of ['coordination', 'handoffs', 'dependencies', 'Proof Packs', 'safeguards', 'Shared Engineering Memory', 'organizational intelligence', 'SSO', 'role-based access', 'Organization-wide engineering standards', 'Managed Vekrun Cloud', 'worker pools', 'Git', 'Email support']) expect(t).toContain(k);
+    expect(teams.lead).toBe('Everything in Free, plus');
+    expect(teams.features).toEqual(['Connected AI Factories', 'Shared Engineering Memory', 'Cross-developer coordination', 'Shared verified Proof Packs', 'Organization-wide standards', 'Centralized safeguards and approvals', 'SSO and role-based access', 'AI spending policies', 'Shared remote worker pools', 'Cloud-hosted or self-hosted', 'Email support']);
     expect(teams.more).toEqual({ label: 'Explore Vekrun Teams', href: '/teams/' });
   });
-  it('includes Work Anywhere in Free today, at no Vekrun cost, and lists nothing as coming', () => {
-    expect(plans[0]!.features.join(' ')).toMatch(/Work Anywhere: run the Factory on your own VPS/);
+  it('lists nothing as coming', () => {
     for (const p of plans) expect([p.summary, p.audience, p.priceNote, p.lead ?? '', ...p.features].join(' '), p.name).not.toMatch(/coming|planned/i);
-    expect(JSON.stringify(plans[0])).not.toMatch(/per minute|per worker|limit/i);
   });
-  it('prices Teams at $199 including 5 developers and $29 for each additional developer', () => {
-    expect(teamsPricing).toEqual({ base: 199, included: 5, perExtra: 29, currency: 'USD' });
-    for (const [n, price] of [[1, 199], [3, 199], [5, 199], [6, 228], [7, 257], [10, 344], [20, 634], [50, 1504]] as const) expect(teamsMonthly(n), `${n} developers`).toBe(price);
+  it('prices Teams at $49 for every developer, with no base fee or minimum', () => {
+    expect(teamsPricing).toEqual({ perDeveloper: 49, currency: 'USD' });
+    for (const [n, price] of [[1, 49], [2, 98], [5, 245], [10, 490], [25, 1225], [27, 1323], [50, 2450], [100, 4900]] as const) expect(teamsMonthly(n), `${n} developers`).toBe(price);
   });
   it('never charges for fewer than one developer or fractional developers', () => {
-    expect(teamsMonthly(0)).toBe(199);
-    expect(teamsMonthly(5.9)).toBe(199);
+    expect(teamsMonthly(0)).toBe(49);
+    expect(teamsMonthly(5.9)).toBe(245);
   });
-  it('runs Vekrun Cloud hosted by Vekrun with Teams, or customer-hosted with Enterprise, without naming its stack', () => {
+  it('offers Teams on Vekrun Cloud or self-hosted, without naming its stack', () => {
     const all = JSON.stringify(teamsDeployments);
-    expect(all).not.toMatch(/Rust|PostgreSQL/);
-    expect(all).not.toMatch(/peer|Connected Desktops|Coordinator|self-host/i);
-    expect(teamsDeployments.map((d) => d.name)).toEqual(['Hosted by Vekrun', 'Customer-hosted Vekrun Cloud']);
-    expect(teamsDeployments.map((d) => d.plan)).toEqual(['Included in Teams', 'Enterprise · custom pricing']);
-    expect(teamsDeployments[0]!.line).toMatch(/We run and manage Vekrun Cloud for you.*nothing to install/);
-    expect(teamsDeployments[1]!.line).toMatch(/We deploy Vekrun Cloud on your own infrastructure.*compliance/);
+    expect(all).not.toMatch(/Rust|PostgreSQL|Enterprise/);
+    expect(teamsDeployments.map((d) => d.name)).toEqual(['Vekrun Cloud', 'Self-hosted']);
+    expect(teamsDeployments.map((d) => d.plan)).toEqual(['Included with Teams', 'Available with Teams']);
+    expect(teamsDeployments[0]!.points).toEqual(['Managed infrastructure', 'Automatic platform updates', 'No server maintenance', 'Shared organizational intelligence']);
+    expect(teamsDeployments[1]!.points).toEqual(['Your infrastructure and data', 'Your network and access policies', 'Dedicated environment', 'Deployment assistance available']);
   });
   it('publishes no separate Cloud tier, usage fees or purchase paths', () => {
     const all = JSON.stringify(plans);
-    expect(all).not.toMatch(/Cloud (plan|tier)|\$99|per developer|per seat|checkout|buy now|free trial|discount|unlimited|per task|per agent/i);
+    expect(all).not.toMatch(/Cloud (plan|tier)|checkout|buy now|free trial|discount|unlimited/i);
     for (const p of plans) expect(p.cta.label).not.toMatch(/buy|purchase|subscribe/i);
   });
   it('gives each plan a working call to action', () => {
-    expect(plans.map((p) => p.cta.label)).toEqual(['Request early access', 'Register Teams interest', 'Talk to us']);
+    expect(plans.map((p) => p.cta.label)).toEqual(['Get Vekrun', 'Register Teams interest']);
     expect(plans[0]!.cta.href).toBe('/download/');
     expect(plans[1]!.cta.href).toBe(teamsInterestMailto);
   });
@@ -96,12 +80,12 @@ describe('email paths', () => {
     expect(body).toMatch(/Email me about Teams availability/);
     expect(body).toMatch(/unsubscribe/);
     expect(body).toMatch(/Number of developers:/);
-    expect(body).toMatch(/Managed by Vekrun, or customer-hosted with Enterprise/);
+    expect(body).toMatch(/Vekrun Cloud or self-hosted \(or not sure\):/);
   });
-  it('asks Enterprise prospects about hosting and requirements, with the same consent', () => {
-    expect(enterpriseMailto).toMatch(/^mailto:support@vekrunapp\.com\?subject=Vekrun%20Enterprise&body=/);
+  it('asks about enterprise requirements, with the same consent', () => {
+    expect(enterpriseMailto).toMatch(/^mailto:support@vekrunapp\.com\?subject=Vekrun%20enterprise%20requirements&body=/);
     const body = decodeURIComponent(enterpriseMailto.split('body=')[1]!);
-    for (const k of ['unsubscribe', 'Number of developers:', 'Where we would host Vekrun Cloud:', 'Security or compliance requirements:']) expect(body).toContain(k);
+    for (const k of ['unsubscribe', 'Number of developers:', 'Vekrun Cloud or self-hosted:', 'Security, SLA or support requirements:']) expect(body).toContain(k);
   });
 });
 
