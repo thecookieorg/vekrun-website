@@ -48,6 +48,9 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   anchors; old URLs redirect to either list, and every id must stay on the
   page. There is no roadmap section. Product components live in
   `src/components/product/` and share `src/styles/product-kit.css`.
+- `/live-share/` is Live Share's own landing page (components in
+  `src/components/liveshare/`). Product's `#live-share` section, the homepage,
+  Teams and the footer link to it.
 
 `src/data/capabilities.ts` holds content shared between pages: project
 examples and the eight Before & After comparisons.
@@ -152,7 +155,7 @@ unaltered as images because the files carry their own styles and ids.
 Concept visuals in `src/components/` use demonstration data. They carry no
 "illustrative concept" notice (the owner removed them); a small "Example" or
 "Concept" tag on a mock that could pass for a working control is enough, except
-on the homepage and Product, which carry no Example tags at all
+on the homepage, Product and Live Share, which carry no Example tags at all
 (shared components take `tag={false}` there). Real screenshots go in
 `public/shots/` as `{name}-1440.webp` and `{name}-960.webp` and are placed with
 `<Screenshot name="…" alt="…" />`.

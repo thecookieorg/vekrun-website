@@ -8,7 +8,7 @@ const noOverflow = async (page: Page) => {
 const purchase = /buy|checkout|subscribe|start trial|free trial|sign up/i;
 const statusWords = /\b(in development|planned feature|under consideration|not (yet )?implemented|verified in development|status:)\b/i;
 
-const pages = ['/', '/product/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
+const pages = ['/', '/product/', '/live-share/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
 
 test.describe('every page', () => {
   for (const path of pages) {
@@ -1118,6 +1118,7 @@ test.describe('product', () => {
     expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
     const ls = page.locator('#live-share');
     await expect(ls).toContainText('Don’t send screenshots. Send the app.');
+    await expect(ls.getByRole('link', { name: 'Explore Live Share' })).toHaveAttribute('href', '/live-share/');
     await expect(page.locator('#connected').getByRole('link', { name: 'Explore Vekrun Teams' })).toHaveAttribute('href', '/teams/');
     await expect(page.locator('#security').getByRole('link', { name: /security/i })).toHaveAttribute('href', '/security/');
     await expect(page.locator('#memory')).toContainText('Obsidian');
@@ -1343,6 +1344,62 @@ test.describe('live share stacks', () => {
     for (const t of ['Rails', 'Django', 'FastAPI', 'Flask', 'Laravel', 'Symfony', 'React', 'Next.js', 'Vue', 'Nuxt', 'SvelteKit', 'Angular', 'NestJS', 'Express', 'Node', 'Python', 'Go', 'Flutter', 'Expo', 'React Native', 'Xcode iOS', 'Android Gradle', 'Tauri', 'Electron']) await expect(names.filter({ has: page.getByText(t, { exact: true }) })).toHaveCount(1);
     await expect(strip.locator('ul:not([aria-hidden]) li svg, ul:not([aria-hidden]) li img')).toHaveCount(await names.count());
   });
+});
+
+test.describe('live share page', () => {
+  test('sells Live Share with its own story and links in from across the site', async ({ page }) => {
+    await page.goto('/live-share/');
+    await expect(page).toHaveTitle('Vekrun Live Share — Share, Review and Build Together');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Don’t send screenshots\.\s*Send the app\./);
+    await expect(page.locator('main')).toContainText('Web · Mobile · Desktop · Included in Vekrun Free');
+    for (const t of ['Point at the problem. Don’t explain it.', 'Feedback doesn’t belong in a backlog. It belongs in the workflow.', 'Transparency without another status meeting.', 'Stop sending a new preview link for every revision.', 'Built for everyone involved in shipping software.', 'Share your application. Not your machine.']) await expect(page.getByRole('heading', { name: t })).toBeVisible();
+    for (const t of ['Software agencies', 'Freelancers', 'Designers', 'QA teams', 'Product managers', 'Engineering teams']) await expect(page.locator('#who')).toContainText(t);
+    await expect(page.locator('main')).toContainText('Reviewers can’t start engineering work themselves');
+    await expect(page.locator('main')).toContainText('It’s for reviewing work in progress, not for running your app in production');
+    await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon)\b/);
+    await expect(page.locator('#security a[href="/security/"]')).toBeVisible();
+    await expect(page.locator('#security a[href="/privacy/#live-share"]')).toBeVisible();
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
+    expect(ld).toContain('FAQPage');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/live-share\.png$/);
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Share what you’re building' })).toHaveAttribute('href', '/live-share/');
+    await page.goto('/teams/');
+    await expect(page.getByRole('link', { name: 'Real-time application collaboration' })).toHaveAttribute('href', '/live-share/');
+    await expect(page.locator('footer').getByRole('link', { name: 'Live Share', exact: true })).toHaveAttribute('href', '/live-share/');
+  });
+
+  test('platforms transform, feedback context opens and the loop can be explored', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/live-share/');
+    const lp = page.locator('[data-ls-platforms]');
+    await lp.getByRole('tab', { name: 'iOS' }).click();
+    await expect(lp).toHaveAttribute('data-mode', 'ios');
+    await expect(lp).toContainText('iOS Simulator');
+    await lp.getByRole('tab', { name: 'iOS' }).press('ArrowRight');
+    await expect(lp).toHaveAttribute('data-mode', 'android');
+    const la = page.locator('[data-ls-annotate]');
+    await la.getByRole('tab', { name: 'Viewport' }).click();
+    await expect(la.getByRole('tabpanel')).toContainText('1440 × 900');
+    const ll = page.locator('[data-ls-loop]');
+    await ll.getByRole('tab', { name: /You start the Factory/ }).click();
+    await expect(ll.getByRole('tabpanel')).toContainText('Reviewers can’t start work themselves');
+    await expect(ll.getByRole('tab')).toHaveCount(8);
+    const pl = page.locator('[data-ls-permalink]');
+    await pl.getByRole('tab', { name: /Version 2/ }).click();
+    await expect(pl).toHaveAttribute('data-v', '1');
+    await expect(pl).toContainText('Live Share · acme-portal');
+  });
+
+  test('every Live Share demo reaches its final state under reduced motion, and the guest map hides private work', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/live-share/');
+    for (const sel of ['[data-ls-hero]', '[data-ls-annotate]', '[data-ls-loop]', '[data-ls-guest]', '[data-ls-permalink]']) await expect(page.locator(sel), sel).toHaveAttribute('data-demo', 'done');
+    const gm = page.locator('[data-ls-guest]');
+    await expect(gm.getByRole('list', { name: 'Never shown to guests' })).toContainText('Source code');
+    await expect(gm).toContainText('Verified');
+  });
+
 });
 
 test.describe('home stacks', () => {

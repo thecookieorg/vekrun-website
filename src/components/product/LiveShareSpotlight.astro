@@ -6,7 +6,7 @@
  *
  * Packets travel both ways while the card is on screen.
  */
-import { Laptop, Monitor, Smartphone, MessageSquareText } from '@lucide/astro';
+import { Laptop, Monitor, Smartphone, ArrowRight, MessageSquareText } from '@lucide/astro';
 import Logo from '@/components/Logo.astro';
 ---
 <div class="lsp" data-ls-spot>
@@ -14,6 +14,7 @@ import Logo from '@/components/Logo.astro';
     <p class="lsp-k">Live Share</p>
     <h3 class="lsp-h">Don’t send screenshots. Send the app.</h3>
     <p class="lsp-p">Share your running application with clients, designers and teammates. Collect feedback in real time and turn it directly into engineering work.</p>
+    <a class="lsp-cta" href="/live-share/">Explore Live Share <ArrowRight class="h-4 w-4" aria-hidden="true" /></a>
   </div>
   <figure class="lsp-vis" aria-label="Vekrun on your laptop shares the running app with reviewers on desktop and phone, and their feedback flows back">
     <div class="lsp-node is-host">
