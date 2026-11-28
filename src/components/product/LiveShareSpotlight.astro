@@ -42,31 +42,31 @@ import Logo from '@/components/Logo.astro';
 
 <style>
   .lsp {
-    --c-bg: #0c1210; --c-fg: #e8efe9; --c-mut: #9aa9a0; --c-line: rgb(255 255 255 / 0.12); --c-acc: #4ade80;
+    --c-bg: #15161c; --c-fg: #eceef2; --c-mut: #a2a5b4; --c-line: rgb(255 255 255 / 0.12); --c-acc: #b9f58b;
     position: relative; display: grid; gap: 2rem; align-items: center; overflow: hidden;
     padding: clamp(1.5rem, 1rem + 2.5vw, 3rem); border-radius: calc(var(--radius-lg) * 1.4);
-    background: radial-gradient(ellipse 60% 80% at 85% 50%, rgb(74 222 128 / 0.16), transparent 70%), radial-gradient(ellipse 50% 60% at 0% 0%, rgb(74 222 128 / 0.07), transparent 70%), var(--c-bg);
+    background: radial-gradient(ellipse 60% 80% at 85% 50%, rgb(185 245 139 / 0.16), transparent 70%), radial-gradient(ellipse 50% 60% at 0% 0%, rgb(185 245 139 / 0.07), transparent 70%), var(--c-bg);
     color: var(--c-fg); border: 1px solid rgb(255 255 255 / 0.08);
   }
   @media (min-width: 60rem) { .lsp { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3rem; } }
   .lsp-k { margin: 0; font-size: 0.78rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-acc); }
   .lsp-h { margin: 0.6rem 0 0; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.6rem); line-height: 1.08; letter-spacing: -0.025em; font-weight: 680; color: var(--c-fg); }
   .lsp-p { margin: 1rem 0 0; max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: var(--c-mut); }
-  .lsp-cta { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; padding: 0.7rem 1.15rem; border-radius: 999px; background: var(--c-acc); color: #04120a; font-weight: 650; text-decoration: none; transition: transform 200ms var(--ease-out), box-shadow 200ms; }
-  .lsp-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgb(74 222 128 / 0.3); }
+  .lsp-cta { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; padding: 0.7rem 1.15rem; border-radius: 999px; background: var(--c-acc); color: #13200a; font-weight: 650; text-decoration: none; transition: transform 200ms var(--ease-out), box-shadow 200ms; }
+  .lsp-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgb(185 245 139 / 0.3); }
   .lsp-cta:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 3px; }
   .lsp-vis { margin: 0; display: grid; grid-template-columns: auto minmax(4rem, 1fr) auto; align-items: center; gap: 0.75rem; }
   .lsp-node { display: grid; justify-items: center; gap: 0.4rem; padding: 1.1rem 1rem; min-width: 8.5rem; border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: rgb(255 255 255 / 0.04); text-align: center; }
-  .lsp-node.is-host { border-color: rgb(74 222 128 / 0.5); box-shadow: 0 0 0 6px rgb(74 222 128 / 0.07), 0 0 40px rgb(74 222 128 / 0.12); }
+  .lsp-node.is-host { border-color: rgb(185 245 139 / 0.5); box-shadow: 0 0 0 6px rgb(185 245 139 / 0.07), 0 0 40px rgb(185 245 139 / 0.12); }
   .lsp-ic, .lsp-devs { display: inline-flex; align-items: flex-end; gap: 0.3rem; color: var(--c-fg); }
   .lsp-brand { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.92rem; font-weight: 640; }
   .lsp-node small { font-size: 0.74rem; color: var(--c-mut); }
   .lsp-link { position: relative; height: 5rem; }
   .lsp-lane { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed rgb(255 255 255 / 0.22); }
   .lsp-lane.is-out { top: 38%; }
-  .lsp-lane.is-back { top: 62%; border-color: rgb(251 191 36 / 0.35); }
+  .lsp-lane.is-back { top: 62%; border-color: rgb(242 180 92 / 0.35); }
   .lsp-lane i { position: absolute; top: -4px; width: 7px; height: 7px; border-radius: 999px; background: var(--c-acc); opacity: 0; box-shadow: 0 0 8px var(--c-acc); }
-  .lsp-lane.is-back i { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+  .lsp-lane.is-back i { background: #f2b45c; box-shadow: 0 0 8px #f2b45c; }
   :global(.lsp.is-live) .lsp-lane.is-out i { animation: lsp-out 2.4s linear infinite; }
   :global(.lsp.is-live) .lsp-lane.is-back i { animation: lsp-back 3s linear infinite; }
   .lsp-lane i:nth-child(2) { animation-delay: 0.8s !important; }
@@ -74,7 +74,7 @@ import Logo from '@/components/Logo.astro';
   .lsp-lane.is-back i:nth-child(2) { animation-delay: 1.5s !important; }
   @keyframes lsp-out { 0% { left: 0; opacity: 0; } 10%, 90% { opacity: 1; } 100% { left: calc(100% - 7px); opacity: 0; } }
   @keyframes lsp-back { 0% { left: calc(100% - 7px); opacity: 0; } 10%, 90% { opacity: 1; } 100% { left: 0; opacity: 0; } }
-  .lsp-bubble { position: absolute; left: 50%; bottom: -1.6rem; translate: -50% 0; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.55rem; border: 1px solid rgb(251 191 36 / 0.4); border-radius: 999px; background: #1a1708; font-size: 0.7rem; color: #fde68a; white-space: nowrap; }
+  .lsp-bubble { position: absolute; left: 50%; bottom: -1.6rem; translate: -50% 0; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.55rem; border: 1px solid rgb(242 180 92 / 0.4); border-radius: 999px; background: #221d14; font-size: 0.7rem; color: #f6cf95; white-space: nowrap; }
   @media (max-width: 36rem) { .lsp-vis { gap: 0.4rem; padding-bottom: 1.5rem; } .lsp-node { min-width: 0; padding: 0.85rem 0.5rem; } .lsp-node small { font-size: 0.68rem; } .lsp-bubble { bottom: -2.4rem; } }
   @media (prefers-reduced-motion: reduce) { .lsp-lane i { animation: none !important; } }
 </style>
