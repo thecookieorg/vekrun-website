@@ -293,6 +293,17 @@ test.describe('animation runtime', () => {
     await expect(d).toHaveAttribute('data-demo', 'playing');
   });
 
+  test('a tall demo keeps playing while a phone shows its controls rather than its top', async ({ page }) => {
+    await page.goto('/');
+    const e = page.locator('[data-evidence]');
+    await e.scrollIntoViewIfNeeded();
+    await expect(e).toHaveAttribute('data-demo', 'playing');
+    // Its bottom, with the controls, halfway down the screen: on a phone that is under 35% of the demo.
+    await page.evaluate(() => { const r = document.querySelector('[data-evidence]')!.getBoundingClientRect(); window.scrollBy(0, r.bottom - innerHeight / 2); });
+    await page.waitForTimeout(600);
+    await expect(e).toHaveAttribute('data-demo', 'playing');
+  });
+
   test('a visitor’s pause holds when the demo scrolls away and back', async ({ page }) => {
     await page.goto('/');
     const e = page.locator('[data-evidence]');
@@ -339,7 +350,8 @@ test.describe('animation runtime', () => {
   test('continuous illustrations stop in a hidden tab and start again when it is visible', async ({ page }) => {
     await page.goto('/');
     const running = () => page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.playState === 'running').length);
-    for (const sel of ['#outcomes', '#codebase', '#team-memory']) {
+    // Illustrations outside a scripted demo; a finished demo holds still on purpose between loops.
+    for (const sel of ['#outcomes', '#codebase', '[data-model-hub]']) {
       await page.locator(sel).scrollIntoViewIfNeeded();
       await expect.poll(running, { message: sel }).toBeGreaterThan(0);
       await hide(page, true);

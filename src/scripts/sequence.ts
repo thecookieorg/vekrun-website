@@ -128,13 +128,16 @@ export function createSequence(root: HTMLElement, steps: Step[], opts: SequenceO
   else if (opts.autoplay !== false) {
     if (!('IntersectionObserver' in window)) start();
     else {
+      // In view once 35% of the demo shows, or its visible part fills 35% of the screen:
+      // a demo taller than a phone screen keeps playing while its own controls are in view.
       const io = new IntersectionObserver((entries) => {
         for (const e of entries) {
-          inView = e.isIntersecting;
+          const screen = e.rootBounds?.height ?? window.innerHeight;
+          inView = e.isIntersecting && (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= screen * 0.35);
           if (inView) { if (!started) { if (canRun()) start(); } else wake(); }
           else hold();
         }
-      }, { threshold: 0.35 });
+      }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] });
       io.observe(root);
     }
   }
