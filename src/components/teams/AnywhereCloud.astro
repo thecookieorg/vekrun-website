@@ -163,7 +163,7 @@ const roles = {
 </style>
 
 <script>
-  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  import { createSequence, whileSeen } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-anywhere-cloud]')) {
     const q = (s: string) => root.querySelector<HTMLElement>(s)!;
     const say = q('[data-aw-say]'), mac = q('[data-aw-mac]'), prog = q('[data-aw-prog]'), ok = q('[data-aw-ok]'), wi = q('[data-aw-wi]'), ins = q('[data-aw-ins]');
@@ -196,6 +196,6 @@ const roles = {
       { t: 9400, run: () => setWi(final.wi!) },
     ];
     createSequence(root, steps, { reset, loopAfter: 5000 });
-    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.05 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live));
   }
 </script>

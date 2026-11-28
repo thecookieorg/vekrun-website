@@ -1,0 +1,125 @@
+---
+/**
+ * Stop managing AI, start directing engineering. On the left, a manual AI
+ * workflow where the developer carries every one of eight steps; on the
+ * right, the same work with Vekrun: the developer defines the outcome, the
+ * Factory understands, plans, builds, verifies, repairs what verification
+ * caught and delivers, and the developer reviews the result. The counters
+ * show eight handoffs becoming two.
+ *
+ * Other coding agents can do any of these steps; the point is who has to
+ * coordinate them. The markup is the final state; under reduced motion it
+ * is shown at once. Demonstration data.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { User, Factory, Undo2 } from '@lucide/astro';
+
+const manual = ['Explain requirements', 'Repeat project context', 'Generate code', 'Review changes', 'Ask for corrections', 'Run tests', 'Fix failures', 'Prepare pull request'];
+const factory = ['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver'];
+---
+<figure class="dd" data-direct aria-label="Example: eight steps a developer coordinates by hand, compared with defining an outcome and reviewing it with Vekrun">
+  <div class="dd-col is-manual">
+    <p class="dd-k">Manual AI workflow</p>
+    <ol class="dd-steps">
+      {manual.map((s, i) => <li class="is-on" data-dd-m={i}><span class="dd-you"><User class="h-3 w-3" aria-hidden="true" /></span>{s}</li>)}
+    </ol>
+    <p class="dd-sum"><span>You coordinate every step</span><b><span data-dd-mc>8</span> handoffs</b></p>
+  </div>
+
+  <div class="dd-col is-vekrun">
+    <p class="dd-k">With Vekrun</p>
+    <div class="dd-flow">
+      <p class="dd-end is-on" data-dd-start><span class="dd-you"><User class="h-3 w-3" aria-hidden="true" /></span>Define the outcome</p>
+      <div class="dd-factory">
+        <p class="dd-fk"><Factory class="h-4 w-4" aria-hidden="true" />AI Factory</p>
+        <ol class="dd-stages">
+          {factory.map((s, i) => <li class:list={['is-on', s === 'Repair' && 'is-repair']} data-dd-f={i}>{s}</li>)}
+        </ol>
+        <p class="dd-loop" data-dd-loop><Undo2 class="h-3.5 w-3.5" aria-hidden="true" />Verification caught a failure; the Factory repaired it and checked again</p>
+      </div>
+      <p class="dd-end is-on" data-dd-end><span class="dd-you"><User class="h-3 w-3" aria-hidden="true" /></span>Review the outcome</p>
+    </div>
+    <p class="dd-sum is-good"><span>You direct the work</span><b><span data-dd-vc>2</span> handoffs</b></p>
+  </div>
+  <div class="dd-foot"><span class="dd-tag">Example</span><DemoControls /></div>
+</figure>
+
+<style>
+  .dd { margin: 0; display: grid; gap: 1rem; }
+  @media (min-width: 56rem) { .dd { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } }
+  .dd-col { display: flex; flex-direction: column; padding: 1.3rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .dd-col.is-vekrun { border-color: var(--border-interactive); box-shadow: var(--glow-accent); background: radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, var(--surface) 70%); }
+  .dd-k { margin: 0; font-size: 0.8rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--foreground-secondary); }
+  .is-vekrun .dd-k { color: var(--accent-text); }
+
+  .dd-steps { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .dd-steps li { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.92rem; color: var(--foreground); opacity: 0.35; transition: opacity 300ms, border-color 300ms; }
+  .dd-steps li.is-on { opacity: 1; }
+  .dd-steps li.is-now { border-color: var(--warn); }
+  .dd-you { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.35rem; height: 1.35rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
+
+  .dd-flow { margin-top: 1rem; flex: 1; display: grid; align-content: center; gap: 0.6rem; }
+  .dd-end { margin: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--background); font-size: 0.98rem; font-weight: 600; color: var(--foreground); opacity: 0.35; transition: opacity 300ms, border-color 300ms, box-shadow 300ms; }
+  .dd-end.is-on { opacity: 1; }
+  .dd-end.is-now { border-color: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 18%, transparent); }
+  .dd-factory { position: relative; padding: 1rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-md); background: var(--background); }
+  .dd-factory::before, .dd-factory::after { content: ''; position: absolute; left: 1.5rem; height: 0.6rem; border-left: 1.5px dashed var(--border-interactive); }
+  .dd-factory::before { top: -0.65rem; }
+  .dd-factory::after { bottom: -0.65rem; }
+  .dd-fk { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; font-weight: 640; color: var(--foreground); }
+  .dd-fk :global(svg) { color: var(--accent-text); }
+  .dd-stages { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+  @media (min-width: 30rem) { .dd-stages { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .dd-stages li { padding: 0.45rem 0.2rem; border: 1px solid var(--border); border-radius: 999px; text-align: center; font-size: 0.74rem; font-weight: 560; color: var(--foreground-secondary); transition: background-color 300ms, color 300ms, border-color 300ms, box-shadow 300ms; }
+  .dd-stages li.is-on { border-color: var(--accent); background: var(--accent-subtle); color: var(--accent-text); }
+  .dd-stages li.is-now { background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .dd-stages li.is-repair.is-now { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--background)); color: var(--danger); box-shadow: none; }
+  .dd-loop { margin: 0.7rem 0 0; display: flex; align-items: flex-start; gap: 0.4rem; font-size: 0.78rem; line-height: 1.4; color: var(--foreground-secondary); transition: opacity 400ms; }
+  .dd-loop :global(svg) { flex-shrink: 0; margin-top: 0.05rem; color: var(--danger); }
+  .dd-loop.is-off { opacity: 0; }
+
+  .dd-sum { margin: 1rem 0 0; padding-top: 0.9rem; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--border); font-size: 0.92rem; font-weight: 600; color: var(--foreground); }
+  .dd-sum b { font-size: 1.3rem; font-weight: 660; color: var(--warn); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dd-sum.is-good b { color: var(--accent-text); }
+  .dd-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  @media (min-width: 56rem) { .dd-foot { grid-column: 1 / -1; } }
+  .dd-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) {
+    .dd-steps li, .dd-end, .dd-stages li, .dd-loop { transition: none; }
+  }
+</style>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-direct]')) {
+    const m = [...root.querySelectorAll<HTMLElement>('[data-dd-m]')];
+    const f = [...root.querySelectorAll<HTMLElement>('[data-dd-f]')];
+    const start = root.querySelector<HTMLElement>('[data-dd-start]')!;
+    const end = root.querySelector<HTMLElement>('[data-dd-end]')!;
+    const loop = root.querySelector<HTMLElement>('[data-dd-loop]')!;
+    const mc = root.querySelector<HTMLElement>('[data-dd-mc]')!;
+    const vc = root.querySelector<HTMLElement>('[data-dd-vc]')!;
+    const now = (el: HTMLElement | null) => root.querySelectorAll('.is-now').forEach((n) => n !== el && n.classList.remove('is-now'));
+    const light = (el: HTMLElement) => { now(el); el.classList.add('is-on', 'is-now'); };
+
+    const reset = () => {
+      [...m, ...f, start, end].forEach((el) => el.classList.remove('is-on', 'is-now'));
+      loop.classList.add('is-off');
+      mc.textContent = '0'; vc.textContent = '0';
+    };
+    const steps: Step[] = [];
+    // The manual workflow: the developer carries every step.
+    m.forEach((el, i) => steps.push({ t: 500 + i * 520, run: () => { light(el); mc.textContent = String(i + 1); } }));
+    let t = 500 + m.length * 520 + 400;
+    steps.push({ t, run: () => { now(null); light(start); vc.textContent = '1'; } });
+    // The Factory: verify catches a failure, the work returns for repair and is verified again.
+    const order = [0, 1, 2, 3, 4, 3, 5];
+    order.forEach((k, j) => {
+      steps.push({ t: t + 700 + j * 520, run: () => { light(f[k]!); if (k === 4) loop.classList.remove('is-off'); } });
+    });
+    t += 700 + order.length * 520 + 300;
+    steps.push({ t, run: () => { light(end); vc.textContent = '2'; } });
+    steps.push({ t: t + 1200, run: () => now(null) });
+    createSequence(root, steps, { reset, loopAfter: 5000, onFinish: () => now(null) });
+  }
+</script>

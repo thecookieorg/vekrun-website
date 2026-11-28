@@ -88,7 +88,7 @@ const feed = [
 </style>
 
 <script>
-  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  import { createSequence, whileSeen } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-offline]')) {
     const mac = (id: string) => root.querySelector<HTMLElement>(`[data-mac="${id}"]`)!;
     const doing = (id: string, t: string) => { mac(id).querySelector<HTMLElement>('.os-doing')!.textContent = t; };
@@ -119,6 +119,6 @@ const feed = [
       { t: 9000, run: () => { hot('ana'); doing('ana', 'Reviewing ADR-14'); say('conflict'); } },
     ];
     createSequence(root, steps, { reset, loopAfter: 5000, onFinish: () => evs.forEach((e) => e.classList.remove('is-new')) });
-    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.05 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live));
   }
 </script>

@@ -153,14 +153,14 @@ const pts = devs.map((_, i) => {
   .on-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
   .on-foot :global(.on-ctl) { margin-top: 1rem; }
   @media (prefers-reduced-motion: reduce) {
-    .on-hub, .on-dev, .on-ev, .on-lines g, .on-lines line { transition: none !important; }
+    .on-hub, .on-dev, .on-av, .on-ev, .on-lines g, .on-lines line { transition: none !important; }
     .on .on-lines line { animation: none !important; }
     .on-pks { display: none !important; }
   }
 </style>
 
 <script>
-  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  import { createSequence, reducedMotion, whileSeen } from '@/scripts/sequence';
   type Ev = { k: string; from: string; to: string[]; label: string; send?: Record<string, string>; arrive?: Record<string, string> };
   for (const root of document.querySelectorAll<HTMLElement>('[data-orgnet]')) {
     const events: Ev[] = JSON.parse(root.querySelector('[data-events]')!.textContent || '[]');
@@ -250,6 +250,6 @@ const pts = devs.map((_, i) => {
     createSequence(root, events.map((_, i) => ({ t: 600 + i * 2300, run: () => play(i) })), { reset, loopAfter: 5000 });
 
     // The dashes only flow while the figure is on screen.
-    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.05 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live));
   }
 </script>

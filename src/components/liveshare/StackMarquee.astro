@@ -18,7 +18,7 @@ const stacks: [string, string][] = [
 ];
 const items = [...stacks, ...extra.filter(([id]) => !stacks.some(([s]) => s === id))];
 ---
-<div class:list={['sm', className]} aria-label={label}>
+<div class:list={['sm', className]} aria-label={label} data-marquee>
   <div class="sm-track">
     {[0, 1].map((copy) => (
       <ul class="sm-set" aria-hidden={copy === 1 ? 'true' : undefined}>
@@ -37,7 +37,7 @@ const items = [...stacks, ...extra.filter(([id]) => !stacks.some(([s]) => s === 
     mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   }
   .sm-track { display: flex; width: max-content; animation: sm-scroll 70s linear infinite; }
-  .sm:hover .sm-track { animation-play-state: paused; }
+  .sm:hover .sm-track, .sm.is-off .sm-track { animation-play-state: paused; }
   .sm-set { display: flex; gap: 0.6rem; margin: 0; padding: 0 0.6rem 0 0; list-style: none; }
   .sm-item {
     display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap;
@@ -53,3 +53,12 @@ const items = [...stacks, ...extra.filter(([id]) => !stacks.some(([s]) => s === 
     .sm-set[aria-hidden] { display: none; }
   }
 </style>
+
+<script>
+  import { whileSeen } from '@/scripts/sequence';
+  // The strip only scrolls while it is on screen in a visible tab.
+  for (const el of document.querySelectorAll<HTMLElement>('[data-marquee]')) {
+    el.classList.add('is-off');
+    whileSeen(el, (live) => el.classList.toggle('is-off', !live), { threshold: 0, motion: false });
+  }
+</script>

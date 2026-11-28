@@ -7,22 +7,35 @@
  * grow week by week while the figure is on screen.
  *
  * The markup is the final state; under reduced motion it is shown at once.
- * Demonstration data, generated deterministically below.
+ * Demonstration data, generated deterministically below. The homepage uses
+ * it for one developer's project, with fewer weeks and its own labels.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
 
+interface Props {
+  weeks?: number;
+  labels?: { d: string; f: string; r: string };
+  label?: string;
+}
+const {
+  weeks = 12,
+  labels = { d: 'Decisions shared', f: 'Verified fixes', r: 'Times reused by teammates and agents' },
+  label = 'Example: an organization’s engineering knowledge growing and being reused over twelve weeks',
+} = Astro.props;
+
 type Kind = 'decision' | 'fix' | 'discovery';
 type Node = { x: number; y: number; w: number; k: Kind };
-const W = 600, H = 360, cx = W / 2, cy = H / 2, weeks = 12;
+const W = 600, H = 360, cx = W / 2, cy = H / 2;
+const ring = 156 / weeks;
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const kinds: Kind[] = ['decision', 'fix', 'discovery'];
 const nodes: Node[] = [];
 const links: { a: number; b: number; w: number }[] = [];
 for (let w = 1; w <= weeks; w++) {
-  const n = 2 + Math.floor(w / 3);
+  const n = 2 + Math.floor((w * 12) / weeks / 3);
   for (let j = 0; j < n; j++) {
-    const ang = rnd() * Math.PI * 2, r = 22 + w * 13 + rnd() * 16;
+    const ang = rnd() * Math.PI * 2, r = 22 + w * ring + rnd() * 16;
     const node: Node = { x: Math.round(cx + r * Math.cos(ang) * 1.45), y: Math.round(cy + r * Math.sin(ang) * 0.82), w, k: kinds[Math.floor(rnd() * 3)]! };
     node.x = Math.max(14, Math.min(W - 14, node.x)); node.y = Math.max(14, Math.min(H - 14, node.y));
     const i = nodes.length;
@@ -46,13 +59,13 @@ const maxR = last.r;
 const pts = stats.map((s, i) => `${(i / (weeks - 1)) * 100},${(40 - (s.r / maxR) * 36).toFixed(2)}`);
 const curve = pts.join(' ');
 ---
-<figure class="kc" data-compound aria-label="Example: an organization's engineering knowledge growing and being reused over twelve weeks">
+<figure class="kc" data-compound aria-label={label}>
   <div class="kc-side">
     <p class="kc-week"><span>Week</span> <b data-kc-week>{weeks}</b></p>
     <dl class="kc-stats">
-      <div><dt>Decisions shared</dt><dd data-kc-d>{last.d}</dd></div>
-      <div><dt>Verified fixes</dt><dd data-kc-f>{last.f}</dd></div>
-      <div class="is-big"><dt>Times reused by teammates and agents</dt><dd data-kc-r>{last.r.toLocaleString('en-US')}</dd></div>
+      <div><dt>{labels.d}</dt><dd data-kc-d>{last.d}</dd></div>
+      <div><dt>{labels.f}</dt><dd data-kc-f>{last.f}</dd></div>
+      <div class="is-big"><dt>{labels.r}</dt><dd data-kc-r>{last.r.toLocaleString('en-US')}</dd></div>
     </dl>
     <svg class="kc-curve" viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true">
       <polyline class="kc-curve-bg" points={curve} />
@@ -113,7 +126,7 @@ const curve = pts.join(' ');
 </style>
 
 <script>
-  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  import { createSequence, reducedMotion, tween } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-compound]')) {
     const stats: { d: number; f: number; r: number }[] = JSON.parse(root.querySelector('[data-stats]')!.textContent || '[]');
     const q = (s: string) => root.querySelector<HTMLElement>(s)!;
@@ -122,7 +135,7 @@ const curve = pts.join(' ');
     const items = [...root.querySelectorAll<SVGElement>('[data-w]')];
     const circles = items.filter((el) => el.tagName === 'circle');
     const timers: number[] = [];
-    const rafs: number[] = [];
+    const tweens: (() => void)[] = [];
     const pts: string[] = JSON.parse(curve.dataset.pts || '[]');
     // The curve grows one week at a time; a single point still needs a segment.
     const drawTo = (w: number) => curve.setAttribute('points', w < 1 ? '' : pts.slice(0, Math.max(2, w)).join(' '));
@@ -130,10 +143,7 @@ const curve = pts.join(' ');
     // Counts up from the previous value, so reuse visibly accelerates.
     const countTo = (el: HTMLElement, to: number, ms = 900) => {
       const from = Number((el.textContent ?? '0').replace(/,/g, '')) || 0;
-      if (reducedMotion()) { el.textContent = to.toLocaleString('en-US'); return; }
-      const t0 = performance.now();
-      const frame = (now: number) => { const k = Math.min(1, (now - t0) / ms); el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3)).toLocaleString('en-US'); if (k < 1) rafs.push(requestAnimationFrame(frame)); };
-      rafs.push(requestAnimationFrame(frame));
+      tweens.push(tween(root, ms, (k) => { el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3)).toLocaleString('en-US'); }));
     };
     const show = (w: number) => {
       const s = stats[w - 1]!;
@@ -152,7 +162,7 @@ const curve = pts.join(' ');
     };
     const reset = () => {
       timers.splice(0).forEach(clearTimeout);
-      rafs.splice(0).forEach(cancelAnimationFrame);
+      tweens.splice(0).forEach((stop) => stop());
       items.forEach((el) => el.classList.remove('is-on', 'is-new', 'is-pulse'));
       week.textContent = '0'; d.textContent = '0'; f.textContent = '0'; r.textContent = '0';
       drawTo(0);

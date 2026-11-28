@@ -1,0 +1,74 @@
+---
+/**
+ * Your AI, your infrastructure: the models and coding agents a developer
+ * chooses on one side, Vekrun coordinating the engineering in the middle,
+ * and the machines that run the work (your Mac, your server) on the other.
+ * Connections flow while the figure is on screen; static under reduced
+ * motion. Every named product shows its official logo.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import { Laptop, Server } from '@lucide/astro';
+
+const tools = [
+  { id: 'openrouter', name: 'OpenRouter', mono: 'OR' },
+  { id: 'xai', name: 'xAI', mono: 'xA' },
+  { id: 'ollama', name: 'Ollama', mono: 'Ol' },
+  { id: 'lm-studio', name: 'LM Studio', mono: 'LM' },
+  { id: 'claude-code', name: 'Claude Code', mono: 'CC' },
+  { id: 'codex', name: 'Codex', mono: 'Cx' },
+  { id: 'antigravity', name: 'Antigravity CLI', mono: 'AG' },
+  { id: 'grok-build', name: 'Grok Build', mono: 'GB' },
+];
+---
+<figure class="mh" data-model-hub aria-label="The models and coding agents you choose connect to Vekrun, which runs the engineering on your Mac or your own server">
+  <ul class="mh-tools" aria-label="Models and coding agents you can use">
+    {tools.map((t, i) => <li style={`--i:${i}`}><IntegrationLogo id={t.id} name={t.name} monogram={t.mono} size="sm" /><span>{t.name}</span></li>)}
+  </ul>
+  <div class="mh-link" aria-hidden="true"><i></i></div>
+  <div class="mh-core">
+    <span class="mh-logo"><Logo size={44} wordmark={false} /></span>
+    <b>Vekrun</b>
+    <span>Orchestration · Engineering · Verification</span>
+  </div>
+  <div class="mh-link" aria-hidden="true"><i></i></div>
+  <ul class="mh-run" aria-label="Where the work runs">
+    <li><span class="mh-ic"><Laptop class="h-5 w-5" aria-hidden="true" /></span><b>Your Mac</b><em>Local-first, by default</em></li>
+    <li><span class="mh-ic"><Server class="h-5 w-5" aria-hidden="true" /></span><b>Your server</b><em>Work Anywhere, on a VPS you control</em></li>
+  </ul>
+</figure>
+
+<style>
+  .mh { margin: 0; display: grid; gap: 0; align-items: center; }
+  @media (min-width: 60rem) { .mh { grid-template-columns: minmax(0, 1.4fr) 4rem minmax(0, 1fr) 4rem minmax(0, 1fr); } }
+  .mh-tools { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+  .mh-tools li { display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); font-size: 0.88rem; font-weight: 540; color: var(--foreground); transition: border-color 300ms; }
+  .mh-tools li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.mh.is-live) .mh-tools li { animation: mh-glow 6.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.8s); }
+  @keyframes mh-glow { 0%, 12%, 100% { border-color: var(--border); } 5% { border-color: var(--accent); } }
+
+  .mh-link { position: relative; justify-self: center; width: 2px; height: 2.25rem; }
+  .mh-link i { position: absolute; inset: 0; border-left: 2px dashed var(--border-interactive); }
+  @media (min-width: 60rem) { .mh-link { width: 100%; height: 2px; } .mh-link i { border-left: 0; border-top: 2px dashed var(--border-interactive); } }
+  :global(.mh.is-live) .mh-link i { animation: mh-pulse 1.6s ease-in-out infinite; }
+  @keyframes mh-pulse { 50% { opacity: 0.45; } }
+
+  .mh-core { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 1.5rem 1rem; text-align: center; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: radial-gradient(ellipse 80% 80% at 50% 0%, color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%, var(--surface) 75%); box-shadow: var(--glow-accent), 0 24px 60px -32px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .mh-core b { font-size: 1.5rem; font-weight: 660; letter-spacing: -0.03em; color: var(--foreground); }
+  .mh-core > span:last-child { font-size: 0.8rem; color: var(--foreground-secondary); }
+
+  .mh-run { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  @media (min-width: 30rem) and (max-width: 59.99rem) { .mh-run { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mh-run li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.7rem; align-items: center; padding: 0.85rem 0.95rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .mh-ic { grid-row: span 2; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .mh-run b { font-size: 0.98rem; font-weight: 620; color: var(--foreground); }
+  .mh-run em { font-style: normal; font-size: 0.8rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { :global(.mh.is-live) .mh-tools li, :global(.mh.is-live) .mh-link i { animation: none; } }
+</style>
+
+<script>
+  import { whileSeen } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-model-hub]')) {
+    whileSeen(root, (live) => root.classList.toggle('is-live', live), { threshold: 0.15 });
+  }
+</script>

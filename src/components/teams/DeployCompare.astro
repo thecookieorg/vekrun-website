@@ -108,9 +108,9 @@ const ring = Array.from({ length: 5 }, (_, i) => {
 </style>
 
 <script>
-  import { reducedMotion } from '@/scripts/sequence';
+  import { whileSeen } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-deploy]')) {
-    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.1 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live), { threshold: 0.1 });
     const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { root.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.25 });
     io.observe(root.querySelector('.dc-t')!);
   }

@@ -38,14 +38,23 @@ export function createSequence(root: HTMLElement, steps: Step[], opts: SequenceO
   let timer: number | null = null;
   let playing = false;
   let finished = false;
+  // Playback only runs while the root is on screen in a visible tab, and a
+  // visitor's pause holds until they press play or replay again.
+  let inView = !('IntersectionObserver' in window);
+  let userPaused = false;
+  let loopDue = false;
+  let started = false;
+  const canRun = () => inView && !document.hidden && !userPaused;
 
   const setState = (s: 'idle' | 'playing' | 'paused' | 'done') => { root.dataset.demo = s; };
+  const clear = () => { if (timer !== null) { clearTimeout(timer); timer = null; } };
 
   const schedule = () => {
-    if (timer !== null) { clearTimeout(timer); timer = null; }
+    clear();
     if (index >= ordered.length) {
       playing = false; finished = true; setState('done'); opts.onFinish?.();
-      if (opts.loopAfter) timer = window.setTimeout(() => replay(), opts.loopAfter);
+      // A loop waits for its rest, then only restarts where someone can see it.
+      if (opts.loopAfter) timer = window.setTimeout(() => { timer = null; if (canRun()) replay(); else loopDue = true; }, opts.loopAfter);
       return;
     }
     const next = ordered[index]!;
@@ -58,33 +67,47 @@ export function createSequence(root: HTMLElement, steps: Step[], opts: SequenceO
     }, wait);
   };
 
-  const play = () => {
+  const start = () => {
     if (playing) return;
+    if (reducedMotion()) { finish(); return; }
     if (finished) { opts.reset(); index = 0; elapsed = 0; finished = false; }
+    started = true; loopDue = false;
     playing = true; startedAt = performance.now(); setState('playing'); schedule();
   };
-  const pause = () => {
+  const hold = () => {
     if (!playing) return;
-    elapsed += performance.now() - startedAt; playing = false; setState('paused');
-    if (timer !== null) { clearTimeout(timer); timer = null; }
+    elapsed += performance.now() - startedAt; playing = false; setState('paused'); clear();
   };
-  const replay = () => {
-    if (timer !== null) { clearTimeout(timer); timer = null; }
-    playing = false; finished = false; index = 0; elapsed = 0;
-    opts.reset(); play();
+  const restart = () => {
+    clear();
+    if (reducedMotion()) { finish(); return; }
+    playing = false; finished = false; loopDue = false; index = 0; elapsed = 0;
+    opts.reset(); start();
   };
   const finish = () => {
-    if (timer !== null) { clearTimeout(timer); timer = null; }
+    clear(); loopDue = false;
+    // Marked done first, so anything that tweens jumps straight to its end.
+    playing = false; setState('done');
     opts.reset(); ordered.forEach((s) => s.run()); index = ordered.length; elapsed = total;
-    playing = false; finished = true; setState('done'); opts.onFinish?.();
+    finished = true; setState('done'); opts.onFinish?.();
   };
+
+  // The public controls are a visitor taking charge: a pause holds until they resume.
+  const play = () => { userPaused = false; start(); };
+  const pause = () => { userPaused = true; hold(); };
+  const replay = () => { userPaused = false; restart(); };
 
   // Controls inside the root, if present.
   root.querySelector<HTMLElement>('[data-demo-play]')?.addEventListener('click', () => (playing ? pause() : play()));
   root.querySelector<HTMLElement>('[data-demo-replay]')?.addEventListener('click', replay);
 
-  // Pause when the tab is hidden; resume on return.
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
+  // Resume (or run a loop that came due) when the demo can be seen again.
+  const wake = () => {
+    if (!canRun()) return;
+    if (loopDue) restart();
+    else if (started && !finished && !playing) start();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hold(); else wake(); });
 
   // The markup carries the final state, so its height is the height to reserve.
   // Reserving it before reset() clears the content means playing never shifts the page.
@@ -103,19 +126,52 @@ export function createSequence(root: HTMLElement, steps: Step[], opts: SequenceO
 
   if (reducedMotion()) { finish(); }
   else if (opts.autoplay !== false) {
-    if (!('IntersectionObserver' in window)) play();
+    if (!('IntersectionObserver' in window)) start();
     else {
+      // In view once 35% of the demo shows, or its visible part fills 35% of the screen:
+      // a demo taller than a phone screen keeps playing while its own controls are in view.
       const io = new IntersectionObserver((entries) => {
         for (const e of entries) {
-          if (e.isIntersecting && !finished && !playing) play();
-          else if (!e.isIntersecting && playing) pause();
+          const screen = e.rootBounds?.height ?? window.innerHeight;
+          inView = e.isIntersecting && (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= screen * 0.35);
+          if (inView) { if (!started) { if (canRun()) start(); } else wake(); }
+          else hold();
         }
-      }, { threshold: 0.35 });
+      }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] });
       io.observe(root);
     }
   }
 
   return { play, pause, replay, finish, get playing() { return playing; } };
+}
+
+/**
+ * Tween from 0 to 1 over `ms` of playing time: progress only advances while
+ * the demo is playing, holds while it is paused or off screen, and jumps to
+ * the end under reduced motion or when the demo is finished at once.
+ * Returns a cancel function.
+ */
+export function tween(root: HTMLElement, ms: number, frame: (k: number) => void): () => void {
+  let done = 0; let last = performance.now(); let raf = 0; let cancelled = false;
+  let mo: MutationObserver | null = null;
+  const stop = () => { cancelled = true; cancelAnimationFrame(raf); mo?.disconnect(); };
+  if (reducedMotion() || root.dataset.demo === 'done') { frame(1); return stop; }
+  const tick = (now: number) => {
+    if (cancelled) return;
+    if (root.dataset.demo === 'done') { frame(1); stop(); return; }
+    if (root.dataset.demo !== 'playing') {
+      // Wait without spending frames until playback resumes.
+      mo = new MutationObserver(() => { if (root.dataset.demo === 'playing' || root.dataset.demo === 'done') { mo!.disconnect(); mo = null; last = performance.now(); raf = requestAnimationFrame(tick); } });
+      mo.observe(root, { attributes: true, attributeFilter: ['data-demo'] });
+      return;
+    }
+    done += now - last; last = now;
+    const k = Math.min(1, done / ms);
+    frame(k);
+    if (k < 1) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return stop;
 }
 
 /** Type `text` into `el` one character at a time, starting at `t`. Returns the steps and the end time. */
@@ -136,4 +192,17 @@ export function appendLine(term: HTMLElement, html: string, cls?: string) {
   span.innerHTML = html;
   term.appendChild(span);
   while (term.scrollHeight > term.clientHeight + 2 && term.children.length > 1) term.removeChild(term.firstChild!);
+}
+
+/**
+ * Calls `set(true)` while the element is on screen in a visible tab and
+ * motion is allowed, `set(false)` otherwise. For continuous CSS animations
+ * that aren't part of a sequence: they stop off screen and in hidden tabs.
+ * Pass `motion: false` for effects that also run under reduced motion.
+ */
+export function whileSeen(el: Element, set: (live: boolean) => void, { threshold = 0.05, motion = true } = {}): void {
+  let seen = false;
+  const update = () => set(seen && !document.hidden && !(motion && reducedMotion()));
+  new IntersectionObserver(([e]) => { seen = !!e?.isIntersecting; update(); }, { threshold }).observe(el);
+  document.addEventListener('visibilitychange', update);
 }
