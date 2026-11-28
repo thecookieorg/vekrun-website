@@ -73,8 +73,15 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   Map, verification, resume and delivery, and Product's ProofInspector reads
   the same criteria. Keep the story consistent: the Council's concurrent-invite
   objection becomes criterion 2, tests pass, verification fails that criterion,
-  and only Seat permissions goes back for repair. Never call tests passing
-  "verified"; exceptions are never evidence. Execution stops while the Mac is
+  and only Seat permissions goes back for repair. The repair is a new revision
+  (c58e1b4 → a41c9e2): earlier results belong to the revision they tested
+  until shown to still apply, so the repaired revision is checked before the
+  6/6 verdict. The Factory Map inspector reveals each detail only from the
+  stage it becomes true; Product's Factory demos take Work Item names, agents,
+  PR and revisions from `factoryRun.ts`. Never call tests passing
+  "verified"; exceptions are never evidence. PR Guardian merges automatically
+  only when explicitly authorized and repository policies, branch protection
+  and required checks allow it; merging never approves a deployment. Execution stops while the Mac is
   off and continues from the stopped step. PR Guardian is GitHub only, CI is
   reported as passed only after external CI, and deployment needs its own
   approval that merging never grants. Performance: only the Vekrun 0.7.9

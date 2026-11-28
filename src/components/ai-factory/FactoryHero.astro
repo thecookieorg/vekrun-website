@@ -55,7 +55,7 @@ const lanes = ['wi1', 'wi2', 'wi4', 'wi3'].map((id) => workItems.find((w) => w.i
         <p class="pk-k">Independent verification</p>
         <ol class="fh-dots" aria-hidden="true">{criteria.map((c) => <li data-dot={c.key} data-s="ok"></li>)}</ol>
         <p class="fh-verdict"><span class="pk-badge is-ok" data-verdict>Outcome verified · 6 of 6</span></p>
-        <p class="fh-repair" data-repair><RotateCcw class="h-3.5 w-3.5" aria-hidden="true" /><span>Concurrent invites exceeded the seat limit. Returned to Seat permissions, repaired, re-checked.</span></p>
+        <p class="fh-repair" data-repair><RotateCcw class="h-3.5 w-3.5" aria-hidden="true" /><span data-repair-t>Concurrent invites exceeded the seat limit. Returned to Seat permissions, repaired, re-checked.</span></p>
       </section>
     </div>
 
@@ -86,7 +86,7 @@ const lanes = ['wi1', 'wi2', 'wi4', 'wi3'].map((id) => workItems.find((w) => w.i
 
 <script>
   import { createSequence, typeSteps, type Step } from '@/scripts/sequence';
-  import { request } from '@/data/factoryRun';
+  import { request, revision } from '@/data/factoryRun';
   type S = 'idle' | 'wait' | 'run' | 'done' | 'fail';
   for (const root of document.querySelectorAll<HTMLElement>('[data-fx-hero]')) {
     const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
@@ -114,11 +114,13 @@ const lanes = ['wi1', 'wi2', 'wi4', 'wi3'].map((id) => workItems.find((w) => w.i
       { t: typed.end + 8200, run: () => { lane('wi3', 'done', 'Done'); pipe('2', true); show('[data-ver]'); verdict('Integrated · checking 6 criteria', 'warn'); } },
       ...keys.map((k, i) => ({ t: typed.end + 8800 + i * 330, run: () => dot(k, k === 'seat' ? 'fail' : 'ok') })),
       { t: typed.end + 11000, run: () => { root.dataset.phase = 'fail'; verdict('Not verified · 5 of 6', 'fail'); } },
-      { t: typed.end + 12000, run: () => { root.dataset.phase = 'repair'; q('[data-repair]').classList.remove('is-hidden'); lane('wi4', 'fail', 'Repairing the seat limit…'); dot('seat', 'run'); } },
-      { t: typed.end + 13900, run: () => { lane('wi4', 'done', 'Repaired · verified'); verdict('Re-checking…', 'warn'); } },
-      { t: typed.end + 14700, run: () => { dot('seat', 'ok'); verdict('Outcome verified · 6 of 6', 'ok'); root.dataset.phase = 'verified'; } },
-      ...qa('.fh-r').map((r, i) => ({ t: typed.end + 15500 + i * 380, run: () => r.classList.remove('is-hidden') })),
-      { t: typed.end + 16400, run: () => { root.dataset.phase = 'done'; } },
+      { t: typed.end + 12000, run: () => { root.dataset.phase = 'repair'; q('[data-repair]').classList.remove('is-hidden'); q('[data-repair-t]').textContent = 'Concurrent invites exceeded the seat limit. Returned to Seat permissions for repair.'; lane('wi4', 'fail', 'Repairing the seat limit…'); dot('seat', 'run'); } },
+      // The repair is a new revision: every criterion is checked on it before the verdict.
+      { t: typed.end + 13900, run: () => { lane('wi4', 'done', 'Repaired'); for (const k of keys) dot(k, 'run'); verdict(`Checking revision ${revision}…`, 'warn'); } },
+      ...keys.map((k, i) => ({ t: typed.end + 14500 + i * 150, run: () => dot(k, 'ok') })),
+      { t: typed.end + 15500, run: () => { q('[data-repair-t]').textContent = 'Concurrent invites exceeded the seat limit. Returned to Seat permissions, repaired, re-checked.'; lane('wi4', 'done', 'Repaired · verified'); verdict('Outcome verified · 6 of 6', 'ok'); root.dataset.phase = 'verified'; } },
+      ...qa('.fh-r').map((r, i) => ({ t: typed.end + 16300 + i * 380, run: () => r.classList.remove('is-hidden') })),
+      { t: typed.end + 17200, run: () => { root.dataset.phase = 'done'; } },
     ];
     createSequence(root, steps, {
       reset: () => {

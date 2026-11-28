@@ -3,8 +3,11 @@
  * The Factory doesn't trust its own work. The agents report done and every
  * test passes; independent verification then checks the integrated outcome
  * against the six agreed criteria and finds concurrent invites exceeding the
- * seat limit. Only Seat permissions goes back for repair; the relevant checks
- * and the regressions run again, and the outcome is verified.
+ * seat limit. Only Seat permissions goes back for repair. The repair is a new
+ * revision, so the earlier results belong to the revision they tested until
+ * they're shown to still apply: the seat limit and the regressions are checked
+ * again, the rest are confirmed on the new revision, and only then is the
+ * outcome verified.
  *
  * Below the film, a visitor can open each verdict: tests passed with nothing
  * checked, partially verified, not verified, blocked, and outcome verified.
@@ -14,10 +17,10 @@
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
 import AgentMark from '@/components/ai-factory/AgentMark.astro';
-import { criteria, workItems, revision } from '@/data/factoryRun';
+import { criteria, workItems, revision, firstRevision } from '@/data/factoryRun';
 import { Bot, ShieldCheck, RotateCcw } from '@lucide/astro';
 
-type S = 'ok' | 'fail' | 'idle' | 'block' | 'run';
+type S = 'ok' | 'fail' | 'idle' | 'block' | 'run' | 'old';
 const keys = criteria.map((c) => c.key);
 const all = (s: S) => Object.fromEntries(keys.map((k) => [k, s])) as Record<string, S>;
 const states: { key: string; tab: string; badge: [string, string]; note: string; c: Record<string, S> }[] = [
@@ -31,7 +34,7 @@ const ev: Record<string, Partial<Record<S, string>>> = {
   seat: { fail: '20 parallel invites: 11 accepted for 10 seats' },
   manage: { block: 'Browser check blocked: no admin test account' },
 };
-const label: Record<S, string> = { ok: 'Verified', fail: 'Failed', idle: 'Not checked', block: 'Blocked', run: 'Checking…' };
+const label: Record<S, string> = { ok: 'Verified', fail: 'Failed', idle: 'Not checked', block: 'Blocked', run: 'Checking…', old: `On ${firstRevision}` };
 const sel = 'verified';
 ---
 <figure class="vl" data-verify-loop aria-label="Four Work Items report done and all tests pass. Independent verification checks six acceptance criteria, finds that concurrent invites exceed the seat limit, returns Seat permissions for repair, checks again and verifies the outcome.">
@@ -70,21 +73,21 @@ const sel = 'verified';
     </div>
     <DemoControls />
   </div>
-  <script is:inline type="application/json" data-states set:html={JSON.stringify({ states, ev, label, crit: Object.fromEntries(criteria.map((c) => [c.key, c.ev])) })}></script>
+  <script is:inline type="application/json" data-states set:html={JSON.stringify({ states, ev, label, rev: [firstRevision, revision], crit: Object.fromEntries(criteria.map((c) => [c.key, c.ev])) })}></script>
 </figure>
 
 <script>
   import { createSequence, type Sequence, type Step } from '@/scripts/sequence';
   import { tabs } from '@/scripts/product';
-  type S = 'ok' | 'fail' | 'idle' | 'block' | 'run';
-  type Data = { states: { key: string; badge: [string, string]; note: string; c: Record<string, S> }[]; ev: Record<string, Partial<Record<S, string>>>; label: Record<S, string>; crit: Record<string, string> };
+  type S = 'ok' | 'fail' | 'idle' | 'block' | 'run' | 'old';
+  type Data = { states: { key: string; badge: [string, string]; note: string; c: Record<string, S> }[]; ev: Record<string, Partial<Record<S, string>>>; label: Record<S, string>; rev: [string, string]; crit: Record<string, string> };
   for (const root of document.querySelectorAll<HTMLElement>('[data-verify-loop]')) {
     const d = JSON.parse(root.querySelector('[data-states]')!.textContent!) as Data;
     const q = (s: string) => root.querySelector<HTMLElement>(s)!;
     const crit = (k: string, s: S) => {
       const li = q(`[data-c="${k}"]`); li.dataset.s = s;
       li.querySelector('[data-cs]')!.textContent = d.label[s];
-      li.querySelector('[data-ev]')!.textContent = s === 'ok' ? d.crit[k]! : d.ev[k]?.[s] ?? (s === 'idle' ? 'No evidence' : '');
+      li.querySelector('[data-ev]')!.textContent = s === 'ok' ? d.crit[k]! : s === 'old' ? `Checked on ${d.rev[0]}, before the repair` : d.ev[k]?.[s] ?? (s === 'idle' ? 'No evidence' : '');
     };
     const verdict = (t: string, tone: string, note: string) => { const v = q('[data-verdict]'); v.textContent = t; v.className = `pk-badge is-${tone}`; q('[data-note]').textContent = note; };
     const wi = (id: string, s: string, claim: string) => { const w = q(`[data-wi="${id}"]`); w.dataset.s = s; w.querySelector('[data-claim]')!.textContent = claim; };
@@ -107,9 +110,15 @@ const sel = 'verified';
       ]),
       { t: 7900, run: () => select('failed') },
       { t: 9200, run: () => { root.dataset.phase = 'repair'; wi('wi4', 'fail', 'Repairing…'); q('[data-says]').textContent = 'Locking the seat count inside the invite…'; } },
-      { t: 11200, run: () => { wi('wi4', 'ok', 'Repaired'); q('[data-tests]').textContent = '413 runs, 0 failures'; q('[data-says]').textContent = 'Repaired, with a test for parallel invites.'; } },
-      { t: 12000, run: () => { root.dataset.phase = 'recheck'; crit('seat', 'run'); crit('existing', 'run'); verdict('Re-checking the repair and regressions…', 'warn', 'Only the checks the repair could affect run again.'); } },
-      { t: 13400, run: () => select('verified') },
+      { t: 11200, run: () => {
+        wi('wi4', 'ok', 'Repaired'); q('[data-tests]').textContent = '413 runs, 0 failures'; q('[data-says]').textContent = 'Repaired, with a test for parallel invites.';
+        root.dataset.phase = 'revision';
+        for (const k of keys) crit(k, 'old');
+        verdict(`New revision ${d.rev[1]} · not verified`, 'warn', `The repair changed the code. Results from ${d.rev[0]} belong to that revision until they’re shown to still apply.`);
+      } },
+      { t: 12600, run: () => { root.dataset.phase = 'recheck'; crit('seat', 'run'); crit('existing', 'run'); verdict(`Checking ${d.rev[1]}…`, 'warn', 'The seat limit and the regressions run again on the repaired revision.'); } },
+      { t: 13600, run: () => { crit('seat', 'ok'); crit('existing', 'ok'); for (const k of keys) if (k !== 'seat' && k !== 'existing') crit(k, 'run'); verdict(`Checking ${d.rev[1]}…`, 'warn', 'The other criteria are confirmed to still apply to the repaired revision.'); } },
+      { t: 14600, run: () => select('verified') },
     ];
     seq = createSequence(root, steps, {
       loopAfter: 6000,
@@ -161,6 +170,7 @@ const sel = 'verified';
   .vl-crit li[data-s='fail'] .pk-dot { background: var(--danger); } .vl-crit li[data-s='fail'] em, .vl-crit li[data-s='fail'] small { color: var(--danger); }
   .vl-crit li[data-s='block'] { border-color: var(--warning); } .vl-crit li[data-s='block'] .pk-dot { background: var(--warning); } .vl-crit li[data-s='block'] em, .vl-crit li[data-s='block'] small { color: var(--warning); }
   .vl-crit li[data-s='run'] .pk-dot { background: var(--warning); } .vl-crit li[data-s='run'] em { color: var(--warning); }
+  .vl-crit li[data-s='old'] { border-style: dashed; } .vl-crit li[data-s='old'] .pk-dot { background: var(--foreground-muted); } .vl-crit li[data-s='old'] b { color: var(--foreground-secondary); }
   .vl-verdict { margin: 0.9rem 0 0; }
   .vl-note { margin: 0.5rem 0 0; min-height: 4.5em; font-size: 0.86rem; line-height: 1.5; color: var(--foreground-secondary); }
 

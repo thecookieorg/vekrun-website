@@ -63,7 +63,7 @@ const faq: [string, string][] = [
   ['What happens if I close Vekrun or restart my Mac?', 'Local work stops while Vekrun is closed. When it opens again, the same Work Item continues from the step that stopped, reusing its plan, a compatible environment, collected commits and baseline results that still apply.'],
   ['Can I run engineering work on my own server?', 'Yes. With Work Anywhere, supported execution runs on a server you control, so heavier work happens away from your laptop while you follow it from your Mac.'],
   ['Can I control AI spending?', 'Yes. Set a budget for each goal. Confirmed spending and amounts reserved for calls awaiting their final price are always visible, and a paid call that wouldn’t safely fit is stopped before it runs. Usage covered by a subscription you already have is shown as included.'],
-  ['Does Vekrun automatically merge or deploy software?', 'No. Vekrun opens a pull request or merge request with its evidence; merging follows your review and branch rules. Deployment is prepared separately and needs its own approval of the exact plan. Merging never approves a deployment.'],
+  ['Does Vekrun automatically merge or deploy software?', 'It merges only when you allow it. Vekrun opens a pull request or merge request with its evidence. On GitHub, PR Guardian can merge automatically when you’ve explicitly authorized it and your repository’s policies, branch protection and required checks permit it; otherwise merging follows your review. Deployment is separate: it’s prepared on its own and needs your approval of the exact plan. Merging a pull request never approves a deployment.'],
   ['Is the AI Factory included in Vekrun Free?', 'Yes. The personal AI Factory is part of Vekrun Free, with your choice of AI. There’s no separate Factory subscription and no per-agent pricing. Connecting Factories across a team is part of Vekrun Teams.'],
 ];
 const description = 'Turn engineering requests into verified software with Vekrun’s AI Factory. Coordinate AI agents, parallel Work Items, isolated environments, independent verification and governed delivery.';
@@ -273,15 +273,17 @@ const structuredData = [
 
 <style>
   .anchor { scroll-margin-top: 5rem; }
-  .af-hero { padding: clamp(3.5rem, 2rem + 5vw, 6.5rem) 0 clamp(3rem, 2rem + 3vw, 5rem); text-align: center; background: radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); }
+  .af-hero { padding: clamp(2.25rem, 1.25rem + 2vw, 2.75rem) 0 clamp(3rem, 2rem + 3vw, 5rem); text-align: center; background: radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); }
   .af-k { margin: 0; font-size: 0.84rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
-  .af-h1 { margin: 1rem auto 0; max-width: 58rem; font-size: clamp(2.6rem, 1.4rem + 5vw, 5.2rem); line-height: 1.02; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
+  /* Two lines on a laptop, so the film starts within the first screen. */
+  .af-h1 { margin: 0.75rem auto 0; max-width: 72rem; font-size: clamp(2.6rem, 1.4rem + 3.4vw, 4.3rem); line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
   .af-h1 span { display: block; color: var(--accent-text); }
-  .af-lede { margin: 1.4rem auto 0; max-width: 44rem; font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem); line-height: 1.6; color: var(--foreground-secondary); }
+  .af-lede { margin: 1.1rem auto 0; max-width: 46rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem); line-height: 1.55; color: var(--foreground-secondary); }
   .af-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
-  .af-trust { margin: 1.25rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
+  .af-hero .af-cta { margin-top: 1.4rem; }
+  .af-trust { margin: 0.85rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
   /* Capped so the whole film fits on a laptop screen below the header. */
-  .af-hero-vis { max-width: 72rem; margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); text-align: left; }
+  .af-hero-vis { max-width: 72rem; margin-top: clamp(1.5rem, 1rem + 1.2vw, 1.85rem); text-align: left; }
   .af-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 560; letter-spacing: -0.015em; color: var(--foreground-secondary); }
   .af-pos b { font-weight: 650; color: var(--foreground); }
   .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }

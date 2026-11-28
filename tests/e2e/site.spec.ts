@@ -1618,6 +1618,9 @@ test.describe('ai factory page', () => {
     await expect(page.locator('a[href*="competitive-engineering"], a[href*="pr-guardian"]')).toHaveCount(0);
     await expect(page.locator('#memory').getByRole('link', { name: 'Explore Engineering Memory' })).toHaveAttribute('href', '/engineering-memory/');
     await expect(page.locator('.faq-i')).toHaveCount(13);
+    const merge = page.locator('.faq-i', { hasText: 'Does Vekrun automatically merge or deploy software?' });
+    await expect(merge).toContainText('PR Guardian can merge automatically when you’ve explicitly authorized it');
+    await expect(merge).toContainText('Merging a pull request never approves a deployment.');
     await expect(page.locator('.close')).toContainText('Included in Vekrun Free');
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
     expect(ld).toContain('FAQPage');
@@ -1630,6 +1633,14 @@ test.describe('ai factory page', () => {
     await expect(page.locator('#direct').getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '/ai-factory/');
     await page.goto('/product/');
     await expect(page.locator('#factory-map a[href="/ai-factory/"]')).toHaveCount(1);
+    // Product's Factory demos tell the same run.
+    await expect(page.locator('main')).not.toContainText('Invoices migration');
+    await expect(page.locator('[data-factory-map] [data-node="wi2"]')).toContainText('Database migration');
+    await expect(page.locator('[data-factory-map]')).toContainText('13 tests, 1 added by the repair');
+    await expect(page.locator('[data-git] .gd-wi')).toHaveText([/WI-1 Billing API/, /WI-2 Database migration/, /WI-3 Team settings UI\s*after WI-1 and WI-2/, /WI-4 Seat permissions/]);
+    await expect(page.locator('[data-git]')).toContainText('#512 Team billing');
+    await expect(page.locator('[data-spend]')).toContainText('WI-1 Billing API');
+    await expect(page.locator('[data-spend] [data-entry]', { hasText: 'WI-2 Database migration' })).toContainText('Codex');
     for (const a of ['#factory-map', '#adaptive-planning', '#council', '#verification']) await expect(page.locator(a), a).toHaveCount(1);
     await page.goto('/live-share/');
     await expect(page.locator('#feedback-loop a[href="/ai-factory/"]')).toHaveCount(1);
@@ -1691,28 +1702,61 @@ test.describe('ai factory page', () => {
     const fr = page.locator('[data-factory-run]');
     const node = (id: string) => fr.locator(`[data-node="${id}"]`);
     const stage = fr.locator('[data-stage]');
-    await expect(stage).toHaveText('Stage 13 of 13');
+    await expect(stage).toHaveText('Stage 15 of 15');
     const box = await fr.boundingBox();
     const back = fr.getByRole('button', { name: 'Previous stage' });
     const next = fr.getByRole('button', { name: 'Next stage' });
-    for (let i = 0; i < 9; i++) await back.click();
-    await expect(stage).toHaveText('Stage 4 of 13');
+    const shown = (id: string) => fr.locator(`[data-insp="${id}"] .fr-v:not(.is-off)`);
+    for (let i = 0; i < 11; i++) await back.click();
+    await expect(stage).toHaveText('Stage 4 of 15');
     for (const id of ['wi1', 'wi2', 'wi4']) await expect(node(id), id).toHaveAttribute('data-s', 'run');
     await expect(node('wi3')).toHaveAttribute('data-s', 'wait');
+    // The inspector shows the plan and progress, never results that haven't happened.
+    await node('wi1').click();
+    await expect(shown('wi1')).toContainText(['Subscriptions, seats and plan changes behind one API.', 'Vekrun agent', 'Unit and request tests for subscriptions and seats', 'Building in its own VM…', 'Reported when it finishes', 'Listed when the work is collected']);
+    await expect(fr.locator('[data-insp="wi1"]').getByText('31 tests passing')).toBeHidden();
+    await expect(fr.locator('[data-insp="wi1"] code').first()).toBeHidden();
+    await expect(shown('repair')).not.toContainText(['Seat count locked in the invite, with a 20-invite test']);
+    await expect(shown('verify')).toContainText(['Not checked']);
+    await expect(shown('deliver')).toContainText(['Opened once the outcome is verified']);
     await next.click();
     await expect(node('wi2')).toHaveAttribute('data-s', 'done');
+    await expect(shown('wi2')).toContainText(['Done · commit collected', 'Rollback rehearsed on a copy']);
+    await expect(fr.locator('[data-insp="wi2"] code').first()).toBeAttached();
     await expect(node('wi3'), 'still waits for the Billing API').toHaveAttribute('data-s', 'wait');
     await next.click(); await next.click();
     await expect(node('wi1')).toHaveAttribute('data-s', 'done');
     await expect(node('wi3')).toHaveAttribute('data-s', 'run');
     for (let i = 0; i < 3; i++) await next.click();
-    await expect(stage).toHaveText('Stage 10 of 13');
+    await expect(stage).toHaveText('Stage 10 of 15');
     await expect(node('verify')).toHaveAttribute('data-s', 'fail');
     await expect(fr.locator('[data-count="crit"]')).toHaveText('5');
     await next.click();
     await expect(node('repair')).toHaveAttribute('data-s', 'run');
     await expect(node('wi4')).toHaveAttribute('data-s', 'run');
     await expect(node('wi1'), 'only the responsible work goes back').toHaveAttribute('data-s', 'done');
+    await expect(shown('verify')).toContainText(['5 of 6: concurrent invites exceeded the seat limit']);
+    await expect(shown('verify')).not.toContainText([/6 of 6/]);
+    await expect(shown('repair')).toContainText(['Seat permissions only; the rest stays as it was', 'Reported after the repair']);
+    // The repair is a new revision: earlier results don't count until it's checked.
+    await next.click();
+    await expect(stage).toHaveText('Stage 12 of 15');
+    await expect(node('verify')).toHaveAttribute('data-s', 'wait');
+    await expect(node('integrate')).toContainText('a41c9e2');
+    await expect(fr.locator('[data-count="crit"]')).toHaveText('0');
+    await expect(fr.locator('[data-say]')).toContainText('Results from c58e1b4 belong to that revision');
+    await expect(shown('verify')).toContainText(['a41c9e2, after the repair', 'Results from c58e1b4 don’t count for a41c9e2']);
+    await expect(node('deliver')).not.toHaveAttribute('data-s', 'done');
+    await next.click();
+    await expect(node('verify')).toHaveAttribute('data-s', 'run');
+    await next.click();
+    await expect(node('verify')).toHaveAttribute('data-s', 'done');
+    await expect(fr.locator('[data-count="crit"]')).toHaveText('6');
+    await expect(node('deliver')).not.toHaveAttribute('data-s', 'done');
+    await next.click();
+    await expect(stage).toHaveText('Stage 15 of 15');
+    await expect(node('deliver')).toHaveAttribute('data-s', 'done');
+    await expect(shown('deliver')).toContainText(['#512 on GitHub, from acme/portal', 'Proof Pack on revision a41c9e2']);
     await node('wi3').click();
     await expect(node('wi3')).toHaveAttribute('aria-pressed', 'true');
     const card = fr.locator('[data-insp="wi3"]');
@@ -1720,9 +1764,74 @@ test.describe('ai factory page', () => {
     await expect(card).toContainText('Billing API and Database migration');
     await expect(fr.locator('[data-insp="outcome"]')).toBeHidden();
     expect((await fr.boundingBox())!.height, 'inspecting never shifts the layout').toBeCloseTo(box!.height, 0);
+    expect((await fr.boundingBox())!.height, 'every stage keeps the same height').toBeCloseTo(box!.height, 0);
     await fr.getByRole('button', { name: 'Replay' }).click();
     await expect(fr).toHaveAttribute('data-demo', 'done');
-    await expect(stage).toHaveText('Stage 13 of 13');
+    await expect(stage).toHaveText('Stage 15 of 15');
+    await back.click();
+    await expect(stage, 'Back works straight after Replay').toHaveText('Stage 14 of 15');
+  });
+
+  test('the Factory Map steps correctly after replay, while paused and when resumed from a chosen stage', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/ai-factory/');
+    const fr = page.locator('[data-factory-run]');
+    const stage = fr.locator('[data-stage]');
+    const num = async () => Number((await stage.textContent())!.match(/Stage (\d+)/)![1]);
+    await fr.scrollIntoViewIfNeeded();
+    await expect(fr).toHaveAttribute('data-demo', 'playing');
+    await page.clock.runFor(5_000);
+    const reached = await num();
+    expect(reached).toBeGreaterThanOrEqual(3);
+    await fr.getByRole('button', { name: 'Replay' }).click();
+    await expect(stage, 'Replay starts again from the beginning').toHaveText('Stage 0 of 15');
+    await page.clock.runFor(2_000);
+    const n = await num();
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(n).toBeLessThan(reached);
+    await fr.getByRole('button', { name: 'Next stage' }).click();
+    await expect(fr, 'stepping pauses the film').toHaveAttribute('data-demo', 'paused');
+    await expect(stage, 'Next goes one stage on from where the replay was, not from the old run').toHaveText(`Stage ${n + 1} of 15`);
+    await fr.getByRole('button', { name: 'Previous stage' }).click();
+    await fr.getByRole('button', { name: 'Previous stage' }).click();
+    await expect(stage).toHaveText(`Stage ${n - 1 || 1} of 15`);
+    await page.clock.runFor(5_000);
+    await expect(stage, 'a paused film holds its stage').toHaveText(`Stage ${n - 1 || 1} of 15`);
+    for (let i = 0; i < 4; i++) await fr.getByRole('button', { name: 'Next stage' }).click();
+    const chosen = await num();
+    await fr.getByRole('button', { name: 'Pause or play the demonstration' }).click();
+    await expect(fr).toHaveAttribute('data-demo', 'playing');
+    // The next beat is at least 1.1 s after the chosen one.
+    await page.clock.runFor(1_250);
+    expect(await num(), 'playing resumes from the chosen stage').toBe(chosen + 1);
+    for (let i = 0; i < 80 && (await fr.getAttribute('data-demo')) !== 'done'; i++) await page.clock.runFor(500);
+    await expect(stage).toHaveText('Stage 15 of 15');
+    await fr.getByRole('button', { name: 'Previous stage' }).click();
+    await expect(stage).toHaveText('Stage 14 of 15');
+  });
+
+  test('a repair is a new revision: earlier results wait until the repaired revision is checked', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/ai-factory/');
+    const vl = page.locator('[data-verify-loop]');
+    await vl.scrollIntoViewIfNeeded();
+    await expect(vl).toHaveAttribute('data-demo', 'playing');
+    for (let i = 0; i < 60 && (await vl.getAttribute('data-phase')) !== 'revision'; i++) await page.clock.runFor(250);
+    await expect(vl.locator('[data-verdict]')).toHaveText('New revision a41c9e2 · not verified');
+    await expect(vl.locator('[data-c="invoices"] [data-cs]')).toHaveText('On c58e1b4');
+    await expect(vl.locator('[data-c="invoices"] [data-ev]')).toHaveText('Checked on c58e1b4, before the repair');
+    await page.clock.runFor(1_600);
+    await expect(vl.locator('[data-verdict]')).toHaveText('Checking a41c9e2…');
+    await expect(vl.locator('[data-c="seat"]')).toHaveAttribute('data-s', 'run');
+    for (let i = 0; i < 40 && (await vl.locator('[data-verdict]').textContent()) !== 'Outcome verified · 6 of 6'; i++) await page.clock.runFor(250);
+    await expect(vl.locator('[data-verdict]')).toHaveText('Outcome verified · 6 of 6');
+    await expect(vl.locator('[data-c="invoices"] [data-cs]')).toHaveText('Verified');
+    const h = page.locator('[data-fx-hero]');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('[data-fx-hero] [data-demo-replay]').click();
+    for (let i = 0; i < 120 && !(await h.locator('[data-verdict]').textContent())!.startsWith('Checking revision'); i++) await page.clock.runFor(250);
+    await expect(h.locator('[data-verdict]')).toHaveText('Checking revision a41c9e2…');
+    await expect(h.locator('.fh-r').first(), 'results wait for the re-check').toHaveClass(/is-hidden/);
   });
 
   test('intake, perspectives and verdicts switch by tab and keyboard without changing height', async ({ page }) => {
@@ -1800,7 +1909,7 @@ test.describe('ai factory page', () => {
     const page = await ctx.newPage();
     await page.goto('/ai-factory/');
     await expect(page.locator('[data-fx-hero]')).toContainText('6 of 6 criteria verified');
-    await expect(page.locator('[data-factory-run] [data-stage]')).toHaveText('Stage 13 of 13');
+    await expect(page.locator('[data-factory-run] [data-stage]')).toHaveText('Stage 15 of 15');
     await expect(page.locator('[data-verify-loop] [data-verdict]')).toHaveText('Outcome verified · 6 of 6');
     await expect(page.locator('[data-resume-film]')).toContainText('Continues from the stopped step.');
     await ctx.close();
@@ -1821,12 +1930,15 @@ test.describe('ai factory page', () => {
     await ctx.close();
   });
 
-  test('on a laptop the hero film fits below the fold of the copy', async ({ page }) => {
+  test('on a laptop the hero film starts within the first screen and fits on one', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/ai-factory/');
-    const b = (await page.locator('[data-fx-hero] .pk-stage').first().boundingBox())!;
-    expect(b.height, 'the whole film fits on a laptop screen').toBeLessThanOrEqual(900 - 64);
+    const b = (await page.locator('[data-fx-hero]').boundingBox())!;
+    expect(b.y, 'the film starts about halfway down a 1440×900 screen').toBeLessThanOrEqual(500);
+    expect(await page.locator('h1').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight))), 'a two-line headline').toBe(2);
+    const film = (await page.locator('[data-fx-hero] .pk-stage').first().boundingBox())!;
+    expect(film.height, 'the whole film fits on a laptop screen').toBeLessThanOrEqual(900 - 64);
   });
 });
 
