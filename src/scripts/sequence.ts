@@ -24,6 +24,8 @@ export interface Sequence {
   pause(): void;
   replay(): void;
   finish(): void;
+  /** Show the state after step `n` and hold there; Play continues from it. */
+  seek(n: number): void;
   readonly playing: boolean;
 }
 
@@ -92,6 +94,18 @@ export function createSequence(root: HTMLElement, steps: Step[], opts: SequenceO
     finished = true; setState('done'); opts.onFinish?.();
   };
 
+  const seek = (n: number) => {
+    clear(); loopDue = false; playing = false; userPaused = true; started = true;
+    const last = Math.max(0, Math.min(n, ordered.length - 1));
+    finished = last >= ordered.length - 1;
+    // Set first, so anything that tweens holds (paused) or jumps to its end (done).
+    setState(finished ? 'done' : 'paused');
+    opts.reset();
+    for (index = 0; index <= last; index++) ordered[index]!.run();
+    elapsed = ordered[last]?.t ?? 0;
+    if (finished) opts.onFinish?.();
+  };
+
   // The public controls are a visitor taking charge: a pause holds until they resume.
   const play = () => { userPaused = false; start(); };
   const pause = () => { userPaused = true; hold(); };
@@ -142,7 +156,7 @@ export function createSequence(root: HTMLElement, steps: Step[], opts: SequenceO
     }
   }
 
-  return { play, pause, replay, finish, get playing() { return playing; } };
+  return { play, pause, replay, finish, seek, get playing() { return playing; } };
 }
 
 /**

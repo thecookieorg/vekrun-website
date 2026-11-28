@@ -11,20 +11,24 @@
  * stages as a list with the same states. The markup is the finished run.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
+import { wiById, agents, pr, revision, firstRevision } from '@/data/factoryRun';
 import { Map as MapIcon, PanelsTopLeft, ListOrdered, MessagesSquare } from '@lucide/astro';
+
+// The same team billing run as the AI Factory page (src/data/factoryRun.ts).
+const [w1, w2, w3, w4] = ['wi1', 'wi2', 'wi3', 'wi4'].map(wiById) as [ReturnType<typeof wiById>, ReturnType<typeof wiById>, ReturnType<typeof wiById>, ReturnType<typeof wiById>];
 
 type N = { id: string; t: string; x: number; y: number; done: string; info: [string, string][] };
 const nodes: N[] = [
   { id: 'outcome', t: 'Outcome', x: 75, y: 200, done: 'Team billing for the portal', info: [['Asked for', 'Team billing with seats, invoices and roles'], ['Acceptance criteria', '6, agreed with you'], ['Approved by', 'You, before work started']] },
   { id: 'env', t: 'Environment', x: 220, y: 200, done: 'Ruby, Postgres, Redis ready', info: [['Detected', 'Rails 7.2 · PostgreSQL 16 · Redis'], ['Prepared', 'Dependencies, test database, services'], ['Isolation', 'Its own environment, nothing shared']] },
   { id: 'plan', t: 'Plan', x: 365, y: 200, done: '4 Work Items, 2 dependencies', info: [['Coordinator', 'Split into 4 Work Items'], ['Dependencies', 'Settings UI waits for the API and the migration'], ['Memory used', '3 decisions, 1 earlier lesson']] },
-  { id: 'wi1', t: 'Billing API', x: 540, y: 75, done: 'Done · 31 tests', info: [['Agent', 'Vekrun agent'], ['Changed', '+412 −36 in 9 files'], ['Tests', '31 new, all passing']] },
-  { id: 'wi2', t: 'Invoices migration', x: 540, y: 200, done: 'Done · rollback rehearsed', info: [['Agent', 'Codex'], ['Migration', 'Reversible, rehearsed on a copy'], ['Data', 'Existing invoices unchanged']] },
-  { id: 'wi4', t: 'Seat permissions', x: 540, y: 325, done: 'Done · repaired once', info: [['Agent', 'Claude Code'], ['Repair', 'Seat limit now enforced on invite'], ['Tests', '12 passing, 1 added by the repair']] },
-  { id: 'wi3', t: 'Team settings UI', x: 710, y: 137, done: 'Done · browser checked', info: [['Waited for', 'Billing API and Invoices migration'], ['Checked', 'In the browser at 3 screen sizes'], ['Screenshots', '6, attached to the evidence']] },
-  { id: 'verify', t: 'Verification', x: 870, y: 200, done: '6 of 6 criteria verified', info: [['First pass', '5 of 6: the seat limit wasn’t enforced'], ['After repair', '6 of 6 verified'], ['Reviewer', 'A model from another AI developer']] },
+  { id: 'wi1', t: w1.t, x: 540, y: 75, done: 'Done · 31 tests', info: [['Agent', agents[w1.agent].name], ['Changed', '+412 −36 in 9 files'], ['Tests', '31 new, all passing']] },
+  { id: 'wi2', t: w2.t, x: 540, y: 200, done: 'Done · rollback rehearsed', info: [['Agent', agents[w2.agent].name], ['Migration', 'Reversible, rehearsed on a copy'], ['Data', 'Existing invoices unchanged']] },
+  { id: 'wi4', t: w4.t, x: 540, y: 325, done: 'Done · repaired once', info: [['Agent', agents[w4.agent].name], ['Repair', 'Seat limit now enforced on invite'], ['Tests', w4.checks]] },
+  { id: 'wi3', t: w3.t, x: 710, y: 137, done: 'Done · browser checked', info: [['Waited for', `${w1.t} and ${w2.t}`], ['Checked', 'In the browser at 3 screen sizes'], ['Screenshots', '6, attached to the evidence']] },
+  { id: 'verify', t: 'Verification', x: 870, y: 200, done: '6 of 6 criteria verified', info: [['First pass', `5 of 6 on ${firstRevision}: the seat limit wasn’t enforced`], ['After repair', `6 of 6 on ${revision}`], ['Reviewer', 'A model from another AI developer']] },
   { id: 'repair', t: 'Repair', x: 870, y: 330, done: 'Seat limit fixed', info: [['Found by', 'Independent verification'], ['Sent to', 'Seat permissions'], ['Result', 'Re-checked and verified']] },
-  { id: 'deliver', t: 'Delivery', x: 1030, y: 200, done: 'PR #512 with its Proof Pack', info: [['Pull request', '#512 on GitHub'], ['Evidence', 'Proof Pack on the tested revision'], ['Merge', 'Waits for your review']] },
+  { id: 'deliver', t: 'Delivery', x: 1030, y: 200, done: `PR ${pr} with its Proof Pack`, info: [['Pull request', `${pr} on GitHub`], ['Evidence', `Proof Pack on revision ${revision}`], ['Merge', 'Waits for your review']] },
 ];
 const edges: [string, string, string?][] = [
   ['outcome', 'env'], ['env', 'plan'], ['plan', 'wi1'], ['plan', 'wi2'], ['plan', 'wi4'],
@@ -46,17 +50,17 @@ const timeline = [
   ['09:02', 'Outcome approved with 6 acceptance criteria'],
   ['09:04', 'Environment ready: Rails, PostgreSQL, Redis'],
   ['09:05', 'Plan: 4 Work Items; Settings UI waits for 2 of them'],
-  ['09:05', 'Billing API, Invoices migration and Seat permissions start in parallel'],
+  ['09:05', `${w1.t}, ${w2.t} and ${w4.t} start in parallel`],
   ['09:31', 'Team settings UI starts once its prerequisites are done'],
   ['09:48', 'Verification: 5 of 6, seat limit not enforced'],
-  ['09:55', 'Repair verified: 6 of 6'],
-  ['09:57', 'PR #512 opened with its Proof Pack'],
+  ['09:55', `Repaired revision ${revision} verified: 6 of 6`],
+  ['09:57', `PR ${pr} opened with its Proof Pack`],
 ];
 const chat = [
   { who: 'You', t: 'Add team billing: seats, invoices and roles.' },
   { who: 'Coordinator', t: 'Four Work Items. The settings UI waits for the API and the migration; the rest start now.' },
   { who: 'Coordinator', t: 'Verification found the seat limit isn’t enforced on invite. Repairing it before anything is delivered.' },
-  { who: 'Coordinator', t: 'All 6 criteria verified. PR #512 is ready for your review.' },
+  { who: 'Coordinator', t: `All 6 criteria verified on ${revision}. PR ${pr} is ready for your review.` },
 ];
 const sel = 'verify';
 ---
@@ -130,7 +134,7 @@ const sel = 'verify';
     [7800, { wi1: ['done', 'Done · 31 tests'], wi3: ['run', 'Building…'] }],
     [9600, { wi3: ['done', 'Done · browser checked'], verify: ['run', 'Checking 6 criteria…'] }],
     [11200, { verify: ['fail', '5 of 6: seat limit not enforced'], repair: ['run', 'Repairing seat limit…'] }],
-    [12900, { repair: ['done', 'Seat limit fixed'], wi4: ['done', 'Done · repaired once'], verify: ['run', 'Re-checking…'] }],
+    [12900, { repair: ['done', 'Seat limit fixed'], wi4: ['done', 'Done · repaired once'], verify: ['run', 'Checking the new revision…'] }],
     [14400, { verify: ['done', '6 of 6 criteria verified'], deliver: ['done', 'PR #512 with its Proof Pack'] }],
   ];
   for (const root of document.querySelectorAll<HTMLElement>('[data-factory-map]')) {

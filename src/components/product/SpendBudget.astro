@@ -11,15 +11,18 @@
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
 import { Ban } from '@lucide/astro';
+import { wiById, agents } from '@/data/factoryRun';
 const budget = 40;
+const wi = (id: string) => { const w = wiById(id); return `${w.n} ${w.t}`; };
 type E = { t: string; who: string; cost: number; kind: 'billed' | 'included' | 'pending'; note?: string };
 const entries: E[] = [
   { t: 'Plan and Council', who: 'Claude via OpenRouter', cost: 3.1, kind: 'billed' },
-  { t: 'WI-1 Billing API', who: 'Claude Code subscription', cost: 0, kind: 'included' },
-  { t: 'WI-2 Invoices migration', who: 'Local model on your Mac', cost: 0, kind: 'included', note: 'Runs locally · no charge' },
+  { t: wi('wi1'), who: `${agents.vekrun.name} · local model`, cost: 0, kind: 'included', note: 'Runs locally · no charge' },
+  { t: wi('wi2'), who: `${agents.codex.name} subscription`, cost: 0, kind: 'included' },
+  { t: wi('wi4'), who: `${agents['claude-code'].name} subscription`, cost: 0, kind: 'included' },
   { t: 'Independent review', who: 'Grok via xAI', cost: 4.6, kind: 'billed' },
   { t: 'Verification', who: 'Claude via OpenRouter', cost: 9.8, kind: 'billed' },
-  { t: 'WI-3 Team settings UI', who: 'Reserved for implementation', cost: 14, kind: 'pending' },
+  { t: wi('wi3'), who: 'Reserved for implementation', cost: 14, kind: 'pending' },
 ];
 const confirmed = entries.filter((e) => e.kind === 'billed').reduce((s, e) => s + e.cost, 0);
 const pending = entries.filter((e) => e.kind === 'pending').reduce((s, e) => s + e.cost, 0);

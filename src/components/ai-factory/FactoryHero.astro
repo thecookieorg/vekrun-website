@@ -1,0 +1,221 @@
+---
+/**
+ * The AI Factory page's hero film: one request becomes an agreed outcome, a
+ * dependency-aware plan and four Work Items. Three run in parallel while Team
+ * settings UI waits for its prerequisites; the work integrates; independent
+ * verification finds concurrent invites exceeding the seat limit and sends
+ * Seat permissions back for repair; the re-check passes and the result lands:
+ * the working billing settings, the pull request and its Proof Pack.
+ *
+ * It plays once and stays on the result until replayed. The markup is that
+ * final frame. Wide screens read left to right; phones top to bottom.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { request, workItems, criteria, pr, revision, repo } from '@/data/factoryRun';
+import { Sparkles, ShieldCheck, GitMerge, RotateCcw, FolderGit2, Users, ArrowRight } from '@lucide/astro';
+// Lanes in the order they finish, so the waiting Work Item sits last.
+const lanes = ['wi1', 'wi2', 'wi4', 'wi3'].map((id) => workItems.find((w) => w.id === id)!);
+---
+<figure class="fh" data-fx-hero data-phase="done" aria-label="A request to add team billing becomes six agreed acceptance criteria and four Work Items. Three run in parallel while Team settings UI waits for two of them. Independent verification finds that concurrent invites exceed the seat limit, Seat permissions is repaired and re-checked, and the result is delivered as working billing settings, a pull request and a Proof Pack.">
+  <div class="pk-stage is-grid fh-stage">
+    <div class="fh-flow">
+      <section class="fh-col fh-ask" aria-label="Request">
+        <p class="pk-k">Your outcome</p>
+        <div class="fh-composer pk-card">
+          <p class="fh-req"><span data-req>{request}</span><i class="fh-caret" aria-hidden="true"></i></p>
+          <p class="fh-cbar"><span class="fh-proj"><FolderGit2 class="h-3.5 w-3.5" aria-hidden="true" />{repo}</span><span class="fh-start" data-start>Start<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></span></p>
+        </div>
+        <div class="fh-agreed pk-in" data-agreed>
+          <p class="fh-ah"><Sparkles class="h-4 w-4" aria-hidden="true" /><b>Agreed outcome</b></p>
+          <ul class="fh-crit" aria-label="Acceptance criteria">{criteria.map((c) => <li class:list={['pk-in', c.key === 'seat' && 'is-key']} data-crit>{c.t}</li>)}</ul>
+        </div>
+      </section>
+
+      <span class="fh-pipe" data-pipe="1" aria-hidden="true"></span>
+
+      <section class="fh-col fh-lanes pk-in" data-lanes aria-label="Work Items">
+        <p class="pk-k"><span>Plan · 4 Work Items</span><span class="fh-par" data-par>3 in parallel</span></p>
+        <ul>
+          {lanes.map((w) => (
+            <li class="fh-lane" data-lane={w.id} data-s="done">
+              <AgentMark id={w.agent} />
+              <span class="fh-lt"><b>{w.t}</b><small data-ls>{w.id === 'wi4' ? 'Repaired · verified' : 'Done'}</small></span>
+              <span class="fh-bar" aria-hidden="true"><i data-bar style="--k:1"></i></span>
+            </li>
+          ))}
+        </ul>
+        <p class="fh-wait" data-wait>Team settings UI waits for the Billing API and the migration.</p>
+      </section>
+
+      <span class="fh-pipe" data-pipe="2" aria-hidden="true"></span>
+
+      <section class="fh-col fh-ver pk-in" data-ver aria-label="Independent verification">
+        <p class="pk-k">Independent verification</p>
+        <ol class="fh-dots" aria-hidden="true">{criteria.map((c) => <li data-dot={c.key} data-s="ok"></li>)}</ol>
+        <p class="fh-verdict"><span class="pk-badge is-ok" data-verdict>Outcome verified · 6 of 6</span></p>
+        <p class="fh-repair" data-repair><RotateCcw class="h-3.5 w-3.5" aria-hidden="true" /><span data-repair-t>Concurrent invites exceeded the seat limit. Returned to Seat permissions, repaired, re-checked.</span></p>
+      </section>
+    </div>
+
+    <div class="fh-results" data-results>
+      <section class="fh-r pk-card pk-in" aria-label="The working software">
+        <p class="fh-rk"><Users class="h-3.5 w-3.5" aria-hidden="true" />Team billing · Settings</p>
+        <div class="fh-app">
+          <p><span>Seats</span><b>10 of 10</b></p>
+          <p class="fh-meter" aria-hidden="true"><i></i></p>
+          <p><span>Invite a teammate</span><em>Seat limit reached</em></p>
+          <p><span>Plan</span><b>Annual · prorated</b></p>
+        </div>
+      </section>
+      <section class="fh-r pk-card pk-in" aria-label="Pull request">
+        <p class="fh-rk"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" />Pull request {pr}</p>
+        <p class="fh-rt">Add team billing with seats, invoices and permissions</p>
+        <p class="fh-rs"><GitMerge class="h-3.5 w-3.5" aria-hidden="true" />4 Work Items · waits for your review</p>
+      </section>
+      <section class="fh-r pk-card pk-in is-proof" aria-label="Proof Pack">
+        <p class="fh-rk"><ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" />Proof Pack</p>
+        <p class="fh-rt">6 of 6 criteria verified</p>
+        <p class="fh-rs">412 tests · 6 screenshots · independent review · {revision}</p>
+      </section>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, typeSteps, type Step } from '@/scripts/sequence';
+  import { request, revision } from '@/data/factoryRun';
+  type S = 'idle' | 'wait' | 'run' | 'done' | 'fail';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-fx-hero]')) {
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const lane = (id: string, s: S, label: string) => {
+      const l = q(`[data-lane="${id}"]`); l.dataset.s = s; l.querySelector('[data-ls]')!.textContent = label;
+    };
+    const dot = (k: string, s: string) => { q(`[data-dot="${k}"]`).dataset.s = s; };
+    const verdict = (t: string, tone: string) => { const v = q('[data-verdict]'); v.textContent = t; v.className = `pk-badge is-${tone}`; };
+    const show = (sel: string, on = true) => qa(sel).forEach((e) => e.classList.toggle('is-hidden', !on));
+    const pipe = (n: string, on: boolean) => q(`[data-pipe="${n}"]`).classList.toggle('is-on', on);
+    const typed = typeSteps(() => q('[data-req]'), request, 400, 32);
+    const keys = ['manage', 'seat', 'invoices', 'prorate', 'access', 'existing'];
+
+    const steps: Step[] = [
+      ...typed.steps,
+      { t: typed.end + 350, run: () => { root.dataset.phase = 'agree'; q('[data-start]').classList.add('is-on'); } },
+      { t: typed.end + 800, run: () => show('[data-agreed]') },
+      ...qa('[data-crit]').map((c, i) => ({ t: typed.end + 1000 + i * 160, run: () => c.classList.remove('is-hidden') })),
+      { t: typed.end + 2300, run: () => { root.dataset.phase = 'plan'; pipe('1', true); show('[data-lanes]'); lane('wi3', 'wait', 'Waits for 2 Work Items'); } },
+      { t: typed.end + 2900, run: () => { root.dataset.phase = 'build'; for (const id of ['wi1', 'wi2', 'wi4']) lane(id, 'run', 'Building…'); q('[data-par]').classList.add('is-on'); } },
+      { t: typed.end + 5000, run: () => lane('wi2', 'done', 'Done') },
+      { t: typed.end + 5600, run: () => lane('wi4', 'done', 'Done · 12 tests') },
+      { t: typed.end + 6300, run: () => { lane('wi1', 'done', 'Done'); lane('wi3', 'run', 'Building…'); q('[data-wait]').classList.add('is-gone'); q('[data-par]').classList.remove('is-on'); } },
+      { t: typed.end + 8200, run: () => { lane('wi3', 'done', 'Done'); pipe('2', true); show('[data-ver]'); verdict('Integrated · checking 6 criteria', 'warn'); } },
+      ...keys.map((k, i) => ({ t: typed.end + 8800 + i * 330, run: () => dot(k, k === 'seat' ? 'fail' : 'ok') })),
+      { t: typed.end + 11000, run: () => { root.dataset.phase = 'fail'; verdict('Not verified · 5 of 6', 'fail'); } },
+      { t: typed.end + 12000, run: () => { root.dataset.phase = 'repair'; q('[data-repair]').classList.remove('is-hidden'); q('[data-repair-t]').textContent = 'Concurrent invites exceeded the seat limit. Returned to Seat permissions for repair.'; lane('wi4', 'fail', 'Repairing the seat limit…'); dot('seat', 'run'); } },
+      // The repair is a new revision: every criterion is checked on it before the verdict.
+      { t: typed.end + 13900, run: () => { lane('wi4', 'done', 'Repaired'); for (const k of keys) dot(k, 'run'); verdict(`Checking revision ${revision}…`, 'warn'); } },
+      ...keys.map((k, i) => ({ t: typed.end + 14500 + i * 150, run: () => dot(k, 'ok') })),
+      { t: typed.end + 15500, run: () => { q('[data-repair-t]').textContent = 'Concurrent invites exceeded the seat limit. Returned to Seat permissions, repaired, re-checked.'; lane('wi4', 'done', 'Repaired · verified'); verdict('Outcome verified · 6 of 6', 'ok'); root.dataset.phase = 'verified'; } },
+      ...qa('.fh-r').map((r, i) => ({ t: typed.end + 16300 + i * 380, run: () => r.classList.remove('is-hidden') })),
+      { t: typed.end + 17200, run: () => { root.dataset.phase = 'done'; } },
+    ];
+    createSequence(root, steps, {
+      reset: () => {
+        root.dataset.phase = 'ask'; q('[data-req]').textContent = ''; q('[data-start]').classList.remove('is-on');
+        show('[data-agreed], [data-crit], [data-lanes], [data-ver], .fh-r, [data-repair]', false);
+        pipe('1', false); pipe('2', false); q('[data-wait]').classList.remove('is-gone'); q('[data-par]').classList.remove('is-on');
+        for (const id of ['wi1', 'wi2', 'wi3', 'wi4']) lane(id, 'idle', 'Queued');
+        for (const k of keys) dot(k, 'idle');
+        verdict('Waiting for the work', 'idle');
+      },
+    });
+  }
+</script>
+
+<style>
+  .fh { margin: 0; }
+  .fh-stage { display: grid; gap: 1rem; }
+  .fh-flow { display: grid; gap: 0.75rem; }
+  @media (min-width: 60rem) { .fh-flow { grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1.15fr) 2rem minmax(0, 0.85fr); align-items: stretch; } }
+  .fh-col { display: grid; align-content: start; gap: 0.65rem; min-width: 0; }
+  .fh-col > .pk-k { display: flex; justify-content: space-between; gap: 0.5rem; }
+
+  .fh-composer { padding: 0.75rem 0.85rem; }
+  .fh-req { margin: 0; min-height: 2.9em; font-size: 0.92rem; line-height: 1.45; color: var(--foreground); }
+  .fh-caret { display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -0.15em; background: var(--accent); opacity: 0; }
+  :global(.fh[data-phase='ask'][data-demo='playing']) .fh-caret { opacity: 1; animation: fh-blink 1s steps(1) infinite; }
+  @keyframes fh-blink { 50% { opacity: 0; } }
+  .fh-cbar { margin: 0.6rem 0 0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .fh-proj { display: inline-flex; align-items: center; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--foreground-secondary); }
+  .fh-start { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 0.78rem; font-weight: 650; transition: box-shadow 300ms, transform 300ms; }
+  .fh-start.is-on { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .fh-agreed { padding: 0.75rem 0.85rem; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 6%, var(--background)); }
+  .fh-ah { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.86rem; color: var(--foreground); }
+  .fh-ah :global(svg) { color: var(--accent-text); }
+  .fh-crit { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+  .fh-crit li { position: relative; padding-left: 0.95rem; font-size: 0.74rem; line-height: 1.35; color: var(--foreground-secondary); }
+  .fh-crit li::before { content: ''; position: absolute; left: 0.1rem; top: 0.42em; width: 0.4rem; height: 0.4rem; border-radius: 999px; background: var(--accent); }
+  .fh-crit li.is-key { color: var(--foreground); font-weight: 560; }
+
+  .fh-pipe { display: none; }
+  @media (min-width: 60rem) {
+    .fh-pipe { display: block; align-self: center; height: 0; border-top: 1.5px dashed var(--border-strong); transition: border-color 400ms; }
+    .fh-pipe.is-on { border-top-color: var(--accent-text); }
+  }
+
+  .fh-lanes ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .fh-par { color: var(--accent-text); opacity: 0; transition: opacity 300ms; }
+  .fh-par.is-on { opacity: 1; }
+  .fh-lane { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; row-gap: 0.4rem; align-items: center; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, opacity 300ms, box-shadow 300ms; }
+  .fh-lt { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; min-width: 0; }
+  .fh-lt b { font-size: 0.84rem; color: var(--foreground); }
+  .fh-lt small { font-size: 0.72rem; color: var(--foreground-secondary); white-space: nowrap; }
+  .fh-bar { grid-column: 1 / -1; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .fh-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transform: scaleX(1); transition: transform 400ms var(--ease-out), background-color 300ms; }
+  .fh-lane[data-s='idle'] { opacity: 0.45; }
+  .fh-lane[data-s='idle'] .fh-bar i, .fh-lane[data-s='wait'] .fh-bar i { transform: scaleX(0); }
+  .fh-lane[data-s='wait'] { border-style: dashed; }
+  .fh-lane[data-s='wait'] small { color: var(--warning); }
+  .fh-lane[data-s='run'] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .fh-lane[data-s='run'] .fh-bar i { animation: fh-fill 2s var(--ease-out) forwards paused; }
+  :global(.fh[data-demo='playing']) .fh-lane[data-s='run'] .fh-bar i, :global(.fh[data-demo='playing']) .fh-lane[data-s='fail'] .fh-bar i { animation-play-state: running; }
+  .fh-lane[data-s='fail'] { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 12%, transparent); }
+  .fh-lane[data-s='fail'] small { color: var(--danger); }
+  .fh-lane[data-s='fail'] .fh-bar i { background: var(--danger); animation: fh-fill 1.8s var(--ease-out) forwards paused; }
+  .fh-lane[data-s='done'] { border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
+  @keyframes fh-fill { from { transform: scaleX(0.03); } to { transform: scaleX(0.94); } }
+  .fh-wait { margin: 0; font-size: 0.76rem; color: var(--warning); transition: opacity 300ms; }
+  .fh-wait.is-gone, :global(.fh[data-phase='done']) .fh-wait { opacity: 0; }
+
+  .fh-ver { padding: 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .fh-dots { margin: 0.2rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; }
+  .fh-dots li { height: 0.65rem; border-radius: 999px; background: var(--border); transition: background-color 300ms, box-shadow 300ms; }
+  .fh-dots li[data-s='ok'] { background: var(--ok); }
+  .fh-dots li[data-s='fail'] { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+  .fh-dots li[data-s='run'] { background: var(--warning); }
+  .fh-verdict { margin: 0; }
+  .fh-verdict .pk-badge { white-space: normal; }
+  .fh-repair { margin: 0; display: flex; gap: 0.4rem; font-size: 0.76rem; line-height: 1.45; color: var(--foreground-secondary); transition: opacity 400ms; }
+  .fh-repair :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--danger); }
+  .fh-repair.is-hidden { opacity: 0; }
+
+  .fh-results { display: grid; gap: 0.75rem; }
+  @media (min-width: 48rem) { .fh-results { grid-template-columns: 1.2fr 1fr 1fr; } }
+  .fh-r { padding: 0.85rem 0.95rem; }
+  .fh-r.is-proof { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); background: color-mix(in srgb, var(--accent) 6%, var(--background)); }
+  .fh-rk { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; font-weight: 620; color: var(--foreground-secondary); }
+  .fh-rk :global(svg) { color: var(--accent-text); }
+  .fh-rk :global(.h-6) { width: 1.25rem; height: 1.25rem; }
+  .fh-rt { margin: 0.45rem 0 0; font-size: 0.92rem; font-weight: 620; line-height: 1.35; color: var(--foreground); }
+  .fh-rs { margin: 0.35rem 0 0; display: flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; color: var(--foreground-secondary); }
+  .fh-app { margin-top: 0.55rem; display: grid; gap: 0.35rem; }
+  .fh-app p { margin: 0; display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .fh-app b { color: var(--foreground); font-weight: 600; }
+  .fh-app em { font-style: normal; color: var(--warning); }
+  .fh-meter { height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .fh-meter i { display: block; width: 100%; height: 100%; background: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .fh-bar i { animation: none !important; } .fh-caret { display: none; } }
+</style>

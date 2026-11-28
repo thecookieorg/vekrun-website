@@ -1,0 +1,110 @@
+---
+/**
+ * Faster execution without weaker verification. The Vekrun 0.7.9 release
+ * notes measured four small tasks with Codex on previously prepared projects:
+ * 36–44 seconds from Start to verified proof, down from 88–107 seconds in
+ * 0.7.7, each result checked by an independent evaluator in a fresh VM. The
+ * bars share one 110-second scale; the shaded part is the measured range.
+ *
+ * Below, how 0.7.13 removes waiting: stages that used to queue behind each
+ * other now overlap. The blocks show order and overlap, never durations, so
+ * no stage is given a time the release notes don't state.
+ */
+import { ShieldCheck } from '@lucide/astro';
+const max = 110;
+const bars = [
+  { v: 'Vekrun 0.7.7', r: [88, 107], t: '88–107 s', now: false },
+  { v: 'Vekrun 0.7.9', r: [36, 44], t: '36–44 s', now: true },
+];
+// Lanes of the overlapping schedule: [label, start column, span] on a 12-column grid.
+const before: [string, number, number][] = [['Prepare', 1, 2], ['Baseline tests', 3, 2], ['Implementation', 5, 3], ['Proof environment', 8, 2], ['Proof', 10, 3]];
+const after: [string, number, number, string][][] = [
+  [['Prepare', 1, 2, ''], ['Implementation', 3, 3, ''], ['Proof', 6, 3, '']],
+  [['Baseline tests', 3, 3, 'is-alt']],
+  [['Proof environment', 3, 3, 'is-alt']],
+];
+const gains = ['VMs sized to the work', 'Tests spread across available CPU cores', 'Compatible baselines reused', 'Baseline tests overlap implementation and proof', 'Proof environment prepared during implementation', 'Completed work kept when a Work Item resumes'];
+---
+<div class="fb" data-factory-bench>
+  <div class="fb-top">
+    <div class="fb-stat">
+      <p class="pk-k">Small engineering tasks · Vekrun 0.7.9</p>
+      <b>36–44 seconds</b>
+      <span>from Start to verified proof, in measured Codex runs on previously prepared projects.</span>
+    </div>
+    <div class="fb-bars pk-stage">
+      {bars.map((b) => (
+        <div class="fb-row">
+          <p><b>{b.v}</b><span class:list={[b.now && 'is-now']}>{b.t}</span></p>
+          <span class="fb-track"><i class:list={['fb-fill', b.now && 'is-now']} style={`--from:${(b.r[0]! / max) * 100}%;--to:${(b.r[1]! / max) * 100}%`}></i></span>
+        </div>
+      ))}
+      <p class="fb-src">Development measurements across four small tasks using Codex, from the Vekrun 0.7.9 release notes. Each result was checked by an independent evaluator in a fresh VM. The shaded part of each bar is the measured range.</p>
+    </div>
+  </div>
+
+  <p class="fb-promise"><ShieldCheck class="h-5 w-5" aria-hidden="true" /><span><b>No verification check was removed</b> to make it faster. The time went from waiting, not from checking.</span></p>
+
+  <div class="fb-sched pk-stage">
+    <p class="fb-sh"><b>Less waiting. More engineering.</b><small>Which stages overlap, not how long each takes</small></p>
+    <div class="fb-lane-set">
+      <p class="fb-lk">Stage by stage</p>
+      <div class="fb-lane">{before.map(([t, s, n]) => <span class="fb-blk is-old" style={`grid-column:${s} / span ${n}`}>{t}</span>)}</div>
+    </div>
+    <div class="fb-lane-set">
+      <p class="fb-lk">Vekrun 0.7.13</p>
+      {after.map((lane) => <div class="fb-lane">{lane.map(([t, s, n, c]) => <span class:list={['fb-blk', c]} style={`grid-column:${s} / span ${n}`}>{t}</span>)}</div>)}
+    </div>
+    <ul class="fb-gains">{gains.map((g) => <li>{g}</li>)}</ul>
+  </div>
+</div>
+
+<script>
+  import { whileSeen } from '@/scripts/sequence';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-factory-bench]')) {
+    el.classList.add('is-armed');
+    whileSeen(el.querySelector('.fb-bars')!, (on) => { if (on) el.classList.add('is-on'); }, { threshold: 0.4, motion: false });
+    whileSeen(el.querySelector('.fb-sched')!, (on) => { if (on) el.classList.add('is-sched'); }, { threshold: 0.4, motion: false });
+  }
+</script>
+
+<style>
+  .fb { display: grid; gap: 1rem; }
+  .fb-top { display: grid; gap: 1rem; }
+  @media (min-width: 56rem) { .fb-top { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+  .fb-stat { display: grid; align-content: center; gap: 0.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: radial-gradient(ellipse 80% 80% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), var(--surface); }
+  .fb-stat b { font-size: clamp(2.4rem, 1.6rem + 3vw, 3.8rem); line-height: 1; font-weight: 720; letter-spacing: -0.04em; color: var(--accent-text); }
+  .fb-stat span { font-size: 1rem; line-height: 1.5; color: var(--foreground); }
+  .fb-bars { display: grid; gap: 1.1rem; align-content: center; }
+  .fb-row p { margin: 0 0 0.4rem; display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--foreground-secondary); }
+  .fb-row b { color: var(--foreground); }
+  .fb-row span { font-weight: 640; color: var(--foreground); } .fb-row span.is-now { color: var(--accent-text); }
+  .fb-track { position: relative; display: block; height: 0.85rem; border-radius: 999px; background: var(--background); border: 1px solid var(--border); overflow: hidden; }
+  .fb-fill { position: absolute; inset-block: 0; left: 0; width: var(--to); border-radius: 999px; background: color-mix(in srgb, var(--foreground) 22%, transparent); transition: width 1.4s var(--ease-out); }
+  .fb-fill::after { content: ''; position: absolute; inset-block: 0; right: 0; left: calc(var(--from) / var(--to) * 100%); background: color-mix(in srgb, var(--foreground) 22%, transparent); }
+  .fb-fill.is-now { background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent); }
+  .fb-fill.is-now::after { background: color-mix(in srgb, var(--background) 45%, transparent); }
+  .fb.is-armed:not(.is-on) .fb-fill { width: 0; }
+  .fb-src { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--foreground-secondary); }
+
+  .fb-promise { margin: 0; display: flex; align-items: flex-start; gap: 0.6rem; padding: 1rem 1.2rem; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); font-size: 1.05rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .fb-promise :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--accent-text); }
+  .fb-promise b { color: var(--foreground); }
+
+  .fb-sched { display: grid; gap: 1rem; }
+  .fb-sh { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; }
+  .fb-sh b { color: var(--foreground); } .fb-sh small { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .fb-lane-set { display: grid; gap: 0.35rem; }
+  .fb-lk { margin: 0; font-size: 0.78rem; font-weight: 620; color: var(--foreground-secondary); }
+  .fb-lane { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.3rem; }
+  .fb-blk { display: grid; place-items: center; min-height: 2.3rem; padding: 0.3rem 0.4rem; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 14%, var(--background)); font-size: 0.74rem; font-weight: 600; line-height: 1.2; text-align: center; color: var(--foreground); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); }
+  .fb-blk.is-old { border-color: var(--border); background: var(--background); color: var(--foreground-secondary); }
+  .fb-blk.is-alt { border-color: color-mix(in srgb, var(--warning) 45%, var(--border)); background: color-mix(in srgb, var(--warning) 10%, var(--background)); }
+  .fb.is-armed:not(.is-sched) .fb-blk:not(.is-old) { opacity: 0; transform: translateX(-10px); }
+  .fb-lane-set:last-of-type .fb-lane:nth-of-type(2) .fb-blk { transition-delay: 250ms; }
+  .fb-lane-set:last-of-type .fb-lane:nth-of-type(3) .fb-blk { transition-delay: 450ms; }
+  @media (max-width: 40rem) { .fb-blk { font-size: 0.64rem; } }
+  .fb-gains { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .fb-gains li { padding: 0.3rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.8rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .fb-fill, .fb-blk { transition: none; } }
+</style>

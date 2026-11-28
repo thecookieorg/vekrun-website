@@ -8,14 +8,12 @@
  * list. The markup is the delivered state; pulses flow while on screen.
  */
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import { workItems, wiById, pr, branch } from '@/data/factoryRun';
 import { ShieldCheck, Lock } from '@lucide/astro';
-const lanes = [
-  { t: 'WI-1 Billing API', y: 62 },
-  { t: 'WI-2 Invoices migration', y: 120 },
-  { t: 'WI-3 Team settings UI', y: 178, after: 'after WI-1 and WI-2' },
-];
+// The team billing run's four Work Items (src/data/factoryRun.ts), one lane each.
+const lanes = workItems.map((w, i) => ({ t: `${w.n} ${w.t}`, y: 48 + i * 48, after: w.after.length ? `after ${w.after.map((a) => wiById(a).n).join(' and ')}` : undefined }));
 ---
-<figure class="gd pk-stage is-grid" data-git aria-label="Three verified Work Items integrate in dependency order into one branch, become a pull request with its Proof Pack, and wait for your approval under branch protection">
+<figure class="gd pk-stage is-grid" data-git aria-label="Four verified Work Items integrate in dependency order into one branch, become a pull request with its Proof Pack, and wait for your approval under branch protection">
   <svg class="gd-svg" viewBox="0 0 1000 240" aria-hidden="true">
     {lanes.map((l, i) => {
       const d = `M190 ${l.y} C330 ${l.y} 330 120 470 120`;
@@ -29,9 +27,9 @@ const lanes = [
     <li class="gd-wis">
       {lanes.map((l) => <span class="gd-wi"><span class="pk-dot is-ok"></span><b>{l.t}</b>{l.after && <small>{l.after}</small>}</span>)}
     </li>
-    <li class="gd-int"><span class="pk-k">Integration</span><b>vekrun/team-billing</b><small>Merged in dependency order</small></li>
+    <li class="gd-int"><span class="pk-k">Integration</span><b>{branch}</b><small>Merged in dependency order</small></li>
     <li class="gd-pr">
-      <p class="gd-pr-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>#512 Team billing</b></p>
+      <p class="gd-pr-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>{pr} Team billing</b></p>
       <p class="gd-pr-s"><ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" />Proof Pack attached</p>
       <p class="gd-pr-s"><span class="pk-dot is-ok"></span>Checks passed</p>
     </li>

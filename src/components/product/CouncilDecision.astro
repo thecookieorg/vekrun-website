@@ -12,22 +12,30 @@ import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import DemoControls from '@/components/mock/DemoControls.astro';
 import { Check, X, TriangleAlert } from '@lucide/astro';
 
-const seats = [
+type Seat = { id: string; name: string; mono: string; role: string; say: string; at: number; tone: string };
+type Line = { t: string; add: number; gone?: number; risk?: boolean; fresh?: boolean; from?: string };
+interface Props { seats?: Seat[]; lines?: Line[]; question?: string; label?: string }
+const defaultSeats: Seat[] = [
   { id: 'anthropic', name: 'Claude', mono: 'Cl', role: 'Proposes', say: 'Queue the webhooks and retry with backoff, so a provider outage never loses an order.', at: 1, tone: 'ok' },
   { id: 'xai', name: 'Grok', mono: 'Gr', role: 'Challenges', say: 'Retries will deliver the same payment twice. As written, that charges customers twice.', at: 2, tone: 'fail' },
   { id: 'ollama', name: 'Local model', mono: 'Lo', role: 'Amends', say: 'Keep the queue, but make the handler idempotent and prove it with a duplicate-delivery test.', at: 3, tone: 'warn' },
 ];
 // Each line of the plan: when it appears and, if it does, when it's replaced or resolved.
-const lines = [
+const defaultLines: Line[] = [
   { t: 'Process payment webhooks inside the request', add: 0, gone: 1 },
   { t: 'Queue webhooks and retry with backoff', add: 1 },
   { t: 'Retries can charge a customer twice', add: 2, risk: true, gone: 3 },
   { t: 'Idempotency key on every charge', add: 3, fresh: true },
   { t: 'Acceptance criterion: a duplicate delivery charges once', add: 4, fresh: true },
 ];
+const {
+  seats = defaultSeats, lines = defaultLines,
+  question = 'How should checkout handle payment webhooks that arrive late or twice?',
+  label = 'Three models deliberate: one proposes a queue with retries, one finds that retries could charge customers twice, one amends the plan with an idempotency key; the plan improves from its first version',
+} = Astro.props;
 const final = 4;
 ---
-<figure class="cd" data-council-decision data-at={final} aria-label="Three models deliberate: one proposes a queue with retries, one finds that retries could charge customers twice, one amends the plan with an idempotency key; the plan improves from its first version">
+<figure class="cd" data-council-decision data-at={final} aria-label={label}>
   <div class="cd-grid">
     <ol class="cd-seats">
       {seats.map((s) => (
@@ -39,13 +47,14 @@ const final = 4;
     </ol>
     <div class="cd-plan pk-stage">
       <p class="cd-head"><span class="pk-k">Engineering plan</span><span class="cd-v" data-v>Version 2</span></p>
-      <p class="cd-q">How should checkout handle payment webhooks that arrive late or twice?</p>
+      <p class="cd-q">{question}</p>
       <ul class="cd-lines">
         {lines.map((l) => (
           <li class:list={['cd-line', l.risk && 'is-risk', l.fresh && 'is-fresh', l.gone !== undefined && l.gone <= final && 'is-gone', l.add <= final && 'is-on']} data-add={l.add} data-gone={l.gone}>
             <span class="cd-ic">{l.risk ? <TriangleAlert class="h-3.5 w-3.5" aria-hidden="true" /> : l.gone !== undefined ? <X class="h-3.5 w-3.5" aria-hidden="true" /> : <Check class="h-3.5 w-3.5" aria-hidden="true" />}</span>
             <span class="cd-t">{l.t}</span>
             {l.risk && <em class="cd-tag">Resolved</em>}
+            {l.from && <em class="cd-tag is-from">{l.from}</em>}
           </li>
         ))}
       </ul>
@@ -102,10 +111,10 @@ const final = 4;
   .cd-line.is-new.is-fresh { background: color-mix(in srgb, var(--ok) 10%, var(--background)); }
   .cd-line.is-risk { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--background)); color: var(--danger); }
   .cd-line.is-risk .cd-ic { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-  .cd-tag { display: none; margin-left: auto; font-size: 0.72rem; font-style: normal; font-weight: 640; color: var(--accent-text); }
+  .cd-tag { display: none; margin-left: auto; white-space: nowrap; font-size: 0.72rem; font-style: normal; font-weight: 640; color: var(--accent-text); }
   .cd-line.is-risk.is-gone { border-color: var(--border); background: var(--background); color: var(--foreground-secondary); }
   .cd-line.is-risk.is-gone .cd-t { text-decoration: line-through; }
-  .cd-line.is-risk.is-gone .cd-tag { display: inline; }
+  .cd-line.is-risk.is-gone .cd-tag, .cd-tag.is-from { display: inline; }
   .cd-line.is-gone:not(.is-risk) { opacity: 0.5; }
   .cd-line.is-gone:not(.is-risk) .cd-t { text-decoration: line-through; }
   .cd-line.is-gone:not(.is-risk) .cd-ic { background: var(--surface-2); color: var(--foreground-muted); }

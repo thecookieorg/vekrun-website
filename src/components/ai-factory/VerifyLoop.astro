@@ -1,0 +1,181 @@
+---
+/**
+ * The Factory doesn't trust its own work. The agents report done and every
+ * test passes; independent verification then checks the integrated outcome
+ * against the six agreed criteria and finds concurrent invites exceeding the
+ * seat limit. Only Seat permissions goes back for repair. The repair is a new
+ * revision, so the earlier results belong to the revision they tested until
+ * they're shown to still apply: the seat limit and the regressions are checked
+ * again, the rest are confirmed on the new revision, and only then is the
+ * outcome verified.
+ *
+ * Below the film, a visitor can open each verdict: tests passed with nothing
+ * checked, partially verified, not verified, blocked, and outcome verified.
+ * The verdict always follows the required criteria: one failure means not
+ * verified, and an approved exception is recorded as an exception, never as
+ * evidence. The markup is the verified outcome.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { criteria, workItems, revision, firstRevision } from '@/data/factoryRun';
+import { Bot, ShieldCheck, RotateCcw } from '@lucide/astro';
+
+type S = 'ok' | 'fail' | 'idle' | 'block' | 'run' | 'old';
+const keys = criteria.map((c) => c.key);
+const all = (s: S) => Object.fromEntries(keys.map((k) => [k, s])) as Record<string, S>;
+const states: { key: string; tab: string; badge: [string, string]; note: string; c: Record<string, S> }[] = [
+  { key: 'tests', tab: 'Tests passed', badge: ['Tests passed · outcome not verified', 'warn'], note: 'Every test passes, but no criterion has been checked. Passing tests show the code does what the tests check, not what you asked for.', c: all('idle') },
+  { key: 'partial', tab: 'Partially verified', badge: ['Partially verified · 4 of 6', 'warn'], note: 'Four criteria have evidence. Two have no evidence, so the outcome isn’t verified.', c: { ...all('ok'), prorate: 'idle', existing: 'idle' } },
+  { key: 'failed', tab: 'Not verified', badge: ['Not verified · 5 of 6', 'fail'], note: 'A required criterion failed. However many others pass, the outcome isn’t verified until it’s repaired and checked again.', c: { ...all('ok'), seat: 'fail' } },
+  { key: 'blocked', tab: 'Blocked', badge: ['Blocked · needs you', 'warn'], note: 'The browser check couldn’t sign in as an admin. Provide access, or approve an exception: it’s recorded as an exception, never as evidence.', c: { ...all('ok'), manage: 'block' } },
+  { key: 'verified', tab: 'Outcome verified', badge: ['Outcome verified · 6 of 6', 'ok'], note: `Every required criterion has its own evidence, checked independently on revision ${revision}.`, c: all('ok') },
+];
+const ev: Record<string, Partial<Record<S, string>>> = {
+  seat: { fail: '20 parallel invites: 11 accepted for 10 seats' },
+  manage: { block: 'Browser check blocked: no admin test account' },
+};
+const label: Record<S, string> = { ok: 'Verified', fail: 'Failed', idle: 'Not checked', block: 'Blocked', run: 'Checking…', old: `On ${firstRevision}` };
+const sel = 'verified';
+---
+<figure class="vl" data-verify-loop aria-label="Four Work Items report done and all tests pass. Independent verification checks six acceptance criteria, finds that concurrent invites exceed the seat limit, returns Seat permissions for repair, checks again and verifies the outcome.">
+  <div class="vl-grid">
+    <section class="pk-stage vl-agents" aria-label="The agents' reports">
+      <p class="vl-k"><Bot class="h-4 w-4" aria-hidden="true" />The agents report</p>
+      <ul class="vl-wis">
+        {workItems.map((w) => <li data-wi={w.id} data-s="ok"><AgentMark id={w.agent} /><b>{w.t}</b><em data-claim>{w.id === 'wi4' ? 'Repaired' : 'Done'}</em></li>)}
+      </ul>
+      <pre class="vl-term"><span>$ bin/rails test</span><span class="is-ok" data-tests>413 runs, 0 failures</span></pre>
+      <p class="vl-says">“<span data-says>Done. All tests pass.</span>”</p>
+    </section>
+
+    <div class="vl-mid" aria-hidden="true">
+      <span class="vl-arrow">Checked independently</span>
+      <span class="vl-back" data-back><RotateCcw class="h-4 w-4" />Back to Seat permissions</span>
+    </div>
+
+    <section class="pk-stage vl-ver" id="vl-ver" role="tabpanel" aria-label="Independent verification">
+      <p class="vl-k"><ShieldCheck class="h-4 w-4" aria-hidden="true" />Independent verification</p>
+      <p class="vl-sub">Team billing · 6 acceptance criteria · a fresh environment</p>
+      <ul class="vl-crit">
+        {criteria.map((c) => <li data-c={c.key} data-s="ok"><span class="pk-dot"></span><b>{c.t}</b><em data-cs>Verified</em><small data-ev>{c.ev}</small></li>)}
+      </ul>
+      <p class="vl-verdict"><span class="pk-badge is-ok" data-verdict>Outcome verified · 6 of 6</span></p>
+      <p class="vl-note" data-note>{states.find((s) => s.key === sel)!.note}</p>
+    </section>
+  </div>
+
+  <div class="vl-bar">
+    <div class="vl-states">
+      <p class="vl-sk" id="vl-states-l">Every verdict, explained</p>
+      <ul class="pk-tabs" role="tablist" aria-labelledby="vl-states-l">
+        {states.map((s) => <li role="presentation"><button type="button" class="pk-tab" role="tab" aria-selected={s.key === sel ? 'true' : 'false'} tabindex={s.key === sel ? 0 : -1} data-key={s.key} aria-controls="vl-ver">{s.tab}</button></li>)}
+      </ul>
+    </div>
+    <DemoControls />
+  </div>
+  <script is:inline type="application/json" data-states set:html={JSON.stringify({ states, ev, label, rev: [firstRevision, revision], crit: Object.fromEntries(criteria.map((c) => [c.key, c.ev])) })}></script>
+</figure>
+
+<script>
+  import { createSequence, type Sequence, type Step } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  type S = 'ok' | 'fail' | 'idle' | 'block' | 'run' | 'old';
+  type Data = { states: { key: string; badge: [string, string]; note: string; c: Record<string, S> }[]; ev: Record<string, Partial<Record<S, string>>>; label: Record<S, string>; rev: [string, string]; crit: Record<string, string> };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-verify-loop]')) {
+    const d = JSON.parse(root.querySelector('[data-states]')!.textContent!) as Data;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const crit = (k: string, s: S) => {
+      const li = q(`[data-c="${k}"]`); li.dataset.s = s;
+      li.querySelector('[data-cs]')!.textContent = d.label[s];
+      li.querySelector('[data-ev]')!.textContent = s === 'ok' ? d.crit[k]! : s === 'old' ? `Checked on ${d.rev[0]}, before the repair` : d.ev[k]?.[s] ?? (s === 'idle' ? 'No evidence' : '');
+    };
+    const verdict = (t: string, tone: string, note: string) => { const v = q('[data-verdict]'); v.textContent = t; v.className = `pk-badge is-${tone}`; q('[data-note]').textContent = note; };
+    const wi = (id: string, s: string, claim: string) => { const w = q(`[data-wi="${id}"]`); w.dataset.s = s; w.querySelector('[data-claim]')!.textContent = claim; };
+    const state = (key: string) => {
+      const st = d.states.find((s) => s.key === key)!;
+      for (const [k, s] of Object.entries(st.c)) crit(k, s);
+      verdict(st.badge[0], st.badge[1], st.note);
+      root.dataset.phase = key === 'failed' ? 'failed' : 'state';
+    };
+    // Wired before the sequence, which under reduced motion finishes as soon as it's created.
+    let seq: Sequence | undefined;
+    const select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { if (byVisitor) seq?.pause(); if (byVisitor || root.dataset.demo !== 'idle') state(key); });
+    const keys = Object.keys(d.crit);
+    const steps: Step[] = [
+      ...['wi2', 'wi4', 'wi1', 'wi3'].map((id, i) => ({ t: 300 + i * 450, run: () => wi(id, 'ok', 'Done') })),
+      { t: 2200, run: () => { q('[data-tests]').textContent = '412 runs, 0 failures'; q('[data-says]').textContent = 'Done. All tests pass.'; select('tests'); } },
+      ...keys.flatMap((k, i) => [
+        { t: 3600 + i * 650, run: () => { crit(k, 'run'); root.dataset.phase = 'checking'; } },
+        { t: 3950 + i * 650, run: () => crit(k, k === 'seat' ? 'fail' : 'ok') },
+      ]),
+      { t: 7900, run: () => select('failed') },
+      { t: 9200, run: () => { root.dataset.phase = 'repair'; wi('wi4', 'fail', 'Repairing…'); q('[data-says]').textContent = 'Locking the seat count inside the invite…'; } },
+      { t: 11200, run: () => {
+        wi('wi4', 'ok', 'Repaired'); q('[data-tests]').textContent = '413 runs, 0 failures'; q('[data-says]').textContent = 'Repaired, with a test for parallel invites.';
+        root.dataset.phase = 'revision';
+        for (const k of keys) crit(k, 'old');
+        verdict(`New revision ${d.rev[1]} · not verified`, 'warn', `The repair changed the code. Results from ${d.rev[0]} belong to that revision until they’re shown to still apply.`);
+      } },
+      { t: 12600, run: () => { root.dataset.phase = 'recheck'; crit('seat', 'run'); crit('existing', 'run'); verdict(`Checking ${d.rev[1]}…`, 'warn', 'The seat limit and the regressions run again on the repaired revision.'); } },
+      { t: 13600, run: () => { crit('seat', 'ok'); crit('existing', 'ok'); for (const k of keys) if (k !== 'seat' && k !== 'existing') crit(k, 'run'); verdict(`Checking ${d.rev[1]}…`, 'warn', 'The other criteria are confirmed to still apply to the repaired revision.'); } },
+      { t: 14600, run: () => select('verified') },
+    ];
+    seq = createSequence(root, steps, {
+      loopAfter: 6000,
+      reset: () => {
+        root.dataset.phase = 'build';
+        for (const id of ['wi1', 'wi2', 'wi3', 'wi4']) wi(id, 'run', 'Building…');
+        q('[data-tests]').textContent = 'Running…'; q('[data-says]').textContent = 'Implementing team billing…';
+        for (const k of keys) crit(k, 'idle');
+        verdict('Waiting for the work', 'idle', 'Verification starts where the agents’ reports end.');
+        select('tests');
+      },
+    });
+  }
+</script>
+
+<style>
+  .vl { margin: 0; }
+  .vl-grid { display: grid; gap: 0.75rem; }
+  @media (min-width: 60rem) { .vl-grid { grid-template-columns: minmax(0, 0.85fr) 7.5rem minmax(0, 1.15fr); align-items: stretch; } }
+  .vl-k { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-weight: 620; color: var(--foreground); }
+  .vl-k :global(svg) { color: var(--accent-text); }
+  .vl-sub { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .vl-wis { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .vl-wis li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms; }
+  .vl-wis b { font-size: 0.84rem; color: var(--foreground); }
+  .vl-wis em { font-style: normal; font-size: 0.74rem; font-weight: 600; color: var(--accent-text); }
+  .vl-wis li[data-s='run'] em { color: var(--foreground-secondary); }
+  .vl-wis li[data-s='fail'] { border-color: var(--danger); }
+  .vl-wis li[data-s='fail'] em { color: var(--danger); }
+  .vl-term { margin: 0.8rem 0 0; padding: 0.6rem 0.75rem; border-radius: var(--radius-md); background: var(--background); border: 1px solid var(--border); font-size: 0.74rem; line-height: 1.6; }
+  .vl-term span { display: block; color: var(--foreground-secondary); } .vl-term .is-ok { color: var(--accent-text); }
+  .vl-says { margin: 0.7rem 0 0; font-size: 0.95rem; font-style: italic; color: var(--foreground); }
+
+  .vl-mid { display: grid; align-content: center; justify-items: center; gap: 0.6rem; text-align: center; }
+  .vl-arrow { font-size: 0.74rem; font-weight: 600; color: var(--foreground-secondary); }
+  .vl-arrow::after { content: '→'; display: block; font-size: 1.3rem; color: var(--accent-text); }
+  @media (max-width: 59.99rem) { .vl-arrow::after { content: '↓'; } .vl-mid { grid-auto-flow: column; } }
+  .vl-back { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent); background: color-mix(in srgb, var(--danger) 9%, transparent); font-size: 0.74rem; font-weight: 600; color: var(--danger); opacity: 0; transition: opacity 400ms; }
+  :global(.vl[data-phase='repair']) .vl-back { opacity: 1; }
+
+  .vl-crit { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+  .vl-crit li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; align-items: center; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, background-color 300ms; }
+  .vl-crit b { font-size: 0.84rem; font-weight: 580; color: var(--foreground); }
+  /* A fixed status column, so a changing label never re-wraps the criterion. */
+  .vl-crit em { min-width: 5.2rem; text-align: right; font-style: normal; font-size: 0.72rem; font-weight: 640; color: var(--foreground-muted); }
+  .vl-crit small { grid-column: 2 / -1; font-size: 0.74rem; color: var(--foreground-secondary); }
+  .vl-crit li[data-s='ok'] .pk-dot { background: var(--ok); } .vl-crit li[data-s='ok'] em { color: var(--accent-text); }
+  .vl-crit li[data-s='fail'] { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, var(--background)); }
+  .vl-crit li[data-s='fail'] .pk-dot { background: var(--danger); } .vl-crit li[data-s='fail'] em, .vl-crit li[data-s='fail'] small { color: var(--danger); }
+  .vl-crit li[data-s='block'] { border-color: var(--warning); } .vl-crit li[data-s='block'] .pk-dot { background: var(--warning); } .vl-crit li[data-s='block'] em, .vl-crit li[data-s='block'] small { color: var(--warning); }
+  .vl-crit li[data-s='run'] .pk-dot { background: var(--warning); } .vl-crit li[data-s='run'] em { color: var(--warning); }
+  .vl-crit li[data-s='old'] { border-style: dashed; } .vl-crit li[data-s='old'] .pk-dot { background: var(--foreground-muted); } .vl-crit li[data-s='old'] b { color: var(--foreground-secondary); }
+  .vl-verdict { margin: 0.9rem 0 0; }
+  .vl-note { margin: 0.5rem 0 0; min-height: 4.5em; font-size: 0.86rem; line-height: 1.5; color: var(--foreground-secondary); }
+
+  .vl-bar { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
+  .vl-bar :global([data-demo-controls]) { margin-top: 0; }
+  .vl-bar > :global(div:last-child) { margin-top: 0; }
+  .vl-sk { margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 620; color: var(--foreground-secondary); }
+</style>

@@ -1,0 +1,138 @@
+---
+/**
+ * Execution continuity: the Billing API Work Item is partway through its
+ * seven steps when the Mac restarts. Nothing runs while it's off. When Vekrun
+ * opens again the same Work Item is ready to continue: its plan, a compatible
+ * environment, the commits already collected and the baseline results that
+ * still apply are reused, and it continues from the step that stopped.
+ *
+ * The markup is the finished Work Item with what was reused marked; the
+ * script plays the run, the restart and the continuation.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { Power, Play, Check } from '@lucide/astro';
+
+const steps = ['Prepare environment', 'Baseline tests', 'Subscription model', 'Billing API', 'Run test suite', 'Collect commit', 'Hand to verification'];
+const stop = 3;
+const reused = [['Existing plan', 'Same Work Item, same goal and criteria'], ['Compatible environment', 'Rails, PostgreSQL and Redis, as prepared'], ['Collected commits', '2 commits, kept'], ['Applicable baseline results', '412 tests, still valid for this revision']];
+---
+<figure class="rf" data-resume-film data-phase="done" aria-label="The Billing API Work Item stops at step 4 of 7 when the Mac restarts. When Vekrun opens again it continues the same Work Item from step 4, reusing its plan, compatible environment, collected commits and applicable baseline results.">
+  <div class="pk-stage rf-stage">
+    <div class="rf-card">
+      <p class="rf-head">
+        <AgentMark id="vekrun" />
+        <span><b>WI-1 · Billing API</b><small>Team billing</small></span>
+        <span class="pk-badge is-ok" data-badge>Done</span>
+      </p>
+      <ol class="rf-seg" aria-label="Steps">
+        {steps.map((s, i) => <li data-i={i} data-s="done" class:list={[i < stop && 'is-kept']}><i></i><span>{s}</span></li>)}
+      </ol>
+      <p class="rf-now"><span data-now>Step 7 of 7 · Hand to verification</span><small data-kept>3 steps kept, not redone</small></p>
+    </div>
+
+    <div class="rf-off" data-off aria-hidden="true">
+      <Power class="h-6 w-6" />
+      <b>Mac restarted</b>
+      <span>Nothing runs while it’s off. The Work Item is kept exactly where it stopped.</span>
+    </div>
+
+    <div class="rf-row">
+      <div class="rf-ev pk-card" data-ev="stop">
+        <p class="rf-et is-warn"><Power class="h-4 w-4" aria-hidden="true" />Work interrupted</p>
+        <p class="rf-ed">At step 4 of 7, while building the Billing API. A restart or an update can happen any time.</p>
+      </div>
+      <div class="rf-ev pk-card is-go" data-ev="go">
+        <p class="rf-et is-ok"><Play class="h-4 w-4" aria-hidden="true" />Continue Work Item</p>
+        <ul class="rf-reuse">{reused.map(([t, d]) => <li class="pk-in"><Check class="h-3.5 w-3.5" aria-hidden="true" /><b>{t}</b><small>{d}</small></li>)}</ul>
+        <p class="rf-from">Continues from the stopped step.</p>
+      </div>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  const names = ['Prepare environment', 'Baseline tests', 'Subscription model', 'Billing API', 'Run test suite', 'Collect commit', 'Hand to verification'];
+  for (const root of document.querySelectorAll<HTMLElement>('[data-resume-film]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const seg = [...root.querySelectorAll<HTMLElement>('[data-i]')];
+    const reuse = [...root.querySelectorAll<HTMLElement>('.rf-reuse li')];
+    const mark = (i: number, s: string) => { seg[i]!.dataset.s = s; if (s === 'run') q('[data-now]').textContent = `Step ${i + 1} of 7 · ${names[i]}`; };
+    const badge = (t: string, tone: string) => { const b = q('[data-badge]'); b.textContent = t; b.className = `pk-badge is-${tone}`; };
+    const steps: Step[] = [];
+    let t = 300;
+    for (let i = 0; i < 3; i++) { const n = i; steps.push({ t, run: () => mark(n, 'run') }, { t: t + 800, run: () => mark(n, 'done') }); t += 950; }
+    steps.push(
+      { t, run: () => mark(3, 'run') },
+      { t: t + 1300, run: () => { mark(3, 'stop'); badge('Interrupted', 'warn'); q('[data-ev="stop"]').classList.add('is-on'); root.dataset.phase = 'stop'; } },
+      { t: t + 2400, run: () => { root.dataset.phase = 'off'; } },
+      { t: t + 4600, run: () => { root.dataset.phase = 'back'; badge('Ready to continue', 'ok'); q('[data-ev="go"]').classList.add('is-on'); } },
+      ...reuse.map((r, i) => ({ t: t + 5000 + i * 380, run: () => { r.classList.remove('is-hidden'); if (i === 0) seg.slice(0, 3).forEach((s) => s.classList.add('is-kept')); } })),
+      { t: t + 6800, run: () => { mark(3, 'run'); badge('Continuing', 'ok'); q('[data-kept]').classList.add('is-on'); } },
+      { t: t + 8000, run: () => { mark(3, 'done'); mark(4, 'run'); } },
+      { t: t + 9000, run: () => { mark(4, 'done'); mark(5, 'run'); } },
+      { t: t + 9800, run: () => { mark(5, 'done'); mark(6, 'run'); } },
+      { t: t + 10700, run: () => { mark(6, 'done'); badge('Done', 'ok'); root.dataset.phase = 'done'; } },
+    );
+    createSequence(root, steps, {
+      loopAfter: 5000,
+      reset: () => {
+        root.dataset.phase = 'run';
+        seg.forEach((s) => { s.dataset.s = 'idle'; s.classList.remove('is-kept'); });
+        reuse.forEach((r) => r.classList.add('is-hidden'));
+        for (const k of ['stop', 'go']) q(`[data-ev="${k}"]`).classList.remove('is-on');
+        q('[data-kept]').classList.remove('is-on');
+        badge('In progress', 'idle'); q('[data-now]').textContent = 'Step 1 of 7 · Prepare environment';
+      },
+    });
+  }
+</script>
+
+<style>
+  .rf { margin: 0; }
+  .rf-stage { display: grid; gap: 1rem; }
+  .rf-card { display: grid; gap: 0.9rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: opacity 500ms, filter 500ms; }
+  :global(.rf[data-phase='off']) .rf-card { opacity: 0.25; filter: grayscale(1); }
+  .rf-head { margin: 0; display: flex; align-items: center; gap: 0.65rem; }
+  .rf-head > span:nth-child(2) { display: grid; } .rf-head b { color: var(--foreground); } .rf-head small { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .rf-head .pk-badge { margin-left: auto; }
+  .rf-seg { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+  .rf-seg li { display: grid; gap: 0.4rem; }
+  .rf-seg i { height: 0.45rem; border-radius: 999px; background: var(--border); transition: background-color 300ms, box-shadow 300ms; }
+  .rf-seg span { font-size: 0.68rem; line-height: 1.25; color: var(--foreground-secondary); }
+  @media (max-width: 40rem) { .rf-seg span { display: none; } }
+  .rf-seg li[data-s='done'] i { background: var(--ok); }
+  .rf-seg li[data-s='run'] i { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  :global(.rf[data-demo='playing']) .rf-seg li[data-s='run'] i { animation: rf-pulse 1s ease-in-out infinite alternate; }
+  @keyframes rf-pulse { to { opacity: 0.5; } }
+  .rf-seg li[data-s='stop'] i { background: var(--warning); }
+  .rf-seg li.is-kept span::after { content: ' · kept'; color: var(--accent-text); font-weight: 600; }
+  .rf-now { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.88rem; color: var(--foreground); }
+  @media (max-width: 40rem) { .rf-now { display: grid; gap: 0.2rem; } }
+  .rf-now small { font-size: 0.8rem; color: var(--accent-text); opacity: 0; transition: opacity 400ms; }
+  .rf-now small.is-on, :global(.rf[data-phase='done']) .rf-now small { opacity: 1; }
+
+  .rf-off { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 0.4rem; padding: 1rem; text-align: center; background: color-mix(in srgb, var(--background) 82%, transparent); backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity 500ms; }
+  .rf-off :global(svg) { color: var(--foreground-secondary); }
+  .rf-off b { font-size: 1.1rem; color: var(--foreground); }
+  .rf-off span { max-width: 24rem; font-size: 0.9rem; color: var(--foreground-secondary); }
+  :global(.rf[data-phase='off']) .rf-off { opacity: 1; }
+
+  .rf-row { display: grid; gap: 0.75rem; }
+  @media (min-width: 48rem) { .rf-row { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+  .rf-ev { padding: 0.9rem 1rem; opacity: 0.4; transition: opacity 400ms, border-color 400ms; }
+  .rf-ev.is-on, :global(.rf:not([data-demo])) .rf-ev, :global(.rf[data-phase='done']) .rf-ev { opacity: 1; }
+  .rf-ev.is-go.is-on { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+  .rf-et { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-weight: 640; }
+  .rf-et.is-warn { color: var(--warning); } .rf-et.is-ok { color: var(--accent-text); }
+  .rf-ed { margin: 0.4rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .rf-reuse { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .rf-reuse li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.5rem; align-items: center; }
+  .rf-reuse :global(svg) { color: var(--accent-text); }
+  .rf-reuse b { font-size: 0.88rem; color: var(--foreground); }
+  .rf-reuse small { grid-column: 2; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .rf-from { margin: 0.7rem 0 0; font-size: 0.88rem; font-weight: 600; color: var(--accent-text); }
+  @media (prefers-reduced-motion: reduce) { .rf-seg i { animation: none !important; } .rf-card, .rf-off { transition: none; } }
+</style>

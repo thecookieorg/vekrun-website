@@ -1,0 +1,321 @@
+---
+/**
+ * Vekrun AI Factory: its own landing page. Not another coding agent, chat
+ * interface or multi-agent orchestrator: an outcome-driven engineering
+ * system. You define the outcome. Vekrun coordinates the engineering. You
+ * review the evidence.
+ *
+ * One engineering run (src/data/factoryRun.ts), team billing for the customer
+ * portal, goes through the hero, planning, Council, Factory Map, verification,
+ * resume and delivery, so its criteria, Work Items, the failure verification
+ * finds and its repair stay the same across the page. The personal AI Factory
+ * is in Vekrun Free; connected Factories are part of Teams.
+ */
+import Base from '@/layouts/Base.astro';
+import Button from '@/components/Button.astro';
+import Screenshot from '@/components/visuals/Screenshot.astro';
+import FactoryHero from '@/components/ai-factory/FactoryHero.astro';
+import IntakeHub from '@/components/ai-factory/IntakeHub.astro';
+import AdaptivePaths from '@/components/ai-factory/AdaptivePaths.astro';
+import FactoryRun from '@/components/ai-factory/FactoryRun.astro';
+import FactoryViews from '@/components/ai-factory/FactoryViews.astro';
+import IsolationMap from '@/components/ai-factory/IsolationMap.astro';
+import VerifyLoop from '@/components/ai-factory/VerifyLoop.astro';
+import ResumeFilm from '@/components/ai-factory/ResumeFilm.astro';
+import FactoryBench from '@/components/ai-factory/FactoryBench.astro';
+import DeliveryFlow from '@/components/ai-factory/DeliveryFlow.astro';
+import CouncilDecision from '@/components/product/CouncilDecision.astro';
+import EnvAssemble from '@/components/product/EnvAssemble.astro';
+import ProofInspector from '@/components/product/ProofInspector.astro';
+import ModelRoles from '@/components/product/ModelRoles.astro';
+import SpendBudget from '@/components/product/SpendBudget.astro';
+import WorkAnywhere from '@/components/anywhere/WorkAnywhere.astro';
+import MemoryLoop from '@/components/memory/MemoryLoop.astro';
+import { personalCta, site, teamsInterestMailto } from '@/data/site';
+import { ChevronDown, ArrowRight, Scale } from '@lucide/astro';
+import '@/styles/product-kit.css';
+
+const council = {
+  question: 'How should team billing enforce per-seat subscriptions?',
+  label: 'Three models deliberate on team billing: one proposes a dedicated billing service, one finds that concurrent invites could exceed the seat limit, one amends the plan to enforce the limit inside the invite and prove it with a concurrency test, which becomes an acceptance criterion',
+  seats: [
+    { id: 'anthropic', name: 'Claude', mono: 'Cl', role: 'Proposes', say: 'A dedicated billing service owns subscriptions and seats, so the rest of the app never counts seats itself.', at: 1, tone: 'ok' },
+    { id: 'xai', name: 'Grok', mono: 'Gr', role: 'Challenges', say: 'Two invites sent at the same moment can both see a free seat. As planned, a team can exceed its limit.', at: 2, tone: 'fail' },
+    { id: 'ollama', name: 'Local model', mono: 'Lo', role: 'Amends', say: 'Check and take the seat inside one transaction, and prove it with invites sent in parallel.', at: 3, tone: 'warn' },
+  ],
+  lines: [
+    { t: 'Count seats in each controller', add: 0, gone: 1 },
+    { t: 'A billing service owns subscriptions and seats', add: 1 },
+    { t: 'Concurrent invites can exceed the seat limit', add: 2, risk: true, gone: 3 },
+    { t: 'Seat limit enforced transactionally, with a concurrency test', add: 3, fresh: true },
+    { t: 'Acceptance criterion: invites stop at the seat limit, even when sent at once', add: 4, fresh: true, from: 'From the challenge' },
+  ],
+};
+const faq: [string, string][] = [
+  ['What is the Vekrun AI Factory?', 'The part of Vekrun that turns an outcome into verified software. It plans the work, coordinates agents across parallel Work Items in isolated environments, verifies the result independently against the criteria you agreed, repairs what fails and delivers a pull request with its evidence.'],
+  ['How is it different from a coding agent?', 'A coding agent writes code in a session and tells you it’s done. The Factory coordinates the whole engineering process around agents like Claude Code and Codex: requirements, planning, dependencies, isolated execution, independent verification, repair and governed delivery. You get evidence, not a completion message.'],
+  ['Can it work with my existing repository?', 'Yes. Vekrun reads your project’s configuration and prepares what it needs, such as runtimes, dependencies, databases, services and tests, for Rails, Laravel, Django, Next.js, Expo, Flutter, Cloudflare Workers and more. Native platforms that need tools like Xcode say so up front.'],
+  ['Does every request require multiple agents?', 'No. The Coordinator sizes the work. A small fix takes a direct path with one agent and a focused check; complex work gets architecture analysis, clarifying questions, the Council and parallel Work Items only where they pay off.'],
+  ['Can several Work Items run in parallel?', 'Yes. Independent Work Items run at the same time, each in its own isolated environment. Work that depends on others waits for its prerequisites, and everything integrates in dependency order.'],
+  ['Can I use Claude Code and Codex?', 'Yes. Connected coding agents like Claude Code and Codex can take roles in the Factory, alongside Vekrun’s own agent, model providers and local models. You choose who does what, within each role’s eligibility.'],
+  ['How does Vekrun verify engineering work?', 'Independently. After the agents finish, Vekrun checks the integrated result against every acceptance criterion with tests, browser runs and an independent review, and records the evidence in a Proof Pack tied to the tested revision. Passing tests alone is never treated as a verified outcome.'],
+  ['What happens when verification fails?', 'The outcome isn’t verified. The failure goes back to the Work Item responsible as a repair, the relevant checks run again, and only a revision that meets every required criterion is delivered.'],
+  ['What happens if I close Vekrun or restart my Mac?', 'Local work stops while Vekrun is closed. When it opens again, the same Work Item continues from the step that stopped, reusing its plan, a compatible environment, collected commits and baseline results that still apply.'],
+  ['Can I run engineering work on my own server?', 'Yes. With Work Anywhere, supported execution runs on a server you control, so heavier work happens away from your laptop while you follow it from your Mac.'],
+  ['Can I control AI spending?', 'Yes. Set a budget for each goal. Confirmed spending and amounts reserved for calls awaiting their final price are always visible, and a paid call that wouldn’t safely fit is stopped before it runs. Usage covered by a subscription you already have is shown as included.'],
+  ['Does Vekrun automatically merge or deploy software?', 'It merges only when you allow it. Vekrun opens a pull request or merge request with its evidence. On GitHub, PR Guardian can merge automatically when you’ve explicitly authorized it and your repository’s policies, branch protection and required checks permit it; otherwise merging follows your review. Deployment is separate: it’s prepared on its own and needs your approval of the exact plan. Merging a pull request never approves a deployment.'],
+  ['Is the AI Factory included in Vekrun Free?', 'Yes. The personal AI Factory is part of Vekrun Free, with your choice of AI. There’s no separate Factory subscription and no per-agent pricing. Connecting Factories across a team is part of Vekrun Teams.'],
+];
+const description = 'Turn engineering requests into verified software with Vekrun’s AI Factory. Coordinate AI agents, parallel Work Items, isolated environments, independent verification and governed delivery.';
+const structuredData = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Vekrun AI Factory', url: `${site.url}/ai-factory/`, description },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="AI Factory" fullTitle="Vekrun AI Factory — Outcome-Driven AI Software Engineering" image="/og/ai-factory.png" structuredData={structuredData} description={description}>
+  <section class="af-hero" aria-labelledby="page-title">
+    <div class="container-site af-hero-copy">
+      <p class="af-k">Vekrun AI Factory</p>
+      <h1 id="page-title" class="af-h1">Give it an outcome.<span>Get engineering, not just code.</span></h1>
+      <p class="af-lede">An intelligent engineering team that plans, builds, tests, repairs and delivers software. Coordinated by Vekrun. Directed by you.</p>
+      <div class="af-cta">
+        <Button href={personalCta.href} size="lg">Get Vekrun</Button>
+        <Button href="#map" size="lg" variant="secondary">Explore the AI Factory</Button>
+      </div>
+      <p class="af-trust">Your models · Your infrastructure · Your engineering standards</p>
+    </div>
+    <div class="container-wide af-hero-vis"><FactoryHero /></div>
+    <p class="container-site af-pos">You define the outcome. Vekrun coordinates the engineering. <b>You review the evidence.</b></p>
+  </section>
+
+  <section id="intake" class="chap anchor" aria-labelledby="intake-title">
+    <header class="container-site ch">
+      <p class="ch-n">One front door for all your engineering work</p>
+      <h2 id="intake-title" class="ch-h">Work comes from everywhere. It moves forward here.</h2>
+      <p class="ch-l">Start from a sentence, a ticket, a production error, a client’s Live Share comment, a Claude Code or Codex session, or a design. Its context arrives with it, next to your skills, references and attachments. You don’t restructure how you work; the Factory becomes where it all gets done.</p>
+    </header>
+    <div class="container-wide ch-vis">
+      <IntakeHub />
+      <p class="af-more"><a href="/integrations/" class="link-more group">See every integration<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/live-share/" class="link-more group">Explore Live Share<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+    </div>
+  </section>
+
+  <section id="adaptive" class="chap is-alt anchor" aria-labelledby="adaptive-title">
+    <header class="container-site ch">
+      <p class="ch-n">Adaptive intelligence</p>
+      <h2 id="adaptive-title" class="ch-h">Not every task needs an engineering committee.</h2>
+      <p class="ch-l">The Coordinator sizes every request. A small fix goes straight to work. A complex project gets architecture analysis, clarifying questions, the Council and dependency-aware Work Items. Appropriate intelligence, not maximum agent usage.</p>
+    </header>
+    <div class="container-wide ch-vis"><AdaptivePaths /></div>
+  </section>
+
+  <section id="council" class="chap anchor" aria-labelledby="council-title">
+    <header class="container-site ch">
+      <p class="ch-n">Better decisions before implementation</p>
+      <h2 id="council-title" class="ch-h">Let different minds challenge the same problem.</h2>
+      <p class="ch-l">Models from different AI developers examine the plan before anyone writes code. One proposes, another finds the weakness, a third fixes it, and the objection becomes an acceptance criterion the finished work must prove.</p>
+    </header>
+    <div class="container-wide ch-vis">
+      <CouncilDecision {...council} />
+      <aside class="af-side">
+        <span class="af-ic"><Scale class="h-4 w-4" aria-hidden="true" /></span>
+        <p><b>When the best approach isn’t obvious, measure it.</b> Competitive Engineering builds two or three genuinely different approaches from the same revision, verifies each one and shows you the evidence side by side.</p>
+        <a href="/product/#competitive" class="link-more group">Competitive Engineering<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="map" class="chap is-alt anchor" aria-labelledby="map-title">
+    <header class="container-site ch is-center">
+      <p class="ch-n">Parallel engineering, coordinated intelligently</p>
+      <h2 id="map-title" class="ch-h">More work moving forward. Less work managing it.</h2>
+      <p class="ch-l">Independent Work Items run at the same time. Dependent work waits for what it needs. Everything integrates in order, and when verification finds a gap, only the work responsible goes back. Open any stage to see its goal, agent, files and evidence.</p>
+    </header>
+    <div class="container-wide ch-vis"><FactoryRun /></div>
+  </section>
+
+  <section id="perspectives" class="chap anchor" aria-labelledby="persp-title">
+    <header class="container-site ch">
+      <p class="ch-n">Four perspectives. One engineering workflow.</p>
+      <h2 id="persp-title" class="ch-h">See the big picture. Inspect every detail.</h2>
+      <p class="ch-l">Follow the work without supervising every action. The Map shows how it’s coordinated, the Workspace exactly what changed, the Timeline what happened and the Conversation why.</p>
+    </header>
+    <div class="container-wide ch-vis">
+      <FactoryViews />
+      <div class="af-shot"><Screenshot name="project-delivery" alt="Project Delivery in the Vekrun desktop app: an outcome planned into seven Work Items, each integrated and verified on its own commit, with dependencies and cost shown." caption="Project Delivery in the Vekrun desktop app: every Work Item proved on the commit it was integrated at." /></div>
+    </div>
+  </section>
+
+  <section id="isolation" class="chap is-alt anchor" aria-labelledby="iso-title">
+    <header class="container-site ch">
+      <p class="ch-n">Your codebase stays protected</p>
+      <h2 id="iso-title" class="ch-h">Give agents room to work. Keep your workspace yours.</h2>
+      <p class="ch-l">Every Work Item runs in its own isolated environment with its own workspace. Agents get only the access you authorize, your checkout stays exactly as you left it, and changes come back as collected commits for review.</p>
+    </header>
+    <div class="container-wide ch-vis"><IsolationMap /></div>
+    <div id="environments" class="container-wide ch-vis anchor">
+      <h3 class="af-h3">Works with the projects you already have.</h3>
+      <p class="af-sub">Vekrun reads your repository’s configuration and prepares the runtimes, dependencies, databases, services and tests it needs. Where a native platform needs something on your Mac, such as Xcode for iOS, it tells you.</p>
+      <EnvAssemble />
+      <p class="af-more"><a href="/security/" class="link-more group">Security<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/integrations/" class="link-more group">Integrations<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+    </div>
+  </section>
+
+  <section id="verification" class="chap anchor" aria-labelledby="ver-title">
+    <header class="container-site ch">
+      <p class="ch-n">The Factory doesn’t trust its own work</p>
+      <h2 id="ver-title" class="ch-h">An agent saying it’s done is where verification begins.</h2>
+      <p class="ch-l">Every agreed criterion is checked independently on the integrated result, with browser, mobile and desktop checks where your app runs. A failure goes back for repair and is checked again. Vekrun delivers evidence, not an AI-generated completion message.</p>
+    </header>
+    <div class="container-wide ch-vis"><VerifyLoop /></div>
+    <div id="proof" class="container-wide ch-vis anchor">
+      <h3 class="af-h3">The Proof Pack. Every claim has a receipt.</h3>
+      <p class="af-sub">Acceptance evidence, tests, screenshots, the independent review, the tested revision and what remains unchecked, in one place you review before you merge.</p>
+      <ProofInspector />
+    </div>
+  </section>
+
+  <section id="resume" class="chap is-alt anchor" aria-labelledby="resume-title">
+    <header class="container-site ch">
+      <p class="ch-n">Close your laptop. Keep your progress.</p>
+      <h2 id="resume-title" class="ch-h">Life interrupts. Your engineering work doesn’t have to start over.</h2>
+      <p class="ch-l">Restart your Mac or update Vekrun mid-run, and the same Work Item is ready to continue from the step that stopped, reusing the work that still applies instead of repeating it.</p>
+    </header>
+    <div class="container-site ch-vis"><ResumeFilm /></div>
+    <div id="work-anywhere" class="container-wide ch-vis anchor">
+      <h3 class="af-h3">Heavier work? Run it on a server you control.</h3>
+      <p class="af-sub">With Work Anywhere, supported execution moves off your laptop to your own server, and you follow every Work Item from your Mac.</p>
+      <WorkAnywhere tag={false} />
+    </div>
+  </section>
+
+  <section id="models" class="chap anchor" aria-labelledby="models-title">
+    <header class="container-site ch">
+      <p class="ch-n">Build your own AI engineering team</p>
+      <h2 id="models-title" class="ch-h">Choose the intelligence. Vekrun handles the coordination.</h2>
+      <p class="ch-l">Keep Claude Code, Codex and the models you trust. Give each role the intelligence that suits it, from Vekrun’s own agent to model providers and local models. <b class="af-strong">We use those coding agents. We coordinate the engineering around them.</b></p>
+    </header>
+    <div class="container-wide ch-vis"><ModelRoles /></div>
+    <div id="spending" class="container-wide ch-vis anchor">
+      <h3 class="af-h3">Powerful, never uncontrolled.</h3>
+      <p class="af-sub">Every goal has a budget. Confirmed spending, reservations for calls awaiting their final price and what remains are always in view, and a paid call that wouldn’t safely fit is stopped before it runs. You define the boundaries.</p>
+      <SpendBudget />
+    </div>
+  </section>
+
+  <section id="performance" class="chap is-alt anchor" aria-labelledby="perf-title">
+    <header class="container-site ch">
+      <p class="ch-n">Faster execution without weaker verification</p>
+      <h2 id="perf-title" class="ch-h">Less waiting. The same proof.</h2>
+      <p class="ch-l">Vekrun overlaps stages that used to queue, prepares the proof environment while the work is built, reuses what’s still valid and uses the computing power you have. Every check still runs.</p>
+    </header>
+    <div class="container-site ch-vis"><FactoryBench /></div>
+  </section>
+
+  <section id="delivery" class="chap anchor" aria-labelledby="delivery-title">
+    <header class="container-site ch">
+      <p class="ch-n">Delivery is part of engineering</p>
+      <h2 id="delivery-title" class="ch-h">Verified software. Ready for your review.</h2>
+      <p class="ch-l">The Factory doesn’t stop when the agents do. Verified work becomes a pull request or merge request with the evidence to review it, stays looked after on GitHub, and reaches deployment only with your separate approval.</p>
+    </header>
+    <div class="container-wide ch-vis"><DeliveryFlow /></div>
+  </section>
+
+  <section id="memory" class="chap is-alt anchor" aria-labelledby="memory-title">
+    <header class="container-site ch">
+      <p class="ch-n">Every outcome makes the next one smarter</p>
+      <h2 id="memory-title" class="ch-h">Engineering that compounds.</h2>
+      <p class="ch-l"><b class="af-strong">The Factory creates engineering outcomes. Engineering Memory keeps what they teach.</b> Before work starts, the Factory recalls the code, decisions and verified lessons that apply; when it’s verified, the outcome joins Memory for the next request.</p>
+    </header>
+    <div class="container-wide ch-vis">
+      <MemoryLoop more={{ href: '/engineering-memory/', t: 'Explore Engineering Memory' }} />
+      <div class="af-teams">
+        <p><b>Connected Factories with Vekrun Teams.</b> Each developer’s Factory runs on their own Mac; with Teams, what one proves and learns reaches everyone, and Work Items can be handed from one developer to another.</p>
+        <p class="af-more"><a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href={teamsInterestMailto} class="link-more group">Register Teams interest<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="af-remember" aria-labelledby="remember-title">
+    <div class="container-site">
+      <p class="af-k">Outcome-driven AI engineering</p>
+      <h2 id="remember-title" class="close-lines is-quiet"><span>You define what success looks like.</span><span>Vekrun coordinates the work.</span><span>The evidence tells you when it’s done.</span></h2>
+    </div>
+  </section>
+
+  <section class="chap is-alt" aria-labelledby="faq-title">
+    <div class="container-site grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+      <h2 id="faq-title" class="heading-2 text-text">Questions.</h2>
+      <div class="faq">
+        {faq.map(([q, a]) => (
+          <details class="faq-i">
+            <summary>{q}<ChevronDown class="h-4 w-4" aria-hidden="true" /></summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-title">
+    <div class="container-site">
+      <p class="af-k">Vekrun AI Factory</p>
+      <h2 id="close-title" class="close-lines"><span>Stop coordinating agents.</span><span>Start directing engineering.</span><span>Ship with evidence.</span></h2>
+      <p class="close-sub">One intelligent engineering workspace, from the outcome you define to the software you deliver.</p>
+      <div class="af-cta is-center">
+        <Button href={personalCta.href} size="lg">Get Vekrun</Button>
+        <Button href="/teams/" size="lg" variant="secondary">Explore Vekrun Teams</Button>
+      </div>
+      <p class="close-fine">Included in Vekrun Free · Your choice of AI · Early access is by email.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .anchor { scroll-margin-top: 5rem; }
+  .af-hero { padding: clamp(2.25rem, 1.25rem + 2vw, 2.75rem) 0 clamp(3rem, 2rem + 3vw, 5rem); text-align: center; background: radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); }
+  .af-k { margin: 0; font-size: 0.84rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+  /* Two lines on a laptop, so the film starts within the first screen. */
+  .af-h1 { margin: 0.75rem auto 0; max-width: 72rem; font-size: clamp(2.6rem, 1.4rem + 3.4vw, 4.3rem); line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
+  .af-h1 span { display: block; color: var(--accent-text); }
+  .af-lede { margin: 1.1rem auto 0; max-width: 46rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem); line-height: 1.55; color: var(--foreground-secondary); }
+  .af-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+  .af-hero .af-cta { margin-top: 1.4rem; }
+  .af-trust { margin: 0.85rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
+  /* Capped so the whole film fits on a laptop screen below the header. */
+  .af-hero-vis { max-width: 72rem; margin-top: clamp(1.5rem, 1rem + 1.2vw, 1.85rem); text-align: left; }
+  .af-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 560; letter-spacing: -0.015em; color: var(--foreground-secondary); }
+  .af-pos b { font-weight: 650; color: var(--foreground); }
+  .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }
+  .chap.is-alt { background: var(--bg-elevated, var(--surface)); }
+  .ch.is-center { text-align: center; }
+  .ch.is-center .ch-h, .ch.is-center .ch-l { margin-inline: auto; }
+  .ch-n { margin: 0; font-size: 0.95rem; font-weight: 650; color: var(--accent-text); }
+  .ch-h { margin: 0.8rem 0 0; max-width: 54rem; font-size: clamp(2rem, 1.3rem + 3vw, 3.6rem); line-height: 1.05; font-weight: 700; letter-spacing: -0.04em; color: var(--foreground); text-wrap: balance; }
+  .ch-l { margin: 1.1rem 0 0; max-width: 48rem; font-size: 1.15rem; line-height: 1.6; color: var(--foreground-secondary); }
+  .af-strong { font-weight: 640; color: var(--foreground); }
+  .ch-vis { margin-top: 3rem; }
+  .af-h3 { margin: 0; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); font-weight: 680; letter-spacing: -0.03em; color: var(--foreground); }
+  .af-sub { margin: 0.6rem 0 1.5rem; max-width: 46rem; font-size: 1.02rem; line-height: 1.6; color: var(--foreground-secondary); }
+  .ch-vis + .ch-vis { margin-top: clamp(3.5rem, 2.5rem + 3vw, 5rem); }
+  .af-more { margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+  .af-side { margin-top: 1.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 0.8rem; align-items: start; padding: 1.1rem 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  @media (min-width: 56rem) { .af-side { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; } }
+  .af-side p { margin: 0; line-height: 1.55; color: var(--foreground-secondary); }
+  .af-side b { color: var(--foreground); }
+  .af-side :global(.link-more) { grid-column: 2; }
+  @media (min-width: 56rem) { .af-side :global(.link-more) { grid-column: auto; white-space: nowrap; } }
+  .af-ic { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .af-shot { margin-top: 2.5rem; }
+  .af-teams { margin-top: 2rem; padding: 1.25rem 1.4rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); }
+  .af-teams > p:first-child { margin: 0; max-width: 52rem; line-height: 1.6; color: var(--foreground-secondary); }
+  .af-teams b { color: var(--foreground); }
+  .af-teams .af-more { margin-top: 1rem; }
+  .af-remember { padding: clamp(4rem, 3rem + 4vw, 7rem) 0; border-top: 1px solid var(--border); text-align: center; }
+  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+  .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
+  .close-lines.is-quiet { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.2rem); }
+  .close-lines span:last-child { color: var(--accent-text); }
+  .close-sub { margin: 1.5rem auto 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .close-fine { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
+</style>

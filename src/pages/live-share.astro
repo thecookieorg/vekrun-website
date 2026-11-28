@@ -80,7 +80,7 @@ const structuredData = [
       <h2 id="loop-title" class="ch-h">Feedback doesn’t belong in a backlog. It belongs in the workflow.</h2>
       <p class="ch-l">Other tools collect feedback. Vekrun connects it to the engineering work that addresses it: investigated, built, verified and back on the same link for another look.</p>
     </header>
-    <div class="container-site ch-vis"><LsLoop /></div>
+    <div class="container-site ch-vis"><LsLoop /><p class="ls-more is-center"><a href="/ai-factory/" class="link-more group">How the AI Factory does the work<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p></div>
   </section>
 
   <section id="progress" class="chap is-alt anchor" aria-labelledby="progress-title">
@@ -170,6 +170,7 @@ const structuredData = [
   .ch-l { margin: 1.1rem 0 0; max-width: 46rem; font-size: 1.15rem; line-height: 1.6; color: var(--foreground-secondary); }
   .ch-vis { margin-top: 3rem; }
   .ls-more { margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+  .ls-more.is-center { justify-content: center; }
   .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
   .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
   .close-lines span:last-child { color: var(--accent-text); }

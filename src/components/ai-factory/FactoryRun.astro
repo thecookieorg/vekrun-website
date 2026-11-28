@@ -1,0 +1,361 @@
+---
+/**
+ * The AI Factory page's signature: the team billing run on its Factory Map.
+ * The outcome is planned while its environment is prepared; three independent
+ * Work Items run at once and Team settings UI waits for the two it depends
+ * on. Work integrates in dependency order, independent verification finds the
+ * seat limit exceeded by concurrent invites, only Seat permissions goes back
+ * for repair, and the revised outcome is verified before it's delivered.
+ *
+ * Every node keeps its position for the whole run. Any stage can be opened in
+ * the inspector, and the stepper walks the run one stage at a time. Wide
+ * screens draw the graph; phones get the same stages as a vertical dependency
+ * layout, layer by layer. The markup is the finished run.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { wiById, criteria, pr, revision, firstRevision, repo, agents, type AgentId } from '@/data/factoryRun';
+import { ChevronLeft, ChevronRight, Network } from '@lucide/astro';
+
+// Stages of the run, as numbered by the beats in the script below.
+const B = { agreed: 0, env: 1, plan: 2, start: 3, wi2: 4, wi4: 5, wi1: 6, wi3: 7, integrated: 8, failed: 9, repair: 10, revised: 11, recheck: 12, verified: 13, delivered: 14 };
+// An inspector row reveals what's true by the current stage: [from stage, text], in order. -1 is before the run.
+type V = [number, string];
+type Row = { k: string; v: V[]; files?: string[] };
+type N = { id: string; t: string; x: number; y: number; layer: number; done: string; agent?: AgentId; after?: string; rows: Row[] };
+const always = (k: string, t: string): Row => ({ k, v: [[-1, t]] });
+const wiStages: Record<string, { run: number; done: number }> = { wi1: { run: B.start, done: B.wi1 }, wi2: { run: B.start, done: B.wi2 }, wi4: { run: B.start, done: B.wi4 }, wi3: { run: B.wi1, done: B.wi3 } };
+const wi = (id: string, x: number, y: number, done: string): N => {
+  const w = wiById(id), st = wiStages[id]!;
+  const progress: V[] = [[-1, 'Queued'], ...(w.after.length ? [[B.start, `Waits for ${w.after.map((a) => wiById(a).t).join(' and ')}`] as V] : []), [st.run, 'Building in its own VM…'], [st.done, 'Done · commit collected']];
+  const result: V[] = [[-1, 'Reported when it finishes'], [st.done, w.result]];
+  if (id === 'wi4') {
+    progress.push([B.repair, 'Repairing the seat limit…'], [B.revised, 'Repaired · new commit collected']);
+    result.push([B.failed, `${w.result} · seat limit failed verification`], [B.revised, w.checks]);
+  }
+  return {
+    id, t: w.t, x, y, layer: w.after.length ? 4 : 3, done, agent: w.agent,
+    after: w.after.length ? w.after.map((a) => wiById(a).t).join(' and ') : 'The plan',
+    rows: [always('Goal', w.goal), always('Agent', agents[w.agent].name), always('Planned checks', w.plan), { k: 'Progress', v: progress }, { k: 'Result', v: result }, { k: 'Files', v: [[-1, 'Listed when the work is collected'], [st.done, '']], files: w.files }],
+  };
+};
+const nodes: N[] = [
+  { id: 'outcome', t: 'Agreed outcome', x: 85, y: 240, layer: 0, done: '6 criteria agreed', rows: [always('Asked for', 'Team billing with seats, invoices and permissions'), always('Acceptance criteria', '6, agreed with you before work started'), always('Includes', 'Concurrent invites can’t exceed the seat limit')] },
+  { id: 'plan', t: 'Adaptive plan', x: 255, y: 140, layer: 2, done: '4 Work Items · 1 waits', after: 'The prepared environment', rows: [
+    { k: 'Coordinator', v: [[-1, 'Splits the outcome into Work Items'], [B.env, 'Planning…'], [B.plan, 'Split the outcome into 4 Work Items']] },
+    { k: 'Dependencies', v: [[-1, 'Mapped while planning'], [B.plan, 'Team settings UI waits for the Billing API and the migration']] },
+    { k: 'Engineering Memory', v: [[-1, 'Recalled while planning'], [B.plan, '3 decisions and 1 verified lesson recalled']] },
+  ] },
+  { id: 'env', t: 'Environment', x: 255, y: 340, layer: 1, done: 'Rails · Postgres · Redis', after: 'The agreed outcome', rows: [
+    always('Prepares', 'Dependencies, test database and services'),
+    { k: 'Detected', v: [[-1, 'Read from the repository'], [B.agreed, 'Reading the repository…'], [B.env, 'Rails 7.2 · PostgreSQL 16 · Redis']] },
+    { k: 'Baseline', v: [[-1, 'The existing tests, before any change'], [B.env, '412 existing tests passing before any change']] },
+  ] },
+  wi('wi1', 455, 70, '31 tests passing'),
+  wi('wi2', 455, 215, 'Rollback rehearsed'),
+  wi('wi4', 455, 395, 'Repaired · 13 tests'),
+  wi('wi3', 650, 125, 'Checked at 3 screen sizes'),
+  { id: 'integrate', t: 'Integration', x: 820, y: 240, layer: 5, done: `Repair integrated · ${revision}`, after: 'Team settings UI and Seat permissions', rows: [
+    always('Order', 'WI-2, WI-1, WI-4, then WI-3, as the plan requires'),
+    { k: 'Progress', v: [[-1, 'Waits for every Work Item'], [B.wi3, 'Integrating in order…'], [B.integrated, `4 integrated · revision ${firstRevision}`], [B.revised, `Repair integrated · revision ${revision}`]] },
+    { k: 'Conflicts', v: [[-1, 'Reported after integration'], [B.integrated, 'None: each Work Item had its own workspace']] },
+  ] },
+  { id: 'verify', t: 'Verification', x: 975, y: 240, layer: 6, done: `6 of 6 on ${revision}`, after: 'The integrated outcome', rows: [
+    always('Checks', 'All 6 criteria, in a fresh environment'),
+    { k: 'Revision', v: [[-1, 'The integrated outcome'], [B.integrated, firstRevision], [B.revised, `${revision}, after the repair`]] },
+    { k: 'Result', v: [[-1, 'Not checked'], [B.integrated, 'Checking 6 criteria…'], [B.failed, '5 of 6: concurrent invites exceeded the seat limit'], [B.revised, `Results from ${firstRevision} don’t count for ${revision}`], [B.recheck, 'Seat limit re-tested; the rest confirmed to still apply…'], [B.verified, `6 of 6 verified on ${revision}`]] },
+    always('Checked by', 'An independent evaluator, not the agents'),
+  ] },
+  { id: 'repair', t: 'Repair', x: 975, y: 405, layer: 6, done: 'Seat limit enforced', after: 'Verification', rows: [
+    always('Fixes', 'Only what verification finds'),
+    { k: 'Found', v: [[-1, 'Waits for verification'], [B.failed, 'Concurrent invites exceed the seat limit']] },
+    { k: 'Sent to', v: [[-1, 'Waits for verification'], [B.repair, 'Seat permissions only; the rest stays as it was']] },
+    { k: 'Result', v: [[-1, 'Reported after the repair'], [B.revised, 'Seat count locked in the invite, with a 20-invite test']] },
+  ] },
+  { id: 'deliver', t: 'Delivery', x: 1125, y: 240, layer: 7, done: `PR ${pr} with its Proof Pack`, after: 'Verification', rows: [
+    { k: 'Pull request', v: [[-1, 'Opened once the outcome is verified'], [B.delivered, `${pr} on GitHub, from ${repo}`]] },
+    { k: 'Evidence', v: [[-1, 'A Proof Pack for the verified revision'], [B.delivered, `Proof Pack on revision ${revision}`]] },
+    always('Merge', 'Waits for your review and approval'),
+  ] },
+];
+const last = (v: V[]) => v.length - 1;
+const edges: [string, string, string?][] = [
+  ['outcome', 'env'], ['env', 'plan'],
+  ['plan', 'wi1'], ['plan', 'wi2'], ['plan', 'wi4'],
+  ['wi1', 'wi3'], ['wi2', 'wi3'], ['wi3', 'integrate'], ['wi4', 'integrate'], ['integrate', 'verify'],
+  ['verify', 'repair', 'fail'], ['repair', 'wi4', 'fail'], ['verify', 'deliver'],
+];
+const W = 1200, H = 470, hw = 72;
+const at = (id: string) => nodes.find((n) => n.id === id)!;
+const curve = (a: N, b: N) => {
+  if (a.id === 'env' && b.id === 'plan') return `M${a.x} ${a.y - 30} L${b.x} ${b.y + 30}`;
+  if (a.id === 'verify' && b.id === 'repair') return `M${a.x} ${a.y + 30} L${b.x} ${b.y - 30}`;
+  if (a.id === 'repair') return `M${a.x - hw} ${a.y} C${a.x - 260} ${a.y + 62} ${b.x + 150} ${b.y + 62} ${b.x} ${b.y + 30}`;
+  const x1 = a.x + hw, x2 = b.x - hw, mx = (x1 + x2) / 2;
+  return `M${x1} ${a.y} C${mx} ${a.y} ${mx} ${b.y} ${x2} ${b.y}`;
+};
+const layers = [...new Set(nodes.map((n) => n.layer))].sort().map((l) => nodes.filter((n) => n.layer === l));
+const sel = 'deliver';
+---
+<div class="fr" data-factory-run>
+  <div class="pk-stage is-grid fr-stage">
+    <div class="fr-top">
+      <p class="fr-title"><span class="fr-ic"><Network class="h-4 w-4" aria-hidden="true" /></span><span><b>AI Factory Map</b><small>Team billing · {repo}</small></span></p>
+      <p class="fr-counts">
+        <span><b data-count="wi">4</b>/4 Work Items done</span>
+        <span><b data-count="crit">6</b>/{criteria.length} criteria verified</span>
+      </p>
+    </div>
+
+    <div class="fr-canvas">
+      <svg class="fr-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {edges.map(([a, b, tone]) => <path class:list={['pk-wire', 'fr-e', tone && `is-${tone}`, 'is-lit']} data-from={a} data-to={b} d={curve(at(a), at(b))} />)}
+      </svg>
+      <ol class="fr-layers" aria-label="Stages of the run, in dependency order">
+        {layers.map((ns) => (
+          <li class="fr-layer">
+            <ul>
+              {ns.map((n) => (
+                <li class="fr-slot" style={`--x:${(n.x / W) * 100}%;--y:${(n.y / H) * 100}%`}>
+                  <button type="button" class:list={['fr-n', n.agent && 'is-wi', n.id === sel && 'is-sel']} data-node={n.id} data-s="done" aria-pressed={n.id === sel ? 'true' : 'false'} aria-controls="fr-insp">
+                    <span class="fr-ring" aria-hidden="true"></span>
+                    <b>{n.t}</b>
+                    {n.agent && <span class="fr-agent"><AgentMark id={n.agent} /></span>}
+                    <small data-label>{n.done}</small>
+                    {n.agent && <span class="fr-bar" aria-hidden="true"><i></i></span>}
+                    {n.after && <em class="fr-after">After: {n.after}</em>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="fr-foot">
+      <p class="fr-say" data-say>The verified outcome becomes pull request {pr}, ready for your review with its Proof Pack.</p>
+      <div class="fr-insp pk-card" id="fr-insp">
+        {nodes.map((n) => (
+          <div class:list={['fr-card', n.id !== sel && 'is-off']} data-insp={n.id} inert={n.id !== sel}>
+            <p class="fr-ih"><b>{n.t}</b><span class="pk-badge is-ok" data-insp-state>{n.done}</span></p>
+            <dl>
+              {n.after && <div><dt>Depends on</dt><dd>{n.after}</dd></div>}
+              {n.rows.map((r) => (
+                <div class:list={[r.files && 'is-files']}>
+                  <dt>{r.k}</dt>
+                  <dd class="fr-vs">
+                    {r.v.map(([at, t], i) => <span class:list={['fr-v', i !== last(r.v) && 'is-off']} data-at={at}>{r.files && i === last(r.v) ? r.files.map((f) => { const cut = f.lastIndexOf('/') + 1; return <code title={f}><span class="fr-dir">{f.slice(0, cut)}</span>{f.slice(cut)}</code>; }) : t}</span>)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="fr-ctl">
+      <div class="fr-step">
+        <button type="button" class="fr-sb" data-step="-1" aria-label="Previous stage"><ChevronLeft class="h-4 w-4" aria-hidden="true" />Back</button>
+        <span class="fr-sn" data-stage aria-live="polite">Stage 15 of 15</span>
+        <button type="button" class="fr-sb" data-step="1" aria-label="Next stage">Next stage<ChevronRight class="h-4 w-4" aria-hidden="true" /></button>
+      </div>
+      <DemoControls class="fr-dc" />
+    </div>
+  </div>
+</div>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { live } from '@/scripts/product';
+  import { pr, revision, firstRevision } from '@/data/factoryRun';
+  type St = 'idle' | 'run' | 'wait' | 'done' | 'fail';
+  type Beat = { t: number; say: string; focus: string; set: Record<string, [St, string]>; wi?: number; crit?: number };
+  const beats: Beat[] = [
+    { t: 300, focus: 'outcome', say: 'You agree the outcome: six acceptance criteria, including one the Council added about concurrent invites.', set: { outcome: ['done', '6 criteria agreed'], env: ['run', 'Preparing Rails…'] } },
+    { t: 1900, focus: 'env', say: 'Vekrun reads the project and prepares its environment: Rails, PostgreSQL, Redis and a baseline test run.', set: { env: ['done', 'Rails · Postgres · Redis'], plan: ['run', 'Coordinator planning…'] } },
+    { t: 3500, focus: 'plan', say: 'The Coordinator plans four Work Items. Team settings UI must wait for two of them.', set: { plan: ['done', '4 Work Items · 1 waits'] } },
+    { t: 4600, focus: 'wi1', say: 'Three independent Work Items start at once, each with its own agent and its own workspace.', set: { wi1: ['run', 'Building…'], wi2: ['run', 'Building…'], wi4: ['run', 'Building…'], wi3: ['wait', 'Waits for WI-1 and WI-2'] } },
+    { t: 6100, focus: 'wi2', say: 'The migration finishes first. Team settings UI keeps waiting: the Billing API isn’t done.', set: { wi2: ['done', 'Rollback rehearsed'] }, wi: 1 },
+    { t: 7300, focus: 'wi4', say: 'Seat permissions passes its own 12 tests.', set: { wi4: ['done', '12 tests passing'] }, wi: 2 },
+    { t: 8400, focus: 'wi3', say: 'With both prerequisites done, Team settings UI starts.', set: { wi1: ['done', '31 tests passing'], wi3: ['run', 'Building…'] }, wi: 3 },
+    { t: 10700, focus: 'integrate', say: 'Work integrates in dependency order on one branch.', set: { wi3: ['done', 'Checked at 3 screen sizes'], integrate: ['run', 'Integrating in order…'] }, wi: 4 },
+    { t: 12000, focus: 'verify', say: `Independent verification checks the integrated revision, ${firstRevision}, against all six criteria, not the agents’ reports.`, set: { integrate: ['done', `4 integrated · ${firstRevision}`], verify: ['run', 'Checking 6 criteria…'] } },
+    { t: 13900, focus: 'verify', say: 'Five pass. Twenty invites sent at once exceed the seat limit, so the outcome isn’t verified.', set: { verify: ['fail', '5 of 6 passed'] }, crit: 5 },
+    { t: 15300, focus: 'repair', say: 'Only Seat permissions goes back for repair. Everything else stays as it was.', set: { repair: ['run', 'Returned to WI-4'], wi4: ['run', 'Repairing…'] }, wi: 3 },
+    { t: 17200, focus: 'verify', say: `The repair is a new revision, ${revision}. Results from ${firstRevision} belong to that revision, so nothing is verified until it’s checked again.`, set: { repair: ['done', 'Seat limit enforced'], wi4: ['done', 'Repaired · 13 tests'], integrate: ['done', `Repair integrated · ${revision}`], verify: ['wait', 'New revision to check'] }, wi: 4, crit: 0 },
+    { t: 18900, focus: 'verify', say: 'Verification re-tests the seat limit with 20 parallel invites, reruns the regressions and confirms the other criteria still apply.', set: { verify: ['run', `Checking ${revision}…`] } },
+    { t: 20500, focus: 'verify', say: `All six criteria hold on revision ${revision}.`, set: { verify: ['done', `6 of 6 on ${revision}`] }, crit: 6 },
+    { t: 21700, focus: 'deliver', say: `The verified outcome becomes pull request ${pr}, ready for your review with its Proof Pack.`, set: { deliver: ['done', `PR ${pr} with its Proof Pack`] } },
+  ];
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-factory-run]')) {
+    const btns = new Map([...root.querySelectorAll<HTMLElement>('[data-node]')].map((b) => [b.dataset.node!, b]));
+    const cards = new Map([...root.querySelectorAll<HTMLElement>('[data-insp]')].map((c) => [c.dataset.insp!, c]));
+    const wires = [...root.querySelectorAll<SVGPathElement>('.fr-e')];
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const count = (k: string, n: number) => { root.querySelector(`[data-count="${k}"]`)!.textContent = String(n); };
+    const vals = [...root.querySelectorAll<HTMLElement>('.fr-vs')];
+    const state = new Map<string, St>();
+    let cur = beats.length - 1;
+    // Each inspector row shows the latest of its texts that's true by stage i; all of them share one cell.
+    const reveal = (i: number) => {
+      for (const dd of vals) {
+        const vs = [...dd.children] as HTMLElement[];
+        const pick = vs.reduce((p, v, j) => (Number(v.dataset.at) <= i ? j : p), 0);
+        vs.forEach((v, j) => v.classList.toggle('is-off', j !== pick));
+      }
+    };
+
+    const paint = () => {
+      for (const [id, b] of btns) b.dataset.s = state.get(id) ?? 'idle';
+      for (const w of wires) {
+        const from = state.get(w.dataset.from!) ?? 'idle';
+        if (w.classList.contains('is-fail')) w.classList.toggle('is-lit', from === 'fail' || (from === 'run' && w.dataset.from === 'repair') || state.get('repair') === 'run');
+        else w.classList.toggle('is-lit', from === 'done');
+      }
+    };
+    const inspect = (id: string) => {
+      for (const [k, b] of btns) { b.classList.toggle('is-sel', k === id); b.setAttribute('aria-pressed', String(k === id)); }
+      for (const [k, c] of cards) { const off = k !== id; c.classList.toggle('is-off', off); c.inert = off; }
+    };
+    const apply = (b: Beat) => {
+      for (const [id, [s, label]] of Object.entries(b.set)) {
+        state.set(id, s);
+        btns.get(id)!.querySelector('[data-label]')!.textContent = label;
+        const badge = cards.get(id)!.querySelector<HTMLElement>('[data-insp-state]')!;
+        badge.textContent = label;
+        badge.className = `pk-badge is-${{ done: 'ok', fail: 'fail', wait: 'warn', run: 'warn', idle: 'idle' }[s]}`;
+      }
+      if (b.wi !== undefined) count('wi', b.wi);
+      if (b.crit !== undefined) count('crit', b.crit);
+    };
+    const show = (i: number) => {
+      cur = i; const b = beats[i]!;
+      say.textContent = b.say; stage.textContent = `Stage ${i + 1} of ${beats.length}`;
+      inspect(b.focus); reveal(i); paint();
+    };
+    const reset = () => {
+      state.clear(); count('wi', 0); count('crit', 0);
+      for (const [id, b] of btns) {
+        b.querySelector('[data-label]')!.textContent = 'Queued';
+        const badge = cards.get(id)!.querySelector<HTMLElement>('[data-insp-state]')!;
+        badge.textContent = 'Queued'; badge.className = 'pk-badge';
+      }
+      say.textContent = 'You describe the outcome. Vekrun coordinates the engineering.'; stage.textContent = `Stage 0 of ${beats.length}`;
+      cur = -1; inspect('outcome'); reveal(-1); paint();
+    };
+    const steps: Step[] = beats.map((b, i) => ({ t: b.t, run: () => { apply(b); show(i); } }));
+    live(root);
+    const seq = createSequence(root, steps, { loopAfter: 6000, reset });
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const n = t.closest<HTMLElement>('[data-node]');
+      if (n) { inspect(n.dataset.node!); return; }
+      const s = t.closest<HTMLElement>('[data-step]');
+      if (s) seq.seek(Math.max(0, Math.min(beats.length - 1, cur + Number(s.dataset.step))));
+    });
+  }
+</script>
+
+<style>
+  .fr-stage { display: grid; gap: 1rem; }
+  .fr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .fr-title { margin: 0; display: flex; align-items: center; gap: 0.65rem; }
+  .fr-title span:last-child { display: grid; }
+  .fr-title b { font-size: 0.98rem; color: var(--foreground); } .fr-title small { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .fr-ic { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--accent-text); }
+  .fr-counts { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.82rem; color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+  .fr-counts b { color: var(--foreground); }
+
+  .fr-canvas { position: relative; }
+  .fr-svg { display: none; }
+  .fr-layers, .fr-layers ul { margin: 0; padding: 0; list-style: none; }
+  .fr-e { transition: stroke 350ms, opacity 350ms; }
+  .fr-e:not(.is-lit) { stroke: var(--border); }
+  .fr-e.is-fail:not(.is-lit) { opacity: 0; }
+  .fr-e.is-lit:not(.is-fail) { stroke: var(--accent-text); }
+  :global(.fr[data-demo='playing']) .fr-e.is-lit, :global(.fr.is-live) .fr-e.is-lit { animation: pk-flow 1.2s linear infinite; }
+
+  .fr-n {
+    position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.5rem; row-gap: 0.1rem; align-items: center; width: 100%;
+    padding: 0.55rem 0.7rem; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); text-align: left; cursor: pointer;
+    transition: border-color 350ms, background-color 350ms, box-shadow 350ms, opacity 350ms;
+  }
+  .fr-n:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .fr-n b { font-size: 0.82rem; font-weight: 650; line-height: 1.25; color: var(--foreground); }
+  .fr-n small { grid-column: 2 / -1; font-size: 0.7rem; line-height: 1.3; color: var(--foreground-secondary); }
+  .fr-agent { grid-column: 3; grid-row: 1; display: inline-flex; }
+  .fr-agent :global(.h-6) { width: 1.25rem; height: 1.25rem; }
+  .fr-after { grid-column: 2 / -1; font-style: normal; font-size: 0.7rem; color: var(--foreground-muted); }
+  .fr-ring { grid-row: span 2; width: 0.7rem; height: 0.7rem; border-radius: 999px; border: 2px solid var(--border-strong); transition: all 300ms; }
+  .fr-bar { grid-column: 1 / -1; margin-top: 0.35rem; height: 3px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .fr-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; }
+  .fr-n[data-s='idle'] { opacity: 0.45; }
+  .fr-n[data-s='idle'] .fr-bar i, .fr-n[data-s='wait'] .fr-bar i { transform: scaleX(0); }
+  .fr-n[data-s='run'] { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .fr-n[data-s='run'] .fr-ring { border-color: var(--accent); border-top-color: transparent; }
+  .fr-n[data-s='run'] .fr-bar i { animation: fr-fill 2.3s var(--ease-out) forwards paused; }
+  :global(.fr[data-demo='playing']) .fr-n[data-s='run'] .fr-bar i { animation-play-state: running; }
+  :global(.fr[data-demo='playing']) .fr-n[data-s='run'] .fr-ring, :global(.fr.is-live) .fr-n[data-s='run'] .fr-ring { animation: fr-spin 0.9s linear infinite; }
+  @keyframes fr-fill { from { transform: scaleX(0.04); } to { transform: scaleX(0.92); } }
+  @keyframes fr-spin { to { transform: rotate(360deg); } }
+  .fr-n[data-s='wait'] { border-style: dashed; opacity: 0.8; }
+  .fr-n[data-s='wait'] .fr-ring { border-color: var(--warning); }
+  .fr-n[data-s='wait'] small { color: var(--warning); }
+  .fr-n[data-s='done'] { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .fr-n[data-s='done'] .fr-ring { border-color: var(--ok); background: var(--ok); }
+  .fr-n[data-s='fail'] { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 14%, transparent); }
+  .fr-n[data-s='fail'] .fr-ring { border-color: var(--danger); background: var(--danger); }
+  .fr-n[data-s='fail'] small { color: var(--danger); }
+  .fr-n.is-sel { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* Phones and tablets: the run as a vertical dependency layout, one layer per row. */
+  .fr-layers { display: grid; gap: 1.4rem; }
+  .fr-layer { position: relative; }
+  .fr-layer + .fr-layer::before { content: ''; position: absolute; left: 50%; top: -1.4rem; height: 1.4rem; border-left: 1.5px dashed var(--border-strong); }
+  .fr-layer ul { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+  @media (min-width: 64rem) {
+    .fr-canvas { aspect-ratio: 1200 / 470; }
+    .fr-svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .fr-layers { display: block; position: absolute; inset: 0; }
+    .fr-layer, .fr-layer ul { display: contents; }
+    .fr-layer + .fr-layer::before { content: none; }
+    .fr-slot { position: absolute; left: var(--x); top: var(--y); width: 12%; translate: -50% -50%; }
+    .fr-after { display: none; }
+  }
+
+  .fr-foot { display: grid; gap: 1rem; align-items: start; }
+  @media (min-width: 64rem) { .fr-foot { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+  .fr-say { margin: 0; min-height: 4.65em; font-size: 1rem; line-height: 1.55; font-weight: 520; color: var(--foreground); }
+  /* Every card shares one cell, so the inspector keeps the tallest card's height. */
+  .fr-insp { display: grid; padding: 1rem 1.1rem; }
+  .fr-card { grid-area: 1 / 1; }
+  .fr-card.is-off { visibility: hidden; }
+  .fr-ih { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .fr-ih b { color: var(--foreground); }
+  .fr-card dl { margin: 0.7rem 0 0; display: grid; gap: 0.55rem 1.2rem; }
+  @media (min-width: 40rem) { .fr-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fr-card .is-files { grid-column: 1 / -1; } }
+  /* Phones: label beside value, so the tallest card (which sets the inspector's height) stays compact. */
+  @media (max-width: 39.99rem) { .fr-card dl { gap: 0.45rem; } .fr-card dl > div { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 0.6rem; align-items: baseline; } .fr-card dd { margin: 0; } .fr-dir { display: none; } }
+  .fr-card dt { font-size: 0.74rem; color: var(--foreground-muted); }
+  .fr-card dd { margin: 0.1rem 0 0; font-size: 0.86rem; line-height: 1.45; color: var(--foreground); }
+  /* Every text a row can show shares one cell, so revealing results never changes the card's size. */
+  .fr-vs { display: grid; }
+  .fr-v { grid-area: 1 / 1; }
+  .fr-v.is-off { visibility: hidden; }
+  .fr-card .is-files .fr-v:last-child { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .fr-card code { padding: 0.1rem 0.4rem; border-radius: var(--radius-sm); background: var(--surface); font-size: 0.74rem; overflow-wrap: anywhere; color: var(--foreground-secondary); }
+
+  .fr-ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .fr-step { display: flex; align-items: center; gap: 0.5rem; }
+  .fr-sb { display: inline-flex; align-items: center; gap: 0.3rem; height: 2rem; padding: 0 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); font-size: 0.8125rem; color: var(--foreground-secondary); cursor: pointer; }
+  .fr-sb:hover { border-color: var(--border-strong); color: var(--foreground); }
+  .fr-sb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .fr-sn { min-width: 7.5rem; text-align: center; font-size: 0.82rem; color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+  .fr-ctl :global(.fr-dc) { margin-top: 0; }
+  @media (prefers-reduced-motion: reduce) { .fr-n .fr-bar i, .fr-ring { animation: none !important; } }
+</style>

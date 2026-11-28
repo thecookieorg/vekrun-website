@@ -1,0 +1,135 @@
+---
+/**
+ * Delivery is part of engineering: verified Work Items integrate in
+ * dependency order, the delivery decision checks the required gates, and a
+ * pull request (or GitLab merge request) opens with its Proof Pack. On GitHub,
+ * PR Guardian keeps the loop going: a failed CI check returns to the Factory,
+ * the verified fix is pushed, and the check is reported as passed only once
+ * external CI says so. Deployment is prepared separately and waits for its own
+ * approval of the exact plan; merging never grants it.
+ *
+ * Stations light in turn while on screen; the markup is the delivered state.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import { pr, revision } from '@/data/factoryRun';
+import { ShieldCheck, GitMerge, ListChecks, GitPullRequest, RefreshCw, Rocket, Check, X, Clock, UserCheck } from '@lucide/astro';
+
+const stations = [
+  { i: ShieldCheck, t: 'Verified Work Items', d: '4 of 4, independently checked' },
+  { i: GitMerge, t: 'Integration', d: 'In dependency order, on one branch' },
+  { i: ListChecks, t: 'Delivery decision', d: 'Required gates and approvals' },
+  { i: GitPullRequest, t: 'Pull or merge request', d: `${pr}, with its Proof Pack` },
+];
+const gates: [string, string][] = [['All 6 criteria verified', 'ok'], ['Evidence matches the branch head', 'ok'], ['Branch protection respected', 'ok'], ['Your review and approval', 'warn']];
+const feed: { s: string; t: string }[] = [
+  { s: 'fail', t: 'GitHub Actions: lint failed on billing_controller.rb' },
+  { s: 'run', t: 'Returned to the Factory as a repair Work Item' },
+  { s: 'ok', t: 'Fix verified independently, then pushed' },
+  { s: 'wait', t: 'GitHub Actions running on the new commit…' },
+  { s: 'ok', t: 'GitHub Actions passed' },
+];
+const icon = { ok: Check, fail: X, run: RefreshCw, wait: Clock } as Record<string, typeof Check>;
+---
+<figure class="df" data-delivery aria-label={`Verified Work Items integrate in dependency order, pass the delivery gates and open pull request ${pr} with its Proof Pack. On GitHub, PR Guardian returns a failed CI check to the Factory, pushes a verified fix and reports success once external CI passes. Deployment is prepared separately and waits for its own approval.`}>
+  <div class="pk-stage is-grid df-stage">
+    <ol class="df-line">
+      {stations.map((s, i) => (
+        <li class="df-st is-on" data-st={i}>
+          <span class="df-ic"><s.i class="h-4 w-4" aria-hidden="true" /></span>
+          <b>{s.t}</b><small>{s.d}</small>
+          {i === 3 && <span class="df-hosts"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><IntegrationLogo id="gitlab" name="GitLab" monogram="GL" size="sm" /></span>}
+        </li>
+      ))}
+    </ol>
+
+    <div class="df-cards">
+      <section class="pk-card df-card" data-card="gates" aria-label="Delivery decision">
+        <p class="df-ch"><ListChecks class="h-4 w-4" aria-hidden="true" /><b>Delivery decision</b></p>
+        <ul class="df-gates">{gates.map(([t, s]) => <li class={`is-${s}`}><span class="pk-dot"></span>{t}</li>)}</ul>
+        <p class="df-cn">Tested on <code>{revision}</code>. Nothing merges without you.</p>
+      </section>
+
+      <section class="pk-card df-card" data-card="guardian" aria-label="PR Guardian on GitHub">
+        <p class="df-ch"><RefreshCw class="h-4 w-4" aria-hidden="true" /><b>PR Guardian</b><span class="df-gh"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" />GitHub</span></p>
+        <ol class="df-feed">{feed.map((f) => { const I = icon[f.s]!; return <li class={`is-${f.s}`} data-feed><I class="h-3.5 w-3.5" aria-hidden="true" /><span>{f.t}</span></li>; })}</ol>
+        <a class="df-more" href="/product/#guardian">More about PR Guardian</a>
+      </section>
+
+      <section class="pk-card df-card" data-card="deploy" aria-label="Deployment preparation">
+        <p class="df-ch"><Rocket class="h-4 w-4" aria-hidden="true" /><b>Deployment preparation</b></p>
+        <ul class="df-gates">
+          <li class="is-ok"><span class="pk-dot"></span>Destination detected: Render</li>
+          <li class="is-ok"><span class="pk-dot"></span>Configuration and variables ready</li>
+          <li class="is-warn"><span class="pk-dot"></span>Waiting for approval of this exact plan</li>
+        </ul>
+        <p class="df-cn"><UserCheck class="h-3.5 w-3.5" aria-hidden="true" />A separate approval. Merging the pull request doesn’t grant it.</p>
+        <a class="df-more" href="/product/#deploy">More about deployment</a>
+      </section>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { live } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-delivery]')) {
+    const st = [...root.querySelectorAll<HTMLElement>('[data-st]')];
+    const feed = [...root.querySelectorAll<HTMLElement>('[data-feed]')];
+    const card = (k: string, on: boolean) => root.querySelector<HTMLElement>(`[data-card="${k}"]`)!.classList.toggle('is-off', !on);
+    live(root);
+    const steps: Step[] = [
+      ...st.map((s, i) => ({ t: 300 + i * 900, run: () => { s.classList.add('is-on'); if (i === 2) card('gates', true); } })),
+      { t: 3800, run: () => card('guardian', true) },
+      ...feed.map((f, i) => ({ t: 4300 + i * 1100, run: () => f.classList.remove('is-hidden') })),
+      { t: 10000, run: () => card('deploy', true) },
+    ];
+    createSequence(root, steps, {
+      loopAfter: 6000,
+      reset: () => {
+        st.forEach((s) => s.classList.remove('is-on'));
+        feed.forEach((f) => f.classList.add('is-hidden'));
+        for (const k of ['gates', 'guardian', 'deploy']) card(k, false);
+      },
+    });
+  }
+</script>
+
+<style>
+  .df { margin: 0; }
+  .df-stage { display: grid; gap: 1.25rem; }
+  .df-line { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  @media (min-width: 56rem) { .df-line { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
+  .df-st { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.1rem 0.65rem; align-items: center; padding: 0.8rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); opacity: 0.45; transition: opacity 400ms, border-color 400ms; }
+  .df-st.is-on { opacity: 1; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  @media (min-width: 56rem) {
+    .df-st:not(:last-child)::after { content: ''; position: absolute; left: 100%; top: 50%; width: 1.5rem; border-top: 1.5px dashed var(--border-strong); }
+    .df-st.is-on:not(:last-child)::after { border-top-color: var(--accent-text); }
+  }
+  .df-ic { grid-row: span 2; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .df-st b { font-size: 0.88rem; color: var(--foreground); } .df-st small { font-size: 0.76rem; color: var(--foreground-secondary); }
+  .df-hosts { grid-column: 2; margin-top: 0.3rem; display: flex; gap: 0.3rem; }
+
+  .df-cards { display: grid; gap: 0.75rem; }
+  @media (min-width: 56rem) { .df-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .df-card { display: grid; align-content: start; gap: 0.6rem; padding: 1rem 1.05rem; transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out); }
+  .df-card.is-off { opacity: 0.3; transform: translateY(4px); }
+  .df-ch { margin: 0; display: flex; align-items: center; gap: 0.45rem; color: var(--foreground); }
+  .df-ch > :global(svg) { color: var(--accent-text); }
+  .df-gh { margin-left: auto; display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.76rem; color: var(--foreground-secondary); }
+  .df-gh :global(.h-6) { width: 1.25rem; height: 1.25rem; }
+  .df-gates { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 0.84rem; color: var(--foreground); }
+  .df-gates li { display: flex; align-items: center; gap: 0.5rem; }
+  .df-gates .is-ok .pk-dot { background: var(--ok); } .df-gates .is-warn .pk-dot { background: var(--warning); } .df-gates .is-warn { color: var(--warning); }
+  .df-cn { margin: 0; display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .df-cn :global(svg) { flex-shrink: 0; color: var(--warning); }
+  .df-feed { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+  .df-feed li { display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.8rem; line-height: 1.4; color: var(--foreground); transition: opacity 400ms; }
+  .df-feed li :global(svg) { flex-shrink: 0; margin-top: 0.15rem; }
+  .df-feed li.is-hidden { opacity: 0; }
+  .df-feed .is-ok :global(svg) { color: var(--accent-text); } .df-feed .is-fail :global(svg) { color: var(--danger); }
+  .df-feed .is-run :global(svg) { color: var(--accent-text); } .df-feed .is-wait :global(svg) { color: var(--warning); }
+  .df-more { justify-self: start; font-size: 0.82rem; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .df-card, .df-st, .df-feed li { transition: none; } }
+</style>

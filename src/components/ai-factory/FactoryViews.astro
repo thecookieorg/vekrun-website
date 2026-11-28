@@ -1,0 +1,169 @@
+---
+/**
+ * The Factory's four perspectives on the team billing run: Map (Work Items,
+ * their dependencies and states, as the app's Project Delivery lists them),
+ * Workspace (changed files, the diff, tests and the tools to inspect them),
+ * Timeline (what happened, in order) and Conversation (the decisions and
+ * exchanges behind the work). Every view shares one cell, so switching never
+ * moves the page. While on screen it cycles; choosing a view holds it.
+ */
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { workItems, wiById, pr } from '@/data/factoryRun';
+import { Map as MapIcon, PanelsTopLeft, ListOrdered, MessagesSquare, SquareTerminal, FileDiff, Globe, FlaskConical } from '@lucide/astro';
+
+const views = [
+  { key: 'map', t: 'Map', i: MapIcon, d: 'How the work is coordinated' },
+  { key: 'workspace', t: 'Workspace', i: PanelsTopLeft, d: 'Exactly what changed' },
+  { key: 'timeline', t: 'Timeline', i: ListOrdered, d: 'What happened, in order' },
+  { key: 'conversation', t: 'Conversation', i: MessagesSquare, d: 'The decisions behind it' },
+];
+const commits = { wi1: '3e1f0a9', wi2: '81c4d2e', wi3: '5b7a0f3', wi4: 'a41c9e2' } as Record<string, string>;
+const order = ['wi2', 'wi1', 'wi4', 'wi3'];
+const timeline: [string, string, string][] = [
+  ['09:02', 'Outcome agreed: 6 acceptance criteria, one from the Council', 'ok'],
+  ['09:03', 'Plan: 4 Work Items. Team settings UI waits for WI-1 and WI-2', 'ok'],
+  ['09:04', 'Environment ready: Rails 7.2, PostgreSQL 16, Redis. Baseline: 412 tests', 'ok'],
+  ['09:04', 'WI-1, WI-2 and WI-4 start in parallel', 'run'],
+  ['09:29', 'WI-3 starts: its prerequisites are integrated', 'run'],
+  ['09:47', 'Verification: 5 of 6. Concurrent invites exceed the seat limit', 'fail'],
+  ['09:48', 'WI-4 returned for repair', 'fail'],
+  ['09:55', 'Re-checked on a41c9e2: 6 of 6 criteria verified', 'ok'],
+  ['09:57', `Pull request ${pr} opened with its Proof Pack`, 'ok'],
+];
+const chat = [
+  { who: 'You', t: 'Add team billing with per-seat subscriptions, invoices and permissions.' },
+  { who: 'Coordinator', t: 'Should annual plans prorate when seats are added mid-term?' },
+  { who: 'You', t: 'Yes, prorate to the day.' },
+  { who: 'Council', t: 'Concurrent invites could exceed the seat limit. Added as an acceptance criterion.', tone: 'warn' },
+  { who: 'Coordinator', t: 'Verification found that 20 invites sent at once can pass the limit. Seat permissions is being repaired; nothing else changes.', tone: 'fail' },
+  { who: 'Coordinator', t: `All 6 criteria verified. ${pr} is ready for your review.`, tone: 'ok' },
+];
+const sel: string = 'map';
+---
+<div class="fv" data-factory-views>
+  <ul class="pk-tabs fv-tabs" role="tablist" aria-label="Factory perspectives">
+    {views.map((v) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`fv-t-${v.key}`} aria-controls={`fv-p-${v.key}`} aria-selected={v.key === sel ? 'true' : 'false'} tabindex={v.key === sel ? 0 : -1} data-key={v.key}><v.i class="h-4 w-4" aria-hidden="true" />{v.t}</button></li>)}
+  </ul>
+  <div class="pk-stage fv-stage">
+    <div class="fv-win">
+      <p class="fv-bar" aria-hidden="true"><i></i><i></i><i></i><span>Team billing · AI Factory</span></p>
+      <div class="fv-body">
+        <div role="tabpanel" id="fv-p-map" aria-labelledby="fv-t-map" class:list={['fv-p', sel !== 'map' && 'is-off']} inert={sel !== 'map'}>
+          <p class="fv-sum"><span><b>Done</b> Status</span><span><b>4 of 4</b> integrated</span><span><b>6 of 6</b> criteria</span><span><b>vekrun/team-billing</b> branch</span></p>
+          <ul class="fv-wis">
+            {order.map((id) => { const w = wiById(id); return (
+              <li>
+                <span class="fv-wn">{w.n}</span>
+                <span class="fv-wt"><b>{w.t}</b><small>{w.after.length ? `after ${w.after.map((a) => wiById(a).n).join(', ')}` : 'starts at once'}{w.id === 'wi4' && ' · repaired once'}</small></span>
+                <AgentMark id={w.agent} />
+                <span class="fv-ok"><span class="pk-badge is-ok">Integrated and verified</span><small>at {commits[id]}</small></span>
+              </li>
+            ); })}
+          </ul>
+        </div>
+
+        <div role="tabpanel" id="fv-p-workspace" aria-labelledby="fv-t-workspace" class:list={['fv-p', 'fv-ws', sel !== 'workspace' && 'is-off']} inert={sel !== 'workspace'}>
+          <ul class="fv-tree" aria-label="Changed files">
+            {workItems.flatMap((w) => w.files).map((f) => <li class:list={[f.includes('invites_controller') && 'is-sel']}>{f}</li>)}
+          </ul>
+          <div class="fv-code">
+            <p class="fv-tools"><span class="is-on"><FileDiff class="h-3.5 w-3.5" aria-hidden="true" />Diff</span><span><SquareTerminal class="h-3.5 w-3.5" aria-hidden="true" />Terminal</span><span><FlaskConical class="h-3.5 w-3.5" aria-hidden="true" />Tests</span><span><Globe class="h-3.5 w-3.5" aria-hidden="true" />Browser</span></p>
+            <p class="fv-file">app/controllers/invites_controller.rb · WI-4 repair</p>
+            <pre><span>  def create</span><span class="is-del">-   return seat_limit_reached! if team.seats_full?</span><span class="is-add">+   team.with_lock do</span><span class="is-add">+     return seat_limit_reached! if team.seats_full?</span><span>      invite = team.invites.create!(invite_params)</span><span class="is-add">+   end</span></pre>
+            <p class="fv-file">Terminal · Seat permissions</p>
+            <pre class="fv-term"><span>$ bin/rails test test/integration/seat_limit_test.rb</span><span class="is-ok">13 runs, 44 assertions, 0 failures</span></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="fv-p-timeline" aria-labelledby="fv-t-timeline" class:list={['fv-p', sel !== 'timeline' && 'is-off']} inert={sel !== 'timeline'}>
+          <ol class="fv-tl">{timeline.map(([t, e, tone]) => <li class={`is-${tone}`}><time>{t}</time><span class="pk-dot"></span><span>{e}</span></li>)}</ol>
+        </div>
+
+        <div role="tabpanel" id="fv-p-conversation" aria-labelledby="fv-t-conversation" class:list={['fv-p', sel !== 'conversation' && 'is-off']} inert={sel !== 'conversation'}>
+          <ol class="fv-chat">{chat.map((c) => <li class:list={[c.who === 'You' && 'is-you', c.tone && `is-${c.tone}`]}><b>{c.who}</b><p>{c.t}</p></li>)}</ol>
+        </div>
+      </div>
+    </div>
+    <ul class="fv-legend">{views.map((v) => <li data-legend={v.key} class:list={[v.key === sel && 'is-on']}><b>{v.t}</b><span>{v.d}</span></li>)}</ul>
+  </div>
+</div>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-factory-views]')) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const legend = [...root.querySelectorAll<HTMLElement>('[data-legend]')];
+    const show = (key: string) => {
+      for (const p of panels) { const off = p.id !== `fv-p-${key}`; p.classList.toggle('is-off', off); p.inert = off; }
+      for (const l of legend) l.classList.toggle('is-on', l.dataset.legend === key);
+    };
+    let select: (k: string, v?: boolean) => void = () => {};
+    const seq = createSequence(root, ['map', 'workspace', 'timeline', 'conversation'].map((k, i) => ({ t: 300 + i * 4200, run: () => select(k) })), { loopAfter: 4200, reset: () => {} });
+    select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { if (byVisitor) seq.pause(); show(key); });
+  }
+</script>
+
+<style>
+  .fv-tabs { margin-bottom: 1rem; }
+  .fv-stage { display: grid; gap: 1.25rem; }
+  @media (min-width: 64rem) { .fv-stage { grid-template-columns: minmax(0, 1fr) 14rem; align-items: start; } }
+  .fv-win { border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--background); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .fv-bar { margin: 0; display: flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.76rem; color: var(--foreground-secondary); }
+  .fv-bar i { width: 0.55rem; height: 0.55rem; border-radius: 999px; background: var(--border-strong); }
+  .fv-bar span { margin-left: 0.6rem; }
+  /* Every view shares one cell, so switching never changes the height. */
+  .fv-body { display: grid; padding: 1rem; }
+  .fv-p { grid-area: 1 / 1; min-width: 0; transition: opacity 350ms var(--ease-out), transform 350ms var(--ease-out); }
+  .fv-p.is-off { opacity: 0; visibility: hidden; transform: translateY(6px); }
+
+  .fv-sum { margin: 0 0 0.8rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.5rem; }
+  .fv-sum span { display: grid; gap: 0.1rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); font-size: 0.72rem; color: var(--foreground-secondary); }
+  .fv-sum b { font-size: 0.86rem; color: var(--foreground); overflow-wrap: anywhere; }
+  .fv-wis { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .fv-wis li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.3rem 0.7rem; align-items: center; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+  .fv-wn { font-family: var(--font-mono); font-size: 0.72rem; color: var(--foreground-secondary); }
+  .fv-wt { display: grid; } .fv-wt b { font-size: 0.88rem; color: var(--foreground); } .fv-wt small { font-size: 0.74rem; color: var(--foreground-secondary); }
+  .fv-ok { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .fv-ok small { font-family: var(--font-mono); font-size: 0.7rem; color: var(--foreground-muted); }
+  @media (min-width: 40rem) { .fv-wis li { grid-template-columns: auto minmax(0, 1fr) auto auto; } .fv-ok { grid-column: auto; justify-items: end; } }
+
+  .fv-ws { display: grid; gap: 1rem; }
+  @media (min-width: 48rem) { .fv-ws { grid-template-columns: 15rem minmax(0, 1fr); } }
+  .fv-tree { margin: 0; padding: 0; list-style: none; display: grid; align-content: start; gap: 0.15rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--foreground-secondary); }
+  .fv-tree li { padding: 0.3rem 0.5rem; border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+  .fv-tree li.is-sel { background: var(--accent-subtle); color: var(--foreground); }
+  .fv-code { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+  .fv-tools { margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.45rem; border-bottom: 1px solid var(--border); }
+  .fv-tools span { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.74rem; color: var(--foreground-secondary); }
+  .fv-tools span.is-on { background: var(--accent-subtle); color: var(--foreground); }
+  .fv-file { margin: 0; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.7rem; color: var(--foreground-secondary); }
+  .fv-code pre { margin: 0; padding: 0.55rem 0; font-size: 0.74rem; line-height: 1.7; overflow-x: auto; border-bottom: 1px solid var(--border); }
+  .fv-code pre:last-child { border-bottom: 0; }
+  .fv-code pre span { display: block; padding: 0 0.8rem; white-space: pre; color: var(--foreground); }
+  .fv-code .is-add { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .fv-code .is-del { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--foreground-secondary); }
+  .fv-code .is-ok { color: var(--accent-text); }
+
+  .fv-tl { margin: 0; padding: 0; list-style: none; display: grid; }
+  .fv-tl li { display: grid; grid-template-columns: 3rem auto minmax(0, 1fr); gap: 0.7rem; align-items: center; padding: 0.55rem 0.3rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; color: var(--foreground); }
+  .fv-tl li:last-child { border-bottom: 0; }
+  .fv-tl time { font-family: var(--font-mono); font-size: 0.76rem; color: var(--foreground-muted); }
+  .fv-tl .is-ok .pk-dot { background: var(--ok); } .fv-tl .is-run .pk-dot { background: var(--accent-text); } .fv-tl .is-fail .pk-dot { background: var(--danger); }
+
+  .fv-chat { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  .fv-chat li { max-width: 36rem; padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+  .fv-chat li.is-you { justify-self: end; background: var(--accent-subtle); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .fv-chat li.is-warn { border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); }
+  .fv-chat li.is-fail { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+  .fv-chat li.is-ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .fv-chat b { font-size: 0.74rem; color: var(--foreground-secondary); }
+  .fv-chat p { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--foreground); }
+
+  .fv-legend { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .fv-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fv-legend li { display: grid; gap: 0.15rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); transition: border-color 300ms, background-color 300ms; }
+  .fv-legend li.is-on { border-color: var(--accent); background: var(--accent-subtle); }
+  .fv-legend b { font-size: 0.9rem; color: var(--foreground); } .fv-legend span { font-size: 0.82rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .fv-p { transition: none; } }
+</style>

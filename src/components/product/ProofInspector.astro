@@ -14,7 +14,7 @@ const tabsList = [
   { key: 'revision', t: 'Revision', n: '' },
   { key: 'gaps', t: 'Gaps', n: '1' },
 ];
-const criteria = ['Owners can add and remove seats', 'Invites stop at the seat limit', 'Invoices list every seat change', 'Annual plans prorate correctly', 'Only owners and admins see billing', 'Existing invoices are unchanged'];
+import { criteria } from '@/data/factoryRun';
 ---
 <div class="pi" data-proof>
   <div class="pi-head">
@@ -27,14 +27,14 @@ const criteria = ['Owners can add and remove seats', 'Invites stop at the seat l
   </ul>
   <div class="pk-stage pi-body">
     <div role="tabpanel" id="pi-p-criteria" aria-labelledby="pi-t-criteria">
-      <ul class="pi-list">{criteria.map((c, i) => <li><span class="pk-dot is-ok"></span>{c}<small>{['browser run', 'request test', 'browser run', 'unit test', 'policy test', 'data check'][i]}</small></li>)}</ul>
+      <ul class="pi-list">{criteria.map((c) => <li><span class="pk-dot is-ok"></span>{c.t}<small>{c.ev}</small></li>)}</ul>
     </div>
     <div role="tabpanel" id="pi-p-tests" aria-labelledby="pi-t-tests" hidden>
       <ul class="pi-list">
         <li><span class="pk-dot is-ok"></span>Unit and request tests<small>398 passed · 2m 41s</small></li>
         <li><span class="pk-dot is-ok"></span>Browser checks<small>14 passed · 3 screen sizes</small></li>
         <li><span class="pk-dot is-ok"></span>Mutation challenge<small>18 of 18 caught</small></li>
-        <li><span class="pk-dot is-fail"></span>Seat limit on invite<small>failed on 7c2e01b · passed after repair on a41c9e2</small></li>
+        <li><span class="pk-dot is-fail"></span>Concurrent invites at the seat limit<small>failed on 7c2e01b · passed after repair on a41c9e2</small></li>
       </ul>
     </div>
     <div role="tabpanel" id="pi-p-shots" aria-labelledby="pi-t-shots" hidden>
