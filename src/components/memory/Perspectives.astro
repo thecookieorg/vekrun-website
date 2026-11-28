@@ -1,0 +1,101 @@
+---
+/**
+ * Six perspectives, one living codebase. The same architecture answers six
+ * different engineering questions: the layout never moves, only what is lit,
+ * marked and explained. Incident starts from an issue in a connected
+ * monitoring tool and its stack trace, not from every incident everywhere.
+ *
+ * Plays through the perspectives while on screen and settles on Explore; a
+ * visitor's choice takes over. The markup is Explore.
+ */
+import TypedGraph from '@/components/memory/TypedGraph.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Compass, GitPullRequest, Lightbulb, GitCompareArrows, ClipboardCheck, Siren } from '@lucide/astro';
+import { sysNodes, sysEdges, edgeKey } from '@/data/memorySystem';
+
+const all = sysNodes.map((n) => n.id);
+const views = [
+  { key: 'explore', i: Compass, t: 'Explore', h: 'How your software is organized', d: 'Clients, services, data and tests, with the decisions, verified learning and Work Items linked to the code they concern.', hot: all, rows: [['Parts', '9 components and 2 test suites'], ['Relationships', '17, each typed and cited'], ['Records', 'A decision, a verified learning, a Work Item']] },
+  { key: 'pr', i: GitPullRequest, t: 'PR Review', h: 'What pull request #391 touches', d: 'Changed files are marked, the relationships they reach are lit and the tests that cover them sit beside them. Review the consequences, not only the diff.', hot: ['billing', 'invoices', 'api', 'tbill', 'dec', 'jobs'], changed: ['billing', 'invoices'], rows: [['Changed', 'BillingService, Invoices'], ['Reaches', 'API, Job queue'], ['Covered by', 'Billing tests'], ['Applies', 'ADR-012 Billing owns its data']] },
+  { key: 'planning', i: Lightbulb, t: 'Planning', h: 'What matters for “Add annual billing”', d: 'Before anyone writes code, the request lights the code it will change and the knowledge that should shape the plan.', hot: ['billing', 'invoices', 'tbill', 'dec', 'learn', 'webhooks', 'wi'], start: ['billing'], rows: [['Code', 'BillingService, Invoices, Payment webhooks'], ['Decision', 'Billing owns its data'], ['Verified learning', 'Idempotent webhooks'], ['Earlier work', 'WI-214 Annual billing']] },
+  { key: 'compare', i: GitCompareArrows, t: 'Compare', h: 'What changed since 2f07b1d', d: 'Two revisions on one layout: what was added, what changed and what stayed the same, without reading a thousand-line diff.', hot: ['mobile', 'jobs', 'api', 'webhooks'], added: ['mobile', 'jobs'], changed: ['api', 'webhooks'], rows: [['Added', 'Mobile app, Job queue'], ['Changed', 'API, Payment webhooks'], ['Revisions', '2f07b1d → a41c9e2']] },
+  { key: 'workitem', i: ClipboardCheck, t: 'Work Item', h: 'Where WI-214 left its mark', d: 'A finished Work Item stays connected to the code it changed, the checks that verified it and the decision it followed, with its Proof Pack one click away.', hot: ['wi', 'billing', 'invoices', 'tbill', 'dec'], start: ['wi'], rows: [['Changed', 'billing_service.rb, invoices/renew.rb'], ['Verified by', 'Billing tests · Proof Pack'], ['Followed', 'ADR-012']] },
+  { key: 'incident', i: Siren, t: 'Incident', h: 'From a Sentry issue to the code behind it', d: 'An issue from your connected monitoring tool arrives with its stack trace. Each frame is placed in the architecture, so you start at the right code with its owners, tests and history.', hot: ['invoices', 'jobs', 'billing', 'tbill'], alert: ['invoices'], rows: [['Issue', 'NoMethodError in Invoices.renew'], ['Frames', 'renew.rb:41 · renewal_job.rb:18 · billing_service.rb:63'], ['Covered by', 'Billing tests']] },
+] as const;
+const edgesFor = (hot: readonly string[]) => sysEdges.filter((e) => hot.includes(e.a) && hot.includes(e.b)).map(edgeKey);
+const data = views.map((v) => ({ key: v.key, hot: v.hot, start: 'start' in v ? v.start : [], changed: 'changed' in v ? v.changed : [], added: 'added' in v ? v.added : [], alert: 'alert' in v ? v.alert : [], edges: edgesFor(v.hot), focus: v.key !== 'explore' }));
+---
+<figure class="pv" data-perspectives data-view="explore" data-views={JSON.stringify(data)} aria-label="The same architecture seen six ways: explore, pull request review, planning, comparing revisions, a Work Item and an incident">
+  <div class="pv-bar">
+    <ul class="pk-tabs" role="tablist" aria-label="Perspective">
+      {views.map((v, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`pv-t-${v.key}`} aria-controls="pv-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={v.key}><v.i class="h-4 w-4" aria-hidden="true" />{v.t}</button></li>)}
+    </ul>
+  </div>
+  <div class="pk-stage is-grid pv-stage">
+    <TypedGraph label="A customer portal’s architecture: web and mobile clients, an API, authentication, billing, payment webhooks, a job queue, invoices, the database, tests, a decision, a verified learning and a Work Item" />
+  </div>
+  <div class="pv-panel" id="pv-panel" role="tabpanel" aria-labelledby="pv-t-explore" aria-live="polite">
+    {views.map((v, i) => (
+      <div class="pv-card" data-card={v.key} hidden={i !== 0}>
+        <div>
+          <p class="pk-k">{v.t}</p>
+          <p class="pv-h">{v.key === 'incident' && <IntegrationLogo id="sentry" name="Sentry" monogram="Se" size="sm" />}{v.h}</p>
+          <p class="pv-d">{v.d}</p>
+        </div>
+        <dl class="pv-dl">{v.rows.map(([k, val]) => <div><dt>{k}</dt><dd>{val}</dd></div>)}</dl>
+      </div>
+    ))}
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  type V = { key: string; hot: string[]; start: string[]; changed: string[]; added: string[]; alert: string[]; edges: string[]; focus: boolean };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-perspectives]')) {
+    const views: V[] = JSON.parse(root.dataset.views!);
+    const g = root.querySelector<HTMLElement>('.tg')!;
+    const panel = root.querySelector<HTMLElement>('#pv-panel')!;
+    const show = (key: string) => {
+      const v = views.find((x) => x.key === key)!;
+      root.dataset.view = key;
+      if (v.focus) g.dataset.focus = ''; else delete g.dataset.focus;
+      for (const n of root.querySelectorAll<SVGElement>('[data-n]')) {
+        const id = n.dataset.n!;
+        n.classList.toggle('is-hot', v.hot.includes(id));
+        n.classList.toggle('is-start', v.start.includes(id));
+        n.classList.toggle('is-changed', v.changed.includes(id));
+        n.classList.toggle('is-added', v.added.includes(id));
+        n.classList.toggle('is-alert', v.alert.includes(id));
+      }
+      for (const e of root.querySelectorAll<SVGElement>('[data-e]')) e.classList.toggle('is-hot', v.focus && v.edges.includes(e.dataset.e!));
+      for (const c of root.querySelectorAll<HTMLElement>('[data-card]')) c.hidden = c.dataset.card !== key;
+      panel.setAttribute('aria-labelledby', `pv-t-${key}`);
+    };
+    let select: (k: string, v?: boolean) => void = () => {};
+    const order = ['pr', 'planning', 'compare', 'workitem', 'incident', 'explore'];
+    const seq = createSequence(root, order.map((k, i) => ({ t: 300 + i * 3400, run: () => select(k) })), { reset: () => select('explore') });
+    select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { if (byVisitor) seq.pause(); show(key); });
+    show('explore');
+  }
+</script>
+
+<style>
+  .pv { margin: 0; }
+  .pv-bar { display: flex; justify-content: center; margin-bottom: 1.25rem; }
+  .pv-bar .pk-tabs { justify-content: center; }
+  .pv-stage { padding: clamp(1rem, 0.5rem + 2vw, 2.25rem); }
+  .pv-panel { margin-top: 1rem; }
+  .pv-card { display: grid; gap: 1rem 2.5rem; padding: 1.25rem 1.4rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  @media (min-width: 52rem) { .pv-card { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
+  .pv-h { margin: 0.45rem 0 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; color: var(--foreground); }
+  .pv-d { margin: 0.5rem 0 0; line-height: 1.55; color: var(--foreground-secondary); }
+  .pv-dl { margin: 0; display: grid; gap: 0.5rem; }
+  .pv-dl div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .pv-dl div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .pv-dl dt { color: var(--foreground-secondary); }
+  .pv-dl dd { margin: 0; font-weight: 560; color: var(--foreground); overflow-wrap: anywhere; }
+  @media (max-width: 30rem) { .pv-dl div { grid-template-columns: 1fr; gap: 0.15rem; } }
+</style>

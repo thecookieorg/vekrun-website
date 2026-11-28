@@ -1,0 +1,105 @@
+---
+/**
+ * Solve the problem once. Keep the lesson. A duplicate-webhook failure is
+ * reproduced by a failing check, repaired, and the same check passes; only
+ * then is the lesson kept, with what failed, why, the repair, the evidence
+ * and where it applies. Beside it, how Vekrun treats knowledge it can't
+ * prove: an agent's "fixed, tests pass" is not stored as fact. Weeks later a
+ * new request recalls the lesson and it shapes the plan.
+ *
+ * The markup is the finished story; the script plays it phase by phase.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { CircleAlert, Wrench, ShieldCheck, Sparkles, X, Check, ArrowRight } from '@lucide/astro';
+const record = [
+  ['What failed', 'A retried payment webhook charged the customer twice'],
+  ['Why', 'Retries raced; nothing marked an event as already handled'],
+  ['Repair', 'A unique key per payment event, enforced by the database'],
+  ['Evidence', 'Duplicate-delivery test: failed before, passed after'],
+  ['Applies to', 'billing/payments/ at a41c9e2 · WI-142'],
+];
+const trust = [
+  { t: 'Verified learning', d: 'Failure shown before the repair, success after. Reused as proven.', tone: 'ok' },
+  { t: 'Approved by you', d: 'A correction you accepted, recorded as yours.', tone: 'ok' },
+  { t: 'Observed hypothesis', d: 'Kept as a lead to check, never as fact.', tone: 'warn' },
+  { t: 'Agent claim', d: '“Fixed, tests pass” on its own proves nothing.', tone: 'fail' },
+];
+---
+<figure class="vl" data-learning data-phase="5" aria-label="A duplicate payment failure is reproduced by a failing test, repaired and the same test passes; the verified lesson is kept with its evidence, an unproven agent claim is not, and a later request recalls the lesson">
+  <ol class="vl-flow">
+    <li class="vl-step is-fail pk-in" data-at="0">
+      <p class="vl-k"><CircleAlert class="h-4 w-4" aria-hidden="true" />Engineering failure</p>
+      <p class="vl-t">Duplicate payment webhooks charge a customer twice.</p>
+      <p class="vl-chk is-fail"><X class="h-3.5 w-3.5" aria-hidden="true" /><code>duplicate_delivery_spec</code> failed · charged 2×</p>
+    </li>
+    <li class="vl-step pk-in" data-at="1">
+      <p class="vl-k"><Wrench class="h-4 w-4" aria-hidden="true" />Repair</p>
+      <p class="vl-t">Database-backed idempotency stops duplicate processing.</p>
+      <pre class="vl-diff"><span class="is-add">+ add_index :payment_events, :event_key, unique: true</span><span class="is-add">+ IdempotencyKey.claim!(event.id)</span></pre>
+      <p class="vl-chk is-ok pk-in" data-at="2"><Check class="h-3.5 w-3.5" aria-hidden="true" /><code>duplicate_delivery_spec</code> passed · charged 1×</p>
+    </li>
+    <li class="vl-step is-mem pk-in" data-at="3">
+      <p class="vl-k"><ShieldCheck class="h-4 w-4" aria-hidden="true" />Kept in Engineering Memory <span class="pk-badge is-ok">Verified learning</span></p>
+      <dl class="vl-rec">{record.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </li>
+  </ol>
+  <div class="vl-low">
+    <div class="vl-trust pk-in" data-at="3">
+      <p class="pk-k">Not everything becomes knowledge</p>
+      <ul>{trust.map((x) => <li class={`is-${x.tone}`}><span class="pk-dot"></span><b>{x.t}</b><small>{x.d}</small></li>)}</ul>
+    </div>
+    <div class="vl-next pk-in" data-at="4">
+      <p class="pk-k">Three weeks later · new request</p>
+      <p class="vl-req"><Sparkles class="h-4 w-4" aria-hidden="true" />Implement subscription renewal retries.</p>
+      <p class="vl-recall pk-in" data-at="5"><ShieldCheck class="h-4 w-4" aria-hidden="true" /><span>Recalled: WI-142 verified learning, still current for <code>billing/payments/</code></span></p>
+      <p class="vl-plan pk-in" data-at="5"><ArrowRight class="h-4 w-4" aria-hidden="true" />Plan: renewal retries reuse the per-event key, and the duplicate-delivery test gains a renewal case.</p>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-learning]')) {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-at]')];
+    const at = (p: number) => () => { root.dataset.phase = String(p); items.forEach((el) => el.classList.toggle('is-hidden', Number(el.dataset.at) > p)); };
+    createSequence(root, [0, 1, 2, 3, 4, 5].map((p, i) => ({ t: 300 + i * 2300, run: at(p) })), { loopAfter: 6000, reset: at(-1) });
+  }
+</script>
+
+<style>
+  .vl { margin: 0; }
+  .vl-flow { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.9rem; counter-reset: s; }
+  @media (min-width: 62rem) { .vl-flow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); align-items: stretch; } }
+  .vl-step { position: relative; padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .vl-step.is-fail { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
+  .vl-step.is-mem { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--background)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 8%, transparent); }
+  .vl-k { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 640; color: var(--foreground-secondary); }
+  .vl-step.is-fail .vl-k :global(svg) { color: var(--danger); }
+  .vl-k :global(svg) { color: var(--accent-text); }
+  .vl-t { margin: 0.55rem 0 0; font-size: 1.05rem; font-weight: 620; line-height: 1.4; color: var(--foreground); }
+  .vl-chk { margin: 0.8rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 560; }
+  .vl-chk.is-fail { color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, transparent); }
+  .vl-chk.is-ok { color: var(--accent-text); background: color-mix(in srgb, var(--ok) 11%, transparent); }
+  .vl-chk code { font-size: 0.78rem; }
+  .vl-diff { margin: 0.8rem 0 0; padding: 0.55rem 0.7rem; border-radius: var(--radius-sm); background: var(--background); border: 1px solid var(--border); font: 0.74rem/1.6 var(--font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .vl-diff span { display: block; } .vl-diff .is-add { color: var(--accent-text); }
+  .vl-rec { margin: 0.8rem 0 0; display: grid; gap: 0.45rem; }
+  .vl-rec div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.6rem; font-size: 0.86rem; }
+  .vl-rec dt { color: var(--foreground-secondary); } .vl-rec dd { margin: 0; color: var(--foreground); font-weight: 540; }
+  @media (max-width: 30rem) { .vl-rec div { grid-template-columns: 1fr; gap: 0.1rem; } }
+  .vl-low { margin-top: 0.9rem; display: grid; gap: 0.9rem; }
+  @media (min-width: 62rem) { .vl-low { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+  .vl-trust, .vl-next { padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .vl-trust ul { margin: 0.7rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
+  .vl-trust li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.1rem 0.6rem; }
+  .vl-trust b { font-size: 0.9rem; color: var(--foreground); }
+  .vl-trust small { grid-column: 2; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .vl-trust li.is-fail b { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 60%, transparent); }
+  .vl-req { margin: 0.6rem 0 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; font-weight: 620; color: var(--foreground); }
+  .vl-req :global(svg), .vl-recall :global(svg), .vl-plan :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  .vl-recall, .vl-plan { margin: 0.75rem 0 0; display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-md); font-size: 0.88rem; line-height: 1.45; color: var(--foreground); }
+  .vl-recall { border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)); background: var(--accent-subtle); }
+  .vl-plan { border: 1px dashed var(--border-strong); }
+  .vl-recall code { font-size: 0.8rem; }
+</style>

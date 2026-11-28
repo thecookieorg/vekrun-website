@@ -1,0 +1,154 @@
+---
+/**
+ * Search by meaning. Each question is answered twice: exact words alone find
+ * little or the wrong thing; Vekrun's search, which combines meaning with
+ * exact matches for names and paths, finds the code and the records that
+ * matter even when they use different words. Results are source-linked
+ * records, not a generated answer: pick one to see where it lives.
+ *
+ * Questions play in turn while on screen; a visitor's choice takes over. The
+ * markup shows the first question answered.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Search, WifiOff, Code2, Scale, ShieldCheck, NotebookText, GitPullRequest } from '@lucide/astro';
+
+type R = { k: 'code' | 'decision' | 'learning' | 'doc' | 'pr'; t: string; at: string; why: string; src: string[]; hl: number };
+const qs: { key: string; q: string; exact: string; exactHits: string[]; results: R[] }[] = [
+  {
+    key: 'jobs', q: 'Where do we handle background processing?', exact: '“background”', exactHits: ['app/assets/background.svg', 'web/src/styles/background.css'],
+    results: [
+      { k: 'code', t: 'JobDispatcher', at: 'jobs/dispatcher.rb:12', why: 'Asynchronous job queue', hl: 1, src: ['class JobDispatcher', '  def enqueue(job, at: nil)', '    queue.push(job.serialize, at:)', '  end'] },
+      { k: 'code', t: 'RetryPolicy', at: 'jobs/retry_policy.rb:4', why: 'How failed jobs are retried', hl: 1, src: ['class RetryPolicy', '  BACKOFF = [5, 30, 120, 600]', '  def next_attempt(n) = BACKOFF[n]', 'end'] },
+      { k: 'code', t: 'WorkerService', at: 'workers/worker_service.rb:20', why: 'Runs queued tasks', hl: 2, src: ['class WorkerService', '  def run', '    loop { dispatch(queue.pop) }', '  end'] },
+      { k: 'decision', t: 'Long tasks go through the job queue', at: 'ADR-007', why: 'Why requests never wait on slow work', hl: 0, src: ['Decision: anything slower than 200 ms runs', 'as a job. Requests return at once; the', 'worker reports progress.'] },
+    ],
+  },
+  {
+    key: 'payments', q: 'How do we prevent duplicate payments?', exact: '“duplicate payments”', exactHits: [],
+    results: [
+      { k: 'code', t: 'IdempotencyKey.claim!', at: 'billing/payments/idempotency.rb:8', why: 'One key per payment event', hl: 2, src: ['def claim!(event_id)', '  key = key_for(event_id)', '  insert_unique!(key)', 'rescue UniqueViolation'] },
+      { k: 'learning', t: 'Webhooks charged twice under retries', at: 'WI-142 · verified', why: 'Failed before the fix, passed after', hl: 1, src: ['Failure: a retried webhook charged twice.', 'Repair: a unique key per event, in the database.', 'Evidence: duplicate-delivery test, red then green.'] },
+      { k: 'code', t: 'Unique index on payment events', at: 'db/migrate/20260412_add_event_key.rb', why: 'Enforced by the database', hl: 1, src: ['add_index :payment_events, :event_key,', '  unique: true'] },
+    ],
+  },
+  {
+    key: 'checkout', q: 'Why did we change checkout?', exact: '“change checkout”', exactHits: ['web/src/checkout/ChangePlan.tsx'],
+    results: [
+      { k: 'decision', t: 'Billing owns its data', at: 'ADR-012', why: 'Order totals moved into BillingService', hl: 0, src: ['Decision: billing owns prices, totals and', 'invoices. Checkout asks billing; it no longer', 'calculates totals itself.'] },
+      { k: 'pr', t: 'Move order totals into BillingService', at: 'PR #388', why: 'The change that followed the decision', hl: 0, src: ['#388 Move order totals into BillingService', '12 files · Proof Pack attached · merged'] },
+      { k: 'doc', t: 'Checkout redesign notes', at: 'Obsidian · Projects/Checkout.md', why: 'The team’s notes from the time', hl: 1, src: ['## Why', 'Totals disagreed between web and mobile.', 'One owner for money fixes that.'] },
+    ],
+  },
+];
+const kinds = { code: { i: Code2, t: 'Code' }, decision: { i: Scale, t: 'Decision' }, learning: { i: ShieldCheck, t: 'Verified learning' }, doc: { i: NotebookText, t: 'Docs' }, pr: { i: GitPullRequest, t: 'Pull request' } };
+---
+<figure class="ss" data-search data-q="jobs" aria-label="Three engineering questions answered by meaning: exact words find little, while Vekrun finds the relevant code, decisions, verified learning and notes, each linked to its source">
+  <div class="ss-top">
+    <div class="ss-box"><Search class="h-4 w-4" aria-hidden="true" /><span data-typed>{qs[0]!.q}</span><span class="ss-caret" aria-hidden="true"></span></div>
+    <ul class="pk-tabs" role="tablist" aria-label="Question">
+      {qs.map((q, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`ss-t-${q.key}`} aria-controls={`ss-p-${q.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={q.key}>{q.q}</button></li>)}
+    </ul>
+  </div>
+  {qs.map((q, qi) => (
+    <div class="ss-panel" id={`ss-p-${q.key}`} role="tabpanel" aria-labelledby={`ss-t-${q.key}`} data-panel={q.key} hidden={qi !== 0}>
+      <section class="ss-exact" aria-label="Exact words only">
+        <p class="pk-k">Exact words only</p>
+        <p class="ss-x">{q.exact}: {q.exactHits.length ? `${q.exactHits.length} file name${q.exactHits.length > 1 ? 's' : ''}` : 'no matches'}</p>
+        <ul>{q.exactHits.map((h) => <li><code>{h}</code></li>)}</ul>
+        {!q.exactHits.length && <p class="ss-none">The code never says it that way.</p>}
+      </section>
+      <section class="ss-res" aria-label="Vekrun: meaning and exact matches">
+        <p class="pk-k">Meaning + exact names · {q.results.length} records</p>
+        <ul class="ss-list">
+          {q.results.map((r, i) => { const K = kinds[r.k]; return (
+            <li class="ss-r" style={`--i:${i}`}><button type="button" class="ss-rb" aria-pressed={i === 0 ? 'true' : 'false'} data-r={i}>
+              <span class={`ss-ic is-${r.k}`}><K.i class="h-4 w-4" aria-hidden="true" /></span>
+              <span class="ss-rt"><b>{r.t}</b><small>{K.t} · {r.why}</small></span>
+              <code class="ss-at">{r.at}</code>
+            </button></li>
+          ); })}
+        </ul>
+        <div class="ss-src" aria-live="polite">
+          {q.results.map((r, i) => (
+            <div class="ss-code" data-src={i} hidden={i !== 0}>
+              <p class="ss-file"><code>{r.at}</code></p>
+              <pre>{r.src.map((l, li) => <span class:list={[li === r.hl && 'is-hl']}>{l}</span>)}</pre>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  ))}
+  <p class="ss-foot"><WifiOff class="h-4 w-4" aria-hidden="true" />Runs on your Mac and works offline. The search model ships with Vekrun: no external embedding service, nothing extra to download.</p>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, typeSteps } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-search]')) {
+    const typed = root.querySelector<HTMLElement>('[data-typed]')!;
+    const qOf = (key: string) => root.querySelector<HTMLElement>(`#ss-t-${key}`)!.textContent!;
+    const pick = (panel: HTMLElement, i: number) => {
+      panel.querySelectorAll<HTMLElement>('[data-r]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === String(i))));
+      panel.querySelectorAll<HTMLElement>('[data-src]').forEach((s) => { s.hidden = s.dataset.src !== String(i); });
+    };
+    const show = (key: string, reveal = true) => {
+      root.dataset.q = key;
+      for (const p of root.querySelectorAll<HTMLElement>('[data-panel]')) { p.hidden = p.dataset.panel !== key; p.classList.toggle('is-wait', !reveal); }
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-r]');
+      if (b) { seq.pause(); pick(b.closest('[data-panel]')!, Number(b.dataset.r)); }
+    });
+    let select: (k: string, v?: boolean) => void = () => {};
+    const keys = ['jobs', 'payments', 'checkout'];
+    const steps = keys.flatMap((k, i) => {
+      const t0 = 300 + i * 6200;
+      const typing = typeSteps(() => typed, qOf(k), t0 + 300, 34);
+      return [{ t: t0, run: () => { select(k); show(k, false); typed.textContent = ''; } }, ...typing.steps, { t: typing.end + 400, run: () => show(k, true) }];
+    });
+    steps.push({ t: 300 + 3 * 6200, run: () => { select('jobs'); typed.textContent = qOf('jobs'); show('jobs'); } });
+    const seq = createSequence(root, steps, { reset: () => { select('jobs'); typed.textContent = ''; show('jobs', false); } });
+    select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { if (byVisitor) { seq.pause(); typed.textContent = qOf(key); show(key); } });
+  }
+</script>
+
+<style>
+  .ss { margin: 0; padding: clamp(1rem, 0.6rem + 1.5vw, 1.6rem); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .ss-top { display: grid; gap: 0.8rem; }
+  .ss-box { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.6rem 0.95rem; border: 1.5px solid var(--accent); border-radius: var(--radius-md); background: var(--background); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); font-size: 1.02rem; font-weight: 540; color: var(--foreground); }
+  .ss-box :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  .ss-caret { width: 2px; height: 1.15rem; margin-left: -0.4rem; background: var(--accent-text); animation: ss-blink 1s steps(1) infinite; }
+  @keyframes ss-blink { 50% { opacity: 0; } }
+  .ss .pk-tab { font-size: 0.82rem; }
+  .ss-panel { margin-top: 1.1rem; display: grid; gap: 1rem; }
+  @media (min-width: 60rem) { .ss-panel { grid-template-columns: 15rem minmax(0, 1fr); } }
+  .ss-exact { padding: 1rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--background); }
+  .ss-x { margin: 0.5rem 0 0; font-size: 0.9rem; font-weight: 600; color: var(--foreground); }
+  .ss-exact ul { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+  .ss-exact code { font-size: 0.76rem; color: var(--foreground-secondary); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--foreground) 30%, transparent); overflow-wrap: anywhere; }
+  .ss-none { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--foreground-secondary); }
+  .ss-res { display: grid; gap: 0.7rem; }
+  @media (min-width: 76rem) { .ss-res { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } .ss-res > .pk-k { grid-column: 1 / -1; } }
+  .ss-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .ss-r { transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out); transition-delay: calc(var(--i) * 120ms); }
+  .ss-panel.is-wait .ss-r, .ss-panel.is-wait .ss-src { opacity: 0; transform: translateY(6px); }
+  .ss-src { transition: opacity 450ms 400ms; }
+  .ss-rb { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.25rem 0.7rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); cursor: pointer; text-align: left; transition: border-color 200ms, background-color 200ms; }
+  .ss-rb:hover { border-color: var(--border-strong); }
+  .ss-rb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .ss-rb[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-subtle); }
+  .ss-ic { grid-row: span 2; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--surface-2, var(--surface)); color: var(--accent-text); }
+  .ss-ic.is-decision { color: var(--warning); } .ss-ic.is-doc { color: #8c6ed6; } .ss-ic.is-pr { color: var(--foreground-secondary); }
+  .ss-rt { display: grid; } .ss-rt b { font-size: 0.92rem; font-weight: 620; color: var(--foreground); } .ss-rt small { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .ss-at { grid-column: 2; font-size: 0.74rem; color: var(--accent-text); overflow-wrap: anywhere; }
+  .ss-code { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); overflow: hidden; }
+  .ss-file { margin: 0; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.76rem; color: var(--foreground-secondary); overflow-wrap: anywhere; }
+  .ss-code pre { margin: 0; padding: 0.7rem 0; font: 0.78rem/1.65 var(--font-mono, ui-monospace, monospace); color: var(--foreground-secondary); white-space: pre-wrap; }
+  .ss-code pre span { display: block; padding: 0 0.8rem; }
+  .ss-code pre .is-hl { background: var(--accent-subtle); color: var(--foreground); box-shadow: inset 3px 0 0 transparent; }
+  .ss-foot { margin: 1.1rem 0 0; display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.88rem; color: var(--foreground-secondary); }
+  .ss-foot :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--accent-text); }
+  @media (prefers-reduced-motion: reduce) { .ss-r, .ss-src { transition: none; } .ss-caret { animation: none; } }
+</style>

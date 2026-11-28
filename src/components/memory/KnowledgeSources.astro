@@ -1,0 +1,88 @@
+---
+/**
+ * Bring your existing knowledge with you. Seven kinds of source flow into one
+ * Engineering Memory for the repository: the code and its Git history, the
+ * team's docs and Obsidian vault (read, never edited), and the records
+ * Vekrun's own work leaves behind. Out of it comes understanding, planning
+ * and verification. Pulses travel the connections while on screen.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import { Code2, FileText, Scale, ClipboardCheck, ShieldCheck, Lock, Compass, ListChecks, BadgeCheck } from '@lucide/astro';
+import Logo from '@/components/Logo.astro';
+
+const sources = [
+  { i: Code2, t: 'Source code', d: 'Structure, symbols, relationships' },
+  { logo: 'git', brand: 'Git', t: 'Git history', d: 'Every committed revision' },
+  { i: FileText, t: 'Project docs', d: 'READMEs, ADRs, runbooks', ro: true },
+  { logo: 'obsidian', brand: 'Obsidian', t: 'Obsidian vault', d: 'Or selected folders', ro: true },
+  { i: Scale, t: 'Decisions', d: 'And the reasons behind them' },
+  { i: ClipboardCheck, t: 'Work Items', d: 'What each task changed' },
+  { i: ShieldCheck, t: 'Proof Packs', d: 'Evidence from verification' },
+];
+const n = sources.length;
+const xs = sources.map((_, i) => ((i + 0.5) / n) * 1000);
+const outs = [
+  { i: Compass, t: 'Understand', d: 'Find your way around any part of the system' },
+  { i: ListChecks, t: 'Plan', d: 'Start every task with what’s already known' },
+  { i: BadgeCheck, t: 'Verify', d: 'Check work against decisions and evidence' },
+];
+---
+<figure class="ks" data-sources aria-label="Source code, Git history, project docs, an Obsidian vault, decisions, Work Items and Proof Packs flow into one Engineering Memory for the repository, which helps you understand, plan and verify">
+  <ul class="ks-src">
+    {sources.map((s) => (
+      <li>
+        <span class="ks-ic">{s.logo ? <IntegrationLogo id={s.logo} name={s.brand!} monogram={s.brand!.slice(0, 2)} size="sm" /> : s.i && <s.i class="h-4 w-4" aria-hidden="true" />}</span>
+        <b>{s.t}</b><small>{s.d}</small>
+        {s.ro && <span class="ks-ro"><Lock class="h-3 w-3" aria-hidden="true" />Read-only</span>}
+      </li>
+    ))}
+  </ul>
+  <svg class="ks-flow" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
+    {xs.map((x, i) => { const d = `M${x} 0 C${x} 60 500 50 500 110`; return <g><path class="pk-wire is-on" d={d} /><circle class="pk-pulse" r="4" style={`offset-path: path('${d}'); --d: ${i * 0.35}s; --dur: 2.6s`} /></g>; })}
+  </svg>
+  <div class="ks-core">
+    <p class="ks-h"><Logo size={26} wordmark={false} /><b>Engineering Memory</b><code>acme-portal</code></p>
+    <p class="ks-tags">Persistent · Source-linked · Revision-aware</p>
+    <ul class="ks-links" aria-label="Knowledge linked to the architecture">
+      <li><span>ADR-012</span><i></i><span>billing/</span></li>
+      <li><span>Runbook note</span><i></i><span>jobs/</span></li>
+      <li><span>WI-142 Proof Pack</span><i></i><span>webhooks_controller.rb</span></li>
+    </ul>
+  </div>
+  <div class="ks-arrow" aria-hidden="true"></div>
+  <ul class="ks-out">{outs.map((o) => <li><o.i class="h-4 w-4" aria-hidden="true" /><b>{o.t}</b><small>{o.d}</small></li>)}</ul>
+</figure>
+
+<script>
+  import { live } from '@/scripts/product';
+  document.querySelectorAll<HTMLElement>('[data-sources]').forEach((el) => live(el));
+</script>
+
+<style>
+  .ks { margin: 0; padding: clamp(1rem, 0.6rem + 1.6vw, 1.75rem); border: 1px solid var(--border); border-radius: var(--radius-lg); background: radial-gradient(ellipse 60% 50% at 50% 60%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%), var(--surface); }
+  .ks-src { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; }
+  .ks-src li { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.3rem; padding: 0.85rem 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); text-align: center; }
+  .ks-ic { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .ks-src b { font-size: 0.86rem; font-weight: 620; color: var(--foreground); }
+  .ks-src small { font-size: 0.74rem; line-height: 1.35; color: var(--foreground-secondary); }
+  .ks-ro { display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.15rem; padding: 0.05rem 0.4rem; border-radius: 999px; border: 1px solid var(--border); font-size: 0.66rem; font-weight: 620; color: var(--foreground-secondary); }
+  .ks-flow { display: block; width: 100%; height: 5.5rem; overflow: visible; }
+  .ks-flow .pk-wire { vector-effect: non-scaling-stroke; }
+  .ks-core { padding: 1.25rem 1.4rem; border: 1.5px solid var(--accent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent) 9%, var(--background)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 8%, transparent), 0 20px 50px -20px color-mix(in srgb, var(--accent) 35%, transparent); text-align: center; }
+  .ks-h { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; font-size: 1.25rem; color: var(--foreground); }
+  .ks-h code { font-size: 0.78rem; padding: 0.1rem 0.45rem; border-radius: 6px; background: var(--background); border: 1px solid var(--border); color: var(--foreground-secondary); }
+  .ks-tags { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--foreground-secondary); }
+  .ks-links { margin: 1rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.25rem; }
+  .ks-links li { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+  .ks-links span { white-space: nowrap; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); }
+  .ks-links span:last-child { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.74rem; color: var(--accent-text); }
+  .ks-links i { width: 1.4rem; border-top: 1.5px dashed var(--accent-text); }
+  .ks-arrow { width: 0; height: 2rem; margin: 0 auto; border-left: 1.5px dashed var(--border-strong); }
+  .ks-out { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .ks-out li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.15rem 0.5rem; padding: 0.8rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .ks-out :global(svg) { color: var(--accent-text); }
+  .ks-out b { font-size: 0.95rem; color: var(--foreground); }
+  .ks-out small { grid-column: 1 / -1; font-size: 0.8rem; color: var(--foreground-secondary); }
+  @media (max-width: 60rem) { .ks-src { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ks-flow { display: none; } .ks-src { margin-bottom: 1rem; } }
+  @media (max-width: 40rem) { .ks-src { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ks-src li:last-child:nth-child(odd) { grid-column: 1 / -1; } .ks-out { grid-template-columns: 1fr; } }
+</style>

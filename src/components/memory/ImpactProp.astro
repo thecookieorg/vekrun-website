@@ -1,0 +1,156 @@
+---
+/**
+ * Change Impact Intelligence: pick a proposed change and watch what could be
+ * affected light up, wave by wave, through the parts that depend on it, its
+ * tests and the records attached to it. Every affected part can be opened to
+ * see the relationship behind it and how sure Vekrun is of it: confirmed in
+ * source, a framework convention, inferred, or a possible unresolved caller.
+ *
+ * The markup lists the impact of changing BillingService; the script plays
+ * it on the graph while on screen.
+ */
+import TypedGraph from '@/components/memory/TypedGraph.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { sysEdges, sysNode, impactWaves, relLabel, kindLabel, edgeKey, type Rel } from '@/data/memorySystem';
+
+const starts = [
+  { key: 'billing', t: 'Change BillingService' },
+  { key: 'auth', t: 'Change authentication' },
+  { key: 'invoices', t: 'Change invoices' },
+];
+const plans = starts.map((s) => {
+  const waves = impactWaves(s.key);
+  const reached = new Set<string>([s.key]);
+  const items: { id: string; t: string; k: string; wave: number; r: Rel; why: string; e: string }[] = [];
+  waves.forEach((w, wi) => {
+    if (wi > 0) for (const id of w) {
+      const e = sysEdges.find((x) => x.a === id && reached.has(x.b))!;
+      items.push({ id, t: sysNode(id).t, k: kindLabel[sysNode(id).k], wave: wi, r: e.r, why: e.why, e: edgeKey(e) });
+    }
+    w.forEach((id) => reached.add(id));
+  });
+  return { key: s.key, waves, items };
+});
+const first = plans[0]!;
+const rels: Rel[] = ['source', 'convention', 'inferred', 'unresolved'];
+---
+<figure class="ip" data-impact data-start="billing" data-plans={JSON.stringify(plans)} aria-label="Choosing a proposed change lights everything that depends on it, wave by wave, and each affected part shows the relationship behind it">
+  <div class="ip-bar">
+    <ul class="pk-tabs" role="tablist" aria-label="Proposed change">
+      {starts.map((s, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={s.key}>{s.t}</button></li>)}
+    </ul>
+    <ul class="ip-legend" aria-label="How sure each relationship is">
+      {rels.map((r) => <li><svg viewBox="0 0 28 6" aria-hidden="true"><line class={`is-${r}`} x1="1" y1="3" x2="27" y2="3" /></svg>{relLabel[r]}</li>)}
+    </ul>
+  </div>
+  <div class="ip-grid">
+    <div class="pk-stage is-grid ip-stage"><TypedGraph label="The architecture with the parts a proposed change could affect lit" /></div>
+    <div class="ip-side">
+      <p class="ip-sum"><b data-count>{first.items.length}</b> parts could be affected</p>
+      <ul class="ip-list" data-list aria-label="Affected parts">
+        {first.items.map((it, i) => (
+          <li><button type="button" class="ip-it" aria-pressed={i === 0 ? 'true' : 'false'} data-id={it.id}>
+            <span class={`ip-r is-${it.r}`}></span><b>{it.t}</b><small>{it.k} · {it.wave === 1 ? 'direct' : `${it.wave} steps away`}</small>
+          </button></li>
+        ))}
+      </ul>
+      <div class="ip-why" aria-live="polite">
+        <p class="pk-k" data-why-rel>{relLabel[first.items[0]!.r]}</p>
+        <p class="ip-why-t" data-why-t>{first.items[0]!.t}</p>
+        <code data-why>{first.items[0]!.why}</code>
+      </div>
+    </div>
+  </div>
+  <p class="ip-note">Possible unresolved callers are shown, not hidden, so you know exactly where to look twice.</p>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  type Item = { id: string; t: string; k: string; wave: number; r: string; why: string; e: string };
+  type Plan = { key: string; waves: string[][]; items: Item[] };
+  const relLabel: Record<string, string> = { source: 'Confirmed in source', convention: 'Framework convention', inferred: 'Inferred', unresolved: 'Possible unresolved caller', record: 'Engineering record' };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-impact]')) {
+    const plans: Plan[] = JSON.parse(root.dataset.plans!);
+    const g = root.querySelector<HTMLElement>('.tg')!;
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const nodes = [...root.querySelectorAll<SVGElement>('[data-n]')];
+    const edges = [...root.querySelectorAll<SVGElement>('[data-e]')];
+    let plan = plans[0]!;
+    const inspect = (id: string) => {
+      const it = plan.items.find((x) => x.id === id); if (!it) return;
+      for (const b of list.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+      root.querySelector('[data-why-rel]')!.textContent = relLabel[it.r]!;
+      root.querySelector('[data-why-t]')!.textContent = it.t;
+      root.querySelector('[data-why]')!.textContent = it.why;
+      for (const e of edges) e.classList.toggle('is-sel', e.dataset.e === it.e);
+    };
+    const render = () => {
+      count.textContent = String(plan.items.length);
+      list.innerHTML = '';
+      plan.items.forEach((it, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<button type="button" class="ip-it" aria-pressed="${i === 0}" data-id="${it.id}"><span class="ip-r is-${it.r}"></span><b></b><small></small></button>`;
+        li.querySelector('b')!.textContent = it.t;
+        li.querySelector('small')!.textContent = `${it.k} · ${it.wave === 1 ? 'direct' : `${it.wave} steps away`}`;
+        list.appendChild(li);
+      });
+      if (plan.items[0]) inspect(plan.items[0].id);
+    };
+    // Light the graph up to and including wave `w`.
+    const light = (w: number) => {
+      const on = new Set(plan.waves.slice(0, w + 1).flat());
+      g.dataset.focus = '';
+      for (const n of nodes) { const id = n.dataset.n!; n.classList.toggle('is-hot', on.has(id)); n.classList.toggle('is-start', id === plan.key); }
+      const hotEdges = new Set(plan.items.filter((it) => it.wave <= w).map((it) => it.e));
+      for (const e of edges) e.classList.toggle('is-hot', hotEdges.has(e.dataset.e!));
+    };
+    const choose = (key: string) => { plan = plans.find((p) => p.key === key)!; root.dataset.start = key; render(); };
+    let select: (k: string, v?: boolean) => void = () => {};
+    const seq = createSequence(root, [
+      { t: 200, run: () => { choose('billing'); light(0); } },
+      ...[1, 2, 3].map((w) => ({ t: 200 + w * 900, run: () => light(w) })),
+    ], { reset: () => { select('billing'); light(-1); delete g.dataset.focus; } });
+    select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { if (byVisitor) seq.pause(); choose(key); light(9); });
+    list.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]'); if (b) { seq.pause(); inspect(b.dataset.id!); } });
+    light(9);
+  }
+</script>
+
+<style>
+  .ip { margin: 0; }
+  .ip-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1.25rem; }
+  .ip-legend { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .ip-legend li { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .ip-legend svg { width: 1.75rem; height: 0.4rem; overflow: visible; }
+  .ip-legend line { stroke: var(--accent-text); stroke-width: 2.4; }
+  .ip-legend .is-convention { stroke-dasharray: 7 4; } .ip-legend .is-inferred { stroke-dasharray: 1.5 4; stroke-linecap: round; }
+  .ip-legend .is-unresolved { stroke: var(--warning); stroke-dasharray: 1.5 4; stroke-linecap: round; }
+  .ip-grid { display: grid; gap: 1rem; }
+  @media (min-width: 68rem) { .ip-grid { grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; } }
+  .ip-stage { padding: clamp(1rem, 0.5rem + 2vw, 2rem); }
+  .ip-side { padding: 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .ip-sum { margin: 0; font-size: 0.95rem; color: var(--foreground-secondary); }
+  .ip-sum b { font-size: 1.6rem; font-weight: 700; color: var(--foreground); margin-right: 0.3rem; }
+  .ip-list { margin: 0.75rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+  @media (min-width: 40rem) and (max-width: 67.99rem) { .ip-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* The list is rebuilt by the script, so its items are styled globally within it. */
+  .ip-list :global(.ip-it) { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; cursor: pointer; text-align: left; }
+  .ip-list :global(.ip-it:hover) { background: var(--background); }
+  .ip-list :global(.ip-it:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .ip-list :global(.ip-it[aria-pressed='true']) { border-color: var(--accent); background: var(--accent-subtle); }
+  .ip-list :global(.ip-it b) { font-size: 0.88rem; font-weight: 600; color: var(--foreground); }
+  .ip-list :global(.ip-it small) { grid-column: 2; font-size: 0.75rem; color: var(--foreground-secondary); }
+  .ip-list :global(.ip-r) { grid-row: span 2; width: 0.6rem; height: 0.6rem; border-radius: 999px; background: var(--accent-text); }
+  .ip-list :global(.ip-r.is-convention) { background: none; border: 2px solid var(--accent-text); }
+  .ip-list :global(.ip-r.is-inferred) { background: none; border: 2px dotted var(--accent-text); }
+  .ip-list :global(.ip-r.is-unresolved) { background: none; border: 2px dotted var(--warning); }
+  .ip-list :global(.ip-r.is-record) { background: var(--foreground-muted); }
+  .ip-why { margin-top: 0.9rem; padding: 0.85rem 0.9rem; border-radius: var(--radius-md); background: var(--background); border: 1px solid var(--border); }
+  .ip-why-t { margin: 0.35rem 0 0; font-weight: 640; color: var(--foreground); }
+  .ip-why code { display: block; margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.5; color: var(--foreground-secondary); white-space: normal; overflow-wrap: anywhere; }
+  .ip-note { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
+  .ip :global(.tg-e.is-sel) { stroke-width: 3.6; }
+</style>
