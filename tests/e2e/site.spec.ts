@@ -67,7 +67,7 @@ test.describe('homepage', () => {
 
   test('answers the visitor’s questions in order and closes on the four promises', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('main .act-k')).toHaveText(['A real outcome', 'A better way to work', 'Proof, not promises', 'Intelligence that compounds', 'Built for real engineering', 'From one developer to an organization', 'Your AI. Your rules.']);
+    await expect(page.locator('main .act-k')).toHaveText(['A real outcome', 'A better way to work', 'Proof, not promises', 'Intelligence that compounds', 'Built for real engineering', 'From one developer to an organization', 'Your AI. Your rules.', 'Connected engineering']);
     await expect(page.locator('main h2.act-h')).toHaveText([
       'From an idea to something you can actually use.',
       'Stop managing AI. Start directing engineering.',
@@ -99,7 +99,7 @@ test.describe('homepage', () => {
     await expect(hub).toContainText('Orchestration · Engineering · Verification');
     await expect(hub.getByRole('list', { name: 'Where the work runs' })).toContainText('Your server');
     await expect(sec.locator('#models')).toContainText(/OpenRouter, xAI.*Ollama and LM Studio.*Claude Code, Codex, Antigravity CLI and Grok Build are optional/);
-    await expect(sec.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations/');
+    await expect(sec.locator('#models').getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations/');
     await expect(sec.locator('.plan h3')).toHaveText(['Free', 'Teams', 'Enterprise']);
     await expect(sec.locator('.plan').first()).toContainText('Work Anywhere on your own VPS');
     await expect(sec.locator('.plan.is-enterprise')).toContainText('Customer-hosted Vekrun Cloud');
@@ -224,6 +224,86 @@ test.describe('homepage', () => {
       if (href.startsWith('#') || href.startsWith('mailto:')) continue;
       expect((await page.request.get(href.replace(/[?#].*/, ''))).status(), href).toBe(200);
     }
+  });
+});
+
+test.describe('connected engineering', () => {
+  const groups = {
+    'Project management': ['Linear', 'Jira', 'Asana', 'GitHub Issues', 'GitLab Issues'],
+    'Production monitoring': ['Honeybadger', 'AppSignal', 'Sentry', 'Datadog'],
+    'Code hosting and review': ['GitHub', 'GitLab'],
+    'Deployment targets': ['Vercel', 'Cloudflare', 'Netlify', 'Render', 'Railway', 'Fly.io', 'Heroku', 'DigitalOcean', 'Hetzner', 'AWS', 'Google Cloud'],
+  };
+
+  test('sits between the model hub and the plans, with every tool on its official logo', async ({ page }) => {
+    await page.goto('/');
+    const c = page.locator('#connected');
+    await expect(c.locator('h3.act-h')).toHaveText('From the first signal to the final delivery.');
+    expect(await page.evaluate(() => {
+      const hub = document.querySelector('[data-model-hub]')!, con = document.querySelector('#connected')!, plans = document.querySelector('#pricing')!;
+      return !!(hub.compareDocumentPosition(con) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(con.compareDocumentPosition(plans) & Node.DOCUMENT_POSITION_FOLLOWING);
+    })).toBe(true);
+    for (const [name, tools] of Object.entries(groups)) {
+      const items = c.getByRole('region', { name }).locator('li');
+      await expect(items.locator('.ch-name'), name).toHaveText(tools.map((t) => new RegExp(`^${t.replace('.', '\\.')}`)));
+      await expect(items.filter({ has: page.locator('.logo-glyph, .vendor-glyph, .vendor-img') }), name).toHaveCount(tools.length);
+    }
+    await expect(c.getByRole('region', { name: 'Code hosting and review' })).toContainText('Pull requests · PR Guardian · Copilot reviews');
+    await expect(c.getByRole('region', { name: 'Code hosting and review' })).toContainText('GitLab');
+    await expect(c.getByRole('region', { name: 'Deployment targets' })).toContainText('Each plan waits for your approval');
+    await expect(c.locator('.ch-guard')).toContainText('merges only when you explicitly authorize it');
+    await expect(c.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations/');
+    await expect(c.getByRole('link', { name: 'How PR Guardian works' })).toHaveAttribute('href', '/product/#guardian');
+    await expect(c.getByRole('link', { name: 'How delivery works' })).toHaveAttribute('href', '/product/#delivery');
+    await expect(c).not.toContainText(/deployed to production|live in production|Example/);
+  });
+
+  test('reads in full without JavaScript, on the finished incident scenario', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const c = page.locator('[data-connected]');
+    await expect(c.locator('[data-ch-node="honeybadger"]')).toContainText('Checkout error');
+    await expect(c.locator('[data-ch-node="github"]')).toContainText('Ready for review');
+    await expect(c.locator('[data-ch-steps="incident"] li.is-on')).toHaveCount(6);
+    await expect(c.locator('[data-ch-cap="incident"]')).toBeVisible();
+    await expect(c.locator('.ch-link.is-on')).toHaveCount(2);
+    await ctx.close();
+  });
+
+  test('each scenario lights only its own tools; deployment stops at your approval', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const c = page.locator('[data-connected]');
+    const active = () => c.locator('[data-ch-node].is-active').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.chNode));
+    await c.getByRole('button', { name: 'Feature request' }).click();
+    await expect(c.getByRole('button', { name: 'Feature request' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await active()).toEqual(['linear', 'gitlab']);
+    await expect(c.locator('[data-ch-node="gitlab"]')).toContainText('Ready for review');
+    await c.getByRole('button', { name: 'PR Guardian' }).click();
+    expect(await active()).toEqual(['github']);
+    await expect(c.locator('.ch-link.is-ret')).toHaveClass(/is-on/);
+    await expect(c.locator('[data-ch-steps="guardian"]')).toContainText('Verified fix pushed, as you authorized');
+    await c.getByRole('button', { name: 'Deployment' }).click();
+    expect(await active()).toEqual(['vercel']);
+    await expect(c.locator('[data-ch-node="vercel"] [data-ch-badge]')).toHaveText('Awaiting approval');
+    await expect(c.locator('[data-ch-steps="deploy"] li').last()).toHaveText('Waiting for your approval of this exact plan');
+    await expect(c.locator('[data-ch-cap="deploy"]')).toContainText('never approves a deployment');
+    await expect(c).toHaveAttribute('data-demo', 'done');
+  });
+
+  test('plays the scenarios in turn while on screen, and Replay repeats the current one', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    const c = page.locator('[data-connected]');
+    await c.scrollIntoViewIfNeeded();
+    await expect(c).toHaveAttribute('data-demo', 'playing');
+    await expect(c).toHaveAttribute('data-scn', 'incident');
+    for (let i = 0; i < 80 && (await c.getAttribute('data-scn')) === 'incident'; i++) await page.clock.runFor(500);
+    await expect(c).toHaveAttribute('data-scn', 'feature');
+    await c.getByRole('button', { name: 'Replay' }).click();
+    await expect(c).toHaveAttribute('data-scn', 'feature');
+    await expect(c).toHaveAttribute('data-demo', 'playing');
   });
 });
 

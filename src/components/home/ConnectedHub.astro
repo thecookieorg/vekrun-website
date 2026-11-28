@@ -1,0 +1,390 @@
+---
+/**
+ * Connected engineering: where work enters Vekrun and where it goes. Project
+ * management and production monitoring flow in on one side; pull requests,
+ * merge requests and deployment targets flow out on the other, with a return
+ * lane from GitHub back into Vekrun for PR Guardian's repair loop.
+ *
+ * Four scenarios play in turn while the figure is on screen (an incident, a
+ * feature request, PR Guardian, a deployment plan); each lights only the tools
+ * and connections taking part. Green is verified work, amber a person's
+ * approval, red a failure. Deployment always stops at your approval of the
+ * exact plan. Choosing a scenario plays it from the start.
+ *
+ * The markup is the finished incident scenario, computed from the same data
+ * the script plays, so it reads in full without JavaScript and under reduced
+ * motion. Every named product shows its official logo. Demonstration data.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { ShieldCheck } from '@lucide/astro';
+
+type Tool = { id: string; name: string; mono: string; sub?: string };
+const work: Tool[] = [
+  { id: 'linear', name: 'Linear', mono: 'Li' },
+  { id: 'jira', name: 'Jira', mono: 'Ji' },
+  { id: 'asana', name: 'Asana', mono: 'As' },
+  { id: 'github-issues', name: 'GitHub Issues', mono: 'GH' },
+  { id: 'gitlab-issues', name: 'GitLab Issues', mono: 'GL' },
+];
+const monitoring: Tool[] = [
+  { id: 'honeybadger', name: 'Honeybadger', mono: 'Hb' },
+  { id: 'appsignal', name: 'AppSignal', mono: 'AS' },
+  { id: 'sentry', name: 'Sentry', mono: 'Se' },
+  { id: 'datadog', name: 'Datadog', mono: 'Dd' },
+];
+const code: Tool[] = [
+  { id: 'github', name: 'GitHub', mono: 'GH', sub: 'Pull requests · PR Guardian · Copilot reviews' },
+  { id: 'gitlab', name: 'GitLab', mono: 'GL', sub: 'Merge requests' },
+];
+const deploy: Tool[] = [
+  { id: 'vercel', name: 'Vercel', mono: 'Ve' },
+  { id: 'cloudflare', name: 'Cloudflare', mono: 'Cf', sub: 'Pages · Workers' },
+  { id: 'netlify', name: 'Netlify', mono: 'Nf' },
+  { id: 'render', name: 'Render', mono: 'Re' },
+  { id: 'railway', name: 'Railway', mono: 'Rw' },
+  { id: 'flyio', name: 'Fly.io', mono: 'Fl' },
+  { id: 'heroku', name: 'Heroku', mono: 'He' },
+  { id: 'digitalocean', name: 'DigitalOcean', mono: 'DO', sub: 'App Platform' },
+  { id: 'hetzner', name: 'Hetzner', mono: 'Hz', sub: 'Cloud' },
+  { id: 'aws', name: 'AWS', mono: 'AW', sub: 'App Runner · Amplify' },
+  { id: 'google-cloud', name: 'Google Cloud', mono: 'GC', sub: 'Cloud Run' },
+];
+
+type Tone = 'fail' | 'ok' | 'wait' | 'info';
+type Step = { t: string; s: number; tone?: Tone; flow?: string[]; settle?: string[]; badge?: [string, string, Tone] };
+type Scenario = { key: string; tab: string; nodes: string[]; caption: string; steps: Step[] };
+const stages = ['Understand', 'Plan', 'Build', 'Verify', 'Deliver'];
+const scenarios: Scenario[] = [
+  {
+    key: 'incident', tab: 'Production incident', nodes: ['honeybadger', 'github'],
+    caption: 'A production error becomes a verified fix and a pull request, without anyone copying stack traces between tools.',
+    steps: [
+      { t: 'Checkout error imported from Honeybadger', s: 0, tone: 'fail', flow: ['mon'], badge: ['honeybadger', 'Checkout error', 'fail'] },
+      { t: 'Relevant code investigated', s: 0, settle: ['mon'] },
+      { t: 'Repair planned', s: 1 },
+      { t: 'Repair implemented', s: 2 },
+      { t: 'Regression verified', s: 3, tone: 'ok' },
+      { t: 'Pull request prepared on GitHub', s: 4, tone: 'ok', flow: ['code'], badge: ['github', 'Ready for review', 'ok'] },
+    ],
+  },
+  {
+    key: 'feature', tab: 'Feature request', nodes: ['linear', 'gitlab'],
+    caption: 'A ticket from the tool your team already plans in comes back as a merge request, verified against what was asked for.',
+    steps: [
+      { t: 'Linear issue imported', s: 0, flow: ['pm'], badge: ['linear', 'New feature', 'info'] },
+      { t: 'Engineering plan approved by you', s: 1, tone: 'wait', settle: ['pm'] },
+      { t: 'Built in parallel Work Items', s: 2 },
+      { t: 'Acceptance criteria verified', s: 3, tone: 'ok' },
+      { t: 'Merge request prepared on GitLab', s: 4, tone: 'ok', flow: ['code'], badge: ['gitlab', 'Ready for review', 'ok'] },
+    ],
+  },
+  {
+    key: 'guardian', tab: 'PR Guardian', nodes: ['github'],
+    caption: 'Failed checks and review findings on GitHub go back to Vekrun, get repaired and verified, and return to the pull request within the permissions and budgets you set.',
+    steps: [
+      { t: 'Pull request open on GitHub', s: 4, badge: ['github', 'Pull request open', 'info'] },
+      { t: 'CI check failed · Copilot finding flagged', s: 0, tone: 'fail', flow: ['ret'], badge: ['github', 'CI failed', 'fail'] },
+      { t: 'PR Guardian created a repair Work Item', s: 1, settle: ['ret'] },
+      { t: 'Repair implemented', s: 2 },
+      { t: 'Repair verified independently', s: 3, tone: 'ok' },
+      { t: 'Verified fix pushed, as you authorized', s: 4, tone: 'ok', flow: ['code'], badge: ['github', 'Fix pushed', 'ok'] },
+      { t: 'Comments answered, checks rerun', s: 4, tone: 'ok', badge: ['github', 'Ready for review', 'ok'] },
+    ],
+  },
+  {
+    key: 'deploy', tab: 'Deployment', nodes: ['vercel'],
+    caption: 'Vekrun prepares the deployment and stops at your approval. Approving or merging a pull request never approves a deployment.',
+    steps: [
+      { t: 'Verified revision selected', s: 3, tone: 'ok' },
+      { t: 'Destination detected: Vercel', s: 4, flow: ['dep'], badge: ['vercel', 'Detected', 'info'] },
+      { t: 'Configuration and credentials checked', s: 4, tone: 'ok' },
+      { t: 'Deployment plan prepared', s: 4, badge: ['vercel', 'Plan prepared', 'info'] },
+      { t: 'Waiting for your approval of this exact plan', s: 4, tone: 'wait', badge: ['vercel', 'Awaiting approval', 'wait'] },
+    ],
+  },
+];
+// The finished state of the first scenario, for the markup.
+const first = scenarios[0]!;
+const done = { links: new Set<string>(), badges: new Map<string, [string, Tone]>(), stage: 0 };
+for (const st of first.steps) {
+  st.flow?.forEach((l) => done.links.add(l));
+  if (st.badge) done.badges.set(st.badge[0], [st.badge[1], st.badge[2]]);
+  done.stage = st.s;
+}
+const linkCls = (id: string) => ['ch-link', `is-${id}`, done.links.has(id) && 'is-on'];
+---
+<div class="ch" data-connected data-scn={first.key}>
+  <figure class="ch-pipe" aria-label="Work from project management and production monitoring flows into Vekrun, which delivers pull requests and merge requests and prepares deployments; PR Guardian returns pull request feedback to Vekrun for repair">
+    {[
+      { area: 'pm', title: 'Project management', note: 'Work to build', list: work },
+      { area: 'mon', title: 'Production monitoring', note: 'Problems to fix', list: monitoring },
+    ].map((g) => (
+      <section class:list={['ch-group', `is-${g.area}`]} aria-label={g.title}>
+        <p class="ch-gk"><b>{g.title}</b><em>{g.note}</em></p>
+        <ul class="ch-list">
+          {g.list.map((t) => (
+            <li data-ch-node={t.id} class:list={[first.nodes.includes(t.id) && 'is-active']}>
+              <IntegrationLogo id={t.id} name={t.name} monogram={t.mono} size="sm" />
+              <span class="ch-name">{t.name}</span>
+              <em class:list={['ch-badge', done.badges.has(t.id) && `is-${done.badges.get(t.id)![1]}`]} data-ch-badge>{done.badges.get(t.id)?.[0]}</em>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <div class:list={linkCls('pm')} data-ch-link="pm" aria-hidden="true"><span class="ch-run"><i></i></span></div>
+    <div class:list={linkCls('mon')} data-ch-link="mon" aria-hidden="true"><span class="ch-run"><i></i></span></div>
+
+    <div class="ch-core">
+      <span class="ch-logo"><Logo size={36} wordmark={false} /></span>
+      <b>Vekrun</b>
+      <ol class="ch-stages" aria-label="Engineering lifecycle">
+        {stages.map((s, i) => <li data-ch-stage={i} class:list={[i < done.stage && 'is-done', i === done.stage && 'is-now']}>{s}</li>)}
+      </ol>
+      <div class="ch-steps">
+        {scenarios.map((sc, n) => (
+          <ol data-ch-steps={sc.key} class:list={[n === 0 && 'is-shown']} aria-hidden={n === 0 ? undefined : 'true'} aria-label={`${sc.tab}: what Vekrun does`}>
+            {sc.steps.map((st) => <li class:list={[n === 0 && 'is-on', st.tone && `is-${st.tone}`]}><i aria-hidden="true"></i>{st.t}</li>)}
+          </ol>
+        ))}
+      </div>
+    </div>
+
+    <div class="ch-lanes" aria-hidden="true">
+      <div class:list={linkCls('code')} data-ch-link="code"><span class="ch-run"><i></i></span></div>
+      <div class:list={linkCls('ret')} data-ch-link="ret"><span class="ch-run"><i></i></span><em>PR Guardian</em></div>
+    </div>
+    <div class:list={linkCls('dep')} data-ch-link="dep" aria-hidden="true"><span class="ch-run"><i></i></span></div>
+
+    <section class="ch-group is-code" aria-label="Code hosting and review">
+      <p class="ch-gk"><b>Code hosting and review</b><em>Changes to review</em></p>
+      <ul class="ch-list is-wide">
+        {code.map((t) => (
+          <li data-ch-node={t.id} class:list={[first.nodes.includes(t.id) && 'is-active']}>
+            <IntegrationLogo id={t.id} name={t.name} monogram={t.mono} size="sm" />
+            <span class="ch-name">{t.name}<small>{t.sub}</small></span>
+            <em class:list={['ch-badge', done.badges.has(t.id) && `is-${done.badges.get(t.id)![1]}`]} data-ch-badge>{done.badges.get(t.id)?.[0]}</em>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="ch-group is-dep" aria-label="Deployment targets">
+      <p class="ch-gk"><b>Deployment targets</b><em>Each plan waits for your approval</em></p>
+      <ul class="ch-list is-dense">
+        {deploy.map((t) => (
+          <li data-ch-node={t.id} class:list={[first.nodes.includes(t.id) && 'is-active']}>
+            <IntegrationLogo id={t.id} name={t.name} monogram={t.mono} size="sm" />
+            <span class="ch-name">{t.name}{t.sub && <small>{t.sub}</small>}</span>
+            <em class="ch-badge" data-ch-badge></em>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </figure>
+
+  <div class="ch-bar">
+    <div class="ch-tabs" role="group" aria-label="Scenarios">
+      {scenarios.map((sc, n) => <button type="button" class="ch-tab" data-ch-tab={n} aria-pressed={n === 0 ? 'true' : 'false'}>{sc.tab}</button>)}
+    </div>
+    <DemoControls />
+  </div>
+  <div class="ch-caps">
+    {scenarios.map((sc, n) => <p data-ch-cap={sc.key} class:list={[n === 0 && 'is-shown']} aria-hidden={n === 0 ? undefined : 'true'}>{sc.caption}</p>)}
+  </div>
+
+  <div class="ch-guard">
+    <span class="ch-guard-ic"><ShieldCheck class="h-5 w-5" aria-hidden="true" /></span>
+    <p><b>PR Guardian, on GitHub.</b> It replies to review comments, resolves threads, asks Copilot for another review and publishes check statuses. It merges only when you explicitly authorize it, and always works within your permissions, spending budgets, bounded repair cycles and branch protection.</p>
+  </div>
+
+  <script type="application/json" data-ch-data set:html={JSON.stringify(scenarios)} />
+</div>
+
+<style>
+  /* Pipeline layout: a tree from top to bottom on smaller screens, left to right on desktop. */
+  .ch-pipe { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem;
+    grid-template-areas: 'pm pm' 'mon mon' 'lpm lmon' 'core core' 'lout ldep' 'code code' 'dep dep'; }
+  @media (min-width: 40rem) { .ch-pipe { grid-template-areas: 'pm mon' 'lpm lmon' 'core core' 'lout ldep' 'code dep'; } }
+  @media (min-width: 64rem) {
+    .ch-pipe { grid-template-columns: minmax(0, 1.1fr) 3.5rem minmax(0, 1fr) 4.5rem minmax(0, 1.25fr); gap: 1rem 0; align-items: center;
+      grid-template-areas: 'pm lpm core lout code' 'mon lmon core ldep dep'; }
+    /* Full height, so every connection meets it. */
+    .ch-core { align-self: stretch; justify-content: center; }
+  }
+  .ch-group.is-pm { grid-area: pm; } .ch-group.is-mon { grid-area: mon; }
+  .ch-group.is-code { grid-area: code; } .ch-group.is-dep { grid-area: dep; }
+  .ch-link.is-pm { grid-area: lpm; } .ch-link.is-mon { grid-area: lmon; }
+  .ch-lanes { grid-area: lout; } .ch-link.is-dep { grid-area: ldep; }
+  .ch-core { grid-area: core; }
+  .ch-group.is-mon, .ch-group.is-dep { margin-top: 0.75rem; }
+  @media (min-width: 40rem) { .ch-group.is-mon, .ch-group.is-dep { margin-top: 0; } }
+
+  /* Tool groups */
+  .ch-group { padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .ch-gk { margin: 0 0 0.7rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.6rem; }
+  .ch-gk b { font-size: 0.78rem; font-weight: 650; letter-spacing: 0.03em; text-transform: uppercase; color: var(--foreground); }
+  .ch-gk em { font-style: normal; font-size: 0.76rem; color: var(--foreground-secondary); }
+  .ch-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .ch-list.is-wide { grid-template-columns: minmax(0, 1fr); }
+  .ch-list li { position: relative; display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.45rem 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.84rem; font-weight: 540; color: var(--foreground); transition: border-color 400ms, box-shadow 400ms, background-color 400ms; }
+  .ch-list.is-dense li { padding: 0.35rem 0.5rem; font-size: 0.8rem; }
+  .ch-list li :global(> span:first-child) { transition: filter 400ms, opacity 400ms; }
+  .ch-name { display: flex; flex-direction: column; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ch-name small { font-size: 0.7rem; font-weight: 450; color: var(--foreground-secondary); overflow: hidden; text-overflow: ellipsis; }
+  .ch-list.is-wide .ch-name small, .ch-list.is-dense .ch-name small { white-space: normal; }
+  /* Tools taking part light up; the rest stay readable but quiet. */
+  .ch-list li:not(.is-active) :global(> span:first-child) { filter: grayscale(0.7); opacity: 0.75; }
+  .ch-list li.is-active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--background)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .ch-badge { position: absolute; top: -0.55rem; right: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-style: normal; font-size: 0.66rem; font-weight: 650; white-space: nowrap; opacity: 0; transform: translateY(3px); transition: opacity 300ms, transform 300ms var(--ease-out); pointer-events: none; }
+  .ch-badge:empty { display: none; }
+  .ch-badge.is-ok, .ch-badge.is-fail, .ch-badge.is-wait, .ch-badge.is-info { opacity: 1; transform: none; }
+  .ch-badge.is-ok { background: var(--accent); color: var(--accent-foreground); }
+  .ch-badge.is-fail { border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 12%, var(--background)); color: var(--danger); }
+  .ch-badge.is-wait { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 12%, var(--background)); color: var(--warn); }
+  .ch-badge.is-info { border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--foreground); }
+
+  /* Connections: dashed lines with a direction mark; a pulse runs along those in use. */
+  .ch-link { position: relative; justify-self: center; width: 2px; height: 2.6rem; margin: 0.3rem 0; }
+  .ch-link::before { content: ''; position: absolute; inset: 0; border-left: 2px dashed var(--border-strong); transition: border-color 400ms; }
+  .ch-link::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 0.45rem; height: 0.45rem; border-right: 2px solid var(--border-strong); border-bottom: 2px solid var(--border-strong); transform: translateX(-50%) rotate(45deg); transition: border-color 400ms; }
+  .ch-link.is-ret::after { top: -1px; bottom: auto; transform: translateX(-50%) rotate(-135deg); }
+  /* The pulse rides in a track as long as the line, so translating it 100% reaches the end. */
+  .ch-run { position: absolute; left: -2px; top: 0; width: 6px; height: 100%; opacity: 0; }
+  .ch-run i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .ch-link.is-on::before { border-color: var(--accent-text); border-left-style: solid; }
+  .ch-link.is-on::after { border-color: var(--accent-text); }
+  .ch-link.is-ret.is-on::before, .ch-link.is-ret.is-on::after { border-color: var(--danger); }
+  .ch-link.is-ret.is-on .ch-run i { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+  .ch-link.is-flow .ch-run { opacity: 1; animation: ch-down 1.1s linear infinite; }
+  .ch-link.is-ret.is-flow .ch-run { animation-name: ch-up; }
+  @keyframes ch-down { from { transform: translateY(-3px); } to { transform: translateY(calc(100% - 3px)); } }
+  @keyframes ch-up { from { transform: translateY(calc(100% - 3px)); } to { transform: translateY(-3px); } }
+  @keyframes ch-right { from { transform: translateX(-3px); } to { transform: translateX(calc(100% - 3px)); } }
+  @keyframes ch-left { from { transform: translateX(calc(100% - 3px)); } to { transform: translateX(-3px); } }
+  .ch-link em { position: absolute; top: 50%; left: 0.6rem; translate: 0 -50%; font-style: normal; font-size: 0.68rem; font-weight: 600; white-space: nowrap; color: var(--foreground-secondary); }
+  .ch-link.is-ret.is-on em { color: var(--danger); }
+  .ch-lanes { display: flex; justify-content: center; gap: 2.2rem; }
+  .ch-lanes .ch-link { justify-self: auto; }
+  @media (min-width: 64rem) {
+    .ch-link { justify-self: stretch; width: auto; height: 2px; margin: 0 0.5rem; }
+    .ch-link::before { border-left: 0; border-top: 2px dashed var(--border-strong); }
+    .ch-link.is-on::before { border-top-style: solid; }
+    .ch-link::after { left: auto; right: -1px; top: 50%; bottom: auto; transform: translateY(-50%) rotate(-45deg); }
+    .ch-link.is-ret::after { right: auto; left: -1px; top: 50%; transform: translateY(-50%) rotate(135deg); }
+    .ch-run { left: 0; top: -2px; width: 100%; height: 6px; }
+    .ch-link.is-flow .ch-run { animation-name: ch-right; }
+    .ch-link.is-ret.is-flow .ch-run { animation-name: ch-left; }
+    .ch-lanes { flex-direction: column; justify-content: center; gap: 1.9rem; align-self: center; }
+    .ch-lanes .ch-link { margin: 0 0.5rem; }
+    .ch-link em { top: 0.55rem; left: 50%; translate: -50% 0; }
+  }
+
+  /* Vekrun in the middle, in the treatment of the model hub. */
+  .ch-core { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.3rem 1rem 1.1rem; text-align: center; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%, var(--surface) 75%); box-shadow: var(--glow-accent), 0 24px 60px -32px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .ch-core > b { font-size: 1.35rem; font-weight: 660; letter-spacing: -0.03em; color: var(--foreground); }
+  .ch-stages { margin: 0.15rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; }
+  .ch-stages li { padding: 0.12rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.68rem; font-weight: 600; color: var(--foreground-secondary); transition: background-color 300ms, color 300ms, border-color 300ms; }
+  .ch-stages li.is-done { border-color: var(--border-interactive); color: var(--accent-text); }
+  .ch-stages li.is-now { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); }
+  .ch-steps { display: grid; width: 100%; max-width: 21rem; margin-top: 0.4rem; text-align: left; }
+  .ch-steps ol { grid-area: 1 / 1; margin: 0; padding: 0; list-style: none; display: grid; align-content: start; gap: 0.3rem; visibility: hidden; }
+  .ch-steps ol.is-shown { visibility: visible; }
+  .ch-steps li { display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.8rem; line-height: 1.35; color: var(--foreground); opacity: 0.3; transition: opacity 400ms; }
+  .ch-steps li.is-on { opacity: 1; }
+  .ch-steps li i { flex-shrink: 0; width: 0.5rem; height: 0.5rem; margin-top: 0.3rem; border-radius: 999px; background: var(--border-strong); }
+  .ch-steps li.is-on i { background: var(--accent-text); }
+  .ch-steps li.is-on.is-ok i { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .ch-steps li.is-on.is-fail i { background: var(--danger); }
+  .ch-steps li.is-on.is-fail { color: var(--danger); }
+  .ch-steps li.is-on.is-wait i { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 25%, transparent); }
+
+  /* Scenario choice, playback and the caption. */
+  .ch-bar { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .ch-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ch-tab { padding: 0.4rem 0.85rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font: inherit; font-size: 0.84rem; font-weight: 560; color: var(--foreground-secondary); cursor: pointer; transition: background-color 300ms, color 300ms, border-color 300ms; }
+  .ch-tab:hover { border-color: var(--border-interactive); color: var(--foreground); }
+  .ch-tab[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); }
+  .ch-caps { display: grid; margin-top: 0.9rem; }
+  .ch-caps p { grid-area: 1 / 1; margin: 0; max-width: 46rem; font-size: 0.98rem; line-height: 1.55; color: var(--foreground-secondary); visibility: hidden; }
+  .ch-caps p.is-shown { visibility: visible; }
+
+  .ch-guard { margin-top: 1.5rem; display: flex; align-items: flex-start; gap: 0.8rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .ch-guard-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.2rem; height: 2.2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .ch-guard p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .ch-guard b { font-weight: 640; color: var(--foreground); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ch-list li, .ch-list li :global(> span:first-child), .ch-badge, .ch-link::before, .ch-link::after, .ch-stages li, .ch-steps li, .ch-tab { transition: none; }
+    .ch-link.is-flow .ch-run { animation: none; opacity: 0; }
+  }
+</style>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  type Tone = 'fail' | 'ok' | 'wait' | 'info';
+  type S = { t: string; s: number; tone?: Tone; flow?: string[]; settle?: string[]; badge?: [string, string, Tone] };
+  type Scenario = { key: string; tab: string; nodes: string[]; caption: string; steps: S[] };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-connected]')) {
+    const scenarios: Scenario[] = JSON.parse(root.querySelector('[data-ch-data]')!.textContent || '[]');
+    const all = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const nodes = all('[data-ch-node]');
+    const links = all('[data-ch-link]');
+    const stages = all('[data-ch-stage]');
+    const tabs = all('[data-ch-tab]');
+    const link = (id: string) => links.find((l) => l.dataset.chLink === id);
+    const node = (id: string) => nodes.find((n) => n.dataset.chNode === id);
+    let idx = 0;
+    let advance = false; // set when a scenario plays to its end, so the next run moves on
+
+    const show = (attr: string, key: string) => all(`[${attr}]`).forEach((el) => {
+      const on = el.getAttribute(attr) === key;
+      el.classList.toggle('is-shown', on);
+      if (on) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true');
+    });
+    const stage = (s: number) => stages.forEach((el, i) => { el.classList.toggle('is-done', i < s); el.classList.toggle('is-now', i === s); });
+    const badge = (id: string, text: string, tone?: Tone) => {
+      const b = node(id)?.querySelector<HTMLElement>('[data-ch-badge]');
+      if (!b) return;
+      b.className = tone ? `ch-badge is-${tone}` : 'ch-badge';
+      b.textContent = text;
+    };
+
+    const reset = () => {
+      if (advance) idx = (idx + 1) % scenarios.length;
+      advance = false;
+      const sc = scenarios[idx]!;
+      root.dataset.scn = sc.key;
+      tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === idx)));
+      nodes.forEach((n) => { n.classList.toggle('is-active', sc.nodes.includes(n.dataset.chNode!)); badge(n.dataset.chNode!, ''); });
+      links.forEach((l) => l.classList.remove('is-on', 'is-flow'));
+      show('data-ch-steps', sc.key);
+      show('data-ch-cap', sc.key);
+      all(`[data-ch-steps="${sc.key}"] li`).forEach((li) => li.classList.remove('is-on'));
+      stage(-1);
+    };
+    const run = (k: number) => {
+      const sc = scenarios[idx]!;
+      const st = sc.steps[k];
+      if (!st) return;
+      all(`[data-ch-steps="${sc.key}"] li`)[k]?.classList.add('is-on');
+      stage(st.s);
+      st.flow?.forEach((id) => link(id)?.classList.add('is-on', 'is-flow'));
+      st.settle?.forEach((id) => link(id)?.classList.remove('is-flow'));
+      if (st.badge) badge(...st.badge);
+    };
+    // Seven step slots fit the longest scenario; shorter ones hold their result a little longer.
+    const gap = 1500;
+    const steps: Step[] = Array.from({ length: 7 }, (_, k) => ({ t: 600 + k * gap, run: () => run(k) }));
+    steps.push({ t: 600 + 7 * gap, run: () => { links.forEach((l) => l.classList.remove('is-flow')); advance = true; } });
+    const seq = createSequence(root, steps, { reset, loopAfter: 3000 });
+
+    // Replay repeats the scenario on screen; only a scenario that played to its end moves on.
+    root.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-demo-replay]')) advance = false; }, { capture: true });
+    // Choosing a scenario plays it from the start (or shows its result under reduced motion).
+    tabs.forEach((t, i) => t.addEventListener('click', () => { idx = i; advance = false; seq.replay(); }));
+  }
+</script>

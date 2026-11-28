@@ -27,6 +27,7 @@ import MemoryRecall from '@/components/home/MemoryRecall.astro';
 import CapabilityBento from '@/components/home/CapabilityBento.astro';
 import OrgNetwork from '@/components/teams/OrgNetwork.astro';
 import ModelHub from '@/components/home/ModelHub.astro';
+import ConnectedHub from '@/components/home/ConnectedHub.astro';
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import Button from '@/components/Button.astro';
 import { site, personalCta, teamsInterestMailto, enterpriseMailto, teamsPricing, usd } from '@/data/site';
@@ -179,6 +180,16 @@ const stackline: [string, string][] = [
       </div>
       <div class="act-stage"><ModelHub /></div>
       <p id="models" class="ctl-models">Models through OpenRouter, xAI, or locally with Ollama and LM Studio. Claude Code, Codex, Antigravity CLI and Grok Build are optional. <a href="/integrations/" class="text-accent link-slide">All integrations</a></p>
+
+      <div id="connected" class="connected scroll-mt-16">
+        <div class="act-head">
+          <p class="act-k">Connected engineering</p>
+          <h3 id="connected-title" class="act-h">From the first signal to the final delivery.</h3>
+          <p class="act-l">Your monitoring tools find problems. Your project tools define work. Vekrun turns both into verified engineering outcomes, keeps pull requests moving and prepares changes for deployment.</p>
+        </div>
+        <div class="act-stage"><ConnectedHub /></div>
+        <p class="ctl-models"><a href="/integrations/" class="text-accent link-slide">All integrations</a> · <a href="/product/#guardian" class="text-accent link-slide">How PR Guardian works</a> · <a href="/product/#delivery" class="text-accent link-slide">How delivery works</a></p>
+      </div>
     </div>
 
     <div id="pricing" class="container-site plans scroll-mt-16">
@@ -260,6 +271,7 @@ const stackline: [string, string][] = [
   .tg li > span:last-child { font-size: 0.9rem; line-height: 1.5; color: var(--foreground-secondary); }
   .tg-cta { margin-top: 2.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
 
+  .connected { margin-top: clamp(5rem, 10vw, 8rem); }
   .ctl-models { margin: 2rem 0 0; max-width: 46rem; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
   .plans { margin-top: 5rem; display: grid; gap: 0.9rem; }
   @media (min-width: 48rem) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
