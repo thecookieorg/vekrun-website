@@ -1123,6 +1123,19 @@ test.describe('product', () => {
     await expect(page.locator('#memory')).toContainText('Obsidian');
   });
 
+  test('keeps CI distinct from verification and makes no unsupported claims', async ({ page }) => {
+    await page.goto('/product/');
+    const g = page.locator('[data-guardian]');
+    await g.scrollIntoViewIfNeeded();
+    await expect(g.locator('[data-pr-state]')).toHaveText('CI running', { timeout: 15_000 });
+    await expect(g.locator('[data-pr-state]')).toHaveText('All checks passed', { timeout: 5_000 });
+    await expect(page.locator('#handoff .ah-agents li')).toHaveText(['Claude Code', 'Codex']);
+    await expect(page.locator('#handoff')).not.toContainText(/Antigravity|Grok Build/);
+    await expect(page.locator('#deploy')).not.toContainText(/rollback ready/i);
+    await expect(page.locator('#experiments')).not.toContainText(/\d+ ?ms/);
+    await expect(page.locator('#infrastructure')).not.toContainText(/mobile|the web|browser/i);
+  });
+
   test('closes with the central pricing', async ({ page }) => {
     await page.goto('/product/');
     const close = page.locator('.close');

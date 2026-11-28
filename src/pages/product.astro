@@ -63,7 +63,7 @@ const tools = [
 const infra = [
   { i: Laptop, t: 'Local-first', plan: 'Free', d: 'The Factory, your code and Engineering Memory live on your Mac, with the models you choose.' },
   { i: Server, t: 'Work Anywhere', plan: 'Free', d: 'Send builds, tests and autonomous work to a server you control, and get verified results back.' },
-  { i: Cloud, t: teamsDeployments[0].name, plan: teamsDeployments[0].plan, d: 'Connect your team’s Factories and shared intelligence across desktop, mobile and the web, managed by us.' },
+  { i: Cloud, t: teamsDeployments[0].name, plan: teamsDeployments[0].plan, d: 'Connect your team’s Factories and shared intelligence on infrastructure we run for you.' },
   { i: Building2, t: teamsDeployments[1].name, plan: teamsDeployments[1].plan, d: 'Run the same Teams platform on your own infrastructure, inside your security perimeter.' },
 ];
 const closing = ['Think better.', 'Build more.', 'Prove what matters.', 'Deliver with confidence.', 'Remember what you learn.'];
@@ -123,8 +123,8 @@ const teamsTerms = ['No minimum seats', 'No base fee', 'No per-agent, per-task o
         <h3>Measured engineering experiments</h3>
         <p>Compare performance before and after a change under a stated workload, with invariants that must still hold and a rehearsed rollback.</p>
         <dl class="exp">
-          <div><dt>Workload</dt><dd>200 concurrent searches, 50,000 products</dd></div>
-          <div><dt>Search p95</dt><dd>940 ms → 120 ms</dd></div>
+          <div><dt>Workload</dt><dd>Stated before the change</dd></div>
+          <div><dt>Performance</dt><dd><Check class="h-3.5 w-3.5" aria-hidden="true" />Measured before and after</dd></div>
           <div><dt>Invariants</dt><dd><Check class="h-3.5 w-3.5" aria-hidden="true" />Results and prices unchanged</dd></div>
           <div><dt>Rollback</dt><dd><Check class="h-3.5 w-3.5" aria-hidden="true" />Rehearsed and clean</dd></div>
         </dl>
@@ -252,7 +252,7 @@ const teamsTerms = ['No minimum seats', 'No base fee', 'No per-agent, per-task o
       <DeployPipeline />
     </Feature>
 
-    <Feature id="handoff" eyebrow="External agent handoff" title="Keep using the AI tools you already love." lede="Start in Claude Code, Codex, Antigravity CLI or Grok Build and hand the work to Vekrun through MCP. It arrives with its requirements, constraints and context, and the Factory takes it through verification and delivery." wide>
+    <Feature id="handoff" eyebrow="External agent handoff" title="Keep using the AI tools you already love." lede="Start in Claude Code or Codex and hand the work to Vekrun through MCP. It arrives with its requirements, constraints and context, and the Factory takes it through verification and delivery." wide>
       <AgentHandoff />
     </Feature>
   </section>

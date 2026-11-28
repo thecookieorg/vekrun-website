@@ -81,7 +81,9 @@ const feed: F[] = [
         { t: t0, run: () => { feed[fi]!.classList.add('is-on'); station(0, tone); prState(label, tone); } },
         { t: t0 + 1500, run: () => station(1, 'warn') },
         { t: t0 + 3000, run: () => station(2, 'ok') },
-        { t: t0 + 4500, run: () => { station(3, 'ok'); feed[fi + 1]!.classList.add('is-on'); prState('All checks passed', 'ok'); } },
+        { t: t0 + 4500, run: () => { station(3, 'ok'); feed[fi + 1]!.classList.add('is-on'); prState('CI running', 'run'); } },
+        // GitHub reruns its own checks after the push; Vekrun's verification doesn't stand in for them.
+        { t: t0 + 5400, run: () => prState('All checks passed', 'ok') },
       );
     });
     steps.push({ t: 400 + 3 * 6200 - 600, run: () => { station(-1, 'ok'); st.forEach((s) => s.classList.add('is-done')); } });
