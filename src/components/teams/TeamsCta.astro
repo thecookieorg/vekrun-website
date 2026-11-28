@@ -1,0 +1,31 @@
+---
+/**
+ * A contextual call to action between Teams sections, so a convinced reader
+ * can get in touch without scrolling to the end of the page.
+ */
+import Button from '@/components/Button.astro';
+import { ArrowRight } from '@lucide/astro';
+import { teamsInterestMailto } from '@/data/site';
+
+interface Props { title: string; text: string }
+const { title, text } = Astro.props;
+---
+<aside class="tc" aria-label={title}>
+  <div class="tc-copy">
+    <p class="tc-h">{title}</p>
+    <p class="tc-t">{text}</p>
+  </div>
+  <div class="tc-go">
+    <Button href={teamsInterestMailto} size="lg">Bring Vekrun to your team</Button>
+    <a href="#pricing" class="tc-link link-slide">See Teams pricing <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+  </div>
+</aside>
+
+<style>
+  .tc { margin-top: 3.5rem; display: grid; gap: 1.25rem; padding: 1.6rem 1.75rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: radial-gradient(ellipse 70% 120% at 0% 0%, color-mix(in srgb, var(--accent) 10%, var(--surface)) 0%, var(--surface) 65%); box-shadow: var(--glow-accent), 0 24px 60px -36px color-mix(in srgb, var(--accent) 40%, transparent); }
+  @media (min-width: 56rem) { .tc { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2.5rem; padding: 1.9rem 2.25rem; } }
+  .tc-h { margin: 0; font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.65rem); font-weight: 640; letter-spacing: -0.025em; line-height: 1.2; color: var(--foreground); }
+  .tc-t { margin: 0.45rem 0 0; max-width: 40rem; font-size: 1rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .tc-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+  .tc-link { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.92rem; font-weight: 560; color: var(--accent-text); }
+</style>

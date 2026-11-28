@@ -494,7 +494,10 @@ test.describe('teams', () => {
     await expect(pricing.locator('.tp-extra')).toHaveText('+$29 per month for each additional developer');
     await expect(pricing.locator('.tp-card')).toContainText('Managed Vekrun Cloud');
     await expect(pricing.locator('.tp-card')).toContainText('Email support');
-    await expect(pricing.locator('.tp-card')).toContainText('under the Teams subscription terms');
+    await expect(pricing.locator('.tp-card')).toContainText('Managed Vekrun Cloud is included with Teams.');
+    await expect(page.locator('main'), 'no terms page to point at').not.toContainText(/subscription terms/i);
+    await expect(page.locator('#shared-memory .tc')).toContainText('Stop solving the same problems twice.');
+    await expect(page.locator('#standards .tc a').first()).toHaveAttribute('href', /^mailto:/);
     await expect(pricing.locator('.tp-ent')).toContainText('Tailored support agreements');
     await expect(pricing.locator('.tp-ent h3')).toHaveText('Custom pricing');
     await expect(pricing.locator('.tp-ent').getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /subject=Vekrun%20Enterprise/);

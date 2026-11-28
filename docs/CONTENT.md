@@ -17,8 +17,8 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   Contact and Security pages render them automatically.
 - `plans`: Free, Teams and Enterprise, nothing else. Teams pricing comes from
   `teamsPricing` and `teamsMonthly` ($199 per month including 5 developers,
-  $29 per month for each additional developer) with managed Vekrun Cloud,
-  under the Teams subscription terms. Enterprise is customer-hosted Vekrun
+  $29 per month for each additional developer) with managed Vekrun Cloud
+  included. Enterprise is customer-hosted Vekrun
   Cloud at custom pricing (`enterpriseMailto`). Support: Free community,
   Teams email, Enterprise tailored agreements. The central message is "Your
   entire engineering team. One shared intelligence."; Vekrun Cloud connects

@@ -16,6 +16,7 @@ import Button from '@/components/Button.astro';
 import OrgNetwork from '@/components/teams/OrgNetwork.astro';
 import KnowledgeCompounds from '@/components/teams/KnowledgeCompounds.astro';
 import StandardsDemo from '@/components/teams/StandardsDemo.astro';
+import TeamsCta from '@/components/teams/TeamsCta.astro';
 import AnywhereCloud from '@/components/teams/AnywhereCloud.astro';
 import CloudArchitecture from '@/components/teams/CloudArchitecture.astro';
 import FollowTheSun from '@/components/teams/FollowTheSun.astro';
@@ -83,7 +84,7 @@ const price = [
 ];
 const enterprise = ['Customer-hosted Vekrun Cloud', 'Dedicated infrastructure', 'Custom security requirements', 'Tailored support agreements'];
 const faq: [string, string][] = [
-  ['What does Vekrun Teams cost?', `${base} USD per month, including ${n} developers. Each additional developer is ${extra} per month: ${n + 1} developers is ${usd(teamsMonthly(n + 1))}, 10 is ${usd(teamsMonthly(10))} and 20 is ${usd(teamsMonthly(20))}. Managed Vekrun Cloud is included, under the Teams subscription terms.`],
+  ['What does Vekrun Teams cost?', `${base} USD per month, including ${n} developers. Each additional developer is ${extra} per month: ${n + 1} developers is ${usd(teamsMonthly(n + 1))}, 10 is ${usd(teamsMonthly(10))} and 20 is ${usd(teamsMonthly(20))}. Managed Vekrun Cloud is included with Teams.`],
   ['Is Teams just shared memory or a shared task board?', 'Much more. Teams connects every developer’s AI Factory and turns what each of them learns, decides and proves into intelligence the whole organization uses. It adds organization-wide engineering standards, shared Proof Packs, handoffs across time zones, visibility into progress and governance your leaders control.'],
   ['Do we have to move our development environment into the cloud?', 'No. Vekrun is local-first, not local-only. Coding agents work in isolated VMs on each developer’s Mac or on workers you run, with your repositories and tools. Vekrun Cloud connects the engineering intelligence, collaboration, governance and workflows around that work.'],
   ['What does Vekrun Cloud hold?', 'What the organization shares to work as one: membership and roles, architectural decisions, Shared Engineering Memory as your sharing policies allow, Work Item status, handoffs and dependencies, and Proof Pack results. Source code, credentials and development environments stay on your developers’ machines by default.'],
@@ -137,6 +138,7 @@ const structuredData = [
       <ul class="better">
         {better.map((b, i) => <li class="reveal" style={`--d:${i}`}><span class="better-ic"><b.i class="h-4 w-4" aria-hidden="true" /></span><h4>{b.t}</h4><p>{b.d}</p></li>)}
       </ul>
+      <TeamsCta title="Stop solving the same problems twice." text="Turn every developer’s discoveries into intelligence your entire engineering organization can use." />
     </div>
   </section>
 
@@ -151,6 +153,7 @@ const structuredData = [
     <div class="container-site">
       <SectionHeading id="st-title" title="One engineering organization. Consistent standards." lede="Set your engineering standards once. Every developer and every AI agent works within them from their first task, so nobody has to explain them again. Developers keep the freedom to work their way; the organization keeps control of engineering quality." />
       <div class="mt-12"><StandardsDemo /></div>
+      <TeamsCta title="Set your standards once. Every developer and agent follows them." text="Give your organization consistent engineering quality, while your developers keep the freedom to work their way." />
     </div>
   </section>
 
@@ -172,7 +175,7 @@ const structuredData = [
   <section id="offline" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="off-title">
     <div class="container-site split">
       <div>
-        <SectionHeading id="off-title" title="A Mac goes offline. The team doesn’t." lede="Local-first means nobody stops working because a connection dropped, on a train or in a data centre." />
+        <SectionHeading id="off-title" title="A Mac goes offline. The team doesn’t." lede="Local-first means losing the connection to Vekrun Cloud doesn’t stop local engineering work, on a train or in a data centre. Cloud model providers still need an internet connection; local models don’t." />
         <ul class="ticks">
           <li><Check class="h-4 w-4" aria-hidden="true" />Personal work carries on locally, without Vekrun Cloud</li>
           <li><Check class="h-4 w-4" aria-hidden="true" />Teammates stay connected while one developer is offline</li>
@@ -237,7 +240,7 @@ const structuredData = [
           <p class="tp-extra"><b>+{extra}</b> per month for each additional developer</p>
           <ul>{price.map((p) => <li><Check class="h-4 w-4" aria-hidden="true" />{p}</li>)}</ul>
           <Button href={teamsInterestMailto} size="lg" class="mt-6 w-full justify-center" data-teams-interest>Register Teams interest</Button>
-          <p class="tp-fine">Managed Vekrun Cloud is included under the Teams subscription terms. Opens an email to {site.earlyAccess.email}; nothing is sent until you send it.</p>
+          <p class="tp-fine">Managed Vekrun Cloud is included with Teams. Opens an email to {site.earlyAccess.email}; nothing is sent until you send it.</p>
         </div>
         <div class="min-w-0">
           <TeamsCalc />
