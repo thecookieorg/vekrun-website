@@ -137,8 +137,8 @@ const bars = [38, 52, 46, 64, 58, 76, 88];
 </style>
 
 <script>
-  import { reducedMotion } from '@/scripts/sequence';
+  import { whileSeen } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-outcomes]')) {
-    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.15 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live), { threshold: 0.15 });
   }
 </script>

@@ -486,6 +486,11 @@
 /* A live indicator: a dot that pulses while a demo plays. */
 .live { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.64rem; color: var(--text-2); }
 .live i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--cloud); box-shadow: 0 0 0 0 color-mix(in srgb, var(--cloud) 55%, transparent); }
+/* CSS animations inside a scripted demo run only while it plays: paused, done,
+   off screen or in a hidden tab, they hold still and cost nothing. */
+[data-demo]:not([data-demo='playing']) *,
+[data-demo]:not([data-demo='playing']) *::before,
+[data-demo]:not([data-demo='playing']) *::after { animation-play-state: paused !important; }
 [data-demo='playing'] .live i, .live.is-on i { animation: live-pulse 1.6s ease-out infinite; }
 @keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cloud) 55%, transparent); } 70% { box-shadow: 0 0 0 6px transparent; } }
 .live-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent-text); display: inline-block; }

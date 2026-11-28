@@ -7,9 +7,10 @@
  * the rest of the homepage story.
  *
  * Every scene shares one grid cell, so the stage never changes height. The
- * markup is the final scene; the script replays the film while it is on
- * screen, and any link to #watch replays it from the start. Under reduced
- * motion the final scene is shown at once. Demonstration data.
+ * markup is the final scene; the script plays the film once when it comes
+ * on screen and stays on the finished portal; Replay, or any link to
+ * #watch, plays it again from the start. Under reduced motion the final
+ * scene is shown at once. Demonstration data.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
 import { Sparkles, ListChecks, GitBranch, ShieldCheck, Rocket, Check, GitPullRequest, CircleDashed, Bot } from '@lucide/astro';
@@ -105,11 +106,11 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
           </div>
           <div class="hf-card hf-pop" style="--i:5">
             <ShieldCheck class="h-4 w-4" aria-hidden="true" />
-            <span><b>Proof Pack · 7f3a9c1</b><em>48 checks passed on the tested revision</em></span>
+            <span><b>Outcome verified · Proof Pack 7f3a9c1</b><em>All 6 acceptance criteria passed on the tested revision</em></span>
           </div>
           <div class="hf-card is-quiet hf-pop" style="--i:6">
             <CircleDashed class="h-4 w-4" aria-hidden="true" />
-            <span><b>1 not checked</b><em>Production load, listed rather than hidden</em></span>
+            <span><b>1 not checked</b><em>Production load, outside the agreed scope</em></span>
           </div>
         </div>
       </div>
@@ -222,7 +223,7 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
 </style>
 
 <script>
-  import { createSequence, reducedMotion, typeSteps, type Step } from '@/scripts/sequence';
+  import { createSequence, reducedMotion, typeSteps, tween, type Step, whileSeen } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-hero-flow]')) {
     const order = ['request', 'plan', 'build', 'verify', 'deliver'];
     const scenes = [...root.querySelectorAll<HTMLElement>('[data-hf-scene]')];
@@ -242,14 +243,11 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
       track.forEach((t, i) => { t.classList.toggle('is-done', i < n || (k === 'deliver' && i === n)); t.classList.toggle('is-now', i === n && k !== 'deliver'); });
     };
     const bar = (i: number, p: number) => bars[i]!.style.setProperty('--p', `${p}%`);
-    const countTo = (to: number, from: number, ms: number) => {
-      const t0 = performance.now();
-      const f = (now: number) => { const k = Math.min(1, (now - t0) / ms); count.textContent = String(Math.round(from + (to - from) * k)); if (k < 1) timers.push(requestAnimationFrame(f)); };
-      timers.push(requestAnimationFrame(f));
-    };
+    let stopCount = () => {};
+    const countTo = (to: number, from: number, ms: number) => { stopCount(); stopCount = tween(root, ms, (k) => { count.textContent = String(Math.round(from + (to - from) * k)); }); };
 
     const reset = () => {
-      timers.splice(0).forEach((t) => { clearTimeout(t); cancelAnimationFrame(t); });
+      timers.splice(0).forEach(clearTimeout); stopCount();
       typed.textContent = ''; caret.hidden = false;
       bars.forEach((_, i) => bar(i, 4));
       checks.forEach((c) => c.classList.remove('is-pass'));
@@ -272,10 +270,11 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
       { t: typing.end + 11200, run: () => {} },
     ];
     const seq = createSequence(root, steps, {
-      reset, loopAfter: 6000,
+      // Plays once and stays on the finished portal; Replay or Watch it work run it again.
+      reset,
       onFinish: () => { caret.hidden = true; root.classList.remove('is-building'); scene('deliver'); count.textContent = '48'; bars.forEach((_, i) => bar(i, 100)); checks.forEach((c) => c.classList.add('is-pass')); },
     });
-    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.05 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live));
     // "Watch it work" replays the film from the request.
     for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#watch"]')) {
       a.addEventListener('click', () => { if (!reducedMotion()) seq.replay(); });

@@ -122,7 +122,7 @@ test.describe('homepage', () => {
     await expect(f.getByRole('list', { name: 'Steps' }).locator('li')).toHaveText(['Request', 'Plan', 'Build', 'Verify', 'Deliver']);
     const end = f.locator('[data-hf-scene="deliver"]');
     await expect(end).toBeVisible();
-    for (const t of ['Your plan', 'INV-1042', 'PR #128 · Customer portal', 'Ready for your review', 'Proof Pack · 7f3a9c1', '1 not checked']) await expect(end).toContainText(t);
+    for (const t of ['Your plan', 'INV-1042', 'PR #128 · Customer portal', 'Ready for your review', 'Outcome verified · Proof Pack 7f3a9c1', '1 not checked']) await expect(end).toContainText(t);
     await expect(f.locator('[data-hf-scene="request"]')).toBeHidden();
     await expect(f.locator('.hf-tag')).toHaveText('Example');
     await noOverflow(page);
@@ -164,7 +164,11 @@ test.describe('homepage', () => {
     await expect(d.locator('[data-dd-f]')).toHaveText(['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver']);
     const e = page.locator('[data-evidence]');
     await expect(e).toHaveAttribute('data-demo', 'done');
-    await expect(e.locator('[data-ev-state]')).toHaveText('Verified');
+    await expect(e.locator('[data-ev-state]')).toHaveText('Outcome verified');
+    await expect(e.locator('.ev-group')).toHaveText(['Acceptance criteria Required for the verdict', 'Additional checks Reported alongside']);
+    await expect(e.locator('[data-ev-check]')).toHaveCount(6);
+    await expect(e.locator('[data-ev-check].is-pass')).toHaveCount(6);
+    await expect(e.locator('[data-ev-scope]')).toContainText('Outside the scope agreed for this change');
     await expect(e.locator('.ev-list li.is-pass')).toHaveCount(8);
     await expect(e.locator('.ev-list li.is-none')).toContainText('Not checked');
     await expect(e).toContainText('Passed after repair');
@@ -214,6 +218,174 @@ test.describe('homepage', () => {
       if (href.startsWith('#') || href.startsWith('mailto:')) continue;
       expect((await page.request.get(href.replace(/[?#].*/, ''))).status(), href).toBe(200);
     }
+  });
+});
+
+test.describe('homepage anchors and examples', () => {
+  test('older homepage links still land on the matching part of the page', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#demo [data-hero-flow]')).toHaveCount(1);
+    await expect(page.locator('#journey [data-direct]')).toHaveCount(1);
+    await expect(page.locator('#competitive')).toContainText('build both and decide with evidence');
+    await expect(page.locator('#team-memory')).toBeVisible();
+    for (const id of ['watch', 'demo', 'journey', 'competitive', 'team-memory', 'outcomes', 'direct', 'evidence', 'memory', 'codebase', 'teams', 'control', 'pricing', 'models']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+  });
+
+  test('every illustration with names, figures or results is labelled as an example', async ({ page }) => {
+    await page.goto('/');
+    for (const sel of ['[data-hero-flow]', '[data-outcomes]', '[data-direct]', '[data-evidence]', '[data-compound]', '[data-recall]', '[data-bento]', '#team-memory']) {
+      await expect(page.locator(sel).first().getByText('Example', { exact: true }), sel).toHaveCount(1);
+    }
+    await expect(page.locator('main')).not.toContainText(/\b(benchmark|measured|on average|customers report)\b/i);
+  });
+
+  test('the resume card says the same Work Item continues from the stopped step, reusing completed work', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('#codebase .cb-card').filter({ hasText: 'Life interrupts. Work continues.' });
+    await expect(card).toContainText('continue the same one later, from the step where it stopped, reusing completed work wherever it still fits');
+  });
+});
+
+test.describe('animation runtime', () => {
+  const hide = (page: Page, hidden: boolean) => page.evaluate((h) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  // Steps the installed clock until a demo reaches a state, so the test doesn't depend on when the observer fired.
+  const runUntil = async (page: Page, el: ReturnType<Page['locator']>, state: string) => {
+    for (let i = 0; i < 80 && (await el.getAttribute('data-demo')) !== state; i++) await page.clock.runFor(500);
+    await expect(el).toHaveAttribute('data-demo', state);
+  };
+
+  test('a finished loop waits off screen and restarts only when it is seen again', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    const d = page.locator('[data-direct]');
+    await d.scrollIntoViewIfNeeded();
+    await expect(d).toHaveAttribute('data-demo', 'playing');
+    await runUntil(page, d, 'done');
+    await page.locator('#control').scrollIntoViewIfNeeded();
+    // Let the observer report the scroll in real time before the loop comes due.
+    await expect.poll(() => d.evaluate((el) => el.getBoundingClientRect().bottom < 0)).toBe(true);
+    await page.waitForTimeout(500);
+    await page.clock.runFor(10_000);
+    await expect(d).toHaveAttribute('data-demo', 'done');
+    await d.scrollIntoViewIfNeeded();
+    await expect(d).toHaveAttribute('data-demo', 'playing');
+  });
+
+  test('a finished loop does not restart in a hidden tab, and playback pauses and resumes with the tab', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    const d = page.locator('[data-direct]');
+    await d.scrollIntoViewIfNeeded();
+    await expect(d).toHaveAttribute('data-demo', 'playing');
+    await hide(page, true);
+    await expect(d).toHaveAttribute('data-demo', 'paused');
+    await hide(page, false);
+    await expect(d).toHaveAttribute('data-demo', 'playing');
+    await runUntil(page, d, 'done');
+    await hide(page, true);
+    await page.clock.runFor(10_000);
+    await expect(d).toHaveAttribute('data-demo', 'done');
+    await hide(page, false);
+    await expect(d).toHaveAttribute('data-demo', 'playing');
+  });
+
+  test('a visitor’s pause holds when the demo scrolls away and back', async ({ page }) => {
+    await page.goto('/');
+    const e = page.locator('[data-evidence]');
+    await e.scrollIntoViewIfNeeded();
+    await expect(e).toHaveAttribute('data-demo', 'playing');
+    await e.locator('[data-demo-play]').click();
+    await expect(e).toHaveAttribute('data-demo', 'paused');
+    await page.locator('#control').scrollIntoViewIfNeeded();
+    await e.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await expect(e).toHaveAttribute('data-demo', 'paused');
+    await e.locator('[data-demo-play]').click();
+    await expect(e).toHaveAttribute('data-demo', 'playing');
+  });
+
+  test('counters and CSS animations hold while a demo is paused', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    const k = page.locator('#memory [data-compound]');
+    await k.scrollIntoViewIfNeeded();
+    await expect(k).toHaveAttribute('data-demo', 'playing');
+    await page.clock.runFor(2_500);
+    await k.locator('[data-demo-play]').click();
+    await expect(k).toHaveAttribute('data-demo', 'paused');
+    const held = await k.locator('[data-kc-r]').textContent();
+    await page.clock.runFor(3_000);
+    await expect(k.locator('[data-kc-r]')).toHaveText(held!);
+    expect(await k.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.playState === 'running').length)).toBe(0);
+  });
+
+  test('the hero plays once and stays on the finished portal, with nothing left animating', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    const f = page.locator('[data-hero-flow]');
+    await f.scrollIntoViewIfNeeded();
+    await expect(f).toHaveAttribute('data-demo', 'playing');
+    await runUntil(page, f, 'done');
+    await page.clock.runFor(20_000);
+    await expect(f).toHaveAttribute('data-demo', 'done');
+    await expect(f).toHaveAttribute('data-scene', 'deliver');
+    expect(await f.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.playState === 'running').length)).toBe(0);
+  });
+
+  test('continuous illustrations stop in a hidden tab and start again when it is visible', async ({ page }) => {
+    await page.goto('/');
+    const running = () => page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.playState === 'running').length);
+    for (const sel of ['#outcomes', '#codebase', '#team-memory']) {
+      await page.locator(sel).scrollIntoViewIfNeeded();
+      await expect.poll(running, { message: sel }).toBeGreaterThan(0);
+      await hide(page, true);
+      await expect.poll(running, { message: sel }).toBe(0);
+      await hide(page, false);
+      await expect.poll(running, { message: sel }).toBeGreaterThan(0);
+    }
+  });
+
+  test('under reduced motion, play and replay show the final state instead of animating', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const f = page.locator('[data-hero-flow]');
+    await f.getByRole('button', { name: 'Replay' }).click();
+    await expect(f).toHaveAttribute('data-demo', 'done');
+    await expect(f).toHaveAttribute('data-scene', 'deliver');
+    await page.locator('.home-hero').getByRole('link', { name: 'Watch it work' }).click();
+    await expect(f).toHaveAttribute('data-demo', 'done');
+    const e = page.locator('[data-evidence]');
+    await e.locator('[data-demo-play]').click();
+    await expect(e).toHaveAttribute('data-demo', 'done');
+    await expect(e.locator('[data-ev-state]')).toHaveText('Outcome verified');
+  });
+
+  test('after scrolling the whole homepage, nothing animates off screen and the idle page asks for no frames', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __rafs: number };
+      w.__rafs = 0;
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => { w.__rafs++; return raf(cb); };
+    });
+    await page.goto('/');
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += 600) { await page.mouse.wheel(0, 600); await page.waitForTimeout(120); }
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(2_000);
+    const offscreen = await page.evaluate(() => document.getAnimations()
+      .filter((a) => a instanceof CSSAnimation && a.playState === 'running')
+      .map((a) => ((a.effect as KeyframeEffect).target as Element))
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.bottom < -100 || r.top > window.innerHeight + 100; })
+      .map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`));
+    expect(offscreen).toEqual([]);
+    const before = await page.evaluate(() => (window as unknown as { __rafs: number }).__rafs);
+    await page.waitForTimeout(2_000);
+    expect(await page.evaluate(() => (window as unknown as { __rafs: number }).__rafs) - before).toBeLessThan(5);
   });
 });
 

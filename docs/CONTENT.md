@@ -72,13 +72,17 @@ portal from request to review, and stays benefit-first (mechanisms such as the
 Council, Factory and Proof Packs are explained on Product and How it works):
 
 1. The promise: "Your AI engineering team. From idea to proven software." with
-   the request-to-result film (`HeroFlow`); "Watch it work" (`#watch`) replays it.
+   the request-to-result film (`HeroFlow`). It plays once and stays on the
+   finished portal; Replay and "Watch it work" (`#watch`) play it again.
 2. A real outcome: four example outcomes (`OutcomeGallery`).
 3. A better way to work: eight manual handoffs against define-and-review
    (`DirectDemo`).
 4. Proof, not promises: an agent's claim against independent verification that
    catches and repairs a failure (`EvidenceDemo`), with a pointer to
-   Competitive Engineering on Product.
+   Competitive Engineering on Product. Required acceptance criteria decide the
+   verdict: "Outcome verified" only when all of them pass, "Not verified"
+   while one has failed. Additional checks are reported alongside, and work
+   outside the agreed scope is listed as not checked.
 5. Intelligence that compounds: `KnowledgeCompounds` over six weeks and the
    week-six recall (`MemoryRecall`).
 6. Built for real engineering: the capability bento (`CapabilityBento`).
@@ -94,6 +98,14 @@ returning to an earlier step for failure and repair, a growing network for
 knowledge. Every demo carries an Example label, renders its final state
 without JavaScript, respects reduced motion and pauses off screen. No animation
 library is needed beyond `src/scripts/sequence.ts` and CSS.
+
+Playback rules in `sequence.ts`: a demo plays only while on screen in a visible
+tab; a finished loop waits until it is seen again; a visitor's pause holds
+until they press Play; counters use `tween()`, which advances only while the
+demo plays; CSS animations inside a demo are paused unless it is playing.
+Under reduced motion Play and Replay show the final state. Older anchors stay:
+`#demo` (hero film), `#journey` (workflow comparison), `#competitive` and
+`#team-memory`.
 
 ## Integrations
 

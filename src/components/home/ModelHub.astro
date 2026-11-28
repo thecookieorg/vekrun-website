@@ -67,8 +67,8 @@ const tools = [
 </style>
 
 <script>
-  import { reducedMotion } from '@/scripts/sequence';
+  import { whileSeen } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-model-hub]')) {
-    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.15 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live), { threshold: 0.15 });
   }
 </script>

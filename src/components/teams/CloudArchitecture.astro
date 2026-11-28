@@ -108,7 +108,7 @@ const last = events[events.length - 1]!;
 </style>
 
 <script>
-  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  import { createSequence, reducedMotion, whileSeen } from '@/scripts/sequence';
   type Ev = { from: string; to: string[]; label: string; chip: string; now: string };
   type Pt = [number, number];
   for (const root of document.querySelectorAll<HTMLElement>('[data-arch]')) {
@@ -182,6 +182,6 @@ const last = events[events.length - 1]!;
       root.querySelectorAll('.is-hot, .is-guard').forEach((el) => el.classList.remove('is-hot', 'is-guard'));
       nowEl.textContent = finalNow;
     } });
-    new IntersectionObserver(([en]) => root.classList.toggle('is-live', !!en?.isIntersecting && !reducedMotion()), { threshold: 0.05 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live));
   }
 </script>

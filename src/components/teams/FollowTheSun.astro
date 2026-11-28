@@ -124,7 +124,7 @@ const fmt = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; ret
 </style>
 
 <script>
-  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  import { createSequence, tween } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-sun]')) {
     const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const all = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
@@ -133,18 +133,13 @@ const fmt = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; ret
     const anaState = q('[data-ana-state]'), lenaState = q('[data-lena-state]'), cloudState = q('[data-cloud-state]');
     const final = { ana: anaState.textContent, lena: lenaState.textContent, cloud: cloudState.textContent };
     const fmt = (m: number) => { const h = Math.floor(m / 60) % 24, mm = Math.round(m % 60); return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
-    let raf = 0;
+    let stopClocks = () => {};
     const setClocks = (k: number) => clocks.forEach((c) => { const a = Number(c.dataset.from), b = Number(c.dataset.to); c.textContent = fmt(Math.floor((a + (b - a) * k) / 5) * 5); });
-    const runClocks = (ms: number) => {
-      if (reducedMotion()) { setClocks(1); return; }
-      const t0 = performance.now();
-      const frame = (now: number) => { const k = Math.min(1, (now - t0) / ms); setClocks(k); if (k < 1) raf = requestAnimationFrame(frame); };
-      raf = requestAnimationFrame(frame);
-    };
+    const runClocks = (ms: number) => { stopClocks(); stopClocks = tween(root, ms, setClocks); };
     const on = (sel: string) => q(sel).classList.add('is-on');
 
     const reset = () => {
-      cancelAnimationFrame(raf);
+      stopClocks();
       root.dataset.phase = 'evening';
       setClocks(0);
       all('[data-ana], [data-item], [data-lena], [data-lena-go]').forEach((el) => el.classList.remove('is-on', 'is-sent'));

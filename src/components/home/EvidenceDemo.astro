@@ -1,11 +1,16 @@
 ---
 /**
  * Done isn't an opinion. The coding agent reports the customer portal is
- * finished; then Vekrun verifies it independently against the requested
- * outcome. One check fails (another customer's invoice was reachable by
- * URL), the work goes back for repair, the check is run again and passes,
- * one check is honestly listed as not checked, and the pull request arrives
- * with its evidence on the tested revision.
+ * finished; then Vekrun verifies it independently. The verdict rests on the
+ * acceptance criteria agreed for the outcome: every one is required, and the
+ * outcome is verified only when all of them pass. Additional checks (the
+ * existing regression suite, layouts) are reported alongside, and anything
+ * outside the agreed scope is listed as not checked rather than hidden.
+ *
+ * One required criterion fails (another customer's invoice was reachable by
+ * URL), the verdict is withheld and the work goes back for repair; the
+ * criterion is checked again, passes, and only then is the outcome verified
+ * and the pull request ready with its evidence.
  *
  * The markup is the final state; the script replays it while on screen.
  * Under reduced motion the final state is shown at once. Demonstration data.
@@ -13,19 +18,18 @@
 import DemoControls from '@/components/mock/DemoControls.astro';
 import { Bot, ShieldCheck, Check, X, CircleDashed, Undo2, GitPullRequest } from '@lucide/astro';
 
-const checks = [
-  'User registration and sign-in',
-  'Password reset',
-  'Subscription checkout',
-  'Payment webhook handling',
-  'Dashboard data accuracy',
-  'Responsive layout on phones',
-  'Unauthorized access blocked',
-  'Existing regression tests',
+const criteria = [
+  'Customers sign up and sign in',
+  'Customers reset a forgotten password',
+  'Customers change or cancel their plan',
+  'Invoices match what was charged',
+  'Payment details update securely',
+  'Customers see only their own invoices',
 ];
-const guard = 6;
+const extra = ['Existing regression tests', 'Layout on phones and desktops'];
+const guard = 5;
 ---
-<figure class="ev" data-evidence data-phase="done" aria-label="Example: an agent claims the work is done, and independent verification catches and repairs a failure before the pull request">
+<figure class="ev" data-evidence data-phase="done" aria-label="Example: an agent claims the work is done, and independent verification against the acceptance criteria catches and repairs a failure before the pull request">
   <div class="ev-agent">
     <p class="ev-k"><Bot class="h-4 w-4" aria-hidden="true" />The agent says</p>
     <p class="ev-bubble">“All done. The customer portal is implemented and the tests I wrote pass.”</p>
@@ -36,23 +40,38 @@ const guard = 6;
     <header class="ev-h">
       <span class="ev-ic"><ShieldCheck class="h-4 w-4" aria-hidden="true" /></span>
       <span><b>Independent verification</b><em>Customer portal · Proof Pack 7f3a9c1</em></span>
-      <span class="ev-state" data-ev-state>Verified</span>
+      <span class="ev-state" data-ev-state>Outcome verified</span>
     </header>
+    <p class="ev-sum" data-ev-sum>All 6 required acceptance criteria passed on the tested revision.</p>
+
+    <p class="ev-group">Acceptance criteria <em>Required for the verdict</em></p>
     <ul class="ev-list">
-      {checks.map((c, i) => (
+      {criteria.map((c, i) => (
         <li class="is-pass" data-ev-check={i}>
           <span class="ev-dot" aria-hidden="true"><Check class="ev-i-pass h-3 w-3" /><X class="ev-i-fail h-3 w-3" /></span>
           <span class="ev-name">{c}</span>
           <span class="ev-res" data-ev-res>{i === guard ? 'Passed after repair' : 'Passed'}</span>
         </li>
       ))}
-      <li class="is-none">
+    </ul>
+
+    <p class="ev-group">Additional checks <em>Reported alongside</em></p>
+    <ul class="ev-list">
+      {extra.map((c) => (
+        <li class="is-pass" data-ev-extra>
+          <span class="ev-dot" aria-hidden="true"><Check class="ev-i-pass h-3 w-3" /><X class="ev-i-fail h-3 w-3" /></span>
+          <span class="ev-name">{c}</span>
+          <span class="ev-res" data-ev-res>Passed</span>
+        </li>
+      ))}
+      <li class="is-none" data-ev-scope>
         <span class="ev-dot" aria-hidden="true"><CircleDashed class="h-3 w-3" /></span>
-        <span class="ev-name">Production load<em>Production traffic profile unavailable</em></span>
+        <span class="ev-name">Production load<em>Outside the scope agreed for this change</em></span>
         <span class="ev-res">Not checked</span>
       </li>
     </ul>
-    <p class="ev-repair" data-ev-repair><Undo2 class="h-3.5 w-3.5" aria-hidden="true" /><span><b>Caught and returned for repair.</b> Another customer’s invoice was reachable by changing the URL. Fixed, then verified again.</span></p>
+
+    <p class="ev-repair" data-ev-repair><Undo2 class="h-3.5 w-3.5" aria-hidden="true" /><span><b>Caught before the verdict.</b> Another customer’s invoice was reachable by changing the URL. Returned for repair, fixed and checked again.</span></p>
     <p class="ev-pr" data-ev-pr><GitPullRequest class="h-4 w-4" aria-hidden="true" /><span><b>Pull request ready for review</b><em>Evidence attached to the tested revision</em></span></p>
   </div>
   <div class="ev-foot"><span class="ev-tag">Example</span><DemoControls /></div>
@@ -75,11 +94,14 @@ const guard = 6;
   .ev-h b { font-size: 1rem; font-weight: 640; color: var(--foreground); }
   .ev-h em { font-style: normal; font-size: 0.8rem; color: var(--foreground-secondary); }
   .ev-state { margin-left: auto; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 0.75rem; font-weight: 650; white-space: nowrap; transition: background-color 300ms, color 300ms; }
-  .ev[data-phase='checking'] .ev-state, .ev[data-phase='repair'] .ev-state { background: var(--surface-2); color: var(--foreground-secondary); }
+  .ev[data-phase='checking'] .ev-state { background: var(--surface-2); color: var(--foreground-secondary); }
   .ev[data-phase='repair'] .ev-state { background: color-mix(in srgb, var(--danger) 14%, var(--background)); color: var(--danger); }
+  .ev-sum { margin: 0.8rem 0 0; font-size: 0.86rem; line-height: 1.45; color: var(--foreground-secondary); }
 
-  .ev-list { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
-  .ev-list li { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr) auto; align-items: center; gap: 0.65rem; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); font-size: 0.9rem; color: var(--foreground-secondary); transition: border-color 300ms, background-color 300ms, color 300ms; }
+  .ev-group { margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.78rem; font-weight: 650; letter-spacing: 0.03em; text-transform: uppercase; color: var(--foreground); }
+  .ev-group em { font-style: normal; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--foreground-secondary); }
+  .ev-list { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+  .ev-list li { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr) auto; align-items: center; gap: 0.65rem; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); font-size: 0.9rem; color: var(--foreground-secondary); transition: border-color 300ms, background-color 300ms, color 300ms, opacity 300ms; }
   .ev-dot { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 999px; border: 1px solid var(--border-strong); color: transparent; transition: background-color 300ms, border-color 300ms, color 300ms; }
   .ev-i-fail { display: none; }
   .ev-name { display: flex; flex-direction: column; min-width: 0; }
@@ -124,35 +146,45 @@ const guard = 6;
   import { createSequence, type Step } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-evidence]')) {
     const rows = [...root.querySelectorAll<HTMLElement>('[data-ev-check]')];
-    const none = root.querySelector<HTMLElement>('.ev-list li.is-none')!;
+    const extras = [...root.querySelectorAll<HTMLElement>('[data-ev-extra]')];
+    const scope = root.querySelector<HTMLElement>('[data-ev-scope]')!;
     const repair = root.querySelector<HTMLElement>('[data-ev-repair]')!;
     const pr = root.querySelector<HTMLElement>('[data-ev-pr]')!;
     const state = root.querySelector<HTMLElement>('[data-ev-state]')!;
-    const guard = 6;
+    const sum = root.querySelector<HTMLElement>('[data-ev-sum]')!;
+    const finalSum = sum.textContent ?? '';
+    const guard = 5;
     const res = (el: HTMLElement, t: string) => { el.querySelector<HTMLElement>('[data-ev-res]')!.textContent = t; };
-    const phase = (p: string, label: string) => { root.dataset.phase = p; state.textContent = label; };
+    const phase = (p: string, label: string, line: string) => { root.dataset.phase = p; state.textContent = label; sum.textContent = line; };
+    const passed = () => rows.filter((r) => r.classList.contains('is-pass')).length;
 
     const reset = () => {
-      rows.forEach((r) => { r.classList.remove('is-pass', 'is-fail', 'is-run'); res(r, 'Waiting'); });
-      none.classList.add('is-hidden');
+      [...rows, ...extras].forEach((r) => { r.classList.remove('is-pass', 'is-fail', 'is-run'); res(r, 'Waiting'); });
+      scope.classList.add('is-hidden');
       repair.classList.add('is-off'); pr.classList.add('is-off');
-      phase('checking', 'Checking');
+      phase('checking', 'Checking', 'Checking the agreed acceptance criteria. No verdict until all of them pass.');
+    };
+    const check = (r: HTMLElement, ok: boolean, t: number, steps: Step[]) => {
+      steps.push({ t, run: () => { r.classList.add('is-run'); res(r, 'Checking'); } });
+      steps.push({ t: t + 420, run: () => {
+        r.classList.remove('is-run');
+        r.classList.add(ok ? 'is-pass' : 'is-fail');
+        res(r, ok ? 'Passed' : 'Failed');
+        if (!ok) phase('repair', 'Not verified', `${passed()} of 6 required criteria passed, 1 failed. The verdict is withheld.`);
+        else if (root.dataset.phase === 'checking') sum.textContent = `${passed()} of 6 required criteria passed so far.`;
+      } });
     };
     const steps: Step[] = [];
     let t = 700;
-    rows.forEach((r, i) => {
-      steps.push({ t, run: () => { r.classList.add('is-run'); res(r, 'Checking'); } });
-      t += 420;
-      if (i === guard) steps.push({ t, run: () => { r.classList.remove('is-run'); r.classList.add('is-fail'); res(r, 'Failed'); phase('repair', 'Returned for repair'); repair.classList.remove('is-off'); } });
-      else steps.push({ t, run: () => { r.classList.remove('is-run'); r.classList.add('is-pass'); res(r, 'Passed'); } });
-      if (i === guard) t += 1800;
-      t += 120;
-    });
-    steps.push({ t: t + 200, run: () => none.classList.remove('is-hidden') });
-    // The repaired check runs again, then everything is pinned to the revision.
+    rows.forEach((r, i) => { check(r, i !== guard, t, steps); t += 540; });
+    steps.push({ t: t + 100, run: () => repair.classList.remove('is-off') });
+    extras.forEach((r) => { t += 540; check(r, true, t, steps); });
+    t += 700;
+    steps.push({ t, run: () => scope.classList.remove('is-hidden') });
+    // The repaired criterion is checked again; only then is the outcome verified.
     const r = rows[guard]!;
-    steps.push({ t: t + 900, run: () => { r.classList.remove('is-fail'); r.classList.add('is-run'); res(r, 'Checking again'); phase('checking', 'Re-checking'); } });
-    steps.push({ t: t + 2000, run: () => { r.classList.remove('is-run'); r.classList.add('is-pass'); res(r, 'Passed after repair'); phase('done', 'Verified'); } });
+    steps.push({ t: t + 900, run: () => { r.classList.remove('is-fail'); r.classList.add('is-run'); res(r, 'Checking again'); phase('checking', 'Re-checking', 'Checking the repaired criterion again.'); } });
+    steps.push({ t: t + 2000, run: () => { r.classList.remove('is-run'); r.classList.add('is-pass'); res(r, 'Passed after repair'); phase('done', 'Outcome verified', finalSum); } });
     steps.push({ t: t + 2700, run: () => pr.classList.remove('is-off') });
     createSequence(root, steps, { reset, loopAfter: 6000 });
   }

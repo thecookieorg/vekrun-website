@@ -4,7 +4,8 @@
  * with a small purpose-built animation of three to five seconds and a link
  * to the detail on the Product page. Change impact lights up a dependency
  * graph; three isolated environments work while the working copy stays
- * untouched; a Work Item pauses and resumes from the same step; a task
+ * untouched; a stopped Work Item continues from the same step, reusing its
+ * completed work; a task
  * budget fills against its limit; and browser and phone views are swept by
  * verification. The animations loop only while on screen and never under
  * reduced motion. Demonstration data.
@@ -51,12 +52,12 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
 
     <li class="cb-card">
       <div class="cb-viz cb-resume" aria-hidden="true">
-        <span class="cb-wi"><b>WI-31 · Annual billing</b><em class="cb-st"><span class="is-run"><Play class="h-3 w-3" />Running</span><span class="is-pause"><Pause class="h-3 w-3" />Paused · Mac restarted</span><span class="is-back"><Play class="h-3 w-3" />Resumed at step 4 of 7</span></em></span>
+        <span class="cb-wi"><b>WI-31 · Annual billing</b><em class="cb-st"><span class="is-run"><Play class="h-3 w-3" />Running</span><span class="is-pause"><Pause class="h-3 w-3" />Stopped at step 4 of 7</span><span class="is-back"><Play class="h-3 w-3" />Continued from step 4 · steps 1–3 reused</span></em></span>
         <span class="cb-rbar"><i></i></span>
         <span class="cb-ticks">{[1, 2, 3, 4, 5, 6, 7].map((n) => <i style={`--n:${n}`}>{n}</i>)}</span>
       </div>
       <h3><Pause class="h-4 w-4" aria-hidden="true" />Life interrupts. Work continues.</h3>
-      <p>Stop a Work Item, restart your Mac, and it resumes from the step it was on instead of starting over.</p>
+      <p>Stop a Work Item and continue the same one later, from the step where it stopped, reusing completed work wherever it still fits.</p>
       <a href="/product/#board" class="cb-more link-slide">The Factory board<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </li>
 
@@ -82,6 +83,7 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
       <a href="/product/#browser" class="cb-more link-slide">Browser and mobile checks<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </li>
   </ul>
+  <p class="cb-tag"><span>Example</span> Illustrative names, figures and budgets.</p>
 </div>
 
 <style>
@@ -97,6 +99,9 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
   .cb-viz { position: relative; height: 12rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: radial-gradient(ellipse 80% 90% at 50% 100%, color-mix(in srgb, var(--accent) 7%, var(--background)) 0%, var(--background) 70%); overflow: hidden; }
   /* Still, and in its final state, until on screen. */
   :global(.cb:not(.is-live)) .cb-viz * { animation: none !important; }
+
+  .cb-tag { margin: 1rem 0 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .cb-tag span { padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; }
 
   /* Change impact */
   .cb-gbox { position: absolute; inset: 1.3rem 3rem 2.6rem; }
@@ -172,8 +177,8 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
 </style>
 
 <script>
-  import { reducedMotion } from '@/scripts/sequence';
+  import { whileSeen } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-bento]')) {
-    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.1 }).observe(root);
+    whileSeen(root, (live) => root.classList.toggle('is-live', live), { threshold: 0.1 });
   }
 </script>

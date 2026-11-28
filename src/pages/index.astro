@@ -10,7 +10,9 @@
  *   6. Built for real engineering: can I use it on my existing projects?
  *   7. From one developer to an organization: what happens when my team uses it?
  *   8. Your AI, your rules: what does it cost, and what do I control?
- * It closes on the four promises. The mechanisms (Council, Factory, Proof
+ * Older links keep working: #demo is the hero film, #journey the workflow
+ * comparison, #competitive the Competitive Engineering pointer and
+ * #team-memory the Teams network. It closes on the four promises. The mechanisms (Council, Factory, Proof
  * Packs and the rest) are explained on Product and How it works.
  */
 import Base from '@/layouts/Base.astro';
@@ -54,7 +56,7 @@ const structuredData = [
   <!-- 1. The promise -->
   <PageHero eyebrow="The outcome-driven AI engineering platform" title="Your AI engineering team." accent="From idea to proven software." lede="Describe what you want. Vekrun plans, builds, tests and delivers it, while you stay in control." cta={personalCta} secondary={{ label: 'Watch it work', href: '#watch' }} class="home-hero" wide>
     <p slot="after" class="hero-line enter" style="--i: 4"><span>Free for individuals</span><span>Local-first</span><span>Your choice of AI</span></p>
-    <HeroFlow />
+    <div id="demo" class="scroll-mt-24"><HeroFlow /></div>
     <div class="hero-stacks">
       <p class="hero-stacks-k">Builds, tests and previews the stack you already use</p>
       <StackMarquee label="Stacks Vekrun works with" />
@@ -81,7 +83,7 @@ const structuredData = [
         <h2 id="direct-title" class="act-h">Stop managing AI. Start directing engineering.</h2>
         <p class="act-l">You shouldn’t need to supervise every coding session, repeat your instructions or coordinate agents by hand. Define the outcome and let Vekrun organize the work.</p>
       </div>
-      <div class="act-stage"><DirectDemo /></div>
+      <div id="journey" class="act-stage scroll-mt-24"><DirectDemo /></div>
       <p class="act-note">Your coding agents can do any one of these steps. Vekrun brings them together in one coordinated, governed engineering workflow, so you don’t have to.</p>
       <a href="/how-it-works/" class="link-more group act-more">See how the work is organized<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
     </div>
@@ -96,7 +98,7 @@ const structuredData = [
         <p class="act-l">An AI saying it finished isn’t the same as knowing the software works. Vekrun checks the implementation against the outcome you asked for, and shows you what passed, what failed and what wasn’t checked.</p>
       </div>
       <div class="act-stage"><EvidenceDemo /></div>
-      <div class="ce">
+      <div id="competitive" class="ce scroll-mt-24">
         <span class="ce-ic"><Scale class="h-5 w-5" aria-hidden="true" /></span>
         <div>
           <h3 class="ce-h">When there’s more than one good approach, build both and decide with evidence.</h3>
@@ -145,7 +147,7 @@ const structuredData = [
         <h2 id="teams-title" class="act-h">One developer’s discovery. Everyone’s advantage.</h2>
         <p class="act-l">Connect your developers, their AI agents and your engineering knowledge. Solve a problem once, keep the decisions, and give every developer the organization’s experience.</p>
       </div>
-      <div class="act-stage"><OrgNetwork /></div>
+      <div id="team-memory" class="act-stage scroll-mt-24"><OrgNetwork /></div>
       <ul class="tg">
         {teamGains.map((g) => <li><span class="tg-ic"><g.i class="h-4 w-4" aria-hidden="true" /></span><b>{g.t}</b><span>{g.d}</span></li>)}
       </ul>
