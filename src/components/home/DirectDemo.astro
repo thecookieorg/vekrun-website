@@ -17,7 +17,7 @@ import { User, Factory, Undo2 } from '@lucide/astro';
 const manual = ['Explain requirements', 'Repeat project context', 'Generate code', 'Review changes', 'Ask for corrections', 'Run tests', 'Fix failures', 'Prepare pull request'];
 const factory = ['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver'];
 ---
-<figure class="dd" data-direct aria-label="Example: eight steps a developer coordinates by hand, compared with defining an outcome and reviewing it with Vekrun">
+<figure class="dd" data-direct aria-label="Eight steps a developer coordinates by hand, compared with defining an outcome and reviewing it with Vekrun">
   <div class="dd-col is-manual">
     <p class="dd-k">Manual AI workflow</p>
     <ol class="dd-steps">
@@ -41,7 +41,7 @@ const factory = ['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver'];
     </div>
     <p class="dd-sum is-good"><span>You direct the work</span><b><span data-dd-vc>2</span> handoffs</b></p>
   </div>
-  <div class="dd-foot"><span class="dd-tag">Example</span><DemoControls /></div>
+  <div class="dd-foot"><DemoControls /></div>
 </figure>
 
 <style>
@@ -81,9 +81,8 @@ const factory = ['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver'];
   .dd-sum { margin: 1rem 0 0; padding-top: 0.9rem; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--border); font-size: 0.92rem; font-weight: 600; color: var(--foreground); }
   .dd-sum b { font-size: 1.3rem; font-weight: 660; color: var(--warn); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .dd-sum.is-good b { color: var(--accent-text); }
-  .dd-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .dd-foot { display: flex; align-items: flex-start; justify-content: flex-end; gap: 0.75rem; }
   @media (min-width: 56rem) { .dd-foot { grid-column: 1 / -1; } }
-  .dd-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
   @media (prefers-reduced-motion: reduce) {
     .dd-steps li, .dd-end, .dd-stages li, .dd-loop { transition: none; }
   }

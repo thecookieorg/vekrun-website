@@ -95,9 +95,12 @@ It closes on the four promises: Build more. Supervise less. Ship with evidence.
 Never start from zero again. Motion follows one language: branching paths for
 parallel work, a green sweep for evidence, amber for a person's decision, red
 returning to an earlier step for failure and repair, a growing network for
-knowledge. Every demo carries an Example label, renders its final state
-without JavaScript, respects reduced motion and pauses off screen. No animation
-library is needed beyond `src/scripts/sequence.ts` and CSS.
+knowledge. Homepage demos carry no Example labels (the owner removed them);
+each renders its final state without JavaScript, respects reduced motion and
+pauses off screen. No animation library is needed beyond
+`src/scripts/sequence.ts` and CSS. The hero holds each scene long enough to
+read (about 24 seconds in all), and the current step stays lit, Deliver
+included.
 
 Playback rules in `sequence.ts`: a demo plays only while on screen in a visible
 tab; a finished loop waits until it is seen again; a visitor's pause holds

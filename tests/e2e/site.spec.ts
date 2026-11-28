@@ -124,18 +124,22 @@ test.describe('homepage', () => {
     await expect(end).toBeVisible();
     for (const t of ['Your plan', 'INV-1042', 'PR #128 · Customer portal', 'Ready for your review', 'Outcome verified · Proof Pack 7f3a9c1', '1 not checked']) await expect(end).toContainText(t);
     await expect(f.locator('[data-hf-scene="request"]')).toBeHidden();
-    await expect(f.locator('.hf-tag')).toHaveText('Example');
     await noOverflow(page);
   });
 
   test('the hero film plays every scene without moving the page, and Watch it work replays it', async ({ page }) => {
+    test.setTimeout(60_000);
     await page.goto('/');
     const f = page.locator('[data-hero-flow]');
     await f.scrollIntoViewIfNeeded();
     const h = (await f.boundingBox())!.height;
     await expect(f).toHaveAttribute('data-demo', 'playing');
     await expect(f.locator('[data-hf-typed]')).toContainText('customer portal', { timeout: 5_000 });
-    for (const s of ['plan', 'build', 'verify', 'deliver']) await expect(f).toHaveAttribute('data-scene', s, { timeout: 8_000 });
+    for (const s of ['plan', 'build', 'verify', 'deliver']) {
+      await expect(f).toHaveAttribute('data-scene', s, { timeout: 12_000 });
+      // The current step is lit, Deliver included.
+      await expect(f.locator(`[data-hf-step="${s}"]`)).toHaveClass(/is-now/);
+    }
     await expect(f.locator('.hf-checks .is-pass')).toHaveCount(6);
     expect(Math.abs((await f.boundingBox())!.height - h)).toBeLessThan(2);
     await page.locator('.home-hero').getByRole('link', { name: 'Watch it work' }).click();
@@ -231,11 +235,9 @@ test.describe('homepage anchors and examples', () => {
     for (const id of ['watch', 'demo', 'journey', 'competitive', 'team-memory', 'outcomes', 'direct', 'evidence', 'memory', 'codebase', 'teams', 'control', 'pricing', 'models']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
   });
 
-  test('every illustration with names, figures or results is labelled as an example', async ({ page }) => {
+  test('the homepage carries no Example labels and claims no measurements', async ({ page }) => {
     await page.goto('/');
-    for (const sel of ['[data-hero-flow]', '[data-outcomes]', '[data-direct]', '[data-evidence]', '[data-compound]', '[data-recall]', '[data-bento]', '#team-memory']) {
-      await expect(page.locator(sel).first().getByText('Example', { exact: true }), sel).toHaveCount(1);
-    }
+    await expect(page.locator('main').getByText(/^Example\b/)).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(/\b(benchmark|measured|on average|customers report)\b/i);
   });
 
@@ -344,6 +346,7 @@ test.describe('animation runtime', () => {
     await page.clock.runFor(20_000);
     await expect(f).toHaveAttribute('data-demo', 'done');
     await expect(f).toHaveAttribute('data-scene', 'deliver');
+    await expect(f.locator('[data-hf-step="deliver"]')).toHaveClass(/is-now/);
     expect(await f.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.playState === 'running').length)).toBe(0);
   });
 

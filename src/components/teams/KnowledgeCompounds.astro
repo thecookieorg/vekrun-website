@@ -16,11 +16,14 @@ interface Props {
   weeks?: number;
   labels?: { d: string; f: string; r: string };
   label?: string;
+  /** Show the Example label beside the controls. */
+  tag?: boolean;
 }
 const {
   weeks = 12,
   labels = { d: 'Decisions shared', f: 'Verified fixes', r: 'Times reused by teammates and agents' },
   label = 'Example: an organization’s engineering knowledge growing and being reused over twelve weeks',
+  tag = true,
 } = Astro.props;
 
 type Kind = 'decision' | 'fix' | 'discovery';
@@ -81,7 +84,7 @@ const curve = pts.join(' ');
       <g class="kc-nodes">{nodes.map((n) => <circle cx={n.x} cy={n.y} r={n.k === 'decision' ? 6 : 5} data-w={n.w} class:list={[`is-${n.k}`, 'is-on']} />)}</g>
     </svg>
   </div>
-  <div class="kc-foot"><span class="kc-tag">Example</span><DemoControls /></div>
+  <div class="kc-foot">{tag && <span class="kc-tag">Example</span>}<DemoControls /></div>
   <script type="application/json" data-stats set:html={JSON.stringify(stats)} />
 </figure>
 
@@ -117,6 +120,7 @@ const curve = pts.join(' ');
   .kc-nodes .is-discovery { fill: var(--foreground-muted); }
   .kc-nodes circle.is-pulse { transform: scale(1.7); }
   .kc-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .kc-foot > :global(:last-child) { margin-left: auto; }
   @media (min-width: 60rem) { .kc-foot { grid-column: 1 / -1; } }
   .kc-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
   @media (prefers-reduced-motion: reduce) {

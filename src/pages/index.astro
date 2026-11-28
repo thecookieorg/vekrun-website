@@ -118,7 +118,7 @@ const structuredData = [
         <p class="act-l">Your project shouldn’t be a stranger to your AI every morning. Vekrun keeps engineering decisions, architectural knowledge, verified results and lessons learned, and checks that knowledge is still current before using it again.</p>
       </div>
       <div class="mem">
-        <KnowledgeCompounds weeks={6} labels={{ d: 'Decisions retained', f: 'Verified lessons', r: 'Times knowledge was reused' }} label="Example: a project’s engineering knowledge growing and being reused over six weeks" />
+        <KnowledgeCompounds weeks={6} labels={{ d: 'Decisions retained', f: 'Verified lessons', r: 'Times knowledge was reused' }} label="A project’s engineering knowledge growing and being reused over six weeks" tag={false} />
         <MemoryRecall />
       </div>
       <p class="mem-line">Not a bigger context window. <span>Engineering knowledge that survives every session.</span></p>
@@ -147,7 +147,7 @@ const structuredData = [
         <h2 id="teams-title" class="act-h">One developer’s discovery. Everyone’s advantage.</h2>
         <p class="act-l">Connect your developers, their AI agents and your engineering knowledge. Solve a problem once, keep the decisions, and give every developer the organization’s experience.</p>
       </div>
-      <div id="team-memory" class="act-stage scroll-mt-24"><OrgNetwork /></div>
+      <div id="team-memory" class="act-stage scroll-mt-24"><OrgNetwork tag={false} /></div>
       <ul class="tg">
         {teamGains.map((g) => <li><span class="tg-ic"><g.i class="h-4 w-4" aria-hidden="true" /></span><b>{g.t}</b><span>{g.d}</span></li>)}
       </ul>

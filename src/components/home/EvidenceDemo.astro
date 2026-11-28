@@ -29,7 +29,7 @@ const criteria = [
 const extra = ['Existing regression tests', 'Layout on phones and desktops'];
 const guard = 5;
 ---
-<figure class="ev" data-evidence data-phase="done" aria-label="Example: an agent claims the work is done, and independent verification against the acceptance criteria catches and repairs a failure before the pull request">
+<figure class="ev" data-evidence data-phase="done" aria-label="An agent claims the work is done, and independent verification against the acceptance criteria catches and repairs a failure before the pull request">
   <div class="ev-agent">
     <p class="ev-k"><Bot class="h-4 w-4" aria-hidden="true" />The agent says</p>
     <p class="ev-bubble">“All done. The customer portal is implemented and the tests I wrote pass.”</p>
@@ -74,7 +74,7 @@ const guard = 5;
     <p class="ev-repair" data-ev-repair><Undo2 class="h-3.5 w-3.5" aria-hidden="true" /><span><b>Caught before the verdict.</b> Another customer’s invoice was reachable by changing the URL. Returned for repair, fixed and checked again.</span></p>
     <p class="ev-pr" data-ev-pr><GitPullRequest class="h-4 w-4" aria-hidden="true" /><span><b>Pull request ready for review</b><em>Evidence attached to the tested revision</em></span></p>
   </div>
-  <div class="ev-foot"><span class="ev-tag">Example</span><DemoControls /></div>
+  <div class="ev-foot"><DemoControls /></div>
 </figure>
 
 <style>
@@ -133,9 +133,8 @@ const guard = 5;
   .ev-pr em { font-style: normal; font-size: 0.8rem; color: var(--foreground-secondary); }
   .ev-repair.is-off, .ev-pr.is-off { opacity: 0; transform: translateY(6px); }
 
-  .ev-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .ev-foot { display: flex; align-items: flex-start; justify-content: flex-end; gap: 0.75rem; }
   @media (min-width: 60rem) { .ev-foot { grid-column: 1 / -1; } }
-  .ev-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
   @media (prefers-reduced-motion: reduce) {
     .ev-list li, .ev-dot, .ev-repair, .ev-pr, .ev-state { transition: none; }
     .ev-list li.is-run .ev-dot { animation: none; }

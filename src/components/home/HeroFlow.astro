@@ -32,9 +32,9 @@ const lanes = [
 const checks = ['Sign-in and password reset', 'Change plan and cancel', 'Invoices match payments', 'Card update in checkout', 'Customers see only their data', 'Works on phones and desktops'];
 const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.00'], ['INV-0931', 'Sep 28', '$29.00']];
 ---
-<figure id="watch" class="hf scroll-mt-24" data-hero-flow data-scene="deliver" aria-label="Example: a request becomes a verified customer portal with a pull request and evidence">
+<figure id="watch" class="hf scroll-mt-24" data-hero-flow data-scene="deliver" aria-label="A request becomes a verified customer portal with a pull request and evidence">
   <ol class="hf-track" aria-label="Steps">
-    {steps.map((s, i) => <li data-hf-step={s.k} style={`--i:${i}`} class="is-done"><s.i class="h-3.5 w-3.5" aria-hidden="true" /><span>{s.t}</span></li>)}
+    {steps.map((s, i) => <li data-hf-step={s.k} style={`--i:${i}`} class={i === steps.length - 1 ? 'is-now' : 'is-done'}><s.i class="h-3.5 w-3.5" aria-hidden="true" /><span>{s.t}</span></li>)}
   </ol>
 
   <div class="hf-stage">
@@ -117,7 +117,7 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
     </section>
   </div>
 
-  <div class="hf-foot"><span class="hf-tag">Example</span><DemoControls /></div>
+  <div class="hf-foot"><DemoControls /></div>
 </figure>
 
 <style>
@@ -214,8 +214,7 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
   :global(.hf[data-scene='plan']) .hf-items li, :global(.hf[data-scene='build']) .hf-lanes li { animation: hf-in 600ms var(--ease-out) both; animation-delay: calc(var(--i) * 220ms); }
   @keyframes hf-in { from { opacity: 0; transform: translateY(8px); } }
 
-  .hf-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-  .hf-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  .hf-foot { display: flex; align-items: flex-start; justify-content: flex-end; gap: 0.75rem; }
   @media (prefers-reduced-motion: reduce) {
     .hf-scene, .hf-pop, .hf-bar i, .hf-track li, .hf-checks li, .hf-tick { transition: none !important; }
     .hf-caret, .hf-paths path, .hf-sweep, .hf-items li, .hf-lanes li { animation: none !important; }
@@ -240,7 +239,8 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
       root.dataset.scene = k;
       const n = order.indexOf(k);
       scenes.forEach((s) => { const on = s.dataset.hfScene === k; s.classList.toggle('is-on', on); s.setAttribute('aria-hidden', String(!on)); });
-      track.forEach((t, i) => { t.classList.toggle('is-done', i < n || (k === 'deliver' && i === n)); t.classList.toggle('is-now', i === n && k !== 'deliver'); });
+      // Earlier steps are done; the current one is lit, Deliver included, and stays lit at the end.
+      track.forEach((t, i) => { t.classList.toggle('is-done', i < n); t.classList.toggle('is-now', i === n); });
     };
     const bar = (i: number, p: number) => bars[i]!.style.setProperty('--p', `${p}%`);
     let stopCount = () => {};
@@ -258,16 +258,17 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
     const typing = typeSteps(() => typed, full, 400, 48);
     const steps: Step[] = [
       ...typing.steps,
-      { t: typing.end + 500, run: () => { caret.hidden = true; scene('plan'); } },
-      { t: typing.end + 2500, run: () => scene('build') },
-      { t: typing.end + 2800, run: () => { bar(0, 35); bar(1, 22); bar(2, 40); } },
-      { t: typing.end + 3700, run: () => { bar(0, 70); bar(1, 55); bar(2, 78); } },
-      { t: typing.end + 4600, run: () => { bar(0, 100); bar(1, 86); bar(2, 100); } },
-      { t: typing.end + 5300, run: () => bar(1, 100) },
-      { t: typing.end + 6000, run: () => { scene('verify'); countTo(48, 0, 2400); } },
-      ...checks.map((c, i) => ({ t: typing.end + 6300 + i * 340, run: () => c.classList.add('is-pass') })),
-      { t: typing.end + 8900, run: () => { scene('deliver'); timers.push(window.setTimeout(() => root.classList.remove('is-building'), 60)); } },
-      { t: typing.end + 11200, run: () => {} },
+      // Each scene holds long enough to read before the next one takes over.
+      { t: typing.end + 1500, run: () => { caret.hidden = true; scene('plan'); } },
+      { t: typing.end + 6000, run: () => scene('build') },
+      { t: typing.end + 6500, run: () => { bar(0, 35); bar(1, 22); bar(2, 40); } },
+      { t: typing.end + 8000, run: () => { bar(0, 70); bar(1, 55); bar(2, 78); } },
+      { t: typing.end + 9500, run: () => { bar(0, 100); bar(1, 86); bar(2, 100); } },
+      { t: typing.end + 10500, run: () => bar(1, 100) },
+      { t: typing.end + 11500, run: () => { scene('verify'); countTo(48, 0, 3600); } },
+      ...checks.map((c, i) => ({ t: typing.end + 11900 + i * 550, run: () => c.classList.add('is-pass') })),
+      { t: typing.end + 16000, run: () => { scene('deliver'); timers.push(window.setTimeout(() => root.classList.remove('is-building'), 60)); } },
+      { t: typing.end + 19000, run: () => {} },
     ];
     const seq = createSequence(root, steps, {
       // Plays once and stays on the finished portal; Replay or Watch it work run it again.

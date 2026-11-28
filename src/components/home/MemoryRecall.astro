@@ -18,7 +18,7 @@ const recalls = [
   { k: 'fix', i: ShieldCheck, c: 'Verified fix · week 1', t: 'Every invoice and subscription route checks ownership first.', s: 'Proof Pack 7f3a9c1' },
 ];
 ---
-<figure class="mr" data-recall aria-label="Example: six weeks later, Vekrun recalls a decision, a past failure and its verified fix before planning new work">
+<figure class="mr" data-recall aria-label="Six weeks later, Vekrun recalls a decision, a past failure and its verified fix before planning new work">
   <p class="mr-when">Week 6 · a new request</p>
   <p class="mr-ask"><Sparkles class="h-4 w-4" aria-hidden="true" />“Add annual billing to the customer portal.”</p>
   <p class="mr-k">Before any code is written, Vekrun recalls:</p>
@@ -32,7 +32,7 @@ const recalls = [
     ))}
   </ul>
   <p class="mr-plan is-on" data-mr-plan><ListChecks class="h-4 w-4" aria-hidden="true" />The plan starts with all three lessons applied. Nothing to re-explain.</p>
-  <div class="mr-foot"><span class="mr-tag">Example</span><DemoControls /></div>
+  <div class="mr-foot"><DemoControls /></div>
 </figure>
 
 <style>
@@ -56,8 +56,7 @@ const recalls = [
   .mr-plan { margin: 0.9rem 0 0; display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-md); background: var(--accent-subtle); font-size: 0.92rem; font-weight: 560; line-height: 1.45; color: var(--foreground); opacity: 0; transition: opacity 500ms var(--ease-out); }
   .mr-plan :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--accent-text); }
   .mr-plan.is-on { opacity: 1; }
-  .mr-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-  .mr-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  .mr-foot { display: flex; align-items: flex-start; justify-content: flex-end; gap: 0.75rem; }
   @media (prefers-reduced-motion: reduce) { .mr-list li, .mr-fresh, .mr-plan { transition: none; } }
 </style>
 
