@@ -1,0 +1,174 @@
+---
+/**
+ * From the entire architecture to a single function. One drawing holds the
+ * whole repository, nested: domains contain modules, modules files, files
+ * symbols. Moving between levels zooms the same drawing, so nothing jumps
+ * and the visitor never loses their place. The inspector follows the level.
+ *
+ * Visitors pick a level (or click the highlighted part) to zoom; otherwise it
+ * dives from the repository to `IdempotencyKey.claim!` and back while on
+ * screen. The markup shows the repository.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { FolderGit2, Boxes, Box, FileCode, Braces } from '@lucide/astro';
+
+type K = 'repo' | 'domain' | 'module' | 'file' | 'symbol' | 'test' | 'decision' | 'data';
+interface Part { id: string; lv: number; k: K; t: string; x: number; y: number; w: number; h: number }
+const parts: Part[] = [
+  { id: 'billing', lv: 1, k: 'domain', t: 'Billing', x: 30, y: 60, w: 600, h: 360 },
+  { id: 'accounts', lv: 1, k: 'domain', t: 'Accounts', x: 660, y: 60, w: 310, h: 170 },
+  { id: 'platform', lv: 1, k: 'domain', t: 'Platform', x: 660, y: 250, w: 310, h: 170 },
+  { id: 'data', lv: 1, k: 'data', t: 'Data', x: 30, y: 440, w: 940, h: 130 },
+  { id: 'subs', lv: 2, k: 'module', t: 'Subscriptions', x: 50, y: 110, w: 175, h: 105 },
+  { id: 'payments', lv: 2, k: 'module', t: 'Payments', x: 242, y: 110, w: 175, h: 105 },
+  { id: 'invoices', lv: 2, k: 'module', t: 'Invoices', x: 434, y: 110, w: 175, h: 105 },
+  { id: 'proration', lv: 2, k: 'module', t: 'Proration', x: 50, y: 240, w: 175, h: 105 },
+  { id: 'btests', lv: 2, k: 'test', t: 'Billing tests', x: 242, y: 240, w: 175, h: 105 },
+  { id: 'adr', lv: 2, k: 'decision', t: 'ADR-012 · Billing owns its data', x: 434, y: 240, w: 175, h: 105 },
+  { id: 'auth', lv: 2, k: 'module', t: 'Authentication', x: 680, y: 110, w: 130, h: 78 },
+  { id: 'sessions', lv: 2, k: 'module', t: 'Sessions', x: 825, y: 110, w: 130, h: 78 },
+  { id: 'jobs', lv: 2, k: 'module', t: 'Job queue', x: 680, y: 300, w: 130, h: 78 },
+  { id: 'mailer', lv: 2, k: 'module', t: 'Mailer', x: 825, y: 300, w: 130, h: 78 },
+  { id: 'db', lv: 2, k: 'data', t: 'PostgreSQL', x: 60, y: 480, w: 200, h: 70 },
+  { id: 'search', lv: 2, k: 'data', t: 'Search index', x: 290, y: 480, w: 200, h: 70 },
+  { id: 'cache', lv: 2, k: 'data', t: 'Redis cache', x: 520, y: 480, w: 200, h: 70 },
+  { id: 'ctrl', lv: 3, k: 'file', t: 'webhooks_controller.rb', x: 250, y: 132, w: 48, h: 28.8 },
+  { id: 'event', lv: 3, k: 'file', t: 'payment_event.rb', x: 302, y: 132, w: 48, h: 28.8 },
+  { id: 'idem', lv: 3, k: 'file', t: 'idempotency.rb', x: 354, y: 132, w: 48, h: 28.8 },
+  { id: 'spec', lv: 3, k: 'test', t: 'webhooks_spec.rb', x: 250, y: 172, w: 48, h: 28.8 },
+  { id: 'learn', lv: 3, k: 'decision', t: 'Verified · WI-142', x: 302, y: 172, w: 48, h: 28.8 },
+  { id: 'claim', lv: 4, k: 'symbol', t: 'claim!', x: 357, y: 140, w: 13, h: 7.8 },
+  { id: 'release', lv: 4, k: 'symbol', t: 'release', x: 371.5, y: 140, w: 13, h: 7.8 },
+  { id: 'keyfor', lv: 4, k: 'symbol', t: 'key_for', x: 386, y: 140, w: 13, h: 7.8 },
+];
+const links: [string, string][] = [['payments', 'subs'], ['invoices', 'subs'], ['proration', 'invoices'], ['btests', 'payments'], ['billing', 'accounts'], ['payments', 'jobs'], ['ctrl', 'idem'], ['spec', 'ctrl'], ['event', 'idem']];
+const byId = (id: string) => parts.find((p) => p.id === id)!;
+const centre = (p: Part) => [p.x + p.w / 2, p.y + p.h / 2] as const;
+const fs = [26, 22, 11, 2.4, 0.75];
+const levels = [
+  { i: FolderGit2, k: 'Repository', t: 'acme-portal', vb: [0, 0, 1000, 600], focus: 'billing', rows: [['Domains', 'Billing, Accounts, Platform, Data'], ['Languages', 'Ruby, TypeScript'], ['Understanding', 'Current at a41c9e2']] },
+  { i: Boxes, k: 'Domain', t: 'Billing', vb: [0, 42, 660, 396], focus: 'payments', rows: [['Path', 'billing/'], ['Modules', 'Subscriptions, Payments, Invoices, Proration'], ['Depends on', 'Accounts, PostgreSQL'], ['Decision', 'ADR-012 Billing owns its data']] },
+  { i: Box, k: 'Module', t: 'Payments', vb: [231.5, 103.7, 196, 117.6], focus: 'idem', rows: [['Path', 'billing/payments/'], ['Used by', 'Subscriptions, the webhook route'], ['Tests', 'webhooks_spec.rb'], ['Verified learning', 'WI-142 Idempotent webhooks']] },
+  { i: FileCode, k: 'File', t: 'idempotency.rb', vb: [351, 130.2, 54, 32.4], focus: 'claim', rows: [['Path', 'billing/payments/idempotency.rb'], ['Symbols', 'claim!, release, key_for'], ['Covered by', 'webhooks_spec.rb'], ['Last changed', 'a41c9e2 · WI-142']] },
+  { i: Braces, k: 'Symbol', t: 'IdempotencyKey.claim!', vb: [348.5, 134.9, 30, 18], focus: '', rows: [['Defined at', 'idempotency.rb:8'], ['Called by', 'webhooks_controller.rb:31 · confirmed in source'], ['Also reached by', 'PaymentEventJob · inferred'], ['Evidence', 'Duplicate-delivery regression test']] },
+];
+const code = ['def claim!(event_id)', '  key = key_for(event_id)', '  insert_unique!(key)', 'rescue UniqueViolation', '  raise Duplicate, key', 'end'];
+---
+<figure class="az" data-arch-zoom data-l="0" data-levels={JSON.stringify(levels.map((l) => ({ vb: l.vb, focus: l.focus })))} aria-label="One repository, explored from its domains down to a single function, with an inspector for each level">
+  <ol class="az-crumbs" role="tablist" aria-label="Level">
+    {levels.map((l, i) => (
+      <li role="presentation"><button type="button" role="tab" id={`az-t-${i}`} aria-controls="az-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={String(i)} class="az-c">
+        <l.i class="h-4 w-4" aria-hidden="true" /><span><small>{l.k}</small>{l.t}</span>
+      </button></li>
+    ))}
+  </ol>
+  <div class="az-grid">
+    <div class="pk-stage az-stage">
+      <svg class="az-svg" viewBox="0 0 1000 600" aria-hidden="true" data-svg>
+        <text class="az-l lv-0" x="30" y="40" font-size={fs[0]}>acme-portal</text>
+        {links.map(([a, b]) => { const [ax, ay] = centre(byId(a)); const [bx, by] = centre(byId(b)); const lv = Math.max(byId(a).lv, byId(b).lv); return <line class={`az-e lv-${lv}`} x1={ax} y1={ay} x2={bx} y2={by} stroke-width={[0, 2.2, 1.4, 0.35, 0.1][lv]} />; })}
+        {parts.map((p) => (
+          <g class={`az-p is-${p.k} lv-${p.lv}`} data-p={p.id}>
+            <rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.w * 0.045} stroke-width={[0, 2, 1.2, 0.3, 0.08][p.lv]} />
+            <text class={`az-l lv-${p.lv}`} x={p.x + p.w * 0.05} y={p.y + fs[p.lv]! * 1.35} font-size={fs[p.lv]}>{p.t}</text>
+          </g>
+        ))}
+        <g class="az-code lv-4">{code.map((c, i) => <text x="357.7" y={143.1 + i * 0.68} font-size="0.42" xml:space="preserve">{c}</text>)}</g>
+      </svg>
+      <p class="az-hint" aria-hidden="true">Click the highlighted part to zoom in</p>
+    </div>
+    <div class="az-side" id="az-panel" role="tabpanel" aria-labelledby="az-t-0" aria-live="polite">
+      {levels.map((l, i) => (
+        <div class="az-card" data-card={i} hidden={i !== 0}>
+          <p class="pk-k">{l.k} · {i + 1} of {levels.length}</p>
+          <p class="az-t">{l.t}</p>
+          <dl class="az-dl">{l.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      ))}
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  type L = { vb: number[]; focus: string };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-arch-zoom]')) {
+    const levels: L[] = JSON.parse(root.dataset.levels!);
+    const svg = root.querySelector<SVGSVGElement>('[data-svg]')!;
+    const panel = root.querySelector<HTMLElement>('#az-panel')!;
+    let vb = [...levels[0]!.vb];
+    let raf = 0;
+    const set = (v: number[]) => { vb = v; svg.setAttribute('viewBox', v.map((n) => n.toFixed(3)).join(' ')); };
+    // Zoom on a log scale so every level takes the same visual time.
+    const zoomTo = (to: number[]) => {
+      cancelAnimationFrame(raf);
+      if (reducedMotion()) { set(to); return; }
+      const from = [...vb]; const t0 = performance.now(); const ms = 1100;
+      const fc = [from[0]! + from[2]! / 2, from[1]! + from[3]! / 2], tc = [to[0]! + to[2]! / 2, to[1]! + to[3]! / 2];
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms); const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+        const w = from[2]! * (to[2]! / from[2]!) ** e; const h = w * 0.6;
+        const cx = fc[0]! + (tc[0]! - fc[0]!) * e, cy = fc[1]! + (tc[1]! - fc[1]!) * e;
+        set([cx - w / 2, cy - h / 2, w, h]);
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const show = (l: number) => {
+      root.dataset.l = String(l);
+      zoomTo(levels[l]!.vb);
+      for (const p of root.querySelectorAll<SVGGElement>('[data-p]')) p.classList.toggle('is-next', p.dataset.p === levels[l]!.focus);
+      for (const c of root.querySelectorAll<HTMLElement>('[data-card]')) c.hidden = c.dataset.card !== String(l);
+      panel.setAttribute('aria-labelledby', `az-t-${l}`);
+    };
+    let select: (k: string, v?: boolean) => void = () => {};
+    const seq = createSequence(root, [1, 2, 3, 4, 0].map((l, i) => ({ t: 1600 + i * 3000, run: () => select(String(l)) })), { reset: () => select('0') });
+    select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { if (byVisitor) seq.pause(); show(Number(key)); });
+    svg.addEventListener('click', (e) => {
+      const p = (e.target as Element).closest<SVGGElement>('[data-p].is-next');
+      if (p) select(String(Number(root.dataset.l) + 1), true);
+    });
+    show(0);
+  }
+</script>
+
+<style>
+  .az { margin: 0; }
+  .az-crumbs { margin: 0 0 1rem; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .az-c { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.75rem 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; text-align: left; color: var(--foreground-secondary); transition: border-color 200ms, background-color 200ms; }
+  .az-c span { display: grid; font-size: 0.86rem; font-weight: 600; color: var(--foreground); }
+  .az-c small { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--foreground-secondary); }
+  .az-c :global(svg) { color: var(--accent-text); }
+  .az-c:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .az-c[aria-selected='true'] { border-color: var(--accent); background: var(--accent-subtle); }
+  .az-grid { display: grid; gap: 1rem; }
+  @media (min-width: 64rem) { .az-grid { grid-template-columns: minmax(0, 1fr) 18rem; align-items: stretch; } }
+  .az-stage { padding: 0; }
+  .az-svg { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; }
+  .az-p rect { fill: color-mix(in srgb, var(--c, var(--accent)) 7%, var(--background)); stroke: color-mix(in srgb, var(--c, var(--accent-text)) 45%, var(--border)); transition: stroke 300ms, fill 300ms; }
+  .az-p { --c: var(--accent-text); }
+  .az-p.is-test { --c: #2f9d84; } .az-p.is-decision { --c: var(--warning); } .az-p.is-data { --c: #8b93a7; } .az-p.is-symbol { --c: #5b8def; }
+  .az-p { pointer-events: none; }
+  .az-p.is-next, .az-p.is-next * { pointer-events: auto; cursor: pointer; }
+  .az-p.is-next rect { stroke: var(--accent-text); fill: color-mix(in srgb, var(--accent) 16%, var(--background)); }
+  .az-l { font-weight: 640; fill: var(--foreground); transition: opacity 500ms; }
+  .az-e { stroke: var(--border-strong); transition: opacity 500ms; }
+  .az-code text { font-family: var(--font-mono, ui-monospace, monospace); fill: var(--foreground-secondary); }
+  /* Labels are readable at their own level and the levels either side; deeper detail fades in as you zoom. */
+  .az-l.lv-3, .az-l.lv-4, .az-code, .az-e.lv-3 { opacity: 0; }
+  .az[data-l='0'] .az-l.lv-2 { opacity: 0.85; }
+  .az[data-l='2'] .az-l.lv-3, .az[data-l='3'] .az-l.lv-3, .az[data-l='3'] .az-e.lv-3, .az[data-l='4'] .az-l.lv-3 { opacity: 1; }
+  .az[data-l='3'] .az-l.lv-4, .az[data-l='4'] .az-l.lv-4, .az[data-l='4'] .az-code { opacity: 1; }
+  .az[data-l='3'] .az-l.lv-0, .az[data-l='4'] .az-l.lv-0, .az[data-l='3'] .az-l.lv-1, .az[data-l='4'] .az-l.lv-1, .az[data-l='4'] .az-l.lv-2 { opacity: 0; }
+  .az-hint { position: absolute; right: 0.9rem; bottom: 0.7rem; margin: 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .az[data-l='4'] .az-hint { visibility: hidden; }
+  .az-side { padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .az-t { margin: 0.4rem 0 0; font-size: 1.15rem; font-weight: 650; color: var(--foreground); overflow-wrap: anywhere; }
+  .az-dl { margin: 0.9rem 0 0; display: grid; gap: 0.6rem; }
+  .az-dl dt { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .az-dl dd { margin: 0.1rem 0 0; font-size: 0.9rem; font-weight: 560; color: var(--foreground); overflow-wrap: anywhere; }
+  @media (max-width: 40rem) { .az-hint { display: none; } .az-c { padding: 0.35rem 0.55rem; } .az-c small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  @media (prefers-reduced-motion: reduce) { .az-l, .az-e { transition: none; } }
+</style>

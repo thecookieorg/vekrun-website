@@ -6,9 +6,12 @@
  * reduced motion it becomes a static, wrapped list.
  */
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
-/** `extra` appends stacks after the standard list, skipping any already in it. */
-interface Props { label?: string; class?: string; extra?: [string, string][] }
-const { label = 'Stacks Live Share previews', class: className = '', extra = [] } = Astro.props;
+/**
+ * `extra` appends stacks after the standard list, skipping any already in it;
+ * `items` replaces the list entirely (for other technologies, such as languages).
+ */
+interface Props { label?: string; class?: string; extra?: [string, string][]; items?: [string, string][] }
+const { label = 'Stacks Live Share previews', class: className = '', extra = [], items: own } = Astro.props;
 const stacks: [string, string][] = [
   ['rails', 'Rails'], ['django', 'Django'], ['fastapi', 'FastAPI'], ['flask', 'Flask'], ['laravel', 'Laravel'],
   ['symfony', 'Symfony'], ['react', 'React'], ['nextjs', 'Next.js'], ['vue', 'Vue'], ['nuxt', 'Nuxt'],
@@ -16,7 +19,7 @@ const stacks: [string, string][] = [
   ['python', 'Python'], ['go', 'Go'], ['flutter', 'Flutter'], ['expo', 'Expo'], ['react-native', 'React Native'],
   ['xcode', 'Xcode iOS'], ['android', 'Android Gradle'], ['tauri', 'Tauri'], ['electron', 'Electron'],
 ];
-const items = [...stacks, ...extra.filter(([id]) => !stacks.some(([s]) => s === id))];
+const items = own ?? [...stacks, ...extra.filter(([id]) => !stacks.some(([s]) => s === id))];
 ---
 <div class:list={['sm', className]} aria-label={label} data-marquee>
   <div class="sm-track">

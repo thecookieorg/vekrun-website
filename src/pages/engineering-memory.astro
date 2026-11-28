@@ -1,0 +1,277 @@
+---
+/**
+ * Vekrun Engineering Memory: its own landing page. Not chat memory, a vector
+ * database or another code search: persistent engineering intelligence that
+ * grows with the codebase. Your AI shouldn't just write code; it should
+ * understand the software it's building.
+ *
+ * One representative system (src/data/memorySystem.ts) runs through the
+ * perspectives, impact and context sections, so the architecture stays put
+ * while the question changes. Personal Engineering Memory is in Vekrun Free;
+ * Shared Engineering Memory is part of Teams.
+ */
+import Base from '@/layouts/Base.astro';
+import Button from '@/components/Button.astro';
+import EmHero from '@/components/memory/EmHero.astro';
+import ArchZoom from '@/components/memory/ArchZoom.astro';
+import Perspectives from '@/components/memory/Perspectives.astro';
+import SemanticSearch from '@/components/memory/SemanticSearch.astro';
+import ImpactProp from '@/components/memory/ImpactProp.astro';
+import KnowledgeSources from '@/components/memory/KnowledgeSources.astro';
+import VerifiedLearning from '@/components/memory/VerifiedLearning.astro';
+import Freshness from '@/components/memory/Freshness.astro';
+import ContextEngine from '@/components/memory/ContextEngine.astro';
+import ScaleBench from '@/components/memory/ScaleBench.astro';
+import MemoryLoop from '@/components/memory/MemoryLoop.astro';
+import TimeMachine from '@/components/product/TimeMachine.astro';
+import KnowledgeCompounds from '@/components/teams/KnowledgeCompounds.astro';
+import TeamsCta from '@/components/teams/TeamsCta.astro';
+import { personalCta, site } from '@/data/site';
+import { ChevronDown, ArrowRight, Laptop, WifiOff, FolderLock, FileCheck2, Lock, RefreshCw, Send } from '@lucide/astro';
+import '@/styles/product-kit.css';
+
+const teamGains = [
+  { t: 'Less duplicated investigation', d: 'Build on what teammates have already discovered.' },
+  { t: 'Faster onboarding', d: 'New developers start with the project’s established knowledge.' },
+  { t: 'Consistent decisions', d: 'Important conventions stay in front of everyone, and every agent.' },
+  { t: 'Organizational learning', d: 'Verified outcomes become knowledge the whole team reuses.' },
+];
+const privacy = [
+  { i: Laptop, t: 'Local-first', d: 'Your personal Engineering Memory lives on your Mac.' },
+  { i: WifiOff, t: 'Offline semantic search', d: 'The search model ships with Vekrun. No external embedding service.' },
+  { i: FolderLock, t: 'Repository-scoped', d: 'Knowledge stays with the project it belongs to.' },
+  { i: FileCheck2, t: 'Source-linked evidence', d: 'See where knowledge came from and whether it still applies.' },
+  { i: Lock, t: 'Read-only sources', d: 'Docs and Obsidian vaults are read, never edited.' },
+  { i: RefreshCw, t: 'Kept current', d: 'Knowledge is checked against the code before it’s reused.' },
+];
+const faq: [string, string][] = [
+  ['What is Vekrun Engineering Memory?', 'Persistent engineering intelligence for each repository: how the software is structured, why decisions were made, what failed and what verifiably fixed it, all linked to the source. Vekrun uses it to plan, build and verify, and you can explore it yourself.'],
+  ['How is Engineering Memory different from AI chat memory?', 'Chat memory remembers conversations. Engineering Memory understands the software: typed components and relationships from the code, decisions and verified outcomes linked to the files they concern, and freshness checked against each revision. It doesn’t treat what an AI says as fact.'],
+  ['Does it work with existing repositories?', 'Yes. Open a repository and Vekrun maps it, including its Git history, so mature codebases benefit from the first day. Indexing continues in the background as the code changes.'],
+  ['How does Vekrun understand my software?', 'It reads the code to find components, symbols and how they connect, and records how sure it is of each relationship: confirmed in source, a framework convention, inferred, or a possible unresolved caller. Decisions, Work Items, Proof Packs and your docs are linked on top.'],
+  ['Which programming languages are supported?', 'Engineering Memory maps 21 languages and formats. It fully parses source in Rust, TypeScript, TSX, JavaScript, Ruby, ERB, Python, Starlark, Go, Java, Kotlin, PHP, C#, Swift, C and C++. For HTML, CSS and SCSS it maps the structure, and for Vue and Svelte components it maps their scripts.'],
+  ['Can I connect my Obsidian vault?', 'Yes. Connect a vault or selected folders, and the notes become part of the project’s Engineering Memory. Vekrun reads them without changing the originals.'],
+  ['Does semantic search work offline?', 'Yes. The search model ships with Vekrun and runs on your Mac, so search works offline with no external embedding service and nothing extra to download. It combines meaning with exact matches for names, paths and identifiers.'],
+  ['How does Vekrun handle outdated knowledge?', 'Every record is tied to the revision, files and conditions it was true for. When those change, the record needs revalidation: it stays visible as history but isn’t used as current knowledge until it’s checked again. Newer verified records supersede older ones.'],
+  ['How do AI agents use Engineering Memory?', 'Before work starts, Vekrun recalls the code, decisions, tests and verified learning relevant to the request and gives them to the Factory with their sources. When the work is verified, its outcome joins Engineering Memory for the next task.'],
+  ['Can developers share Engineering Memory across a team?', 'Yes, with Vekrun Teams. Shared Engineering Memory lets one developer’s decisions and verified outcomes help everyone, within the sharing policies your organization sets.'],
+  ['Is Engineering Memory included in Vekrun Free?', 'Yes. Personal Engineering Memory is part of Vekrun Free. There’s no separate Engineering Memory subscription; sharing it across a team is part of Vekrun Teams.'],
+];
+const structuredData = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Vekrun Engineering Memory', url: `${site.url}/engineering-memory/`, description: 'Understand your software with living architecture graphs, local semantic search, Git history, change impact analysis and verified engineering knowledge that improves future AI development.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Engineering Memory" fullTitle="Vekrun Engineering Memory — AI That Understands Your Codebase" image="/og/engineering-memory.png" structuredData={structuredData} description="Understand your software with living architecture graphs, local semantic search, Git history, change impact analysis and verified engineering knowledge that improves future AI development.">
+  <section class="em-hero" aria-labelledby="page-title">
+    <div class="container-site em-hero-copy">
+      <p class="em-k">Vekrun Engineering Memory</p>
+      <h1 id="page-title" class="em-h1">Your software evolves.<span>So does its intelligence.</span></h1>
+      <p class="em-lede">Understand every connection. Preserve every important decision. Learn from verified outcomes. Give every future engineering task the knowledge of everything that came before it.</p>
+      <div class="em-cta">
+        <Button href={personalCta.href} size="lg">Get Vekrun</Button>
+        <Button href="#architecture" size="lg" variant="secondary">Explore Engineering Memory</Button>
+      </div>
+      <p class="em-trust">Local-first · Semantic search · Evidence-backed knowledge</p>
+    </div>
+    <div class="container-wide em-hero-vis"><EmHero /></div>
+    <p class="container-site em-pos">Your AI shouldn’t just write code. <b>It should understand the software it’s building.</b></p>
+  </section>
+
+  <section id="architecture" class="chap anchor" aria-labelledby="arch-title">
+    <header class="container-site ch">
+      <p class="ch-n">Understand software at every level</p>
+      <h2 id="arch-title" class="ch-h">From the entire architecture to a single function.</h2>
+      <p class="ch-l">Whether you’re exploring an unfamiliar repository or maintaining software you’ve worked on for years, Vekrun shows how everything fits together, and keeps your place as you zoom from domains to the line that matters.</p>
+    </header>
+    <div class="container-wide ch-vis"><ArchZoom /></div>
+  </section>
+
+  <section id="perspectives" class="chap is-alt anchor" aria-labelledby="persp-title">
+    <header class="container-site ch is-center">
+      <p class="ch-n">Six perspectives. One living codebase.</p>
+      <h2 id="persp-title" class="ch-h">See your software through the lens of the work you’re doing.</h2>
+      <p class="ch-l">The same architecture answers very different engineering questions. Switch perspective and the map stays where it is: what matters lights up, the rest steps back, and the inspector explains why.</p>
+    </header>
+    <div class="container-wide ch-vis"><Perspectives /></div>
+  </section>
+
+  <section id="search" class="chap anchor" aria-labelledby="search-title">
+    <header class="container-site ch">
+      <p class="ch-n">Search by meaning</p>
+      <h2 id="search-title" class="ch-h">Find what you mean. Even when you don’t know what it’s called.</h2>
+      <p class="ch-l">Ask in your own words. Vekrun combines meaning with exact matches for names, paths and identifiers, and answers with the code and records themselves, each linked to where it lives. Perfect for the first week on a new project, and the hundredth.</p>
+    </header>
+    <div class="container-site ch-vis"><SemanticSearch /></div>
+  </section>
+
+  <section id="impact" class="chap is-alt anchor" aria-labelledby="impact-title">
+    <header class="container-site ch">
+      <p class="ch-n">Change Impact Intelligence</p>
+      <h2 id="impact-title" class="ch-h">Know what your change could break before you write it.</h2>
+      <p class="ch-l">Pick a change and watch its reach spread through the parts that depend on it, the tests that cover them and the decisions that apply. Open any affected part to see the relationship behind it, and how sure Vekrun is of it.</p>
+    </header>
+    <div class="container-wide ch-vis"><ImpactProp /></div>
+  </section>
+
+  <section id="sources" class="chap anchor" aria-labelledby="sources-title">
+    <header class="container-site ch">
+      <p class="ch-n">Engineering knowledge that survives every session</p>
+      <h2 id="sources-title" class="ch-h">Never lose the reasoning behind your software.</h2>
+      <p class="ch-l">Engineering knowledge is scattered across code, pull requests, docs, tickets and people’s heads. Vekrun brings it into one persistent, source-linked understanding of each project, including the Obsidian vault and docs you already keep, read without ever being changed.</p>
+    </header>
+    <div class="container-site ch-vis"><KnowledgeSources /></div>
+  </section>
+
+  <section id="time-machine" class="chap is-alt anchor" aria-labelledby="tm-title">
+    <header class="container-site ch">
+      <p class="ch-n">The Git Time Machine</p>
+      <h2 id="tm-title" class="ch-h">Understand how your software became what it is today.</h2>
+      <p class="ch-l">Travel through committed revisions and watch the architecture change in place: parts appear and retire, and relationships form. Where a revision has a recorded decision, Work Item or Proof Pack, it stays linked right there. The fastest way into an older codebase.</p>
+    </header>
+    <div class="container-wide ch-vis"><TimeMachine /></div>
+  </section>
+
+  <section id="verified-learning" class="chap anchor" aria-labelledby="vl-title">
+    <header class="container-site ch">
+      <p class="ch-n">Verified Failure Learning</p>
+      <h2 id="vl-title" class="ch-h">Solve the problem once. Keep the lesson.</h2>
+      <p class="ch-l">Vekrun doesn’t remember everything an AI says. Knowledge is kept as verified only with independent evidence. For a lesson about a failure, that means the failure is shown before the repair and success after it; other learning is verified through independent checks and acceptance evidence. Proven knowledge then helps every later task that touches the same code.</p>
+    </header>
+    <div class="container-wide ch-vis"><VerifiedLearning /></div>
+  </section>
+
+  <section id="freshness" class="chap is-alt anchor" aria-labelledby="fresh-title">
+    <header class="container-site ch">
+      <p class="ch-n">Knowledge that knows when it’s outdated</p>
+      <h2 id="fresh-title" class="ch-h">Your software changes. Your knowledge keeps up.</h2>
+      <p class="ch-l">Every record is tied to the revision, files and conditions it was true for. Engineering Memory isn’t just persistent: it’s maintained against evidence.</p>
+    </header>
+    <div class="container-site ch-vis"><Freshness /></div>
+  </section>
+
+  <section id="context" class="chap anchor" aria-labelledby="ctx-title">
+    <header class="container-site ch">
+      <p class="ch-n">Context Engine</p>
+      <h2 id="ctx-title" class="ch-h">Better context. Better-informed engineering.</h2>
+      <p class="ch-l">Every request starts with the knowledge that matters: the right code, decisions, tests and verified learning, with their sources, instead of agents reconstructing your project from scratch every time.</p>
+    </header>
+    <div class="container-site ch-vis"><ContextEngine /></div>
+  </section>
+
+  <section id="performance" class="chap is-alt anchor" aria-labelledby="perf-title">
+    <header class="container-site ch">
+      <p class="ch-n">Built for real codebases</p>
+      <h2 id="perf-title" class="ch-h">From your first commit to millions of lines of code.</h2>
+      <p class="ch-l">Engineering Memory is engineered for large repositories: fast to open, fast to question and kept current in the background, while you stay focused on the part you’re working on.</p>
+    </header>
+    <div class="container-site ch-vis"><ScaleBench /></div>
+  </section>
+
+  <section id="factory" class="chap anchor" aria-labelledby="fac-title">
+    <header class="container-site ch">
+      <p class="ch-n">Engineering Memory meets the AI Factory</p>
+      <h2 id="fac-title" class="ch-h">Every completed Work Item makes the project better understood.</h2>
+      <p class="ch-l"><b class="em-strong">Engineering execution creates intelligence. Intelligence informs engineering execution.</b> Follow a Work Item from the knowledge that shaped it to the verified outcome it leaves behind.</p>
+    </header>
+    <div class="container-wide ch-vis"><MemoryLoop /></div>
+  </section>
+
+  <section id="teams" class="chap is-alt anchor" aria-labelledby="teams-title">
+    <header class="container-site ch">
+      <p class="ch-n">From personal knowledge to organizational intelligence</p>
+      <h2 id="teams-title" class="ch-h">One developer’s discovery. Everyone’s advantage.</h2>
+      <p class="ch-l">Personal Engineering Memory is part of Vekrun Free. With Vekrun Teams, Shared Engineering Memory turns what each developer learns, decides and proves into knowledge the whole team, and every agent, can use.</p>
+    </header>
+    <div class="container-wide ch-vis">
+      <KnowledgeCompounds tag={false} label="An organization’s engineering knowledge growing and being reused over twelve weeks" />
+      <ul class="em-gains">{teamGains.map((g) => <li><b>{g.t}</b><span>{g.d}</span></li>)}</ul>
+      <TeamsCta title="Shared Engineering Memory is part of Vekrun Teams." text="$49 per developer per month, on Vekrun Cloud or self-hosted." pricingHref="/pricing/" />
+      <p class="em-more"><a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+    </div>
+  </section>
+
+  <section id="privacy" class="chap anchor" aria-labelledby="priv-title">
+    <header class="container-site ch">
+      <p class="ch-n">Private intelligence</p>
+      <h2 id="priv-title" class="ch-h">Your knowledge stays yours.</h2>
+    </header>
+    <div class="container-site ch-vis">
+      <ul class="em-priv">{privacy.map((p) => <li><span class="em-ic"><p.i class="h-4 w-4" aria-hidden="true" /></span><b>{p.t}</b><span>{p.d}</span></li>)}</ul>
+      <p class="em-note"><Send class="h-4 w-4" aria-hidden="true" />Searching and recalling happen on your Mac. During engineering work, the AI providers you choose receive the context you authorize for that task.</p>
+      <p class="em-more"><a href="/security/" class="link-more group">Security<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/privacy/" class="link-more group">Privacy<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+    </div>
+  </section>
+
+  <section class="chap is-alt" aria-labelledby="faq-title">
+    <div class="container-site grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+      <h2 id="faq-title" class="heading-2 text-text">Questions.</h2>
+      <div class="faq">
+        {faq.map(([q, a]) => (
+          <details class="faq-i">
+            <summary>{q}<ChevronDown class="h-4 w-4" aria-hidden="true" /></summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-title">
+    <div class="container-site">
+      <p class="em-k">Included in Vekrun Free</p>
+      <h2 id="close-title" class="close-lines"><span>Know your software.</span><span>Remember what matters.</span><span>Never start from zero again.</span></h2>
+      <p class="close-sub">Give your AI engineering team knowledge that grows alongside your software.</p>
+      <div class="em-cta is-center">
+        <Button href={personalCta.href} size="lg">Get Vekrun</Button>
+        <Button href="/teams/" size="lg" variant="secondary">Explore Vekrun Teams</Button>
+      </div>
+      <p class="close-fine">Personal Engineering Memory is included in Vekrun Free · Early access is by email.</p>
+      <p class="close-tag">Code is temporary context. <b>Engineering knowledge is a lasting asset.</b></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .anchor { scroll-margin-top: 5rem; }
+  .em-hero { padding: clamp(3.5rem, 2rem + 5vw, 6.5rem) 0 clamp(3rem, 2rem + 3vw, 5rem); text-align: center; background: radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); }
+  .em-k { margin: 0; font-size: 0.84rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+  .em-h1 { margin: 1rem auto 0; max-width: 58rem; font-size: clamp(2.6rem, 1.4rem + 5vw, 5.2rem); line-height: 1.02; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
+  .em-h1 span { display: block; color: var(--accent-text); }
+  .em-lede { margin: 1.4rem auto 0; max-width: 44rem; font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem); line-height: 1.6; color: var(--foreground-secondary); }
+  .em-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+  .em-trust { margin: 1.25rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
+  /* Capped so the whole film fits on a laptop screen below the header. */
+  .em-hero-vis { max-width: 70rem; margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); text-align: left; }
+  .em-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 560; letter-spacing: -0.015em; color: var(--foreground-secondary); }
+  .em-pos b { font-weight: 650; color: var(--foreground); }
+  .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }
+  .chap.is-alt { background: var(--bg-elevated, var(--surface)); }
+  .ch.is-center { text-align: center; }
+  .ch.is-center .ch-h, .ch.is-center .ch-l { margin-inline: auto; }
+  .ch-n { margin: 0; font-size: 0.95rem; font-weight: 650; color: var(--accent-text); }
+  .ch-h { margin: 0.8rem 0 0; max-width: 54rem; font-size: clamp(2rem, 1.3rem + 3vw, 3.6rem); line-height: 1.05; font-weight: 700; letter-spacing: -0.04em; color: var(--foreground); text-wrap: balance; }
+  .ch-l { margin: 1.1rem 0 0; max-width: 48rem; font-size: 1.15rem; line-height: 1.6; color: var(--foreground-secondary); }
+  .em-strong { font-weight: 640; color: var(--foreground); }
+  .ch-vis { margin-top: 3rem; }
+  .em-gains { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+  @media (min-width: 48rem) { .em-gains { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .em-gains li { display: grid; gap: 0.3rem; padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); }
+  .em-gains b { color: var(--foreground); } .em-gains span { font-size: 0.9rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .em-more { margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+  .em-priv { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+  @media (min-width: 40rem) { .em-priv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .em-priv { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .em-priv li { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: start; gap: 0.35rem 0.75rem; padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .em-priv b { color: var(--foreground); } .em-priv li > span:last-child { grid-column: 1 / -1; font-size: 0.9rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .em-ic { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .em-note { margin: 1.25rem 0 0; display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .em-note :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--accent-text); }
+  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+  .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
+  .close-lines span:last-child { color: var(--accent-text); }
+  .close-sub { margin: 1.5rem auto 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .close-fine { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
+  .close-tag { margin: 3rem 0 0; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.4rem); font-weight: 600; color: var(--foreground-secondary); }
+  .close-tag b { color: var(--accent-text); }
+</style>

@@ -121,7 +121,9 @@ const pts = devs.map((_, i) => {
   .on-av { display: inline-grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.7rem; font-weight: 650; transition: background-color 250ms, color 250ms; }
   .on-dev.is-hot .on-av, .on-dev[aria-pressed='true'] .on-av { background: var(--accent); color: var(--accent-foreground); }
   .on-txt { display: flex; flex-direction: column; min-width: 0; }
-  .on-who { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; font-weight: 600; color: var(--foreground); white-space: nowrap; }
+  /* Names wrap on narrow cards rather than being cut off; wide layouts keep them on one line. */
+  .on-who { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; font-weight: 600; color: var(--foreground); }
+  @media (min-width: 60rem) { .on-who { white-space: nowrap; } }
   .on-who :global(svg) { flex-shrink: 0; color: var(--foreground-secondary); }
   .on-doing { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.1rem; font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.35; color: var(--foreground-secondary); }
   .on-doing i { flex-shrink: 0; width: 0.4rem; height: 0.4rem; border-radius: 999px; background: var(--accent-text); }

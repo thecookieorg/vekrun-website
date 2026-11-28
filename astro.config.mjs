@@ -128,7 +128,7 @@ export const redirects = {
   '/features/board/': product('board'),
   '/features/inbox/': product('inbox'),
   '/features/verification/': product('verification'),
-  '/features/engineering-memory/': product('memory'),
+  '/features/engineering-memory/': '/engineering-memory/',
   '/features/mobile/': product('mobile'),
   '/features/terminal/': product('tools'),
   '/features/ai-coding/': product('tools'),

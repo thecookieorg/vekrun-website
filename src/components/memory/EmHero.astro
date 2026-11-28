@@ -1,0 +1,151 @@
+---
+/**
+ * The Engineering Memory hero film. A repository's files become a structured
+ * map of its domains; relationships form; decisions, tests, a verified
+ * outcome and a note from the team's docs attach to the code they concern.
+ * Then a new request arrives, the knowledge that matters lights up and flows
+ * to the Factory, while everything else steps back. It ends with knowledge
+ * being used, not with more dots.
+ *
+ * Always dark. The markup is the final frame; the script plays the story
+ * while on screen. Positions are percentages driven by per-cluster CSS
+ * variables, so phones get their own layout from the same markup.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import { Scale, FlaskConical, ShieldCheck, Sparkles } from '@lucide/astro';
+
+const clusters = [
+  { k: 'b', t: 'Billing', rel: true },
+  { k: 'a', t: 'Accounts', rel: false },
+  { k: 'p', t: 'Platform', rel: false },
+  { k: 'w', t: 'Web app', rel: false },
+];
+const files = [
+  { f: 'billing/billing_service.rb', c: 'b' }, { f: 'web/src/Billing.tsx', c: 'w' }, { f: 'accounts/session.rb', c: 'a' },
+  { f: 'billing/invoices/renew.rb', c: 'b' }, { f: 'jobs/renewal_job.rb', c: 'p' }, { f: 'web/src/api.ts', c: 'w' },
+  { f: 'accounts/users_controller.rb', c: 'a' }, { f: 'billing/webhooks.rb', c: 'b' }, { f: 'db/schema.rb', c: 'p' },
+  { f: 'web/src/Plans.tsx', c: 'w' }, { f: 'jobs/mailer.rb', c: 'p' }, { f: 'accounts/roles.rb', c: 'a' },
+];
+const slot: Record<string, number> = {};
+const placed = files.map((x, i) => { const s = (slot[x.c] = (slot[x.c] ?? -1) + 1); return { ...x, i, s, rel: x.c === 'b' }; });
+const pillars = [
+  { t: 'Understand', d: 'Your codebase', at: 1 },
+  { t: 'Remember', d: 'Your decisions', at: 3 },
+  { t: 'Apply', d: 'Your knowledge', at: 4 },
+];
+---
+<figure class="eh" data-em-hero data-step="4" aria-label="A repository’s files become a map of its domains and relationships; decisions, tests, a verified outcome and documentation attach to the code; a new request recalls the relevant knowledge and hands it to the Factory">
+  <div class="eh-stage">
+    <p class="eh-repo" aria-hidden="true">acme-portal /</p>
+    <svg class="eh-lines is-d" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="40" y1="34" x2="44" y2="34" /><line x1="26" y1="50" x2="26" y2="60" /><line x1="58" y1="60" x2="40" y2="50" /><line x1="58" y1="50" x2="58" y2="60" />
+      <path class="eh-beam" d="M40 30 C 60 20, 70 40, 80 50" />
+    </svg>
+    <svg class="eh-lines is-m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="48" y1="28" x2="52" y2="28" /><line x1="26" y1="41" x2="26" y2="47" /><line x1="74" y1="47" x2="48" y2="41" /><line x1="74" y1="41" x2="74" y2="47" />
+      <path class="eh-beam" d="M48 36 C 50 60, 50 70, 50 80" />
+    </svg>
+    {clusters.map((c) => <div class:list={['eh-cl', `is-${c.k}`, c.rel && 'is-rel']} aria-hidden="true"><span>{c.t}</span></div>)}
+    {placed.map((x) => <span class:list={['eh-f', x.rel && 'is-rel']} style={`--i:${x.i};--s:${x.s};--cx:var(--${x.c}-x);--cy:var(--${x.c}-y)`} aria-hidden="true"><span class="is-full">{x.f}</span><span class="is-short">{x.f.split('/').pop()}</span></span>)}
+    <span class="eh-r is-dec is-rel" aria-hidden="true"><Scale class="h-3.5 w-3.5" />ADR-012 · Billing owns its data</span>
+    <span class="eh-r is-test is-rel" aria-hidden="true"><FlaskConical class="h-3.5 w-3.5" />Renewal tests</span>
+    <span class="eh-r is-win is-rel" aria-hidden="true"><ShieldCheck class="h-3.5 w-3.5" />WI-142 · verified fix</span>
+    <span class="eh-r is-doc" aria-hidden="true"><IntegrationLogo id="obsidian" name="Obsidian" monogram="Ob" size="sm" />Runbook note</span>
+    <p class="eh-req" aria-hidden="true"><Sparkles class="h-4 w-4" /><span><small>New request</small>Add annual billing</span></p>
+    <div class="eh-fac" aria-hidden="true">
+      <p><Logo size={20} wordmark={false} /><b>Vekrun Factory</b></p>
+      <ul><li>3 billing files</li><li>1 decision</li><li>1 verified fix</li><li>Renewal tests</li></ul>
+    </div>
+  </div>
+  <ol class="eh-pillars">
+    {pillars.map((p) => <li data-at={p.at}><b>{p.t}</b><span>{p.d}</span></li>)}
+  </ol>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-em-hero]')) {
+    const step = (n: number) => () => { root.dataset.step = String(n); };
+    // Back to the start without animating, so files don't fly out of the finished map.
+    const reset = () => {
+      root.classList.add('is-snap');
+      step(0)();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-snap')));
+    };
+    createSequence(root, [0, 1, 2, 3, 4].map((n, i) => ({ t: [200, 2400, 4600, 6600, 9000][i]!, run: step(n) })), { loopAfter: 7000, reset });
+  }
+</script>
+
+<style>
+  .eh {
+    --bg: #14151b; --panel: #1c1e26; --line: rgb(255 255 255 / 0.1); --fg: #eceef2; --mut: #a2a5b4; --acc: #b9f58b; --amber: #f2b45c; --mint: #6fd3b8; --violet: #b49cf5;
+    margin: 0; padding: clamp(0.9rem, 0.5rem + 1.4vw, 1.5rem); border-radius: calc(var(--radius-lg) * 1.4); background: radial-gradient(ellipse 70% 60% at 45% 40%, rgb(185 245 139 / 0.08), transparent 70%), var(--bg); color: var(--fg);
+  }
+  .eh-stage {
+    --cw: 28%; --ch: 32%; --b-x: 12%; --b-y: 18%; --a-x: 44%; --a-y: 18%; --p-x: 12%; --p-y: 60%; --w-x: 44%; --w-y: 60%;
+    --tx: 36%; --ty0: 6%; --ts: 7.4%; --row: 6.6%;
+    position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px); background-size: 22px 22px; overflow: hidden;
+  }
+  @media (max-width: 40rem) {
+    .eh-stage { --cw: 44%; --ch: 26%; --b-x: 4%; --b-y: 15%; --a-x: 52%; --a-y: 15%; --p-x: 4%; --p-y: 47%; --w-x: 52%; --w-y: 47%; --tx: 18%; --ty0: 8%; --ts: 6.4%; --row: 5.4%; aspect-ratio: 4 / 5; }
+    .eh-f .is-full { display: none; }
+  }
+  .eh-repo { position: absolute; left: var(--tx); top: 1%; margin: 0; font: 600 0.78rem/1 var(--font-mono, ui-monospace, monospace); color: var(--mut); transition: opacity 500ms; }
+  .eh-f .is-short { display: none; }
+  @media (max-width: 40rem) { .eh-f .is-short { display: inline; } }
+  .eh-f {
+    position: absolute; z-index: 2; left: var(--tx); top: calc(var(--ty0) + var(--i) * var(--ts));
+    padding: 0.18rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+    font: 500 clamp(0.56rem, 0.45rem + 0.3vw, 0.72rem)/1.3 var(--font-mono, ui-monospace, monospace); color: var(--fg); white-space: nowrap;
+    transition: left 1s var(--ease-out), top 1s var(--ease-out), opacity 500ms, border-color 400ms; transition-delay: calc(var(--i) * 45ms);
+  }
+  .eh-cl { position: absolute; z-index: 1; width: var(--cw); height: var(--ch); border: 1px solid rgb(185 245 139 / 0.28); border-radius: 14px; background: rgb(255 255 255 / 0.025); transition: opacity 600ms, border-color 500ms, box-shadow 500ms; }
+  .eh-cl span { position: absolute; left: 0.7rem; top: 0.45rem; font-size: clamp(0.66rem, 0.55rem + 0.3vw, 0.82rem); font-weight: 650; color: var(--acc); }
+  .eh-cl.is-b { left: var(--b-x); top: var(--b-y); } .eh-cl.is-a { left: var(--a-x); top: var(--a-y); }
+  .eh-cl.is-p { left: var(--p-x); top: var(--p-y); } .eh-cl.is-w { left: var(--w-x); top: var(--w-y); }
+  /* From the map onwards each file sits in its cluster. */
+  .eh:not([data-step='0']) .eh-f { left: calc(var(--cx) + 3%); top: calc(var(--cy) + 7% + var(--s) * var(--row)); }
+  .eh-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .eh-lines.is-m { display: none; }
+  @media (max-width: 40rem) { .eh-lines.is-d { display: none; } .eh-lines.is-m { display: block; } }
+  .eh-lines line { stroke: rgb(185 245 139 / 0.4); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 3 5; transition: opacity 600ms; }
+  .eh-beam { fill: none; stroke: var(--acc); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-dasharray: 5 7; opacity: 0; transition: opacity 600ms; }
+  .eh-r { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.22rem 0.55rem; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: clamp(0.58rem, 0.48rem + 0.3vw, 0.74rem); font-weight: 600; white-space: nowrap; transition: opacity 600ms, transform 600ms var(--ease-out), box-shadow 500ms; }
+  .eh-r.is-dec { left: calc(var(--b-x) + 8%); top: calc(var(--b-y) - 4.5%); color: var(--amber); border-color: rgb(242 180 92 / 0.5); }
+  .eh-r.is-test { left: calc(var(--b-x) + 1%); top: calc(var(--b-y) + var(--ch) - 3%); color: var(--mint); border-color: rgb(111 211 184 / 0.5); }
+  .eh-r.is-win { left: calc(var(--b-x) + 12%); top: calc(var(--b-y) + var(--ch) - 3%); color: var(--acc); border-color: rgb(185 245 139 / 0.5); }
+  .eh-r.is-doc { left: calc(var(--p-x) + 10%); top: calc(var(--p-y) + var(--ch) - 3%); color: var(--violet); border-color: rgb(180 156 245 / 0.5); }
+  .eh-req { position: absolute; z-index: 4; left: 50%; top: 2.5%; translate: -50% 0; margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.85rem; border-radius: 999px; background: var(--acc); color: #13200a; font-weight: 650; font-size: clamp(0.72rem, 0.6rem + 0.35vw, 0.92rem); white-space: nowrap; box-shadow: 0 0 0 6px rgb(185 245 139 / 0.12); transition: opacity 600ms, translate 700ms var(--ease-out); }
+  .eh-req span { display: grid; line-height: 1.15; } .eh-req small { font-size: 0.66em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+  .eh-fac { position: absolute; z-index: 4; right: 2.5%; top: 40%; width: 17%; padding: 0.7rem 0.8rem; border: 1px solid rgb(185 245 139 / 0.55); border-radius: 14px; background: rgb(185 245 139 / 0.08); box-shadow: 0 0 40px rgb(185 245 139 / 0.12); transition: opacity 600ms, transform 600ms var(--ease-out); }
+  .eh-fac p { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: clamp(0.66rem, 0.55rem + 0.3vw, 0.86rem); }
+  .eh-fac ul { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; font-size: clamp(0.58rem, 0.5rem + 0.25vw, 0.74rem); color: var(--acc); }
+  .eh-fac li::before { content: '✓ '; }
+  @media (max-width: 40rem) { .eh-fac { right: auto; left: 50%; top: auto; bottom: 2%; translate: -50% 0; width: 70%; padding: 0.5rem 0.7rem; } .eh-fac ul { grid-template-columns: 1fr 1fr; } .eh-req { top: 1.5%; } .eh-r.is-test { left: calc(var(--b-x) - 1%); } .eh-r.is-win { left: calc(var(--b-x) + 30%); } .eh-r.is-dec { left: calc(var(--b-x) + 4%); } }
+
+  /* The story, step by step. */
+  .eh[data-step='0'] .eh-cl, .eh[data-step='0'] .eh-lines, .eh[data-step='1'] .eh-lines { opacity: 0; }
+  .eh:not([data-step='0']) .eh-repo { opacity: 0; }
+  .eh[data-step='0'] .eh-r, .eh[data-step='1'] .eh-r, .eh[data-step='2'] .eh-r { opacity: 0; transform: scale(0.85); }
+  .eh:not([data-step='4']) .eh-req { opacity: 0; translate: -50% -60%; }
+  .eh:not([data-step='4']) .eh-fac { opacity: 0; transform: translateX(10px); }
+  .eh[data-step='4'] .eh-beam { opacity: 1; }
+  .eh[data-step='4'] .eh-cl:not(.is-rel), .eh[data-step='4'] .eh-f:not(.is-rel), .eh[data-step='4'] .eh-r:not(.is-rel) { opacity: 0.3; }
+  .eh[data-step='4'] .eh-cl.is-rel { border-color: var(--acc); box-shadow: 0 0 0 4px rgb(185 245 139 / 0.12), 0 0 40px rgb(185 245 139 / 0.12); }
+  .eh[data-step='4'] .eh-f.is-rel { border-color: rgb(185 245 139 / 0.6); }
+  .eh[data-step='4'] .eh-r.is-rel { box-shadow: 0 0 0 4px rgb(185 245 139 / 0.12); }
+  :global(.eh[data-demo='playing'][data-step='4']) .eh-beam { animation: eh-flow 1s linear infinite; }
+  @keyframes eh-flow { to { stroke-dashoffset: -24; } }
+
+  .eh-pillars { margin: 1rem 0 0; padding: 0.9rem 0 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; border-top: 1px solid var(--line); text-align: center; }
+  .eh-pillars li { display: grid; gap: 0.15rem; transition: opacity 500ms; }
+  .eh-pillars b { font-size: 1rem; font-weight: 650; color: var(--acc); }
+  .eh-pillars span { font-size: 0.85rem; color: var(--mut); }
+  .eh[data-step='0'] .eh-pillars li, .eh[data-step='1'] .eh-pillars li:not([data-at='1']), .eh[data-step='2'] .eh-pillars li:not([data-at='1']), .eh[data-step='3'] .eh-pillars li[data-at='4'] { opacity: 0.35; }
+  .eh :global([data-demo-controls] button) { color: var(--fg); border-color: var(--line); background: transparent; }
+  @media (prefers-reduced-motion: reduce) { .eh *, .eh *::before { transition: none !important; animation: none !important; } }
+  .eh.is-snap * { transition: none !important; }
+</style>
