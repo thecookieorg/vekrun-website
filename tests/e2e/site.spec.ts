@@ -1381,6 +1381,9 @@ test.describe('live share page', () => {
     const la = page.locator('[data-ls-annotate]');
     await la.getByRole('tab', { name: 'Viewport' }).click();
     await expect(la.getByRole('tabpanel')).toContainText('1440 × 900');
+    await expect(la).toContainText('$49');
+    await expect(la).toContainText('$490');
+    await expect(page.locator('main')).toContainText('wherever the shared target provides them');
     const ll = page.locator('[data-ls-loop]');
     await ll.getByRole('tab', { name: /You start the Factory/ }).click();
     await expect(ll.getByRole('tabpanel')).toContainText('Reviewers can’t start work themselves');
