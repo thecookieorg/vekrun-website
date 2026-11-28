@@ -1,0 +1,45 @@
+---
+/**
+ * A small checkout screen drawn in CSS, used inside device frames on the
+ * Product and Live Share pages. `fixed` shows the corrected layout; the
+ * default shows the Pay button crowding the order total on small screens.
+ */
+interface Props { compact?: boolean; fixed?: boolean }
+const { compact = false, fixed = false } = Astro.props;
+---
+<div class:list={['mk', compact && 'is-compact', fixed && 'is-fixed']} data-mock>
+  <p class="mk-h">Checkout</p>
+  <ul class="mk-items">
+    <li><span class="mk-thumb"></span><span><b>Team plan</b><small>5 seats</small></span><em>$245</em></li>
+    <li><span class="mk-thumb is-2"></span><span><b>Extra seat</b><small>monthly</small></span><em>$49</em></li>
+  </ul>
+  <div class="mk-coupon"><span>Coupon</span><b>LAUNCH10</b></div>
+  <div class="mk-foot" data-mk-foot>
+    <p class="mk-total"><small>Total</small><b>$264.60</b></p>
+    <span class="mk-pay" data-mk-pay>Pay now</span>
+  </div>
+</div>
+
+<style>
+  .mk { display: grid; gap: 0.6rem; padding: 2.2rem 0.9rem 1rem; font-size: 0.78rem; color: var(--foreground); }
+  .mk:not(.is-compact) { padding-top: 1rem; }
+  .mk-h { margin: 0; font-size: 1.05rem; font-weight: 650; }
+  .mk-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .mk-items li { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem; border: 1px solid var(--border); border-radius: 8px; }
+  .mk-items li > span:nth-child(2) { flex: 1; display: grid; }
+  .mk-items small { color: var(--foreground-muted); font-size: 0.68rem; }
+  .mk-items em { font-style: normal; font-weight: 620; }
+  .mk-thumb { width: 1.8rem; height: 1.8rem; border-radius: 6px; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--surface-2))); }
+  .mk-thumb.is-2 { background: linear-gradient(135deg, var(--surface-3, var(--surface-2)), var(--border-strong)); }
+  .mk-coupon { display: flex; justify-content: space-between; padding: 0.45rem 0.55rem; border: 1px dashed var(--border-strong); border-radius: 8px; color: var(--foreground-secondary); }
+  .mk-coupon b { color: var(--accent-text); }
+  .mk-foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
+  .mk-total { margin: 0; display: grid; }
+  .mk-total small { color: var(--foreground-muted); font-size: 0.68rem; }
+  .mk-total b { font-size: 1.05rem; }
+  .mk-pay { padding: 0.5rem 0.9rem; border-radius: 8px; background: var(--accent); color: var(--accent-foreground); font-weight: 650; white-space: nowrap; transition: transform 500ms var(--ease-out), margin 500ms var(--ease-out); }
+  /* The bug reviewers point at: on a phone, Pay slides over the total. */
+  .mk.is-compact:not(.is-fixed) .mk-pay { margin-left: -3.2rem; box-shadow: 0 0 0 2px var(--background); }
+  .mk.is-compact.is-fixed .mk-foot { flex-direction: column; align-items: stretch; }
+  .mk.is-compact.is-fixed .mk-pay { text-align: center; }
+</style>

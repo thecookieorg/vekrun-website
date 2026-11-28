@@ -1,0 +1,192 @@
+---
+/**
+ * The Product Explorer: pick what you're engineering and the capability map
+ * redraws the workflow Vekrun follows for it. Fifteen capabilities sit in
+ * fixed places across the lifecycle (understand, decide, build, prove,
+ * deliver); each starting point lights its own path through them, numbered
+ * in order, with the steps alongside.
+ *
+ * While on screen and untouched it moves through the starting points on its
+ * own; any choice by the visitor stops that. Phones get the capabilities as a
+ * grid with the same numbering instead of lines. Without JavaScript the first
+ * starting point is shown.
+ */
+import { ArrowRight } from '@lucide/astro';
+
+type Cap = { id: string; t: string; x: number; y: number };
+const cols = [
+  { t: 'Understand', x: 100 },
+  { t: 'Decide', x: 300 },
+  { t: 'Build', x: 500 },
+  { t: 'Prove', x: 700 },
+  { t: 'Deliver', x: 900 },
+];
+const caps: Cap[] = [
+  { id: 'prod', t: 'Production-to-Code', x: 100, y: 90 },
+  { id: 'memory', t: 'Engineering Memory', x: 100, y: 190 },
+  { id: 'arch', t: 'Architecture Intelligence', x: 100, y: 290 },
+  { id: 'coord', t: 'Coordinator', x: 300, y: 90 },
+  { id: 'council', t: 'Council', x: 300, y: 190 },
+  { id: 'compete', t: 'Competitive Engineering', x: 300, y: 290 },
+  { id: 'env', t: 'Automatic environments', x: 500, y: 120 },
+  { id: 'factory', t: 'AI Factory', x: 500, y: 250 },
+  { id: 'verify', t: 'Independent verification', x: 700, y: 90 },
+  { id: 'browser', t: 'Previews and browser checks', x: 700, y: 190 },
+  { id: 'proof', t: 'Proof Packs', x: 700, y: 290 },
+  { id: 'pr', t: 'Pull requests', x: 900, y: 90 },
+  { id: 'guardian', t: 'PR Guardian', x: 900, y: 190 },
+  { id: 'deploy', t: 'Deployment plans', x: 900, y: 290 },
+];
+const at = (id: string) => caps.find((c) => c.id === id)!;
+
+type Flow = { key: string; tab: string; line: string; steps: [string, string][]; more: [string, string] };
+const flows: Flow[] = [
+  { key: 'new-app', tab: 'Build a new application', line: 'Describe the product. Vekrun shapes the architecture, prepares the environment, builds in parallel and proves every screen works.', more: ['The AI Factory', '#factory-map'],
+    steps: [['coord', 'Turns your description into an outcome and a plan'], ['council', 'Challenges the architecture before it’s built'], ['env', 'Prepares the toolchain, services and tests'], ['factory', 'Builds independent Work Items in parallel'], ['verify', 'Checks every acceptance criterion'], ['browser', 'Exercises the running app on real screens'], ['proof', 'Collects the evidence'], ['pr', 'Delivers a reviewable pull request']] },
+  { key: 'feature', tab: 'Implement a feature', line: 'In a mature codebase, Vekrun starts from what your team already knows and changes only what it should.', more: ['Architecture Intelligence', '#architecture'],
+    steps: [['memory', 'Retrieves decisions and conventions that apply'], ['arch', 'Maps what the change will touch'], ['coord', 'Plans dependency-aware Work Items'], ['factory', 'Builds them in isolated environments'], ['verify', 'Verifies the outcome, not just the tests'], ['proof', 'Pins the evidence to the exact revision'], ['pr', 'Opens the pull request'], ['guardian', 'Keeps it healthy through review']] },
+  { key: 'bug', tab: 'Fix a production bug', line: 'An error in production becomes a verified fix, traced from the symptom to the code behind it.', more: ['Production-to-Code Intelligence', '#production'],
+    steps: [['prod', 'Imports the error from your monitoring tool'], ['arch', 'Connects it to the affected code'], ['memory', 'Recalls related failures and fixes'], ['factory', 'Reproduces and repairs it'], ['verify', 'Proves the regression is gone'], ['proof', 'Records the evidence'], ['pr', 'Delivers the fix for review'], ['deploy', 'Prepares the deployment for your approval']] },
+  { key: 'perf', tab: 'Improve performance', line: 'Measure first. Build competing approaches, test them under the same workload and keep the one the numbers support.', more: ['Competitive Engineering', '#competitive'],
+    steps: [['arch', 'Finds the hot path and what depends on it'], ['compete', 'Builds two approaches from the same revision'], ['factory', 'Runs each under the same workload'], ['verify', 'Checks invariants still hold'], ['proof', 'Compares before and after'], ['pr', 'Delivers the measured winner']] },
+  { key: 'understand', tab: 'Understand a codebase', line: 'Inherit a repository? Explore how it fits together, how it got here and why, with sources for every answer.', more: ['Engineering Memory', '#memory'],
+    steps: [['arch', 'Maps components and relationships'], ['memory', 'Answers why, citing decisions and evidence'], ['coord', 'Turns what you learn into planned work']] },
+  { key: 'compare', tab: 'Compare engineering approaches', line: 'When reasonable people disagree, Vekrun builds both and lets the evidence decide.', more: ['Competitive Engineering', '#competitive'],
+    steps: [['council', 'Frames the options and their risks'], ['compete', 'Designs genuinely different approaches'], ['factory', 'Builds each from the same starting point'], ['verify', 'Holds them to the same requirements'], ['proof', 'Recommends with evidence, or neither']] },
+  { key: 'verify', tab: 'Verify existing work', line: 'Point Vekrun at a branch or a pull request and find out whether it really does what was asked.', more: ['Independent verification', '#verification'],
+    steps: [['verify', 'Checks the work against its acceptance criteria'], ['browser', 'Exercises it in the running app'], ['proof', 'Lists what passed, failed and wasn’t checked'], ['guardian', 'Repairs actionable findings on the pull request']] },
+];
+const path = (f: Flow) => f.steps.map(([id], i) => `${i ? 'L' : 'M'}${at(id).x} ${at(id).y}`).join(' ');
+const first = flows[0]!;
+const order = (f: Flow, id: string) => f.steps.findIndex(([s]) => s === id) + 1;
+---
+<div class="px" data-explorer data-flow={first.key}>
+  <ul class="pk-tabs px-tabs" role="tablist" aria-label="What are you engineering?">
+    {flows.map((f, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`px-t-${f.key}`} aria-controls={`px-p-${f.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={f.key}>{f.tab}</button></li>)}
+  </ul>
+
+  <div class="px-body">
+    <div class="pk-stage is-grid px-map">
+      <div class="px-canvas">
+        <svg class="px-svg" viewBox="0 0 1000 340" preserveAspectRatio="none" aria-hidden="true">
+          {cols.map((c) => <line class="px-col" x1={c.x} x2={c.x} y1="40" y2="330" />)}
+          {flows.map((f) => (
+            <g class:list={['px-route', f.key === first.key && 'is-sel']} data-route={f.key}>
+              <path class="px-trail" d={path(f)} />
+              <path class="px-draw" d={path(f)} pathLength="1" />
+              <circle class="px-dot" r="5" style={`offset-path: path('${path(f)}')`} />
+            </g>
+          ))}
+        </svg>
+        <ol class="px-cols" aria-hidden="true">{cols.map((c) => <li style={`--x:${c.x / 10}%`}>{c.t}</li>)}</ol>
+        <ul class="px-caps" aria-label="Vekrun capabilities">
+          {caps.map((c) => {
+            const n = order(first, c.id);
+            return (
+              <li class:list={['px-cap', n && 'is-in']} data-cap={c.id} style={`--x:${c.x / 10}%; --y:${(c.y / 340) * 100}%`}>
+                <span class="px-n" data-n>{n || ''}</span>{c.t}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+
+    {flows.map((f) => (
+      <div class="px-panel" role="tabpanel" id={`px-p-${f.key}`} aria-labelledby={`px-t-${f.key}`} hidden={f.key !== first.key}>
+        <h3>{f.tab}</h3>
+        <p>{f.line}</p>
+        <ol class="px-steps">{f.steps.map(([id, t], i) => <li style={`--i:${i}`}><span>{i + 1}</span><div><b>{at(id).t}</b>{t}</div></li>)}</ol>
+        <a href={f.more[1]} class="link-more group">Go deeper: {f.more[0]}<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { tabs, live } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-explorer]')) {
+    const routes = new Map([...root.querySelectorAll<SVGGElement>('[data-route]')].map((g) => [g.dataset.route!, g]));
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const caps = [...root.querySelectorAll<HTMLElement>('[data-cap]')];
+    const keys = [...routes.keys()];
+    const show = (key: string) => {
+      root.dataset.flow = key;
+      for (const [k, g] of routes) {
+        g.classList.remove('is-sel');
+        if (k === key) { void g.getBoundingClientRect(); g.classList.add('is-sel'); }
+      }
+      const panel = panels.find((p) => p.id === `px-p-${key}`)!;
+      for (const p of panels) p.hidden = p !== panel;
+      const order = [...panel.querySelectorAll('.px-steps b')].map((b) => b.textContent);
+      for (const c of caps) {
+        const n = order.indexOf(c.textContent!.replace(/^\d+/, '').trim()) + 1;
+        c.classList.toggle('is-in', n > 0);
+        c.querySelector('[data-n]')!.textContent = n ? String(n) : '';
+        c.style.setProperty('--d', `${Math.max(0, n - 1) * 90}ms`);
+      }
+    };
+    // Cycles through the starting points while seen, until the visitor picks one.
+    let chosen = false; let seen = false; let timer = 0;
+    const select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { if (byVisitor) chosen = true; show(key); });
+    const tick = () => {
+      window.clearTimeout(timer);
+      if (chosen || !seen) return;
+      timer = window.setTimeout(() => { if (chosen || !seen) return; select(keys[(keys.indexOf(root.dataset.flow!) + 1) % keys.length]!); tick(); }, 6500);
+    };
+    root.addEventListener('pointerenter', () => { window.clearTimeout(timer); });
+    root.addEventListener('pointerleave', tick);
+    root.addEventListener('focusin', () => { chosen = true; });
+    live(root.querySelector('.px-map')!);
+    new MutationObserver(() => { seen = root.querySelector('.px-map')!.classList.contains('is-live'); tick(); }).observe(root.querySelector('.px-map')!, { attributes: true, attributeFilter: ['class'] });
+  }
+</script>
+
+<style>
+  .px-tabs { justify-content: center; }
+  .px-body { margin-top: 1.75rem; display: grid; gap: 1.5rem; }
+  @media (min-width: 72rem) { .px-body { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 2rem; align-items: start; } }
+
+  .px-canvas { position: relative; }
+  .px-svg { display: none; }
+  @media (min-width: 64rem) {
+    .px-canvas { aspect-ratio: 1000 / 340; }
+    .px-svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  }
+  .px-col { stroke: var(--border); stroke-dasharray: 2 6; }
+  .px-route { opacity: 0; transition: opacity 300ms; }
+  .px-route.is-sel { opacity: 1; }
+  .px-trail { fill: none; stroke: color-mix(in srgb, var(--accent) 18%, transparent); stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .px-draw { fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
+  .px-route.is-sel .px-draw { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s var(--ease-out); }
+  .px-dot { fill: var(--accent); opacity: 0; offset-rotate: 0deg; }
+  :global(.px-map.is-live) .px-route.is-sel .px-dot { animation: pk-travel 3.4s var(--ease-out) 1.1s infinite; }
+
+  .px-cols { display: none; }
+  @media (min-width: 64rem) {
+    .px-cols { display: block; position: absolute; inset: 0 0 auto; margin: 0; padding: 0; list-style: none; height: 1.5rem; }
+    .px-cols li { position: absolute; left: var(--x); translate: -50% 0; font-size: 0.72rem; font-weight: 620; letter-spacing: 0.07em; text-transform: uppercase; color: var(--foreground-muted); }
+  }
+
+  .px-caps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  @media (min-width: 64rem) { .px-caps { display: block; position: absolute; inset: 0; } }
+  .px-cap {
+    display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.65rem; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); font-size: 0.8rem; font-weight: 540; line-height: 1.2; color: var(--foreground-muted);
+    transition: color 350ms var(--d, 0ms), border-color 350ms var(--d, 0ms), background-color 350ms var(--d, 0ms), box-shadow 350ms var(--d, 0ms), opacity 350ms;
+  }
+  @media (min-width: 64rem) { .px-cap { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; width: max-content; max-width: 18.5%; } }
+  @media (min-width: 64rem) { .px-cap { font-size: 0.76rem; } }
+  .px-cap.is-in { color: var(--foreground); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent); }
+  .px-n { display: none; place-items: center; flex-shrink: 0; width: 1.15rem; height: 1.15rem; border-radius: 999px; background: var(--accent); font-size: 0.68rem; font-weight: 700; color: var(--accent-foreground); }
+  .px-cap.is-in .px-n { display: inline-grid; }
+
+  .px-panel h3 { margin: 0; font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; color: var(--foreground); }
+  .px-panel > p { margin: 0.5rem 0 0; font-size: 0.98rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .px-steps { margin: 1.25rem 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
+  .px-steps li { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 0.9rem; line-height: 1.45; color: var(--foreground-secondary); animation: px-in 450ms var(--ease-out) both; animation-delay: calc(var(--i) * 70ms); }
+  .px-steps span { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.4rem; height: 1.4rem; border-radius: 999px; border: 1px solid var(--accent); font-size: 0.72rem; font-weight: 700; color: var(--accent-text); }
+  .px-steps b { display: block; font-weight: 620; color: var(--foreground); }
+  @keyframes px-in { from { opacity: 0; transform: translateX(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .px-steps li { animation: none; } .px-draw { transition: none !important; } }
+</style>

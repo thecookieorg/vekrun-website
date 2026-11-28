@@ -1,0 +1,94 @@
+---
+/**
+ * The Factory composer: a request in plain language picks up a skill, files,
+ * an image, a Figma frame, a ticket, an MCP tool, a coding agent and a
+ * workflow, and all of it becomes context and capability for the run.
+ *
+ * The markup is the composed request with everything attached; the script
+ * types it, attaches each piece in turn and hands it to the Factory.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Slash, AtSign, Image, Workflow, ArrowUp, Paperclip, FileText } from '@lucide/astro';
+
+const text = 'Build the team invoices page from the design, following our Rails conventions.';
+type Chip = { k: string; t: string; logo?: [string, string, string]; i?: typeof Slash };
+const chips: Chip[] = [
+  { k: 'Skill', t: '/rails-conventions', i: Slash },
+  { k: 'Context', t: '@invoices_controller.rb', i: AtSign },
+  { k: 'Image', t: 'invoice-states.png', i: Image },
+  { k: 'Document', t: 'billing-rules.pdf', i: FileText },
+  { k: 'Design', t: 'Team invoices frame', logo: ['figma', 'Figma', 'Fi'] },
+  { k: 'Ticket', t: 'ENG-418', logo: ['linear', 'Linear', 'Li'] },
+  { k: 'MCP', t: 'Postgres, read-only', logo: ['mcp', 'MCP', 'MC'] },
+  { k: 'Agent', t: 'Claude Code', logo: ['claude-code', 'Claude Code', 'CC'] },
+  { k: 'Workflow', t: 'Feature with browser checks', i: Workflow },
+];
+---
+<figure class="cp" data-composer aria-label="A request in the Factory composer picks up a skill, a file reference, an image, a document, a Figma design, a ticket, an MCP tool, a coding agent and a workflow, and the Factory starts with all of it">
+  <div class="pk-stage is-grid cp-stage">
+    <div class="cp-box pk-card">
+      <ul class="cp-chips" aria-label="Attached to this request">
+        {chips.map((c, i) => (
+          <li class="cp-chip is-on" data-chip={i} style={`--i:${i}`}>
+            {c.logo ? <IntegrationLogo id={c.logo[0]} name={c.logo[1]} monogram={c.logo[2]} size="sm" /> : c.i && <span class="cp-ic"><c.i class="h-3.5 w-3.5" aria-hidden="true" /></span>}
+            <span><em>{c.k}</em>{c.t}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="cp-text"><span data-text>{text}</span><i class="cp-caret" aria-hidden="true"></i></p>
+      <div class="cp-bar" aria-hidden="true">
+        <span><Paperclip class="h-4 w-4" /></span><span><Slash class="h-4 w-4" /></span><span><AtSign class="h-4 w-4" /></span><span><Image class="h-4 w-4" /></span>
+        <span class="cp-send" data-send><ArrowUp class="h-4 w-4" /></span>
+      </div>
+    </div>
+    <p class="cp-go is-on" data-go><span class="pk-badge is-ok">In the Factory</span> Every piece is available to the plan, the agents and verification.</p>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, typeSteps, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-composer]')) {
+    const txt = root.querySelector<HTMLElement>('[data-text]')!;
+    const full = txt.textContent!;
+    const chips = [...root.querySelectorAll<HTMLElement>('[data-chip]')];
+    const send = root.querySelector<HTMLElement>('[data-send]')!;
+    const go = root.querySelector<HTMLElement>('[data-go]')!;
+    const typed = typeSteps(() => txt, full, 300, 34);
+    const steps: Step[] = [
+      ...typed.steps,
+      ...chips.map((c, i) => ({ t: typed.end + 300 + i * 450, run: () => c.classList.add('is-on') })),
+      { t: typed.end + 300 + chips.length * 450 + 200, run: () => send.classList.add('is-on') },
+      { t: typed.end + 300 + chips.length * 450 + 900, run: () => { send.classList.remove('is-on'); go.classList.add('is-on'); root.classList.add('is-sent'); } },
+    ];
+    createSequence(root, steps, {
+      loopAfter: 5000,
+      reset: () => { txt.textContent = ''; chips.forEach((c) => c.classList.remove('is-on')); go.classList.remove('is-on'); root.classList.remove('is-sent'); },
+    });
+  }
+</script>
+
+<style>
+  .cp { margin: 0; }
+  .cp-stage { display: grid; gap: 1rem; justify-items: center; padding-block: 2rem; }
+  .cp-box { width: 100%; max-width: 44rem; padding: 0.9rem; box-shadow: var(--shadow-md); transition: border-color 400ms, box-shadow 400ms; }
+  :global(.cp.is-sent) .cp-box { border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-md); }
+  .cp-chips { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; min-height: 2rem; }
+  .cp-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.55rem 0.2rem 0.25rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.78rem; color: var(--foreground); opacity: 0; transform: translateY(-8px) scale(0.9); transition: opacity 350ms var(--ease-out), transform 450ms var(--ease-spring, var(--ease-out)); }
+  .cp-chip.is-on { opacity: 1; transform: none; }
+  .cp-chip em { margin-right: 0.35rem; font-style: normal; font-size: 0.68rem; font-weight: 640; color: var(--foreground-muted); }
+  .cp-ic { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); }
+  .cp-text { margin: 0.85rem 0.2rem 0; min-height: 3em; font-size: 1.02rem; line-height: 1.5; color: var(--foreground); }
+  .cp-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: -0.15em; background: var(--accent); }
+  :global(.cp[data-demo='playing']) .cp-caret { animation: cp-blink 1s steps(2) infinite; }
+  :global(.cp.is-sent) .cp-caret { opacity: 0; }
+  @keyframes cp-blink { 50% { opacity: 0; } }
+  .cp-bar { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--border); color: var(--foreground-muted); }
+  .cp-bar > span { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); }
+  .cp-send { margin-left: auto; background: var(--surface-2); color: var(--foreground-secondary); transition: background-color 250ms, color 250ms, transform 200ms; }
+  .cp-send.is-on { background: var(--accent); color: var(--accent-foreground); transform: scale(0.92); }
+  .cp-go { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; font-size: 0.92rem; color: var(--foreground-secondary); opacity: 0; transform: translateY(6px); transition: opacity 400ms, transform 400ms var(--ease-out); }
+  .cp-go.is-on { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .cp-chip, .cp-go { transition: none; } }
+</style>

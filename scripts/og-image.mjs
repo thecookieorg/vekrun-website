@@ -13,7 +13,7 @@ const images = [
   { file: 'teams', kicker: 'Vekrun Teams', title: 'Your engineering organization, working as one.', foot: 'Connected AI Factories, shared Proof Packs, safeguards and SSO' },
   { file: 'pricing', kicker: 'Pricing', title: 'Free for you. Teams for your whole organization.', foot: 'Free for every developer. Teams: $49 per developer per month' },
   { file: 'before-and-after', kicker: 'Before & After', title: 'Stop managing AI agents. Start directing engineering.' },
-  { file: 'product', kicker: 'Product', title: 'Everything your AI engineering team can do.' },
+  { file: 'product', kicker: 'The Vekrun engineering platform', title: 'The entire engineering lifecycle. One intelligent workspace.' },
 ];
 
 const page = (i) => `<!doctype html><html><head><style>

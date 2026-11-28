@@ -1,0 +1,74 @@
+/*
+ * The Product page's shared visual kit: the stage every demonstration sits on,
+ * tabs, status tones and flowing connections. Green is verified progress,
+ * amber a decision or approval, red a failure or repair, muted an inactive
+ * path. Continuous motion runs only under `.is-live` (set while on screen) or
+ * while a sequence is playing, and never under reduced motion.
+ */
+.pk-stage {
+  position: relative; min-width: 0; padding: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    var(--surface);
+  overflow: hidden;
+}
+.pk-stage.is-grid::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px; mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 30%, transparent 80%);
+}
+.pk-stage > * { position: relative; }
+
+.pk-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.pk-tab {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer;
+  font-size: 0.88rem; font-weight: 540; color: var(--foreground-secondary);
+  transition: color 200ms, background-color 200ms, border-color 200ms, box-shadow 200ms;
+}
+.pk-tab:hover { color: var(--foreground); border-color: var(--border-strong); }
+.pk-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pk-tab[aria-selected='true'] { color: var(--foreground); border-color: var(--accent); background: var(--accent-subtle); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+
+.pk-k { margin: 0; font-size: 0.74rem; font-weight: 620; letter-spacing: 0.06em; text-transform: uppercase; color: var(--foreground-muted); }
+.pk-card { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+
+/* Status tones, set with .is-ok / .is-warn / .is-fail / .is-idle on any element. */
+.pk-dot { flex-shrink: 0; width: 0.55rem; height: 0.55rem; border-radius: 999px; background: var(--foreground-muted); }
+.is-ok > .pk-dot, .pk-dot.is-ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
+.is-warn > .pk-dot, .pk-dot.is-warn { background: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 22%, transparent); }
+.is-fail > .pk-dot, .pk-dot.is-fail { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent); }
+.pk-badge {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.12rem 0.55rem; border-radius: 999px;
+  border: 1px solid var(--border); font-size: 0.74rem; font-weight: 600; white-space: nowrap; color: var(--foreground-secondary);
+}
+.pk-badge.is-ok { color: var(--accent-text); border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.pk-badge.is-warn { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 50%, transparent); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+.pk-badge.is-fail { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 9%, transparent); }
+
+/* Connections: a quiet dashed line that flows while live. */
+.pk-wire { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 3 6; }
+.pk-wire.is-on { stroke: var(--accent-text); }
+.pk-wire.is-warn { stroke: var(--warning); }
+.pk-wire.is-fail { stroke: var(--danger); }
+.is-live .pk-wire.is-on, .is-live .pk-wire.is-fail, .is-live .pk-wire.is-warn,
+[data-demo='playing'] .pk-wire.is-on, [data-demo='playing'] .pk-wire.is-fail { animation: pk-flow 1.2s linear infinite; }
+@keyframes pk-flow { to { stroke-dashoffset: -18; } }
+
+/* Travelling pulses along an offset-path. */
+.pk-pulse { fill: var(--accent); opacity: 0; offset-rotate: 0deg; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.pk-pulse.is-fail { fill: var(--danger); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--danger) 70%, transparent)); }
+.pk-pulse.is-warn { fill: var(--warning); }
+.is-live .pk-pulse { animation: pk-travel var(--dur, 2.4s) var(--ease-out) infinite; animation-delay: var(--d, 0s); }
+@keyframes pk-travel { 0% { offset-distance: 0%; opacity: 0; } 10%, 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+
+/* Reveal: elements a sequence brings in. */
+.pk-in { transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out), border-color 300ms, background-color 300ms, color 300ms; }
+.pk-in.is-hidden { opacity: 0; transform: translateY(6px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-wire, .pk-pulse { animation: none !important; }
+  .pk-pulse { opacity: 0 !important; }
+  .pk-in { transition: none; }
+}

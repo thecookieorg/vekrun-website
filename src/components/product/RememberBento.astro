@@ -1,0 +1,65 @@
+---
+/**
+ * Two supporting ideas for the Remember chapter, side by side.
+ * Verified Failure Learning: a failure becomes a verified lesson that stops
+ * the same mistake later. Context preparation: from everything Vekrun knows,
+ * each agent gets the code, decisions and lessons its task needs.
+ * Both animate gently while on screen and read fully when still.
+ */
+import { History, Crosshair, ShieldCheck } from '@lucide/astro';
+const lesson = [
+  { t: 'Failure', d: 'Seat invites ignored the limit', tone: 'fail' },
+  { t: 'Verified repair', d: 'Limit enforced, regression test added', tone: 'ok' },
+  { t: 'Lesson kept', d: 'Check seat limits on every path that adds members', tone: 'ok' },
+  { t: 'Prevented', d: 'Bulk import later planned with the check from the start', tone: 'ok' },
+];
+const sources = ['Billing service', 'Seat policy', 'Invoices UI', 'Auth service', 'Decision: billing owns data', 'Lesson: seat limits', 'Event queue', 'Mobile app', 'Convention: integer cents', 'Old checkout flow'];
+const picked = new Set([0, 1, 4, 5, 8]);
+---
+<div class="rb" data-remember-bento>
+  <article class="pk-stage rb-card">
+    <p class="rb-h"><span class="rb-ic"><History class="h-4 w-4" aria-hidden="true" /></span><b id="rb-l">Solve the problem once. Keep the lesson.</b></p>
+    <p class="rb-d">Verified Failure Learning keeps what a proven failure taught, with its evidence, so the same mistake isn’t made twice.</p>
+    <ol class="rb-lesson" aria-labelledby="rb-l">{lesson.map((l, i) => <li class={`is-${l.tone}`} style={`--i:${i}`}><span class="pk-dot"></span><b>{l.t}</b><small>{l.d}</small></li>)}</ol>
+  </article>
+  <article class="pk-stage rb-card">
+    <p class="rb-h"><span class="rb-ic"><Crosshair class="h-4 w-4" aria-hidden="true" /></span><b id="rb-c">The right context for every task.</b></p>
+    <p class="rb-d">Each agent gets the source, decisions and lessons its task needs, chosen for the work, rather than everything sent to everyone.</p>
+    <div class="rb-ctx">
+      <ul class="rb-src" aria-label="What Vekrun knows">{sources.map((s, i) => <li class:list={[picked.has(i) && 'is-pick']} style={`--i:${i}`}>{s}</li>)}</ul>
+      <p class="rb-to"><ShieldCheck class="h-4 w-4" aria-hidden="true" /><span><b>Seat permissions</b> gets {picked.size} of {sources.length}</span></p>
+    </div>
+  </article>
+</div>
+
+<script>
+  import { live } from '@/scripts/product';
+  document.querySelectorAll<HTMLElement>('[data-remember-bento]').forEach((el) => live(el));
+</script>
+
+<style>
+  .rb { display: grid; gap: 1rem; }
+  @media (min-width: 56rem) { .rb { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rb-h { margin: 0; display: flex; align-items: center; gap: 0.6rem; }
+  .rb-h b { font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; color: var(--foreground); }
+  .rb-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .rb-d { margin: 0.6rem 0 0; font-size: 0.92rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .rb-lesson { position: relative; margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .rb-lesson li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.1rem 0.55rem; align-items: center; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .rb-lesson b { font-size: 0.84rem; color: var(--foreground); }
+  .rb-lesson small { grid-column: 2; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .rb-lesson .is-fail .pk-dot { background: var(--danger); }
+  .rb-lesson .is-ok .pk-dot { background: var(--ok); }
+  :global(.rb.is-live) .rb-lesson li { animation: rb-step 6s var(--ease-out) infinite; animation-delay: calc(var(--i) * 0.7s); }
+  @keyframes rb-step { 0%, 100% { border-color: var(--border); } 6%, 14% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); } 22% { box-shadow: none; } }
+  .rb-ctx { margin-top: 1.1rem; }
+  .rb-src { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .rb-src li { padding: 0.25rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem; color: var(--foreground-muted); background: var(--background); transition: all 400ms; }
+  .rb-src li.is-pick { border-color: var(--accent); color: var(--foreground); background: var(--accent-subtle); }
+  .rb-src li:not(.is-pick) { opacity: 0.55; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--foreground-muted) 50%, transparent); }
+  :global(.rb.is-live) .rb-src li.is-pick { animation: rb-pick 4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.15s); }
+  @keyframes rb-pick { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); } }
+  .rb-to { margin: 1rem 0 0; display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--accent); border-radius: var(--radius-md); font-size: 0.88rem; color: var(--foreground-secondary); }
+  .rb-to :global(svg) { color: var(--accent-text); }
+  .rb-to b { color: var(--foreground); }
+</style>

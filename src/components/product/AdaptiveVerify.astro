@@ -1,0 +1,59 @@
+---
+/**
+ * Adaptive verification: the checks follow the risk of the change. A copy
+ * fix gets a light pass; a payment change gets regression tests, browser
+ * runs, acceptance criteria, an independent review, security-sensitive
+ * behaviours and a mutation challenge.
+ *
+ * The markup shows every check passed; the script runs both columns on one
+ * clock so the difference in depth shows.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+
+const cols = [
+  { key: 'low', change: 'Fix a typo on the pricing page', risk: 'Low risk', level: 1, checks: ['Build passes', 'The page renders', 'The text matches the request'] },
+  { key: 'high', change: 'Retry failed card charges', risk: 'High risk: payments', level: 4, checks: ['Regression suite: 412 tests', 'Browser checkout runs at 3 screen sizes', '6 acceptance criteria', 'Independent review by another model', 'No double charge under duplicate retries', 'No card data written to logs', 'Mutation challenge: 18 of 18 caught'] },
+];
+---
+<figure class="av" data-adaptive-verify aria-label="A copy change gets three light checks; a payment change gets regression tests, browser runs, acceptance criteria, independent review, security-sensitive checks and a mutation challenge">
+  <div class="av-cols">
+    {cols.map((c) => (
+      <section class:list={['pk-stage', 'av-col', `is-${c.key}`]} data-col aria-label={c.change}>
+        <p class="av-change">{c.change}</p>
+        <p class="av-risk"><span class="av-meter" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i class:list={[n <= c.level && 'is-on']}></i>)}</span>{c.risk}</p>
+        <ul class="av-checks">{c.checks.map((t) => <li class="is-ok"><span class="pk-dot"></span>{t}</li>)}</ul>
+      </section>
+    ))}
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-adaptive-verify]')) {
+    const cols = [...root.querySelectorAll<HTMLElement>('[data-col]')];
+    const steps: Step[] = cols.flatMap((c) => [...c.querySelectorAll('li')].flatMap((li, i) => [
+      { t: 300 + i * 850, run: () => { li.className = 'is-run'; } },
+      { t: 800 + i * 850, run: () => { li.className = 'is-ok'; } },
+    ]));
+    createSequence(root, steps, { loopAfter: 4500, reset: () => cols.forEach((c) => c.querySelectorAll('li').forEach((li) => { li.className = ''; })) });
+  }
+</script>
+
+<style>
+  .av { margin: 0; }
+  .av-cols { display: grid; gap: 1rem; }
+  @media (min-width: 52rem) { .av-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; } }
+  .av-change { margin: 0; font-size: 1.05rem; font-weight: 620; color: var(--foreground); }
+  .av-risk { margin: 0.5rem 0 0; display: flex; align-items: center; gap: 0.6rem; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .av-meter { display: inline-flex; gap: 3px; }
+  .av-meter i { width: 1.1rem; height: 0.4rem; border-radius: 999px; background: var(--surface-2); }
+  .is-low .av-meter i.is-on { background: var(--ok); }
+  .is-high .av-meter i.is-on { background: var(--warning); }
+  .av-checks { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .av-checks li { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.88rem; color: var(--foreground-muted); transition: color 300ms, border-color 300ms; }
+  .av-checks li.is-run { border-color: var(--accent); color: var(--foreground); }
+  .av-checks li.is-run .pk-dot { background: var(--accent); }
+  .av-checks li.is-ok { color: var(--foreground); }
+  .av-checks li.is-ok .pk-dot { background: var(--ok); }
+</style>

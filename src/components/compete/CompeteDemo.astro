@@ -10,6 +10,12 @@
  */
 import { Check, X, GitBranch, CircleDashed, GitCommitHorizontal } from '@lucide/astro';
 
+interface Props {
+  /** Show the Example data label beside the tabs. */
+  tag?: boolean;
+}
+const { tag = true } = Astro.props;
+
 type State = 'pass' | 'fail' | 'none';
 type Approach = { id: string; name: string; agent: string; ok: boolean; checks: { k: string; s: State; v: string }[]; meta: { k: string; v: string }[]; note?: string };
 type Scenario = { id: string; tab: string; goal: string; criteria: string; approaches: Approach[]; verdict: { title: string; text: string }; choose: boolean };
@@ -55,12 +61,12 @@ const scenarios: Scenario[] = [
 const stateIcon = { pass: Check, fail: X, none: CircleDashed } as const;
 const stateLabel = { pass: 'Passed', fail: 'Failed', none: 'Not checked' } as const;
 ---
-<figure class="cx" data-compete data-phase="done" aria-label="Example: two approaches built from the same commit, checked against the same criteria and compared">
+<figure class="cx" data-compete data-phase="done" aria-label={`${tag ? 'Example: t' : 'T'}wo approaches built from the same commit, checked against the same criteria and compared`}>
   <div class="cx-top">
     <div class="cx-tabs" role="tablist" aria-label="Competitive Engineering examples">
       {scenarios.map((s, i) => <button type="button" role="tab" id={`cx-t-${s.id}`} aria-controls={`cx-p-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={s.id}>{s.tab}</button>)}
     </div>
-    <span class="cx-tag">Example data</span>
+    {tag && <span class="cx-tag">Example data</span>}
   </div>
 
   {scenarios.map((s, i) => (

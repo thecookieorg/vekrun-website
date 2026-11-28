@@ -510,30 +510,25 @@ test.describe('product models and history', () => {
     await expect(sec).toContainText('running the entire autonomous Factory on a local model alone is still being certified');
     await expect(sec.getByRole('link', { name: 'Three ways to bring Grok into Vekrun' })).toHaveAttribute('href', '/integrations/#grok');
     const lib = sec.locator('[data-mdl]');
-    await expect(lib).toContainText('Example');
+    await expect(lib).not.toContainText('Example');
     for (const t of ['9.0 GB', 'Runs well on this machine', 'Needs 64 GB of memory', 'Too large', 'Installed', 'Downloads through Ollama']) await expect(lib).toContainText(t);
     await expect(sec).toContainText('doesn’t ship its own inference engine');
     await expect(sec).toContainText('doesn’t make every workflow offline');
     await expect(page.locator('main')).not.toContainText('Illustrative product concept');
   });
 
-  test('the Git Time Machine steps back through revisions and only shows impact today', async ({ page }) => {
+  test('the architecture explorer shows impact, sources and the Git Time Machine', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/product/');
-    const ag = page.locator('#architecture [data-arch]');
-    await expect(ag.locator('[data-rev-label]')).toHaveText('at a41c9e2');
-    await expect(ag.locator('[data-impact]')).toBeVisible();
-    await expect(ag.locator('[data-impact]')).toContainText('1 inferred link to check');
-    await ag.getByRole('button', { name: /March/ }).click();
-    await expect(ag.getByRole('button', { name: /March/ })).toHaveAttribute('aria-pressed', 'true');
-    await expect(ag.locator('[data-rev-label]')).toHaveText('at 2f07b1d');
-    await expect(ag.locator('[data-n="hook"]')).toHaveClass(/is-future/);
-    await expect(ag.locator('[data-n="api"]')).not.toHaveClass(/is-future/);
-    await expect(ag.locator('[data-impact]')).toHaveCSS('opacity', '0');
-    await expect(ag.locator('[data-rev-note]')).toContainText('checkout web app');
-    await ag.getByRole('button', { name: /Today/ }).click();
-    await expect(ag.locator('.is-future')).toHaveCount(0);
-    await expect(ag.locator('[data-impact]')).toHaveCSS('opacity', '1');
+    const ax = page.locator('#architecture');
+    await expect(ax).toContainText('Billing service');
+    await expect(ax).toContainText('inferred');
+    await expect(ax.locator('.ax-n.is-gone')).toHaveCount(1);
+    const revs = ax.locator('[data-rev-pick]');
+    await revs.first().check({ force: true });
+    await expect(ax.locator('.ax-n.is-ghost').first()).toBeAttached();
+    await revs.last().check({ force: true });
+    await expect(ax.locator('.ax-n.is-ghost:not(.is-gone)')).toHaveCount(0);
   });
 });
 
@@ -905,7 +900,7 @@ test.describe('competitive engineering', () => {
     const cx = page.locator('[data-compete]');
     await cx.scrollIntoViewIfNeeded();
     await expect(cx).toHaveAttribute('data-demo', 'done');
-    await expect(cx).toContainText('Example data');
+    await expect(cx).not.toContainText('Example data');
     const panel = cx.getByRole('tabpanel').filter({ visible: true });
     await expect(panel).toContainText('Make payment retries idempotent');
     await expect(panel).toContainText('Both start from a41c9e2');
@@ -938,7 +933,7 @@ test.describe('conversion paths', () => {
     await expect(last.getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
     await expect(last.getByRole('link', { name: 'Watch it work' })).toHaveAttribute('href', '#watch');
   });
-  for (const path of ['/product/', '/how-it-works/', '/before-and-after/', '/integrations/']) {
+  for (const path of ['/how-it-works/', '/before-and-after/', '/integrations/']) {
     test(`${path} ends with early access and pricing`, async ({ page }) => {
       await page.goto(path);
       const next = page.locator('section[aria-labelledby="next-title"]');
@@ -1047,90 +1042,96 @@ test.describe('product', () => {
     await expect(sec).toContainText('still being certified');
   });
 
-  test('every product demo plays to completion', async ({ page }) => {
-    test.setTimeout(180_000);
+  test('is organised as an explorer and seven numbered chapters, and keeps every section the old URLs point at', async ({ page }) => {
     await page.goto('/product/');
-    const roots = page.locator('[data-demo-root]');
-    expect(await roots.count()).toBeGreaterThanOrEqual(1);
-    for (let i = 0; i < (await roots.count()); i++) {
-      await roots.nth(i).scrollIntoViewIfNeeded();
-      await expect(roots.nth(i)).toHaveAttribute('data-demo', 'done', { timeout: 60_000 });
-    }
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/The entire engineering lifecycle\.\s*One intelligent workspace\./);
+    await expect(page.locator('main')).toContainText('Coding agents write software. Vekrun coordinates the engineering around it.');
+    await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveText(['02Explore', '03Think', '04Build', '05Prove', '06Deliver', '07Remember', '08Collaborate', '09Control']);
+    await expect(page.locator('.ch-n')).toHaveText(['02 · Explore', '03 · Think', '04 · Build', '05 · Prove', '06 · Deliver', '07 · Remember', '08 · Collaborate', '09 · Control']);
+    for (const id of ['collaborate', 'models', 'council', 'competitive', 'experiments', 'improvement-lab', 'memory', 'architecture', 'production', 'live-share', 'browser', 'proof', 'high-assurance', 'delivery', 'guardian', 'templates', 'board', 'work-anywhere', 'environments', 'voice', 'apps', 'stack', 'mobile', 'tools', 'vekrun-to-vekrun', 'factory-map', 'verification', 'deploy', 'time-machine', 'spending', 'security', 'infrastructure']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+    for (const href of await page.locator('#explore a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) await expect(page.locator(href), href).toHaveCount(1);
+    await expect(page.locator('main')).not.toContainText(/\b(Planned|In development|Not implemented|Building now|coming soon|Illustrative|Concept)\b/);
+    await expect(page.locator('main .cx-tag, main .wa-tag, main .lib-tag, main .on-tag')).toHaveCount(0);
   });
 
-  test('is organised as five chapters closed by models, and keeps every section the old URLs point at', async ({ page }) => {
+  test('the explorer, verification and Proof Pack respond to visitors', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/product/');
-    await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveText(['Think', 'Build', 'Prove', 'Deliver', 'Remember and collaborate']);
-    await expect(page.locator('.ch-k')).toHaveText(['Think', 'Build', 'Prove', 'Deliver', 'Remember']);
-    await expect(page.locator('main .ticks')).toHaveCount(0);
-    await expect(page.locator('#work-anywhere')).toContainText('Work Anywhere is included in Vekrun Free');
-    for (const id of ['collaborate', 'models', 'council', 'competitive', 'experiments', 'improvement-lab', 'memory', 'architecture', 'production', 'live-share', 'browser', 'proof', 'high-assurance', 'delivery', 'guardian', 'templates', 'board', 'work-anywhere', 'environments', 'voice', 'apps', 'stack', 'mobile', 'tools']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
-    await expect(page.locator('#next')).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText('What’s next');
+    const ex = page.locator('#explore');
+    await ex.getByRole('tab', { name: 'Fix a production bug' }).click();
+    await expect(ex.getByRole('tab', { name: 'Fix a production bug' })).toHaveAttribute('aria-selected', 'true');
+    const cs = page.locator('[data-criteria]');
+    await cs.getByRole('tab', { name: 'Partially verified' }).click();
+    await expect(cs.getByRole('tabpanel').filter({ visible: true })).toContainText('Partially verified: 2 of 4');
+    await cs.getByRole('tab', { name: 'Partially verified' }).press('ArrowRight');
+    await expect(cs.getByRole('tab', { name: 'Outcome verified' })).toBeFocused();
+    const pi = page.locator('[data-proof]');
+    await pi.getByRole('tab', { name: /Gaps/ }).click();
+    await expect(pi.getByRole('tabpanel').filter({ visible: true })).toContainText('never hidden');
+    const ps = page.locator('[data-platforms]');
+    await ps.getByRole('tab', { name: 'Android' }).click();
+    await expect(ps.getByRole('tabpanel').filter({ visible: true })).toContainText('Android emulator');
   });
 
-  test('weaves the newer capabilities into the story, without status labels', async ({ page }) => {
+  test('deployment waits for its own approval and model roles can be reassigned', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/product/');
-    for (const [id, t] of [['prove', 'Risk Intelligence'], ['prove', 'Adaptive Verification'], ['deliver', 'Autonomy Controller'], ['deliver', 'Advanced PR Intelligence'], ['remember', 'Verified Failure Learning'], ['remember', 'Context Engine'], ['build', 'Headless CLI and MCP'], ['remember', 'Vekrun-to-Vekrun collaboration'], ['collaborate', 'Bring people, and other Vekruns, into the work.']] as const) await expect(page.locator(`#${id}`), t).toContainText(t);
-    await expect(page.locator('main')).not.toContainText(/\b(Planned|In development|Not implemented|Building now)\b/);
+    const dp = page.locator('[data-deploy-plan]');
+    await expect(dp).toContainText('Waiting for your approval');
+    await expect(dp).toContainText('Merging a pull request never deploys');
+    await dp.getByRole('radio', { name: /Fly\.io/ }).click();
+    await expect(dp).toContainText('fly.toml found');
+    await expect(page.locator('#deploy')).not.toContainText(/deployed to production|deploy succeeded/i);
+    const mr = page.locator('[data-model-roles]');
+    await mr.getByRole('tab', { name: /Verification/ }).click();
+    await mr.getByRole('radio', { name: /Codex/ }).click();
+    await expect(mr.getByRole('tab', { name: /Verification/ })).toContainText('Codex');
+    await expect(page.locator('#guardian')).toContainText('merges only when you’ve explicitly allowed it');
+    await expect(page.locator('[data-spend]')).toContainText('Blocked before it ran');
   });
 
-  test('real screenshots load: the Interactive Browser', async ({ page }) => {
+  test('every product demo reaches its final state under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/product/');
-    for (const [id, shot] of [['browser', 'browser-annotate']] as const) {
-      const img = page.locator(`#${id} img[src="/shots/${shot}-1440.webp"]`);
-      await img.scrollIntoViewIfNeeded();
-      await expect(img, shot).toHaveJSProperty('complete', true);
-      expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth), shot).toBeGreaterThan(0);
-      await expect(page.locator(`#${id} figcaption`).last()).toContainText('Vekrun desktop app');
-    }
-    await expect(page.locator('#live-share a[href="/privacy/#live-share"]')).toBeVisible();
+    for (const sel of ['[data-lifecycle]', '[data-guardian]', '[data-memory-graph] [data-run]', '[data-verify-film]', '[data-time-machine]', '[data-spend]', '[data-compete]', '[data-anywhere]']) await expect(page.locator(sel).first(), sel).toHaveAttribute('data-demo', 'done');
+    await expect(page.locator('[data-guardian] [data-pr-state]')).toHaveText('All checks passed');
+    await expect(page.locator('[data-memory-graph]')).toHaveClass(/is-recall/);
+  });
+
+  test('demos pause off screen and respect the pause button', async ({ page }) => {
+    await page.goto('/product/');
+    const g = page.locator('[data-guardian]');
+    await expect(g).not.toHaveAttribute('data-demo', 'playing');
+    await g.scrollIntoViewIfNeeded();
+    await expect(g).toHaveAttribute('data-demo', 'playing');
+    await g.getByRole('button', { name: 'Pause or play the demonstration' }).click();
+    await expect(g).toHaveAttribute('data-demo', 'paused');
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await expect(g).not.toHaveAttribute('data-demo', 'playing');
+  });
+
+  test('real screenshots load and Live Share leads to its own page', async ({ page }) => {
+    await page.goto('/product/');
+    const img = page.locator('#browser img[src="/shots/browser-annotate-1440.webp"]');
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveJSProperty('complete', true);
+    expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    const ls = page.locator('#live-share');
+    await expect(ls).toContainText('Don’t send screenshots. Send the app.');
+    await expect(page.locator('#connected').getByRole('link', { name: 'Explore Vekrun Teams' })).toHaveAttribute('href', '/teams/');
+    await expect(page.locator('#security').getByRole('link', { name: /security/i })).toHaveAttribute('href', '/security/');
     await expect(page.locator('#memory')).toContainText('Obsidian');
   });
 
-  test('Live Share covers web, mobile and desktop, and states its limits', async ({ page }) => {
+  test('closes with the central pricing', async ({ page }) => {
     await page.goto('/product/');
-    const sec = page.locator('#live-share');
-    await expect(sec).toContainText('Don’t send screenshots. Send the app.');
-    await expect(sec.getByRole('list', { name: 'How a Live Share review works' }).getByRole('listitem')).toHaveCount(7);
-    for (const t of ['Web', 'iOS', 'Android', 'Expo', 'Flutter', 'desktop']) await expect(sec).toContainText(t);
-    await expect(sec).toContainText('it isn’t hosting');
-    await expect(sec.locator('a[href="/privacy/#live-share"]')).toBeVisible();
-  });
-
-  test('presents Living Architecture as available and honest about uncertainty', async ({ page }) => {
-    await page.goto('/product/');
-    await expect(page.locator('.state')).toHaveCount(0);
-    await expect(page.locator('#architecture')).not.toContainText('Planned');
-    await expect(page.locator('#architecture')).toContainText('Understand your software before changing it.');
-    for (const k of ['Git Time Machine', 'tied to its revision', 'cites its source', 'inferred ones are marked']) await expect(page.locator('#architecture')).toContainText(k);
-    await expect(page.locator('#architecture [data-arch] .ag-revb')).toHaveCount(3);
-    await expect(page.locator('#remember').getByRole('link', { name: 'Vekrun Teams' }).first()).toHaveAttribute('href', '/teams/');
-    await expect(page.locator('#work-anywhere')).toContainText('included in Vekrun Free');
-    await expect(page.locator('#council')).toContainText('Not every task convenes a Council');
-    await expect(page.locator('#council')).not.toContainText('still being certified');
-    await expect(page.locator('main')).not.toContainText(/every review is independent|fully offline/i);
-  });
-
-  test('the architecture graph, voice and environment examples reach their final state', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/product/');
-    for (const sel of ['[data-arch]', '[data-env]', '[data-lsflow]', '[data-memory]', '[data-compete]', '[data-anywhere]']) await expect(page.locator(sel).first(), sel).toHaveAttribute('data-demo', 'done');
-    await expect(page.locator('[data-memory] [data-m-q]')).toHaveText('Why do payment webhooks use an idempotency key?');
-    await expect(page.locator('[data-anywhere] .wa-s.is-todo')).toHaveCount(0);
-    await expect(page.locator('[data-anywhere]')).toContainText('Proof Pack ready for review');
-    await expect(page.locator('[data-arch] [data-impact]')).toBeVisible();
-    await expect(page.locator('#voice')).toContainText('becomes work you approve');
-    await expect(page.locator('[data-env]')).toContainText('Install once yourself');
-  });
-
-  test('the Board flow ends with a pull request waiting for a person', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/product/');
-    const bf = page.locator('[data-board-flow]');
-    await bf.scrollIntoViewIfNeeded();
-    await expect(bf).toHaveAttribute('data-demo', 'done');
-    await expect(bf.locator('[data-bf-state]')).toHaveText('Waiting for review');
+    const close = page.locator('.close');
+    await expect(close).toContainText('Not another coding session.');
+    for (const t of ['$0', '$49', 'per developer per month', 'No minimum seats', 'No base fee', 'No per-agent, per-task or per-PR fees', 'Vekrun Cloud included', 'Self-hosting available', 'Model and infrastructure costs are separate']) await expect(close).toContainText(t);
+    await expect(close.getByRole('link', { name: 'Explore Teams' })).toHaveAttribute('href', '/teams/');
+    await expect(close.getByRole('link', { name: 'Get Vekrun' })).toHaveAttribute('href', '/download/');
+    await expect(close.getByRole('link', { name: 'See pricing' })).toHaveAttribute('href', '/pricing/');
+    await expect(close).toContainText('Early access is by email');
   });
 });
 
@@ -1328,19 +1329,6 @@ test.describe('live share stacks', () => {
     await expect(names).toHaveCount(24);
     for (const t of ['Rails', 'Django', 'FastAPI', 'Flask', 'Laravel', 'Symfony', 'React', 'Next.js', 'Vue', 'Nuxt', 'SvelteKit', 'Angular', 'NestJS', 'Express', 'Node', 'Python', 'Go', 'Flutter', 'Expo', 'React Native', 'Xcode iOS', 'Android Gradle', 'Tauri', 'Electron']) await expect(names.filter({ has: page.getByText(t, { exact: true }) })).toHaveCount(1);
     await expect(strip.locator('ul:not([aria-hidden]) li svg, ul:not([aria-hidden]) li img')).toHaveCount(await names.count());
-  });
-});
-
-test.describe('vekrun to vekrun', () => {
-  test('shows seven Macs working in one shared workspace, each move narrated', async ({ page }) => {
-    await page.goto('/product/#vekrun-to-vekrun');
-    const mesh = page.locator('#vekrun-to-vekrun [data-vmesh]');
-    await expect(page.locator('#vekrun-to-vekrun')).toContainText('Seven developers. Seven Macs. One workspace.');
-    await expect(mesh.locator('[data-mac]')).toHaveCount(7);
-    await expect(mesh.getByRole('list', { name: 'Workspace activity' }).getByRole('listitem')).toHaveCount(6);
-    await page.getByRole('button', { name: 'Pause or play the demonstration' }).first().waitFor();
-    await expect(mesh.locator('[data-vm-count]')).toHaveText('7', { timeout: 15000 });
-    await expect(mesh.locator('[data-ev="5"]')).toHaveClass(/is-on/, { timeout: 20000 });
   });
 });
 

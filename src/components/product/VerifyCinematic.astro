@@ -1,0 +1,115 @@
+---
+/**
+ * Independent verification, as a short film: the coding agent finishes and
+ * every test passes, but verification checks the outcome against what was
+ * asked for and finds a criterion that isn't met. The work goes back for
+ * repair, the revision is checked again, and only then is the outcome
+ * verified. Passing tests and a verified outcome are shown as different
+ * things.
+ *
+ * The markup is the verified end state; the script plays the whole loop.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Bot, ShieldCheck, RotateCcw } from '@lucide/astro';
+
+const criteria = [
+  'A coupon reduces the order total',
+  'Expired coupons are rejected with a clear message',
+  'One coupon per order',
+  'Removing the coupon restores the full price',
+];
+---
+<figure class="vc" data-verify-film data-phase="verified" aria-label="The coding agent reports that all tests pass; independent verification finds that removing a coupon doesn't restore the full price, sends the work back for repair, and verifies the outcome after the fix">
+  <div class="vc-grid">
+    <section class="pk-stage vc-agent" aria-label="Coding agent">
+      <p class="vc-k"><Bot class="h-4 w-4" aria-hidden="true" />Coding agent</p>
+      <pre class="vc-term"><span>$ bin/rails test</span><span class="is-ok" data-tests>149 runs, 0 failures</span><span data-fix class="is-ok">Repair: price recalculated when a coupon is removed</span></pre>
+      <p class="vc-says">“<span data-says>Repaired. All tests pass.</span>”</p>
+      <p class="vc-line"><span class="pk-badge is-ok">Tests passed</span></p>
+    </section>
+
+    <div class="vc-loop" aria-hidden="true"><span class="vc-back" data-back><RotateCcw class="h-4 w-4" />Back for repair</span></div>
+
+    <section class="pk-stage vc-ver" aria-label="Independent verification">
+      <p class="vc-k"><ShieldCheck class="h-4 w-4" aria-hidden="true" />Independent verification</p>
+      <ul class="vc-crit">
+        {criteria.map((c, i) => <li class="is-ok" data-c={i}><span class="pk-dot"></span><span>{c}</span><em data-c-s>Verified</em></li>)}
+      </ul>
+      <p class="vc-line"><span class="pk-badge is-ok" data-outcome>Outcome verified</span></p>
+    </section>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-verify-film]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const crit = [...root.querySelectorAll<HTMLElement>('[data-c]')];
+    const setC = (i: number, s: 'ok' | 'fail' | 'idle' | 'run') => {
+      const li = crit[i]!; li.className = `is-${s}`;
+      li.querySelector('[data-c-s]')!.textContent = { ok: 'Verified', fail: 'Not met', idle: '', run: 'Checking…' }[s];
+    };
+    const outcome = (t: string, tone: string) => { const b = q('[data-outcome]'); b.textContent = t; b.className = `pk-badge is-${tone}`; };
+    const steps: Step[] = [
+      { t: 300, run: () => { q('[data-tests]').textContent = '148 runs, 0 failures'; q('[data-tests]').hidden = false; } },
+      { t: 1100, run: () => { q('[data-says]').textContent = 'Done. All tests pass.'; q('.vc-agent .vc-line').hidden = false; root.dataset.phase = 'claimed'; } },
+      ...crit.flatMap((_, i) => [
+        { t: 2300 + i * 1000, run: () => setC(i, 'run') },
+        { t: 2900 + i * 1000, run: () => setC(i, i === 3 ? 'fail' : 'ok') },
+      ]),
+      { t: 6300, run: () => { outcome('Outcome not verified: 3 of 4', 'fail'); root.dataset.phase = 'failed'; } },
+      { t: 7500, run: () => { root.dataset.phase = 'repair'; q('[data-says]').textContent = 'Repairing the coupon removal…'; } },
+      { t: 9000, run: () => { q('[data-fix]').hidden = false; q('[data-tests]').textContent = '149 runs, 0 failures'; q('[data-says]').textContent = 'Repaired. All tests pass.'; } },
+      { t: 9900, run: () => { root.dataset.phase = 'recheck'; setC(3, 'run'); outcome('Re-checking the revision…', 'warn'); } },
+      { t: 11000, run: () => { setC(3, 'ok'); outcome('Outcome verified', 'ok'); root.dataset.phase = 'verified'; } },
+    ];
+    createSequence(root, steps, {
+      loopAfter: 5000,
+      reset: () => {
+        root.dataset.phase = 'build';
+        q('[data-tests]').hidden = true; q('[data-fix]').hidden = true;
+        q('[data-says]').textContent = 'Implementing coupons…';
+        q('.vc-agent .vc-line').hidden = true;
+        crit.forEach((_, i) => setC(i, 'idle'));
+        outcome('Waiting for the implementation', 'idle');
+      },
+    });
+  }
+</script>
+
+<style>
+  .vc { margin: 0; }
+  .vc-grid { display: grid; gap: 1rem; align-items: stretch; }
+  @media (min-width: 60rem) { .vc-grid { grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 1.2fr); } }
+  .vc-k { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 620; color: var(--foreground); }
+  .vc-k :global(svg) { color: var(--accent-text); }
+  .vc-term { margin: 1rem 0 0; padding: 0.8rem 0.9rem; border-radius: var(--radius-md); background: var(--term-bg); font-size: 0.78rem; line-height: 1.7; color: var(--term-fg); white-space: pre-wrap; min-height: 6.2rem; }
+  .vc-term span { display: block; }
+  .vc-term .is-ok { color: var(--term-green); }
+  .vc-says { margin: 1rem 0 0; font-size: 1.05rem; font-weight: 600; color: var(--foreground); }
+  .vc-line { margin: 0.9rem 0 0; }
+  .vc-crit { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .vc-crit li { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.9rem; color: var(--foreground); transition: border-color 300ms, background-color 300ms; }
+  .vc-crit li > span:nth-child(2) { flex: 1; }
+  .vc-crit em { font-style: normal; font-size: 0.75rem; font-weight: 640; white-space: nowrap; color: var(--foreground-muted); }
+  .vc-crit li.is-idle { color: var(--foreground-muted); }
+  .vc-crit li.is-run { border-color: var(--accent); }
+  .vc-crit li.is-run .pk-dot { background: var(--accent); }
+  .vc-crit li.is-ok .pk-dot { background: var(--ok); }
+  .vc-crit li.is-ok em { color: var(--accent-text); }
+  .vc-crit li.is-fail { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--background)); }
+  .vc-crit li.is-fail .pk-dot { background: var(--danger); }
+  .vc-crit li.is-fail em { color: var(--danger); }
+
+  .vc-loop { position: relative; display: grid; place-items: center; min-height: 3rem; }
+  .vc-loop::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dashed var(--border-strong); }
+  @media (min-width: 60rem) { .vc-loop::before { left: 0; right: 0; top: 50%; bottom: auto; border-left: 0; border-top: 2px dashed var(--border-strong); } }
+  .vc-back { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border: 1px solid var(--danger); border-radius: 999px; background: var(--surface); font-size: 0.74rem; font-weight: 640; color: var(--danger); opacity: 0; transform: scale(0.9); transition: opacity 300ms, transform 300ms; }
+  :global(.vc[data-phase='repair']) .vc-back, :global(.vc[data-phase='failed']) .vc-back { opacity: 1; transform: none; }
+  :global(.vc[data-phase='repair']) .vc-loop::before { border-color: var(--danger); }
+  :global(.vc[data-phase='repair']) .vc-agent { border-color: var(--danger); }
+  :global(.vc[data-phase='verified']) .vc-ver { border-color: color-mix(in srgb, var(--ok) 55%, var(--border)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ok) 10%, transparent); }
+  :global(.vc[data-phase='failed']) .vc-ver { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
+  .vc-agent, .vc-ver { transition: border-color 400ms, box-shadow 400ms; }
+</style>

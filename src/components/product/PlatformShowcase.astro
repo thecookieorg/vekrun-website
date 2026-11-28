@@ -1,0 +1,72 @@
+---
+/**
+ * Universal verification: the same checkout, checked where it really runs.
+ * Choose web, iOS, Android, Expo and React Native, Flutter or desktop to see
+ * the device Vekrun exercises it on, the interaction it performs and the
+ * evidence it captures, with what that platform needs on your Mac.
+ *
+ * Each screen is a slot in a device frame, ready to be swapped for a real
+ * recording. Without JavaScript the web panel shows.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Device from '@/components/product/Device.astro';
+import MockCheckout from '@/components/product/MockCheckout.astro';
+
+type P = { key: string; t: string; kind: 'browser' | 'phone' | 'desktop'; logos: [string, string, string][]; runs: string; ev: string[] };
+const platforms: P[] = [
+  { key: 'web', t: 'Web', kind: 'browser', logos: [['nextjs', 'Next.js', 'Nx'], ['rails', 'Rails', 'Rb']], runs: 'Exercised in a real browser at desktop, tablet and phone sizes.', ev: ['Clicked “Pay now”', '3 screenshots', 'Criterion verified'] },
+  { key: 'ios', t: 'iOS', kind: 'phone', logos: [['ios', 'iOS', 'iO'], ['swift', 'Swift', 'Sw']], runs: 'Built with your Xcode toolchain and checked in the iOS Simulator on your Mac.', ev: ['Tapped “Pay now”', 'Simulator screenshot', 'Criterion verified'] },
+  { key: 'android', t: 'Android', kind: 'phone', logos: [['android', 'Android', 'An'], ['kotlin', 'Kotlin', 'Kt']], runs: 'Built with the Android SDK and checked in the Android emulator.', ev: ['Tapped “Pay now”', 'Emulator screenshot', 'Criterion verified'] },
+  { key: 'expo', t: 'Expo and React Native', kind: 'phone', logos: [['expo', 'Expo', 'Ex'], ['react-native', 'React Native', 'RN']], runs: 'One codebase, checked in the iOS Simulator and the Android emulator.', ev: ['Tapped on iOS and Android', '2 platforms captured', 'Criterion verified'] },
+  { key: 'flutter', t: 'Flutter', kind: 'phone', logos: [['flutter', 'Flutter', 'Fl']], runs: 'Checked with Flutter’s own tooling, on the web and in device simulators.', ev: ['Integration test passed', 'Golden screenshot', 'Criterion verified'] },
+  { key: 'desktop', t: 'Desktop', kind: 'desktop', logos: [['tauri', 'Tauri', 'Ta'], ['electron', 'Electron', 'El']], runs: 'Tauri and Electron apps, checked through their web interface.', ev: ['Clicked “Pay now”', 'Window screenshot', 'Criterion verified'] },
+];
+---
+<div class="ps" data-platforms>
+  <ul class="pk-tabs" role="tablist" aria-label="Platform">
+    {platforms.map((p, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`ps-t-${p.key}`} aria-controls={`ps-p-${p.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={p.key}>{p.t}</button></li>)}
+  </ul>
+  <div class="pk-stage is-grid ps-stage" data-ps-stage>
+    {platforms.map((p, i) => (
+      <div class="ps-panel" role="tabpanel" id={`ps-p-${p.key}`} aria-labelledby={`ps-t-${p.key}`} hidden={i !== 0}>
+        <div class:list={['ps-dev', `is-${p.kind}`]}>
+          <Device kind={p.kind} url="portal.acme.dev/checkout"><MockCheckout compact={p.kind === 'phone'} fixed /></Device>
+          <span class="ps-tap" aria-hidden="true"></span>
+        </div>
+        <div class="ps-side">
+          <p class="ps-logos">{p.logos.map(([id, name, mono]) => <IntegrationLogo id={id} name={name} monogram={mono} size="sm" />)}<b>{p.t}</b></p>
+          <p class="ps-runs">{p.runs}</p>
+          <ul class="ps-ev" aria-label="Evidence captured">{p.ev.map((e, j) => <li style={`--i:${j}`}><span class="pk-dot is-ok"></span>{e}</li>)}</ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { tabs, live } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-platforms]')) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    live(root.querySelector('[data-ps-stage]')!);
+    tabs(root.querySelector('[role="tablist"]')!, (key) => { for (const p of panels) p.hidden = p.id !== `ps-p-${key}`; });
+  }
+</script>
+
+<style>
+  .ps-stage { margin-top: 1rem; }
+  .ps-panel { display: grid; gap: 1.5rem; align-items: center; }
+  @media (min-width: 56rem) { .ps-panel { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.5rem; } }
+  .ps-dev { position: relative; }
+  .ps-dev.is-browser, .ps-dev.is-desktop { max-width: 34rem; }
+  .ps-tap { position: absolute; right: 12%; bottom: 9%; width: 2.2rem; height: 2.2rem; border-radius: 999px; border: 2px solid var(--accent); opacity: 0; pointer-events: none; }
+  .ps-dev.is-phone .ps-tap { right: calc(50% - 5.2rem); bottom: 3.2rem; }
+  :global(.ps-stage.is-live) .ps-tap { animation: ps-tap 3.2s var(--ease-out) infinite; }
+  @keyframes ps-tap { 0%, 30% { opacity: 0; transform: scale(0.4); } 40% { opacity: 1; transform: scale(0.8); } 60% { opacity: 0; transform: scale(1.6); } 100% { opacity: 0; } }
+  .ps-logos { margin: 0; display: flex; align-items: center; gap: 0.45rem; }
+  .ps-logos b { margin-left: 0.2rem; font-size: 1.15rem; font-weight: 650; color: var(--foreground); }
+  .ps-runs { margin: 0.75rem 0 0; font-size: 0.98rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .ps-ev { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .ps-ev li { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.75rem; border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--border)); border-radius: var(--radius-md); background: var(--background); font-size: 0.88rem; color: var(--foreground); }
+  :global(.ps-stage.is-live) .ps-ev li { animation: ps-ev 3.2s var(--ease-out) infinite; animation-delay: calc(1.2s + var(--i) * 0.35s); }
+  @keyframes ps-ev { 0% { opacity: 0.35; } 8%, 100% { opacity: 1; } }
+</style>

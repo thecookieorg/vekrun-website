@@ -1,0 +1,109 @@
+---
+/**
+ * Your budget is a rule: a live spending ledger for one engineering goal.
+ * Confirmed costs, pending reservations and what remains share one bar. Calls
+ * covered by a subscription you already pay for are marked as included. When
+ * a paid call would exceed what you authorized, it is blocked before it runs
+ * and asks you.
+ *
+ * The markup is the final state, with the blocked call; the script plays the
+ * ledger filling.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Ban } from '@lucide/astro';
+const budget = 40;
+type E = { t: string; who: string; cost: number; kind: 'billed' | 'included' | 'pending'; note?: string };
+const entries: E[] = [
+  { t: 'Plan and Council', who: 'Claude via OpenRouter', cost: 3.1, kind: 'billed' },
+  { t: 'WI-1 Billing API', who: 'Claude Code subscription', cost: 0, kind: 'included' },
+  { t: 'WI-2 Invoices migration', who: 'Local model on your Mac', cost: 0, kind: 'included', note: 'Runs locally · no charge' },
+  { t: 'Independent review', who: 'Grok via xAI', cost: 4.6, kind: 'billed' },
+  { t: 'Verification', who: 'Claude via OpenRouter', cost: 9.8, kind: 'billed' },
+  { t: 'WI-3 Team settings UI', who: 'Reserved for implementation', cost: 14, kind: 'pending' },
+];
+const confirmed = entries.filter((e) => e.kind === 'billed').reduce((s, e) => s + e.cost, 0);
+const pending = entries.filter((e) => e.kind === 'pending').reduce((s, e) => s + e.cost, 0);
+const remaining = budget - confirmed - pending;
+const usd = (n: number) => `$${n.toFixed(2)}`;
+---
+<figure class="sb pk-stage" data-spend data-budget={budget} aria-label={`A $${budget} budget: ${usd(confirmed)} confirmed, ${usd(pending)} reserved, ${usd(remaining)} remaining; a paid call that would exceed it is blocked`}>
+  <div class="sb-head">
+    <div><p class="pk-k">Goal budget · Team billing</p><p class="sb-total"><b>{usd(budget)}</b> authorized</p></div>
+    <dl class="sb-sum">
+      <div class="is-conf"><dt>Confirmed</dt><dd data-sum="conf">{usd(confirmed)}</dd></div>
+      <div class="is-pend"><dt>Reserved</dt><dd data-sum="pend">{usd(pending)}</dd></div>
+      <div class="is-rem"><dt>Remaining</dt><dd data-sum="rem">{usd(remaining)}</dd></div>
+    </dl>
+  </div>
+  <div class="sb-bar" aria-hidden="true"><i class="is-conf" data-bar="conf" style={`width:${(confirmed / budget) * 100}%`}></i><i class="is-pend" data-bar="pend" style={`width:${(pending / budget) * 100}%`}></i></div>
+  <ul class="sb-list">
+    {entries.map((e, i) => (
+      <li class={`is-${e.kind}`} data-entry={i} data-cost={e.cost} data-kind={e.kind}>
+        <span><b>{e.t}</b><small>{e.who}</small></span>
+        <em>{e.note ?? (e.kind === 'included' ? 'Included in subscription' : e.kind === 'pending' ? `${usd(e.cost)} reserved` : usd(e.cost))}</em>
+      </li>
+    ))}
+    <li class="sb-block" data-block>
+      <Ban class="h-4 w-4" aria-hidden="true" />
+      <span><b>Blocked before it ran: a $22.00 model call</b><small>It would exceed your budget. Vekrun is asking you.</small></span>
+      <em>Needs you</em>
+    </li>
+  </ul>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-spend]')) {
+    const budget = Number(root.dataset.budget);
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-entry]')];
+    const block = root.querySelector<HTMLElement>('[data-block]')!;
+    const fmt = (n: number) => `$${n.toFixed(2)}`;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const tally = (n: number) => {
+      let conf = 0, pend = 0;
+      rows.forEach((r, i) => {
+        const on = i < n; r.classList.toggle('is-off', !on);
+        if (!on) return;
+        if (r.dataset.kind === 'billed') conf += Number(r.dataset.cost);
+        if (r.dataset.kind === 'pending') pend += Number(r.dataset.cost);
+      });
+      q('[data-sum="conf"]').textContent = fmt(conf); q('[data-sum="pend"]').textContent = fmt(pend); q('[data-sum="rem"]').textContent = fmt(budget - conf - pend);
+      q('[data-bar="conf"]').style.width = `${(conf / budget) * 100}%`; q('[data-bar="pend"]').style.width = `${(pend / budget) * 100}%`;
+    };
+    const steps: Step[] = rows.map((_, i) => ({ t: 400 + i * 1100, run: () => tally(i + 1) }));
+    steps.push({ t: 400 + rows.length * 1100 + 400, run: () => block.classList.remove('is-off') });
+    createSequence(root, steps, { loopAfter: 5000, reset: () => { tally(0); block.classList.add('is-off'); } });
+  }
+</script>
+
+<style>
+  .sb { margin: 0; }
+  .sb-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: flex-end; }
+  .sb-total { margin: 0.3rem 0 0; font-size: 0.9rem; color: var(--foreground-secondary); }
+  .sb-total b { font-size: 1.8rem; font-weight: 680; letter-spacing: -0.02em; color: var(--foreground); }
+  .sb-sum { margin: 0; display: flex; gap: 1.25rem; }
+  .sb-sum dt { font-size: 0.72rem; font-weight: 620; color: var(--foreground-muted); }
+  .sb-sum dd { margin: 0.1rem 0 0; font-size: 1.05rem; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .sb-sum .is-conf dt { color: var(--accent-text); }
+  .sb-sum .is-pend dt { color: var(--warning); }
+  .sb-bar { display: flex; height: 0.65rem; margin-top: 1rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .sb-bar i { height: 100%; transition: width 600ms var(--ease-out); }
+  .sb-bar .is-conf { background: var(--accent); }
+  .sb-bar .is-pend { background: repeating-linear-gradient(135deg, var(--warning) 0 6px, color-mix(in srgb, var(--warning) 60%, transparent) 6px 12px); }
+  .sb-list { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .sb-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: opacity 400ms; }
+  .sb-list li.is-off { opacity: 0; }
+  .sb-list span { display: grid; min-width: 0; }
+  .sb-list b { font-size: 0.86rem; font-weight: 600; color: var(--foreground); }
+  .sb-list small { font-size: 0.74rem; color: var(--foreground-secondary); }
+  .sb-list em { flex-shrink: 0; font-size: 0.8rem; font-style: normal; font-weight: 620; font-variant-numeric: tabular-nums; color: var(--foreground); text-align: right; }
+  .sb-list .is-included em { color: var(--accent-text); }
+  .sb-list .is-pending { border-style: dashed; border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); }
+  .sb-list .is-pending em { color: var(--warning); }
+  .sb-block { border-color: var(--danger) !important; background: color-mix(in srgb, var(--danger) 7%, var(--background)) !important; }
+  .sb-block > :global(svg) { flex-shrink: 0; color: var(--danger); }
+  .sb-block span { flex: 1; }
+  .sb-block em { color: var(--warning) !important; }
+  @media (max-width: 36rem) { .sb-sum { gap: 0.9rem; } .sb-list li { flex-wrap: wrap; } }
+</style>

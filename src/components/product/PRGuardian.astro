@@ -1,0 +1,142 @@
+---
+/**
+ * PR Guardian, as a loop that keeps turning after a pull request opens. A
+ * failed CI check, a GitHub Copilot finding and a reviewer's comment each
+ * arrive on the pull request, travel back into Vekrun as a repair Work Item,
+ * are verified independently and return: fix pushed, comment answered,
+ * thread resolved, another Copilot review requested, check status
+ * published. It stays within repository policies and spending budgets, and
+ * merges only when explicitly authorized. GitHub only.
+ *
+ * The markup is the finished conversation with the loop at rest; the
+ * script plays the three rounds.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+
+const stations = [
+  { t: 'Feedback arrives', d: 'CI, Copilot or a reviewer' },
+  { t: 'Repair Work Item', d: 'Investigated and fixed' },
+  { t: 'Independent verification', d: 'Checked before it returns' },
+  { t: 'Back on the pull request', d: 'Pushed, answered, resolved' },
+];
+type F = { tone: 'fail' | 'warn' | 'ok' | 'info'; who: string; logo?: [string, string, string]; t: string };
+const feed: F[] = [
+  { tone: 'fail', who: 'CI', logo: ['github-actions', 'GitHub Actions', 'GA'], t: 'billing-tests failed: seat count off by one' },
+  { tone: 'ok', who: 'Vekrun', t: 'Verified fix pushed · check status published' },
+  { tone: 'warn', who: 'Copilot', logo: ['github-copilot', 'GitHub Copilot', 'Co'], t: 'Possible N+1 query when listing invoices' },
+  { tone: 'ok', who: 'Vekrun', t: 'Repaired and replied · thread resolved · another Copilot review requested' },
+  { tone: 'info', who: 'Priya', t: 'Could we call this at_seat_limit? instead?' },
+  { tone: 'ok', who: 'Vekrun', t: 'Renamed, verified and answered' },
+];
+---
+<figure class="pg" data-guardian data-tone="ok" aria-label="On a GitHub pull request, a failed CI check, a Copilot finding and a reviewer's comment each go back into Vekrun, are repaired and verified independently, and return to the pull request; merging waits for explicit authorization">
+  <div class="pg-grid">
+    <section class="pg-pr pk-stage" aria-label="Pull request on GitHub">
+      <p class="pg-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>#512 Team billing</b><span class="pk-badge is-ok" data-pr-state>All checks passed</span></p>
+      <ol class="pg-feed">
+        {feed.map((f, i) => (
+          <li class:list={[`is-${f.tone}`, 'is-on']} data-feed={i}>
+            {f.logo ? <IntegrationLogo id={f.logo[0]} name={f.logo[1]} monogram={f.logo[2]} size="sm" /> : f.who === 'Vekrun' ? <span class="pg-v"><Logo size={18} wordmark={false} /></span> : <span class="pg-av">{f.who.slice(0, 1)}</span>}
+            <p><b>{f.who}</b>{f.t}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="pg-merge"><span class="pk-dot is-warn"></span>Merge waits until you authorize it.</p>
+    </section>
+
+    <div class="pg-loop">
+      <svg class="pg-ring" viewBox="0 0 320 320" aria-hidden="true">
+        <circle class="pg-track" cx="160" cy="160" r="118" />
+        <circle class="pg-arc" cx="160" cy="160" r="118" pathLength="100" />
+        <circle class="pg-orb" r="7" style="offset-path: path('M160 42 A118 118 0 1 1 159.9 42')" />
+      </svg>
+      <div class="pg-core"><Logo size={30} wordmark={false} /><b>PR Guardian</b><small>Within your policies and budgets</small></div>
+      <ol class="pg-st">
+        {stations.map((s, i) => <li class="is-done" data-st={i}><b>{s.t}</b><small>{s.d}</small></li>)}
+      </ol>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-guardian]')) {
+    const st = [...root.querySelectorAll<HTMLElement>('[data-st]')];
+    const feed = [...root.querySelectorAll<HTMLElement>('[data-feed]')];
+    const pr = root.querySelector<HTMLElement>('[data-pr-state]')!;
+    const station = (n: number, tone: string) => {
+      root.dataset.tone = tone; root.style.setProperty('--k', String(n));
+      st.forEach((s, i) => { s.classList.toggle('is-now', i === n); s.classList.toggle('is-done', i < n); });
+    };
+    const prState = (t: string, tone: string) => { pr.textContent = t; pr.className = `pk-badge is-${tone}`; };
+    const steps: Step[] = [];
+    // Three rounds: CI failure, Copilot finding, reviewer comment.
+    const rounds: [number, string, string][] = [[0, 'fail', 'billing-tests failing'], [2, 'warn', 'Copilot finding open'], [4, 'warn', 'Changes requested']];
+    rounds.forEach(([fi, tone, label], k) => {
+      const t0 = 400 + k * 6200;
+      steps.push(
+        { t: t0, run: () => { feed[fi]!.classList.add('is-on'); station(0, tone); prState(label, tone); } },
+        { t: t0 + 1500, run: () => station(1, 'warn') },
+        { t: t0 + 3000, run: () => station(2, 'ok') },
+        { t: t0 + 4500, run: () => { station(3, 'ok'); feed[fi + 1]!.classList.add('is-on'); prState('All checks passed', 'ok'); } },
+      );
+    });
+    steps.push({ t: 400 + 3 * 6200 - 600, run: () => { station(-1, 'ok'); st.forEach((s) => s.classList.add('is-done')); } });
+    createSequence(root, steps, {
+      loopAfter: 4000,
+      reset: () => { feed.forEach((f) => f.classList.remove('is-on')); station(-1, 'idle'); st.forEach((s) => s.classList.remove('is-done')); prState('Open', 'idle'); },
+    });
+  }
+</script>
+
+<style>
+  .pg { margin: 0; }
+  .pg-grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 64rem) { .pg-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 2rem; align-items: center; } }
+  .pg-h { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.95rem; color: var(--foreground); }
+  .pg-h .pk-badge { margin-left: auto; }
+  .pg-feed { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; min-height: 19rem; align-content: start; }
+  .pg-feed li { display: none; align-items: flex-start; gap: 0.6rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .pg-feed li.is-on { display: flex; animation: cd-in 400ms var(--ease-out); }
+  .pg-feed p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .pg-feed b { display: block; font-size: 0.78rem; color: var(--foreground); }
+  .pg-feed li.is-fail { border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); }
+  .pg-feed li.is-warn { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); }
+  .pg-feed li.is-ok { border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
+  .pg-v, .pg-av { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--surface-2); font-size: 0.72rem; font-weight: 650; color: var(--foreground); }
+  .pg-merge { margin: 1rem 0 0; display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; font-weight: 560; color: var(--foreground); }
+
+  .pg-loop { position: relative; width: min(100%, 26rem); margin: 3rem auto 3.5rem; aspect-ratio: 1; }
+  @media (max-width: 40rem) { .pg-loop { width: 82%; } .pg-core small { display: none; } .pg-core b { font-size: 0.8rem; } }
+  .pg-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pg-track { fill: none; stroke: var(--border); stroke-width: 2; stroke-dasharray: 3 7; }
+  .pg-arc { fill: none; stroke: var(--accent-text); stroke-width: 3; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 160px 160px; stroke-dasharray: calc((var(--k, 3) + 1) * 25) 100; transition: stroke-dasharray 900ms var(--ease-out), stroke 300ms; }
+  :global(.pg[data-tone='fail']) .pg-arc { stroke: var(--danger); }
+  :global(.pg[data-tone='warn']) .pg-arc { stroke: var(--warning); }
+  :global(.pg[data-tone='idle']) .pg-arc { stroke-dasharray: 0 100; }
+  .pg-orb { fill: var(--accent); opacity: 0; offset-rotate: 0deg; filter: drop-shadow(0 0 8px var(--accent)); }
+  :global(.pg[data-demo='playing']) .pg-orb { opacity: 1; animation: pg-orbit 6.2s linear infinite; }
+  :global(.pg[data-tone='fail']) .pg-orb { fill: var(--danger); filter: drop-shadow(0 0 8px var(--danger)); }
+  @keyframes pg-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .pg-core { position: absolute; inset: 30%; display: grid; place-content: center; justify-items: center; gap: 0.25rem; text-align: center; border-radius: 999px; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface) 70%); }
+  .pg-core b { font-size: 0.95rem; color: var(--foreground); }
+  .pg-core small { font-size: 0.68rem; line-height: 1.3; color: var(--foreground-secondary); }
+  .pg-st { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+  .pg-st li { position: absolute; display: grid; gap: 0.1rem; width: 9rem; padding: 0.45rem 0.6rem; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); text-align: center; transition: border-color 300ms, box-shadow 300ms, background-color 300ms; }
+  .pg-st li:nth-child(1) { top: 0; left: 50%; translate: -50% -50%; }
+  .pg-st li:nth-child(2) { top: 50%; right: 0; translate: 35% -50%; }
+  .pg-st li:nth-child(3) { bottom: 0; left: 50%; translate: -50% 50%; }
+  .pg-st li:nth-child(4) { top: 50%; left: 0; translate: -35% -50%; }
+  @media (max-width: 40rem) { .pg-st li { width: 7rem; } .pg-st li:nth-child(2) { translate: 10% -50%; } .pg-st li:nth-child(4) { translate: -10% -50%; } }
+  .pg-st b { font-size: 0.76rem; color: var(--foreground); }
+  .pg-st small { font-size: 0.66rem; line-height: 1.3; color: var(--foreground-secondary); }
+  .pg-st li.is-done { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .pg-st li.is-now { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+  :global(.pg[data-tone='fail']) .pg-st li.is-now { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 16%, transparent); }
+  :global(.pg[data-tone='warn']) .pg-st li.is-now { border-color: var(--warning); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning) 16%, transparent); }
+  @keyframes cd-in { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .pg-orb { display: none; } .pg-arc { transition: none; } }
+</style>

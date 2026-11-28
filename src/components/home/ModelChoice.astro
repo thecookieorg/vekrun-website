@@ -12,8 +12,12 @@
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import { toolById, modelIds, agentIds } from '@/data/integrations';
 import { Check, Cpu, Plug, Download, HardDrive, KeyRound, SlidersHorizontal, Search, RefreshCw } from '@lucide/astro';
-interface Props { compact?: boolean }
-const { compact = false } = Astro.props;
+interface Props {
+  compact?: boolean;
+  /** Show the Example label on the model library. */
+  tag?: boolean;
+}
+const { compact = false, tag = true } = Astro.props;
 const models = modelIds.map((id) => toolById(id)!);
 const agents = agentIds.map((id) => toolById(id)!);
 const benefits = [
@@ -37,10 +41,10 @@ const library = [
     <p class="mc-big"><Download class="h-5 w-5" aria-hidden="true" />Download local AI models</p>
     <p class="mc-p">Pick a model that fits your computer and Vekrun downloads it for you. No Ollama experience needed.</p>
 
-    <figure class="lib" data-mdl aria-label="Example: the local model library in Vekrun">
+    <figure class="lib" data-mdl aria-label={`${tag ? 'Example: t' : 'T'}he local model library in Vekrun`}>
       <div class="lib-head">
         <span class="lib-t">Local models <span class="lib-sub">for this Mac · 32 GB memory</span></span>
-        <span class="lib-tag">Example</span>
+        {tag && <span class="lib-tag">Example</span>}
       </div>
       <ul class="lib-rows">
         {library.map((m) => (

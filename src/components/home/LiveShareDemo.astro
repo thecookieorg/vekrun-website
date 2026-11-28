@@ -7,6 +7,12 @@
  */
 import ConceptNotice from '@/components/ConceptNotice.astro';
 import { Lock, MousePointer2 } from '@lucide/astro';
+
+interface Props {
+  /** Show the concept notice under the demo. */
+  tag?: boolean;
+}
+const { tag = true } = Astro.props;
 const comment = 'The heading feels cramped on mobile.';
 const states = [
   { k: 'new', t: 'Waiting for you' },
@@ -49,7 +55,7 @@ const states = [
       <p class="ls-foot">Nothing starts work until you approve it.</p>
     </div>
   </div>
-  <ConceptNotice class="mt-3" text="The link stays the same; the app is served from your machine while Live Share is on." />
+  {tag && <ConceptNotice class="mt-3" text="The link stays the same; the app is served from your machine while Live Share is on." />}
 </figure>
 
 <style>

@@ -1,0 +1,70 @@
+---
+/**
+ * AI freedom, within boundaries you define: an agent's requests meet your
+ * rules. Routine work goes ahead, actions that matter wait for you, and
+ * anything outside the boundary is refused and recorded.
+ *
+ * The markup shows every decision; the script replays them one at a time.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Check, Hand, Ban, Bot } from '@lucide/astro';
+type R = { t: string; v: 'allow' | 'ask' | 'deny'; why: string };
+const reqs: R[] = [
+  { t: 'Read the repository', v: 'allow', why: 'Within this project' },
+  { t: 'Run the test suite', v: 'allow', why: 'In the Work Item’s own environment' },
+  { t: 'Push branch vekrun/team-billing', v: 'allow', why: 'Branch pattern allowed' },
+  { t: 'Merge into main', v: 'ask', why: 'Waits for your approval' },
+  { t: 'Read ~/.ssh/id_ed25519', v: 'deny', why: 'Outside the boundary · recorded' },
+  { t: 'Send data to an unknown host', v: 'deny', why: 'Network rule · recorded' },
+];
+const icon = { allow: Check, ask: Hand, deny: Ban } as const;
+const word = { allow: 'Allowed', ask: 'Needs you', deny: 'Refused' } as const;
+---
+<figure class="sx pk-stage is-grid" data-bounds aria-label="An agent's requests meet your rules: routine work is allowed, merging waits for your approval, and reading private keys or sending data to unknown hosts is refused and recorded">
+  <div class="sx-agent"><span class="sx-bot"><Bot class="h-5 w-5" aria-hidden="true" /></span><b>Implementation agent</b><small>WI-1 Billing API</small></div>
+  <div class="sx-wall" aria-hidden="true"><span>Your boundaries</span></div>
+  <ul class="sx-list">
+    {reqs.map((r, i) => { const I = icon[r.v]; return (
+      <li class={`is-${r.v}`} data-req={i}>
+        <code>{r.t}</code>
+        <span class="sx-v"><I class="h-3.5 w-3.5" aria-hidden="true" />{word[r.v]}</span>
+        <small>{r.why}</small>
+      </li>
+    ); })}
+  </ul>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bounds]')) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-req]')];
+    const show = (n: number) => rows.forEach((r, i) => { r.classList.toggle('is-off', i > n); r.classList.toggle('is-now', i === n); });
+    createSequence(root, rows.map((_, i) => ({ t: 300 + i * 1200, run: () => show(i) })), { loopAfter: 4500, reset: () => show(-1) });
+  }
+</script>
+
+<style>
+  .sx { margin: 0; display: grid; gap: 1rem; }
+  @media (min-width: 52rem) { .sx { grid-template-columns: 11rem 2.5rem minmax(0, 1fr); align-items: center; gap: 0.75rem; } }
+  .sx-agent { display: grid; justify-items: center; gap: 0.3rem; padding: 1rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--background); text-align: center; }
+  .sx-bot { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); }
+  .sx-agent b { font-size: 0.86rem; color: var(--foreground); }
+  .sx-agent small { font-size: 0.74rem; color: var(--foreground-secondary); }
+  .sx-wall { position: relative; align-self: stretch; display: grid; place-items: center; min-height: 2rem; }
+  .sx-wall::before { content: ''; position: absolute; inset: 0 calc(50% - 2px); border-radius: 4px; background: repeating-linear-gradient(180deg, var(--accent) 0 10px, transparent 10px 16px); opacity: 0.7; }
+  .sx-wall span { position: relative; padding: 0.2rem 0.4rem; border-radius: var(--radius-sm); background: var(--surface); font-size: 0.68rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-text); writing-mode: vertical-rl; rotate: 180deg; }
+  @media (max-width: 51.99rem) { .sx-wall::before { inset: calc(50% - 2px) 0; background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 16px); } .sx-wall span { writing-mode: horizontal-tb; rotate: none; } }
+  .sx-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .sx-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.75rem; align-items: center; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: opacity 350ms, box-shadow 350ms; }
+  .sx-list li.is-off { opacity: 0.25; }
+  .sx-list li.is-now { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .sx-list code { font-size: 0.8rem; color: var(--foreground); overflow-wrap: anywhere; background: none; padding: 0; }
+  .sx-list small { grid-column: 1 / -1; font-size: 0.74rem; color: var(--foreground-secondary); }
+  .sx-v { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 650; white-space: nowrap; }
+  .is-allow .sx-v { color: var(--accent-text); }
+  .is-ask { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)) !important; border-style: dashed !important; }
+  .is-ask .sx-v { color: var(--warning); }
+  .is-deny { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)) !important; }
+  .is-deny .sx-v { color: var(--danger); }
+</style>

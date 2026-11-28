@@ -1,0 +1,97 @@
+---
+/**
+ * Adaptive planning: two requests side by side. A small change takes the
+ * direct path and is delivered while a complex one is still being thought
+ * through: architecture analysis, a clarifying question, Council
+ * deliberation, acceptance criteria and a dependency-aware plan. Vekrun
+ * convenes extra intelligence only where it pays off.
+ *
+ * The markup is the finished state; the script advances both lanes on one
+ * clock so the difference in depth is visible.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Zap, Layers } from '@lucide/astro';
+
+type Node = { t: string; tone?: 'warn' | 'ok' };
+const lanes = [
+  {
+    key: 'simple', i: Zap, req: 'Change “Save” to “Save changes” on the settings page', assess: 'Straightforward',
+    nodes: [{ t: 'Understand the request' }, { t: 'Build' }, { t: 'Verify' }, { t: 'Delivered', tone: 'ok' }] as Node[],
+    foot: 'One agent. A direct path.',
+  },
+  {
+    key: 'complex', i: Layers, req: 'Add team billing with seats, invoices and roles', assess: 'Complex: billing and permissions',
+    nodes: [
+      { t: 'Understand the request' },
+      { t: 'Architecture analysis: 4 services affected' },
+      { t: 'Clarify: should annual plans prorate?', tone: 'warn' },
+      { t: 'Council deliberation' },
+      { t: '6 acceptance criteria agreed' },
+      { t: 'Dependency-aware plan: 4 Work Items' },
+      { t: 'Build in parallel' },
+      { t: 'Verify' },
+      { t: 'Delivered', tone: 'ok' },
+    ] as Node[],
+    foot: 'Deeper thinking, where it pays off.',
+  },
+];
+---
+<figure class="ap" data-adaptive aria-label="A simple request takes a direct path to delivery while a complex request gets architecture analysis, a clarifying question, Council deliberation, acceptance criteria and a dependency-aware plan">
+  <div class="ap-lanes">
+    {lanes.map((l) => (
+      <section class:list={['pk-stage', 'ap-lane', 'is-done', `is-${l.key}`]} data-lane={l.key} aria-label={l.assess}>
+        <p class="ap-req">“{l.req}”</p>
+        <p class="ap-assess"><l.i class="h-4 w-4" aria-hidden="true" />Assessed: <b>{l.assess}</b></p>
+        <ol class="ap-path">
+          {l.nodes.map((n) => <li class:list={['is-on', n.tone && `is-${n.tone}`]}><span class="pk-dot"></span>{n.t}</li>)}
+        </ol>
+        <p class="ap-foot">{l.foot}</p>
+      </section>
+    ))}
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-adaptive]')) {
+    const lanes = [...root.querySelectorAll<HTMLElement>('[data-lane]')];
+    const steps: Step[] = [];
+    // One clock for both lanes: the simple one finishes early.
+    lanes.forEach((lane) => {
+      lane.querySelectorAll('li').forEach((li, i) => steps.push({ t: 300 + i * 1100, run: () => { lane.querySelectorAll('li.is-now').forEach((n) => n.classList.remove('is-now')); li.classList.add('is-on', 'is-now'); } }));
+      const n = lane.querySelectorAll('li').length;
+      steps.push({ t: 300 + n * 1100 - 500, run: () => { lane.querySelector('li.is-now')?.classList.remove('is-now'); lane.classList.add('is-done'); } });
+    });
+    createSequence(root, steps, {
+      loopAfter: 4000,
+      reset: () => lanes.forEach((l) => { l.classList.remove('is-done'); l.querySelectorAll('li').forEach((li) => li.classList.remove('is-on', 'is-now')); }),
+      onFinish: () => lanes.forEach((l) => l.classList.add('is-done')),
+    });
+  }
+</script>
+
+<style>
+  .ap { margin: 0; }
+  .ap-lanes { display: grid; gap: 1rem; }
+  @media (min-width: 52rem) { .ap-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  .ap-req { margin: 0; font-size: 1.02rem; font-weight: 600; line-height: 1.4; color: var(--foreground); }
+  .ap-assess { margin: 0.6rem 0 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--foreground-secondary); }
+  .ap-assess :global(svg) { color: var(--accent-text); }
+  .ap-assess b { font-weight: 620; color: var(--foreground); }
+  .ap-path { position: relative; margin: 1.25rem 0 0; padding: 0 0 0 0.2rem; list-style: none; display: grid; gap: 0.55rem; }
+  .ap-path::before { content: ''; position: absolute; left: 0.47rem; top: 0.6rem; bottom: 0.6rem; width: 1px; background: var(--border); }
+  .ap-path li { position: relative; display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0.75rem 0.5rem 0; font-size: 0.9rem; color: var(--foreground-muted); opacity: 0.35; transition: opacity 400ms, color 400ms; }
+  .ap-path li .pk-dot { margin-left: 0.2rem; }
+  .ap-path li.is-on { opacity: 1; color: var(--foreground); }
+  .ap-path li.is-on .pk-dot { background: var(--accent-text); }
+  .ap-path li.is-now .pk-dot { background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .ap-path li.is-warn.is-on { color: var(--warning); }
+  .ap-path li.is-warn.is-on .pk-dot { background: var(--warning); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning) 22%, transparent); }
+  .ap-path li.is-ok.is-on { font-weight: 640; color: var(--accent-text); }
+  .ap-path li.is-ok.is-on .pk-dot { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
+  .ap-foot { margin: 1rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--border); font-size: 0.88rem; font-weight: 560; color: var(--foreground-secondary); transition: color 300ms; }
+  .ap-lane { transition: border-color 400ms, box-shadow 400ms; }
+  .ap-lane.is-done { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .ap-lane.is-done .ap-foot { color: var(--accent-text); }
+</style>
