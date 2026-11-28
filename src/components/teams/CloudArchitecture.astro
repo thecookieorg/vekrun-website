@@ -1,0 +1,187 @@
+---
+/**
+ * Centralized coordination, distributed execution. Vekrun Cloud sits above
+ * three developers' Macs; each Mac runs Vekrun, its coding agents in an
+ * isolated VM and its local repository. Decisions, Proof Packs, Work Item
+ * status and policies travel up to Vekrun Cloud and down to teammates, while
+ * each repository stays local by default.
+ *
+ * The markup is the final state; the script replays the events while the
+ * figure is on screen. Under reduced motion and on narrow screens nothing
+ * travels. Demonstration data.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Cloud, Laptop, Boxes, GitBranch, Lock } from '@lucide/astro';
+
+const devs = [
+  { id: 'ana', who: 'Ana', init: 'AR', where: 'Toronto', repo: 'checkout-v2', doing: 'Building the tax rules' },
+  { id: 'marco', who: 'Marco', init: 'MB', where: 'Lisbon', repo: 'payments-sdk', doing: 'Reviewing WI-214' },
+  { id: 'priya', who: 'Priya', init: 'PS', where: 'Bengaluru', repo: 'refunds-api', doing: 'Verifying refunds' },
+];
+const chips = ['Coordination', 'Identity', 'Shared memory', 'Work status', 'Policies', 'Collaboration'];
+type Ev = { from: string; to: string[]; label: string; chip: string; now: string };
+const events: Ev[] = [
+  { from: 'ana', to: ['marco', 'priya'], label: 'Decision · tax on the server', chip: 'Shared memory', now: 'Ana’s decision is now team knowledge' },
+  { from: 'priya', to: ['ana', 'marco'], label: 'Proof Pack 9c41a7e', chip: 'Collaboration', now: 'Priya’s verified refunds, shared with the team' },
+  { from: 'cloud', to: ['ana', 'marco', 'priya'], label: 'Policy · migrations need approval', chip: 'Policies', now: 'A new policy applies on every Mac' },
+  { from: 'marco', to: ['ana'], label: 'WI-214 · approved', chip: 'Work status', now: 'Marco approved WI-214 for Ana' },
+];
+const last = events[events.length - 1]!;
+---
+<figure class="ca" data-arch aria-label="Example: Vekrun Cloud coordinates three developers whose code and coding agents stay on their own Macs">
+  <div class="ca-cloud" data-ca-cloud>
+    <p class="ca-k"><Cloud class="h-4 w-4" aria-hidden="true" />Vekrun Cloud</p>
+    <p class="ca-t">Centralized coordination</p>
+    <ul class="ca-chips">{chips.map((c) => <li data-chip={c}>{c}</li>)}</ul>
+    <p class="ca-now" aria-live="polite"><span aria-hidden="true"></span><b data-ca-now>{last.now}</b></p>
+  </div>
+  <div class="ca-bus" data-ca-bus aria-hidden="true"><i></i></div>
+  <ol class="ca-devs">
+    {devs.map((d) => (
+      <li class="ca-dev" data-ca-dev={d.id}>
+        <p class="ca-who"><span class="ca-av" aria-hidden="true">{d.init}</span><b>{d.who}’s Mac</b><span>{d.where}</span></p>
+        <div class="ca-n is-app" data-ca-app><Laptop class="h-4 w-4" aria-hidden="true" /><span><b>Vekrun</b><em>{d.doing}</em></span></div>
+        <div class="ca-n is-vm"><Boxes class="h-4 w-4" aria-hidden="true" /><span><b>Isolated VM</b><em>Coding agents at work</em></span><i class="ca-busy" aria-hidden="true"><s></s><s></s><s></s></i></div>
+        <div class="ca-n is-repo" data-ca-repo><GitBranch class="h-4 w-4" aria-hidden="true" /><span><b>Local repository</b><em>{d.repo}</em></span><span class="ca-lock"><Lock class="h-3 w-3" aria-hidden="true" />Local by default</span></div>
+      </li>
+    ))}
+  </ol>
+  <div class="ca-pks" data-ca-pks aria-hidden="true"></div>
+  <div class="ca-foot"><span class="ca-tag">Example</span><DemoControls /></div>
+  <script type="application/json" data-events set:html={JSON.stringify(events)} />
+</figure>
+
+<style>
+  .ca { position: relative; margin: 0; }
+  .ca-cloud { position: relative; z-index: 1; margin: 0 auto; max-width: 40rem; padding: 1.3rem 1.4rem 1.1rem; text-align: center; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: radial-gradient(ellipse 80% 120% at 50% 0%, color-mix(in srgb, var(--accent) 10%, var(--surface)) 0%, var(--surface) 70%); box-shadow: var(--glow-accent), 0 24px 60px -36px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .ca-k { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--accent-text); }
+  .ca-t { margin: 0.3rem 0 0; font-size: 1.25rem; font-weight: 640; letter-spacing: -0.02em; color: var(--foreground); }
+  .ca-chips { margin: 0.9rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+  .ca-chips li { padding: 0.25rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); font-size: 0.78rem; font-weight: 540; color: var(--foreground-secondary); transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out), border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+  .ca-chips li.is-hot { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .ca-now { margin: 0.9rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .ca-now span { flex-shrink: 0; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--accent-text); }
+  .ca-now b { font-weight: 540; color: var(--foreground); }
+
+  .ca-bus { display: none; }
+  .ca-devs { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+  .ca-dev { display: grid; gap: 0.55rem; padding: 1rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface) 55%, transparent); }
+  .ca-who { margin: 0 0 0.2rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; }
+  .ca-who b { font-weight: 620; color: var(--foreground); }
+  .ca-who > span:last-child { margin-left: auto; font-size: 0.76rem; color: var(--foreground-secondary); }
+  .ca-av { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.7rem; height: 1.7rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.64rem; font-weight: 650; }
+  .ca-n { position: relative; display: flex; align-items: center; gap: 0.65rem; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+  .ca-n > :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  .ca-n > span:first-of-type { display: flex; flex-direction: column; min-width: 0; }
+  .ca-n b { font-size: 0.86rem; font-weight: 600; color: var(--foreground); }
+  .ca-n em { font-style: normal; font-family: var(--font-mono); font-size: 0.7rem; color: var(--foreground-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ca-n + .ca-n::before { content: ''; position: absolute; left: 1.2rem; top: calc(-0.55rem - 1px); height: 0.55rem; border-left: 1px dashed var(--border-strong); }
+  .ca-n.is-hot { border-color: var(--border-interactive); box-shadow: var(--glow-accent); }
+  .ca-busy { margin-left: auto; display: inline-flex; gap: 0.2rem; }
+  .ca-busy s { width: 0.3rem; height: 0.3rem; border-radius: 999px; background: var(--accent-text); opacity: 0.35; }
+  :global(.ca.is-live) .ca-busy s { animation: ca-busy 1.2s ease-in-out infinite; }
+  .ca-busy s:nth-child(2) { animation-delay: 0.2s !important; }
+  .ca-busy s:nth-child(3) { animation-delay: 0.4s !important; }
+  @keyframes ca-busy { 50% { opacity: 1; transform: translateY(-2px); } }
+  .ca-lock { margin-left: auto; display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; padding: 0.15rem 0.45rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.68rem; font-weight: 560; color: var(--foreground-secondary); transition: border-color 300ms, color 300ms, box-shadow 300ms; }
+  .ca-n.is-guard .ca-lock { border-color: var(--accent); color: var(--accent-text); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .ca-pks { display: none; }
+  .ca-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .ca-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+
+  @media (min-width: 56rem) {
+    .ca-devs { margin-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* The trunk from Vekrun Cloud, the bus, and a drop to each Mac. */
+    .ca-bus { display: block; position: relative; height: 3.5rem; }
+    .ca-bus::before, .ca-bus i, .ca-bus::after { content: ''; position: absolute; }
+    .ca-bus::before { left: 50%; top: 0; height: 100%; border-left: 1.5px dashed var(--border-interactive); }
+    .ca-bus i { left: calc(100% / 6); right: calc(100% / 6); top: 50%; border-top: 1.5px dashed var(--border-interactive); }
+    .ca-bus::after { left: calc(100% / 6); right: calc(100% / 6); top: 50%; height: 50%; border-left: 1.5px dashed var(--border-interactive); border-right: 1.5px dashed var(--border-interactive); }
+    .ca-pks { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  }
+  :global(.ca-pk) { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.55rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 580; white-space: nowrap; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); will-change: transform; }
+  @media (prefers-reduced-motion: reduce) {
+    .ca-chips li, .ca-n, .ca-lock { transition: none; }
+    :global(.ca.is-live) .ca-busy s { animation: none; }
+    .ca-pks { display: none !important; }
+  }
+</style>
+
+<script>
+  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  type Ev = { from: string; to: string[]; label: string; chip: string; now: string };
+  type Pt = [number, number];
+  for (const root of document.querySelectorAll<HTMLElement>('[data-arch]')) {
+    const events: Ev[] = JSON.parse(root.querySelector('[data-events]')!.textContent || '[]');
+    const cloud = root.querySelector<HTMLElement>('[data-ca-cloud]')!;
+    const bus = root.querySelector<HTMLElement>('[data-ca-bus]')!;
+    const layer = root.querySelector<HTMLElement>('[data-ca-pks]')!;
+    const nowEl = root.querySelector<HTMLElement>('[data-ca-now]')!;
+    const finalNow = nowEl.textContent ?? '';
+    const chips = [...root.querySelectorAll<HTMLElement>('[data-chip]')];
+    const dev = (id: string) => root.querySelector<HTMLElement>(`[data-ca-dev="${id}"]`)!;
+    const timers: number[] = [];
+    const later = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, ms)); };
+    const flash = (el: Element, cls: string, ms: number) => { el.classList.add(cls); later(ms, () => el.classList.remove(cls)); };
+
+    // Points in the figure's own coordinates.
+    const at = (el: Element, y: 'top' | 'bottom'): Pt => {
+      const r = el.getBoundingClientRect(), o = root.getBoundingClientRect();
+      return [r.left + r.width / 2 - o.left, (y === 'top' ? r.top : r.bottom) - o.top];
+    };
+    const busY = () => { const r = bus.getBoundingClientRect(); return r.top + r.height / 2 - root.getBoundingClientRect().top; };
+    const devTop = (id: string) => at(dev(id).querySelector('[data-ca-app]')!, 'top');
+    const up = (id: string): Pt[] => { const [x, y] = devTop(id), [cx, cy] = at(cloud, 'bottom'), b = busY(); return [[x, y], [x, b], [cx, b], [cx, cy]]; };
+    const down = (id: string): Pt[] => up(id).reverse();
+
+    // Moves a labelled packet along a polyline at a steady speed.
+    const travel = (pts: Pt[], label: string, done: () => void) => {
+      if (reducedMotion() || getComputedStyle(layer).display === 'none') { done(); return; }
+      const lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]));
+      const total = lens.reduce((a, b) => a + b, 0) || 1;
+      const pk = document.createElement('span');
+      pk.className = 'ca-pk'; pk.textContent = label; layer.appendChild(pk);
+      const dur = 900 + total * 1.6, t0 = performance.now();
+      const frame = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+        let d = e * total, i = 0;
+        while (i < lens.length - 1 && d > lens[i]!) { d -= lens[i]!; i++; }
+        const f = lens[i] ? d / lens[i]! : 1, [ax, ay] = pts[i]!, [bx, by] = pts[i + 1]!;
+        pk.style.transform = `translate(${ax + (bx - ax) * f}px, ${ay + (by - ay) * f}px) translate(-50%, -50%)`;
+        pk.style.opacity = String(Math.min(1, k * 8, (1 - k) * 8));
+        if (k < 1 && pk.isConnected) requestAnimationFrame(frame);
+        else { pk.remove(); if (k >= 1) done(); }
+      };
+      requestAnimationFrame(frame);
+    };
+
+    const play = (e: Ev) => {
+      const chip = chips.find((c) => c.dataset.chip === e.chip);
+      const fanOut = () => {
+        if (chip) flash(chip, 'is-hot', 1600);
+        nowEl.textContent = e.now;
+        e.to.forEach((to, n) => later(n * 160, () => travel(down(to), e.label, () => flash(dev(to).querySelector('[data-ca-app]')!, 'is-hot', 1300))));
+      };
+      if (e.from === 'cloud') { fanOut(); return; }
+      const src = dev(e.from);
+      flash(src.querySelector('[data-ca-app]')!, 'is-hot', 1300);
+      flash(src.querySelector('[data-ca-repo]')!, 'is-guard', 2200);
+      travel(up(e.from), e.label, fanOut);
+    };
+
+    const reset = () => {
+      timers.splice(0).forEach(clearTimeout);
+      layer.replaceChildren();
+      root.querySelectorAll('.is-hot, .is-guard').forEach((el) => el.classList.remove('is-hot', 'is-guard'));
+      nowEl.textContent = 'Every Mac connected';
+    };
+    createSequence(root, events.map((e, i) => ({ t: 500 + i * 3600, run: () => play(e) })), { reset, loopAfter: 4500, onFinish: () => {
+      if (!reducedMotion()) return;
+      // Jumped straight to the end: settle without the transient highlights.
+      timers.splice(0).forEach(clearTimeout);
+      root.querySelectorAll('.is-hot, .is-guard').forEach((el) => el.classList.remove('is-hot', 'is-guard'));
+      nowEl.textContent = finalNow;
+    } });
+    new IntersectionObserver(([en]) => root.classList.toggle('is-live', !!en?.isIntersecting && !reducedMotion()), { threshold: 0.05 }).observe(root);
+  }
+</script>

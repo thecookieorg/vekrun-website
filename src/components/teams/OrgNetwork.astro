@@ -2,10 +2,10 @@
 /**
  * The Teams hero: six developers, each running Vekrun and its AI Factory on
  * their own Mac, connected as one engineering organization. Proof Packs,
- * handoffs, safeguards and dependencies travel between machines, either
- * directly between the Macs (Connected Desktops) or through a Dedicated
- * Coordinator the customer hosts. Visitors switch between the two, and
- * hovering, focusing or pressing a developer highlights their connections.
+ * handoffs, safeguards and dependencies travel between machines through
+ * Vekrun Cloud, the organization's shared intelligence, while each Factory
+ * keeps running on its own Mac. Hovering, focusing or pressing a developer
+ * highlights their connection.
  *
  * The markup is the final state; the script replays the events while the
  * figure is on screen. Under reduced motion nothing travels and the final
@@ -13,7 +13,7 @@
  * lines. Demonstration data.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
-import { Laptop, Network, Server } from '@lucide/astro';
+import { Laptop, Cloud } from '@lucide/astro';
 
 type Dev = { id: string; who: string; init: string; start: string };
 const devs: Dev[] = [
@@ -46,31 +46,21 @@ const pts = devs.map((_, i) => {
   const a = -Math.PI / 2 + (i * 2 * Math.PI) / devs.length;
   return { x: Math.round(cx + 372 * Math.cos(a)), y: Math.round(cy + 218 * Math.sin(a)) };
 });
-const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 + j] as const));
 ---
-<figure class="on" data-orgnet data-mode="desktops" aria-label="Example: six developers, each running Vekrun on their own Mac, working as one engineering organization">
+<figure class="on" data-orgnet aria-label="Example: six developers, each running Vekrun on their own Mac, working as one engineering organization">
   <div class="on-bar">
-    <div class="on-mode" role="group" aria-label="How the team connects">
-      <button type="button" class="on-mode-b" data-set-mode="desktops" aria-pressed="true"><Network class="h-3.5 w-3.5" aria-hidden="true" />Connected Desktops</button>
-      <button type="button" class="on-mode-b" data-set-mode="coordinator" aria-pressed="false"><Server class="h-3.5 w-3.5" aria-hidden="true" />Dedicated Coordinator</button>
-    </div>
-    <p class="on-mode-say" data-mode-say aria-live="polite">Peer to peer, between the developers’ Macs. No server required.</p>
+    <p class="on-mode-say"><span class="on-live" aria-hidden="true"></span>Each Factory runs on its developer’s Mac. What they learn, decide and prove is shared through Vekrun Cloud.</p>
   </div>
   <div class="on-grid">
     <div class="on-stage" data-stage style={`--w:${W};--h:${H}`}>
       <svg class="on-lines" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-        <g class="on-mesh">{pairs.map(([a, b]) => <line data-a={devs[a]!.id} data-b={devs[b]!.id} x1={pts[a]!.x} y1={pts[a]!.y} x2={pts[b]!.x} y2={pts[b]!.y} />)}</g>
         <g class="on-spokes">{pts.map((p, i) => <line data-a={devs[i]!.id} data-b="hub" x1={cx} y1={cy} x2={p.x} y2={p.y} />)}</g>
       </svg>
       <div class="on-hub" data-hub>
-        <div class="on-hub-v is-desktops">
-          <p class="on-hub-k"><Network class="h-3.5 w-3.5" aria-hidden="true" />Connected Desktops</p>
-          <p class="on-hub-t">Peer network</p>
-          <p class="on-hub-s">Synchronized directly between Macs</p>
-        </div>
-        <div class="on-hub-v is-coordinator">
-          <p class="on-hub-k"><Server class="h-3.5 w-3.5" aria-hidden="true" />Dedicated Coordinator</p>
-          <p class="on-hub-t">Your server</p>
+        <div class="on-hub-v">
+          <p class="on-hub-k"><Cloud class="h-3.5 w-3.5" aria-hidden="true" />Vekrun Cloud</p>
+          <p class="on-hub-t">One shared intelligence</p>
+          <p class="on-hub-s">Decisions, proof and knowledge</p>
         </div>
         <p class="on-hub-n">Verified records shared: <b data-pk-count>{events.filter((e) => e.k === 'proof' || e.k === 'memory').length}</b></p>
       </div>
@@ -100,12 +90,11 @@ const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 +
 <style>
   .on { margin: 0; }
   .on-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-bottom: 1rem; }
-  .on-mode { display: inline-flex; padding: 0.25rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
-  .on-mode-b { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; padding: 0 0.95rem; border-radius: 999px; font-size: 0.86rem; font-weight: 560; color: var(--foreground-secondary); transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out), box-shadow 250ms var(--ease-out); }
-  .on-mode-b:hover { color: var(--foreground); }
-  .on-mode-b[aria-pressed='true'] { background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent), 0 4px 18px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .on-mode-b:focus-visible, .on-dev:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .on-mode-say { margin: 0; font-size: 0.86rem; color: var(--foreground-secondary); }
+  .on-dev:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .on-mode-say { margin: 0; display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.86rem; color: var(--foreground-secondary); }
+  .on-live { flex-shrink: 0; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--accent-text); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+  .on.is-live .on-live { animation: on-ping 2.2s var(--ease-out) infinite; }
+  @keyframes on-ping { 70%, 100% { box-shadow: 0 0 0 0.45rem transparent; } }
 
   .on-grid { display: grid; gap: 1.25rem; }
   @media (min-width: 80rem) { .on-grid { grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); align-items: center; } }
@@ -113,13 +102,7 @@ const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 +
   .on-lines, .on-pks { display: none; }
 
   .on-hub { position: relative; margin: 0 auto 1rem; max-width: 16rem; padding: 0.9rem 1rem; text-align: center; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: var(--background); box-shadow: var(--glow-accent); transition: border-color 400ms var(--ease-out), box-shadow 400ms var(--ease-out), transform 500ms var(--ease-out); }
-  [data-mode='desktops'] .on-hub { border-style: dashed; box-shadow: none; }
-  [data-mode='coordinator'] .on-hub { box-shadow: var(--glow-accent), 0 0 42px color-mix(in srgb, var(--accent) 16%, transparent); }
-  .on-hub-v { transition: opacity 350ms var(--ease-out); }
-  .on-hub { display: grid; grid-template-areas: 'v' 'n'; }
-  .on-hub-v { grid-area: v; align-self: center; }
-  .on-hub-n { grid-area: n; }
-  [data-mode='desktops'] .on-hub-v.is-coordinator, [data-mode='coordinator'] .on-hub-v.is-desktops { opacity: 0; visibility: hidden; }
+  .on-hub { box-shadow: var(--glow-accent), 0 0 42px color-mix(in srgb, var(--accent) 16%, transparent); }
   .on-hub-k { margin: 0; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.74rem; font-weight: 600; color: var(--accent-text); }
   .on-hub-t { margin: 0.25rem 0 0; font-size: 1.05rem; font-weight: 640; letter-spacing: -0.01em; color: var(--foreground); }
   .on-hub-s { margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--foreground-secondary); }
@@ -141,8 +124,6 @@ const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 +
   @media (min-width: 60rem) {
     .on-stage { aspect-ratio: calc(var(--w) / var(--h)); padding: 0; }
     .on-lines { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-    .on-lines g { transition: opacity 600ms var(--ease-out); }
-    [data-mode='desktops'] .on-spokes, [data-mode='coordinator'] .on-mesh { opacity: 0; }
     .on-lines line { stroke: var(--border-strong); stroke-width: 1.25; stroke-dasharray: 2 7; vector-effect: non-scaling-stroke; transition: stroke 250ms, opacity 250ms, stroke-width 250ms; }
     .on-spokes line { stroke: var(--border-interactive); stroke-width: 1.5; }
     .on.is-live .on-lines line { animation: on-flow 1.6s linear infinite; }
@@ -172,7 +153,7 @@ const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 +
   .on-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
   .on-foot :global(.on-ctl) { margin-top: 1rem; }
   @media (prefers-reduced-motion: reduce) {
-    .on-mode-b, .on-hub, .on-hub-v, .on-dev, .on-ev, .on-lines g, .on-lines line { transition: none !important; }
+    .on-hub, .on-dev, .on-ev, .on-lines g, .on-lines line { transition: none !important; }
     .on .on-lines line { animation: none !important; }
     .on-pks { display: none !important; }
   }
@@ -181,10 +162,6 @@ const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 +
 <script>
   import { createSequence, reducedMotion } from '@/scripts/sequence';
   type Ev = { k: string; from: string; to: string[]; label: string; send?: Record<string, string>; arrive?: Record<string, string> };
-  const say = {
-    desktops: 'Peer to peer, between the developers’ Macs. No server required.',
-    coordinator: 'Through a Coordinator on your server: persistent, governed and always on.',
-  };
   for (const root of document.querySelectorAll<HTMLElement>('[data-orgnet]')) {
     const events: Ev[] = JSON.parse(root.querySelector('[data-events]')!.textContent || '[]');
     const stage = root.querySelector<HTMLElement>('[data-stage]')!;
@@ -194,7 +171,6 @@ const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 +
     const dev = (id: string) => devEls.find((d) => d.dataset.dev === id)!;
     const evs = [...root.querySelectorAll<HTMLElement>('[data-ev]')];
     const pkCount = root.querySelector<HTMLElement>('[data-pk-count]')!;
-    const sayEl = root.querySelector<HTMLElement>('[data-mode-say]')!;
     const timers: number[] = [];
     const later = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, ms)); };
 
@@ -207,29 +183,12 @@ const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 +
     const status = (id: string, text: string) => { const d = dev(id).querySelector<HTMLElement>('.on-doing')!; d.lastChild!.textContent = text; };
     const hot = (id: string, ms = 1400) => { const d = dev(id); d.classList.add('is-hot'); later(ms, () => d.classList.remove('is-hot')); };
 
-    // Switching the deployment option.
-    const setMode = (m: 'desktops' | 'coordinator') => {
-      root.dataset.mode = m;
-      sayEl.textContent = say[m];
-      root.querySelectorAll<HTMLButtonElement>('[data-set-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMode === m)));
-      if (focused) light(focused);
-    };
-    root.querySelectorAll<HTMLButtonElement>('[data-set-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.setMode as 'desktops' | 'coordinator')));
-    // Other parts of the page can switch it too, such as the deployment comparison.
-    document.addEventListener('orgnet:mode', (e) => setMode((e as CustomEvent).detail));
-
-    // Highlighting one developer's connections.
-    let focused: string | null = null;
+    // Highlighting one developer's connection.
     let pinned: string | null = null;
     const light = (id: string | null) => {
-      focused = id;
       root.classList.toggle('on-has-focus', !!id);
-      const mesh = root.dataset.mode === 'desktops';
-      lines.forEach((l) => {
-        const inMesh = l.dataset.b !== 'hub';
-        l.classList.toggle('is-hl', !!id && inMesh === mesh && (l.dataset.a === id || l.dataset.b === id));
-      });
-      devEls.forEach((d) => d.classList.toggle('is-lit', !!id && (d.dataset.dev === id || mesh)));
+      lines.forEach((l) => l.classList.toggle('is-hl', !!id && l.dataset.a === id));
+      devEls.forEach((d) => d.classList.toggle('is-lit', !!id && d.dataset.dev === id));
     };
     devEls.forEach((d) => {
       const id = d.dataset.dev!;
@@ -244,17 +203,16 @@ const pairs = devs.flatMap((a, i) => devs.slice(i + 1).map((b, j) => [i, i + 1 +
       });
     });
 
-    // A packet travels from one Mac to another: directly between peers, or
-    // through the Coordinator.
+    // A packet travels from one Mac to another through Vekrun Cloud.
     const travel = (k: string, label: string, from: string, to: string, onArrive: () => void) => {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (reducedMotion() || getComputedStyle(layer).display === 'none' || !w) { onArrive(); return; }
-      const route = root.dataset.mode === 'coordinator' ? [pos(from), pos('hub'), pos(to)] : [pos(from), pos(to)];
+      const route = [pos(from), pos('hub'), pos(to)];
       const pk = document.createElement('span');
       pk.className = `on-pk is-${k}`;
       pk.textContent = label;
       layer.appendChild(pk);
-      const dur = route.length === 3 ? 1700 : 1300, t0 = performance.now();
+      const dur = 1700, t0 = performance.now();
       const frame = (now: number) => {
         const k1 = Math.min(1, (now - t0) / dur), e = k1 < 0.5 ? 2 * k1 * k1 : 1 - (-2 * k1 + 2) ** 2 / 2;
         const seg = route.length - 1, u = Math.min(seg - 1e-6, e * seg), i = Math.floor(u), f = u - i;

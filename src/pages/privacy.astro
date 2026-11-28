@@ -1,13 +1,14 @@
 ---
 /**
- * Privacy: this website, Vekrun Free, Live Share (the one feature that
- * goes through a Vekrun-operated gateway), Vekrun Teams, and model providers.
+ * Privacy: this website, Vekrun Free, Live Share (relayed through a
+ * Vekrun-operated gateway), Vekrun Teams (connected through Vekrun Cloud),
+ * and model providers.
  */
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
 ---
-<Base title="Privacy" fullTitle="Privacy · Vekrun" description="This website uses no cookies, analytics or trackers. In Vekrun, your work stays on machines you control. You decide what reaches a model provider, and what Live Share relays when you turn it on.">
-  <PageHero eyebrow="Privacy" title="Your work stays on your machines." lede="No cookies or trackers on this site. In the product, your work stays local unless you send it somewhere: to a model provider you choose, or through Live Share when you turn it on." />
+<Base title="Privacy" fullTitle="Privacy · Vekrun" description="This website uses no cookies, analytics or trackers. In Vekrun, your work stays on machines you control by default. You decide what reaches a model provider, what Live Share relays, and what your Teams organization shares through Vekrun Cloud.">
+  <PageHero eyebrow="Privacy" title="Your work stays on your machines." lede="No cookies or trackers on this site. In the product, your work stays local unless you send it somewhere: to a model provider you choose, through Live Share when you turn it on, or to your Teams organization through Vekrun Cloud as your sharing policies allow." />
   <section class="rule pb-24 pt-14">
     <div class="container-site prose-site max-w-3xl text-[1.0625rem] leading-relaxed">
       <h2 class="!mt-0">This website</h2>
@@ -20,7 +21,7 @@ import PageHero from '@/components/PageHero.astro';
 
       <h2>Vekrun Free</h2>
       <ul>
-        <li>No Vekrun account. Your code, projects and work don’t go through a Vekrun server unless you turn on Live Share.</li>
+        <li>No Vekrun account. Your code, projects and work don’t go through a Vekrun server unless you turn on Live Share or join a Teams organization.</li>
         <li>Projects, Work Items, Engineering Memory, logs and audit history stay on your machine. You can delete them at any time.</li>
         <li>Imported notes, such as an Obsidian vault, are read on your machine and never changed. Notes marked private are skipped.</li>
         <li>Usage reporting is off unless you turn it on.</li>
@@ -36,7 +37,11 @@ import PageHero from '@/components/PageHero.astro';
       </ul>
       <h2>Vekrun Teams</h2>
       <ul>
-        <li>Teams runs on machines your organization controls: the developers’ Macs with Connected Desktops, plus your own server with a Dedicated Coordinator. Never on Vekrun servers.</li>
+        <li><strong>What Vekrun Cloud is for.</strong> Teams connects your developers through Vekrun Cloud, which carries the organization’s shared engineering intelligence, collaboration and governance. Vekrun is local-first: coding agents work on each developer’s Mac or on workers you run, and Teams doesn’t require moving your development environment into Vekrun Cloud.</li>
+        <li><strong>What stays on your Macs by default.</strong> Source code and repositories, model provider keys and Git credentials, development environments and their secrets, coding agents and their execution, and anything marked private, including private Engineering Memory.</li>
+        <li><strong>What Vekrun Cloud stores, and why.</strong> Organization membership, roles and permissions, to sign people in and apply access. Shared architectural decisions, Shared Engineering Memory as your sharing policies allow, Work Item status, handoffs and dependencies, and Proof Pack summaries and verification results, so teammates can build on each other’s work. Screenshots, logs and artifacts that people choose to share.</li>
+        <li><strong>Where it lives.</strong> On Vekrun’s infrastructure with Teams. With Enterprise, on your own infrastructure, where Vekrun doesn’t hold it.</li>
+        <li><strong>What model providers receive.</strong> The prompts and code a job sends, under your own account and the provider’s terms. Local models keep that on your hardware. Other services you connect, such as Git hosts and trackers, receive what the actions you authorize need.</li>
         <li>Teams has its own privacy terms, shared with your organization when you register interest.</li>
       </ul>
 

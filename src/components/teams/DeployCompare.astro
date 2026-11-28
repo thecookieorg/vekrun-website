@@ -1,69 +1,78 @@
 ---
 /**
- * The two ways a Teams organization connects, side by side: Connected
- * Desktops (a peer network of the developers' Vekrun apps) and a Dedicated
- * Coordinator (a service the customer hosts). Each has a small live topology;
- * "Show in the network" switches the hero network to that option. Both come
- * with the same subscription. Static without JavaScript and under reduced
- * motion.
+ * Where Vekrun Cloud runs, and who is responsible for what. Hosted by Vekrun
+ * comes with Teams; customer-hosted Vekrun Cloud is Enterprise, deployed by
+ * Vekrun on the customer's infrastructure. Two cards with a small live
+ * topology each, then the responsibilities side by side. The rows fill in
+ * once when they scroll into view; static without JavaScript and under
+ * reduced motion.
  */
-import { Network, Server, ArrowUp } from '@lucide/astro';
-import { teamsDeployments } from '@/data/site';
+import { Cloud, Server, Mail } from '@lucide/astro';
+import { teamsDeployments, enterpriseMailto } from '@/data/site';
 
-const rows: Record<string, [string, string][]> = {
-  desktops: [
-    ['Server', 'None required'],
-    ['Synchronization', 'Directly between authorized Vekrun apps'],
-    ['Governance', 'Policies and permissions travel with every signed-in app'],
-    ['Availability', 'Whenever teammates’ Macs are online'],
-    ['Best for', 'Teams that want to connect without running infrastructure'],
-  ],
-  coordinator: [
-    ['Server', 'Yours, running the Coordinator'],
-    ['Synchronization', 'Persistent, even while Macs are offline'],
-    ['Governance', 'Centralized policies, access and audit'],
-    ['Availability', 'Always on'],
-    ['Best for', 'Organizations that want central control and availability'],
-  ],
-};
-// Five Macs on a ring, in a 220 × 120 box.
+type Who = 'vekrun' | 'you' | 'joint' | 'agreed';
+const rows: [string, [Who, string], [Who, string]][] = [
+  ['Code and coding agents', ['you', 'Your developers’ Macs'], ['you', 'Your developers’ Macs']],
+  ['Infrastructure ownership', ['vekrun', 'Vekrun'], ['you', 'You']],
+  ['Initial deployment', ['vekrun', 'Vekrun'], ['joint', 'Vekrun with your team']],
+  ['Infrastructure costs', ['vekrun', 'Included in Teams'], ['you', 'You']],
+  ['Application updates', ['vekrun', 'Vekrun'], ['agreed', 'An agreed maintenance process']],
+  ['Network security', ['vekrun', 'Vekrun'], ['you', 'You']],
+  ['Backups and recovery', ['vekrun', 'Vekrun'], ['agreed', 'Defined in your agreement']],
+  ['Infrastructure monitoring', ['vekrun', 'Vekrun'], ['agreed', 'Defined in your agreement']],
+  ['Application support', ['vekrun', 'Vekrun'], ['vekrun', 'Vekrun']],
+];
+// Five Macs on a ring, in a 220 × 124 box, each connected to Vekrun Cloud at the centre.
 const ring = Array.from({ length: 5 }, (_, i) => {
   const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
   return { x: Math.round(110 + 80 * Math.cos(a)), y: Math.round(62 + 46 * Math.sin(a)) };
 });
-const mesh = ring.flatMap((a, i) => ring.slice(i + 1).map((b) => [a, b] as const));
 ---
 <div class="dc" data-deploy>
-  {teamsDeployments.map((d) => (
-    <article class:list={['dc-p', `is-${d.key}`]} aria-labelledby={`dc-${d.key}`}>
-      <svg class="dc-topo" viewBox="0 0 220 124" aria-hidden="true">
-        {d.key === 'desktops'
-          ? mesh.map(([a, b]) => <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />)
-          : ring.map((p) => <line x1="110" y1="62" x2={p.x} y2={p.y} />)}
-        {d.key === 'coordinator' && <rect class="dc-hub" x="92" y="48" width="36" height="28" rx="7" />}
-        {ring.map((p) => <circle class="dc-node" cx={p.x} cy={p.y} r="8" />)}
-      </svg>
-      <p class="dc-k">{d.key === 'desktops' ? <Network class="h-4 w-4" aria-hidden="true" /> : <Server class="h-4 w-4" aria-hidden="true" />}{d.key === 'desktops' ? 'Peer to peer' : 'Customer-hosted'}</p>
-      <h3 id={`dc-${d.key}`}>{d.name}</h3>
-      <p class="dc-line">{d.line}</p>
-      <dl>
-        {rows[d.key]!.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-      </dl>
-      <a href="#network" class="dc-show link-slide text-accent" data-show-mode={d.key}><ArrowUp class="h-3.5 w-3.5" aria-hidden="true" />Show it in the network</a>
-    </article>
-  ))}
-  <p class="dc-both">Both are included in every Teams subscription, at the same price. There are no separate tiers.</p>
+  <div class="dc-cards">
+    {teamsDeployments.map((d) => (
+      <article class:list={['dc-p', `is-${d.key}`]} aria-labelledby={`dc-${d.key}`}>
+        <svg class="dc-topo" viewBox="0 0 220 124" aria-hidden="true">
+          {d.key === 'customer' && <rect class="dc-fence" x="8" y="-2" width="204" height="128" rx="14" />}
+          {ring.map((p) => <line x1="110" y1="62" x2={p.x} y2={p.y} />)}
+          {d.key === 'hosted'
+            ? <path class="dc-hub" d="M97 75h27a9 9 0 0 0 1.5-17.9A12.5 12.5 0 0 0 101.6 54 10.5 10.5 0 0 0 97 75z" />
+            : <rect class="dc-hub" x="92" y="48" width="36" height="28" rx="7" />}
+          {ring.map((p) => <circle class="dc-node" cx={p.x} cy={p.y} r="8" />)}
+        </svg>
+        <p class="dc-k">{d.key === 'hosted' ? <Cloud class="h-4 w-4" aria-hidden="true" /> : <Server class="h-4 w-4" aria-hidden="true" />}{d.plan}</p>
+        <h3 id={`dc-${d.key}`}>{d.name}</h3>
+        <p class="dc-line">{d.line}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="dc-wrap" tabindex="0" role="region" aria-label="Who is responsible for what">
+    <table class="dc-t">
+      <thead><tr><th scope="col">Responsibility</th>{teamsDeployments.map((d) => <th scope="col">{d.name}</th>)}</tr></thead>
+      <tbody>
+        {rows.map(([k, a, b], i) => (
+          <tr style={`--i:${i}`}>
+            <th scope="row">{k}</th>
+            {[a, b].map(([who, t]) => <td><span class:list={['dc-who', `is-${who}`]}>{t}</span></td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="dc-both">Teams includes Vekrun Cloud, managed by Vekrun. Customer-hosted Vekrun Cloud is part of Enterprise, at custom pricing. <a href={enterpriseMailto} class="link-slide text-accent"><Mail class="inline h-3.5 w-3.5" aria-hidden="true" /> Talk to us about Enterprise</a></p>
 </div>
 
 <style>
-  .dc { display: grid; gap: 1rem; }
-  @media (min-width: 52rem) { .dc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .dc { display: grid; gap: 1.5rem; }
+  .dc-cards { display: grid; gap: 1rem; }
+  @media (min-width: 52rem) { .dc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .dc-p { position: relative; display: flex; flex-direction: column; padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), transform 400ms var(--ease-out); }
-  .dc-p:hover, .dc-p:focus-within { border-color: var(--border-interactive); box-shadow: var(--glow-accent), 0 18px 48px -24px color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-3px); }
+  .dc-p:hover { border-color: var(--border-interactive); box-shadow: var(--glow-accent), 0 18px 48px -24px color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-3px); }
   .dc-topo { display: block; width: 100%; max-width: 15rem; height: auto; margin-bottom: 1.25rem; overflow: visible; }
-  .dc-topo line { stroke: var(--border-strong); stroke-width: 1.2; stroke-dasharray: 2 5; transition: stroke 300ms; }
-  .is-coordinator .dc-topo line { stroke: var(--border-interactive); stroke-width: 1.5; }
-  .dc-p:hover .dc-topo line, .dc-p:focus-within .dc-topo line { stroke: var(--accent-text); }
+  .dc-topo line { stroke: var(--border-interactive); stroke-width: 1.5; stroke-dasharray: 2 5; transition: stroke 300ms; }
+  .dc-fence { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: var(--border-strong); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .dc-p:hover .dc-topo line { stroke: var(--accent-text); }
   .dc-node { fill: var(--background); stroke: var(--accent-text); stroke-width: 1.5; }
   .dc-hub { fill: var(--accent); }
   :global(.dc.is-live) .dc-topo line { animation: dc-flow 1.4s linear infinite; }
@@ -71,26 +80,38 @@ const mesh = ring.flatMap((a, i) => ring.slice(i + 1).map((b) => [a, b] as const
   .dc-k { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--accent-text); }
   .dc-p h3 { margin: 0.4rem 0 0; font-size: 1.5rem; font-weight: 640; letter-spacing: -0.025em; color: var(--foreground); }
   .dc-line { margin: 0.5rem 0 0; font-size: 0.97rem; line-height: 1.55; color: var(--foreground-secondary); }
-  .dc-p dl { margin: 1.25rem 0 0; display: grid; }
-  .dc-p dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.7rem 0; border-top: 1px solid var(--border); }
-  .dc-p dt { font-size: 0.85rem; font-weight: 560; color: var(--foreground-secondary); }
-  .dc-p dd { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--foreground); }
-  @media (max-width: 26rem) { .dc-p dl > div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; } }
-  .dc-show { margin-top: auto; padding-top: 1.1rem; align-self: flex-start; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; font-weight: 560; }
-  .dc-both { grid-column: 1 / -1; margin: 0.5rem 0 0; font-size: 0.95rem; color: var(--foreground-secondary); }
+
+  .dc-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .dc-wrap:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .dc-t { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.9rem; }
+  .dc-t th, .dc-t td { padding: 0.75rem 1.1rem; text-align: left; vertical-align: middle; border-top: 1px solid var(--border); }
+  .dc-t thead th { border-top: 0; font-size: 0.85rem; font-weight: 620; color: var(--foreground); }
+  .dc-t tbody th { width: 32%; font-weight: 560; color: var(--foreground-secondary); }
+  .dc-t tbody tr { transition: background-color 200ms; }
+  .dc-t tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .dc-who { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.82rem; color: var(--foreground); }
+  .dc-who::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--foreground-muted); }
+  .dc-who.is-vekrun { border-color: var(--border-interactive); background: var(--accent-subtle); }
+  .dc-who.is-vekrun::before { background: var(--accent-text); }
+  .dc-who.is-you::before { background: var(--foreground); }
+  .dc-who.is-joint::before { background: linear-gradient(90deg, var(--accent-text) 50%, var(--foreground) 50%); }
+  /* The rows fill in once, top to bottom. */
+  :global(.tm-motion) .dc-who { opacity: 0; transform: scale(0.9); transition: opacity 350ms var(--ease-out), transform 350ms var(--ease-out); transition-delay: calc(var(--i) * 70ms); }
+  :global(.tm-motion) .dc.is-in .dc-who { opacity: 1; transform: none; }
+  .dc-both { margin: 0; font-size: 0.95rem; line-height: 1.6; color: var(--foreground-secondary); }
   @media (prefers-reduced-motion: reduce) {
-    .dc-p, .dc-topo line { transition: none; }
-    .dc-p:hover, .dc-p:focus-within { transform: none; }
+    .dc-p, .dc-topo line, .dc-who { transition: none !important; }
+    .dc-p:hover { transform: none; }
     :global(.dc.is-live) .dc-topo line { animation: none; }
+    .dc-who { opacity: 1 !important; transform: none !important; }
   }
 </style>
 
 <script>
   import { reducedMotion } from '@/scripts/sequence';
   for (const root of document.querySelectorAll<HTMLElement>('[data-deploy]')) {
-    root.querySelectorAll<HTMLAnchorElement>('[data-show-mode]').forEach((a) => a.addEventListener('click', () => {
-      document.dispatchEvent(new CustomEvent('orgnet:mode', { detail: a.dataset.showMode }));
-    }));
     new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.1 }).observe(root);
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { root.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.25 });
+    io.observe(root.querySelector('.dc-t')!);
   }
 </script>

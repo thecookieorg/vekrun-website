@@ -15,14 +15,22 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   published, then add the release to the Download page.
 - `site.contact`: set the general and security addresses when they exist; the
   Contact and Security pages render them automatically.
-- `plans`: Free and Teams, nothing else. Teams pricing comes from
+- `plans`: Free, Teams and Enterprise, nothing else. Teams pricing comes from
   `teamsPricing` and `teamsMonthly` ($199 per month including 5 developers,
-  $29 per month for each additional developer). One Teams subscription
-  includes both deployment options in `teamsDeployments`: Connected Desktops
-  (no server, a peer network of the developers' Vekrun apps) and a Dedicated
-  Coordinator (a coordination service the customer hosts). Never name the
-  Coordinator's implementation stack anywhere on the site. Never price them
-  separately or call Teams "self-hosted" only. Teams is positioned as "Your
+  $29 per month for each additional developer) with managed Vekrun Cloud
+  included. Enterprise is customer-hosted Vekrun
+  Cloud at custom pricing (`enterpriseMailto`). Support: Free community,
+  Teams email, Enterprise tailored agreements. The central message is "Your
+  entire engineering team. One shared intelligence."; Vekrun Cloud connects
+  developers, AI agents, engineering knowledge and workflows, and reaches
+  desktop, mobile and web. Vekrun is local-first, not local-only: code, agents
+  and credentials stay on developers' machines by default ("centralized
+  coordination, distributed execution"). Lead with what customers gain, keep
+  Privacy and Security factual, and avoid absolute guarantees about data
+  boundaries, provider routing, encryption, compliance or offline behaviour.
+  Never show download badges for mobile or web. There is no peer-to-peer
+  option. Never name Vekrun Cloud's implementation stack or present it as a
+  separate Cloud tier. Teams is positioned as "Your
   engineering organization, working as one", far more than shared memory.
   Never write "per developer" (an e2e test bans it); say "for each additional
   developer". There is no checkout; purchase controls must not be added before

@@ -1,0 +1,164 @@
+---
+/**
+ * Asynchronous collaboration across time zones. Ana finishes a feature in
+ * Toronto; what she decided, proved and learned is kept in Vekrun Cloud
+ * overnight; Lena opens Vekrun in Berlin the next morning and continues from
+ * exactly where Ana stopped. The clocks run through the night between.
+ *
+ * The markup is the final state; the script replays it while the figure is
+ * on screen. Under reduced motion the final state is shown at once.
+ * Demonstration data.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Cloud, Moon, Sun, Check, ShieldCheck, Scale, Brain, ArrowRightLeft } from '@lucide/astro';
+
+const items = [
+  { k: 'proof', i: ShieldCheck, t: 'Proof Pack 4e2b19c', d: 'Tax rules verified, 31 tests' },
+  { k: 'decision', i: Scale, t: 'Decision', d: 'Tax is computed on the server' },
+  { k: 'memory', i: Brain, t: 'Engineering Memory', d: 'EU VAT rounds per line, not per order' },
+  { k: 'handoff', i: ArrowRightLeft, t: 'WI-231 handed to Lena', d: 'With its plan and open questions' },
+];
+// Toronto is UTC−5 and Berlin UTC+1 in winter: six hours apart.
+const clock = { toronto: [18 * 60 + 40, 26 * 60 + 10], berlin: [40, 8 * 60 + 10] };
+const fmt = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+---
+<figure class="fs" data-sun data-phase="morning" aria-label="Example: Ana finishes work in Toronto and Lena continues it in Berlin the next morning">
+  <div class="fs-grid">
+    <article class="fs-p is-ana">
+      <header class="fs-h">
+        <span class="fs-av" aria-hidden="true">AR</span>
+        <span class="fs-n"><b>Ana</b><span>Toronto</span></span>
+        <span class="fs-clock"><Sun class="fs-sun h-3.5 w-3.5" aria-hidden="true" /><Moon class="fs-moon h-3.5 w-3.5" aria-hidden="true" /><time data-clock="toronto" data-from={clock.toronto[0]} data-to={clock.toronto[1]}>{fmt(clock.toronto[1]!)}</time></span>
+      </header>
+      <p class="fs-state"><i aria-hidden="true"></i><span data-ana-state>Signed off for the night</span></p>
+      <ol class="fs-list">
+        {items.map((it) => <li class="is-on" data-ana={it.k}><Check class="h-3.5 w-3.5" aria-hidden="true" />{it.t}</li>)}
+      </ol>
+    </article>
+
+    <div class="fs-cloud">
+      <p class="fs-ck"><Cloud class="h-4 w-4" aria-hidden="true" />Vekrun Cloud</p>
+      <p class="fs-ct" data-cloud-state>Delivered to Lena</p>
+      <ul class="fs-items">
+        {items.map((it) => (
+          <li class="is-on is-sent" data-item={it.k}>
+            <span class="fs-ic"><it.i class="h-4 w-4" aria-hidden="true" /></span>
+            <span><b>{it.t}</b><em>{it.d}</em></span>
+          </li>
+        ))}
+      </ul>
+      <div class="fs-night" aria-hidden="true"><span></span></div>
+    </div>
+
+    <article class="fs-p is-lena">
+      <header class="fs-h">
+        <span class="fs-av" aria-hidden="true">LK</span>
+        <span class="fs-n"><b>Lena</b><span>Berlin</span></span>
+        <span class="fs-clock"><Sun class="fs-sun h-3.5 w-3.5" aria-hidden="true" /><Moon class="fs-moon h-3.5 w-3.5" aria-hidden="true" /><time data-clock="berlin" data-from={clock.berlin[0]} data-to={clock.berlin[1]}>{fmt(clock.berlin[1]!)}</time></span>
+      </header>
+      <p class="fs-state"><i aria-hidden="true"></i><span data-lena-state>Opened Vekrun · ready to continue</span></p>
+      <ol class="fs-list">
+        {items.map((it) => <li class="is-on" data-lena={it.k}><it.i class="h-3.5 w-3.5" aria-hidden="true" />{it.t}</li>)}
+      </ol>
+      <p class="fs-go is-on" data-lena-go>Continuing WI-231 with Ana’s plan, decisions and evidence.</p>
+    </article>
+  </div>
+  <div class="fs-foot"><span class="fs-tag">Example</span><DemoControls /></div>
+</figure>
+
+<style>
+  .fs { margin: 0; }
+  .fs-grid { display: grid; gap: 1rem; }
+  @media (min-width: 60rem) { .fs-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; } }
+  .fs-p, .fs-cloud { position: relative; padding: 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 500ms var(--ease-out), box-shadow 500ms var(--ease-out), opacity 600ms var(--ease-out); }
+  .fs-h { display: flex; align-items: center; gap: 0.6rem; }
+  .fs-av { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.1rem; height: 2.1rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.7rem; font-weight: 650; }
+  .fs-n { display: flex; flex-direction: column; line-height: 1.25; }
+  .fs-n b { font-size: 0.95rem; font-weight: 620; color: var(--foreground); }
+  .fs-n span { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .fs-clock { margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); font-family: var(--font-mono); font-size: 0.74rem; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .fs-clock :global(svg) { color: var(--accent-text); }
+  .fs-state { margin: 1rem 0 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .fs-state i { flex-shrink: 0; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--accent-text); transition: background-color 400ms; }
+  .fs-list { margin: 0.9rem 0 0; padding: 0.9rem 0 0; border-top: 1px solid var(--border); list-style: none; display: grid; gap: 0.5rem; }
+  .fs-list li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; color: var(--foreground); opacity: 0; transform: translateY(4px); transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); }
+  .fs-list li.is-on { opacity: 1; transform: none; }
+  .fs-list :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  .fs-go { margin: 1rem 0 0; padding: 0.6rem 0.75rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-md); background: var(--accent-subtle); font-size: 0.84rem; line-height: 1.45; color: var(--foreground); opacity: 0; transform: translateY(4px); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); }
+  .fs-go.is-on { opacity: 1; transform: none; }
+
+  .fs-cloud { overflow: hidden; border-color: var(--border-interactive); background: radial-gradient(ellipse 90% 70% at 50% 0%, color-mix(in srgb, var(--accent) 9%, var(--surface)) 0%, var(--surface) 70%); box-shadow: var(--glow-accent); }
+  .fs-ck { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--accent-text); }
+  .fs-ct { margin: 0.25rem 0 0; font-size: 1.05rem; font-weight: 620; letter-spacing: -0.01em; color: var(--foreground); }
+  .fs-items { margin: 0.9rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  .fs-items li { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.55rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); opacity: 0; transform: translateX(-10px) scale(0.98); transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out), border-color 450ms var(--ease-out); }
+  .fs-items li.is-on { opacity: 1; transform: none; }
+  .fs-items li.is-sent { border-color: var(--border-interactive); }
+  .fs-items li > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+  .fs-items b { font-size: 0.84rem; font-weight: 600; color: var(--foreground); }
+  .fs-items em { font-style: normal; font-size: 0.78rem; line-height: 1.4; color: var(--foreground-secondary); }
+  .fs-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.8rem; height: 1.8rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  /* The night passing: a slow band sweeps across Vekrun Cloud. */
+  .fs-night { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ease-out); }
+  .fs-night span { position: absolute; inset: 0 -60%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--background) 55%, transparent) 40%, color-mix(in srgb, var(--background) 55%, transparent) 60%, transparent); transform: translateX(-60%); }
+  [data-phase='night'] .fs-night { opacity: 1; }
+  [data-phase='night'] .fs-night span { animation: fs-night 2.6s linear forwards; }
+  @keyframes fs-night { to { transform: translateX(60%); } }
+
+  .fs-moon { display: none; }
+  .is-ana .fs-sun { display: none; }
+  .is-ana .fs-moon { display: inline; }
+  [data-phase='evening'] .is-ana .fs-sun, [data-phase='evening'] .is-lena .fs-moon, [data-phase='night'] .is-lena .fs-moon { display: inline; }
+  [data-phase='evening'] .is-ana .fs-moon, [data-phase='evening'] .is-lena .fs-sun, [data-phase='night'] .is-lena .fs-sun { display: none; }
+  [data-phase='evening'] .is-ana, [data-phase='morning'] .is-lena { border-color: var(--border-interactive); box-shadow: var(--glow-accent); }
+  /* Off duty: no glow and a dashed edge; text keeps full contrast. */
+  [data-phase='evening'] .is-lena, [data-phase='night'] .is-lena, [data-phase='morning'] .is-ana, [data-phase='night'] .is-ana { border-style: dashed; border-color: var(--border-strong); background: var(--background); }
+  [data-phase='morning'] .is-ana .fs-state i, [data-phase='night'] .fs-state i, [data-phase='evening'] .is-lena .fs-state i { background: var(--foreground-muted); }
+
+  .fs-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .fs-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) {
+    .fs-p, .fs-cloud, .fs-list li, .fs-items li, .fs-go, .fs-night { transition: none; }
+    [data-phase='night'] .fs-night span { animation: none; }
+  }
+</style>
+
+<script>
+  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sun]')) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const all = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const keys = all('[data-item]').map((el) => el.dataset.item!);
+    const clocks = all('[data-clock]');
+    const anaState = q('[data-ana-state]'), lenaState = q('[data-lena-state]'), cloudState = q('[data-cloud-state]');
+    const final = { ana: anaState.textContent, lena: lenaState.textContent, cloud: cloudState.textContent };
+    const fmt = (m: number) => { const h = Math.floor(m / 60) % 24, mm = Math.round(m % 60); return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+    let raf = 0;
+    const setClocks = (k: number) => clocks.forEach((c) => { const a = Number(c.dataset.from), b = Number(c.dataset.to); c.textContent = fmt(Math.floor((a + (b - a) * k) / 5) * 5); });
+    const runClocks = (ms: number) => {
+      if (reducedMotion()) { setClocks(1); return; }
+      const t0 = performance.now();
+      const frame = (now: number) => { const k = Math.min(1, (now - t0) / ms); setClocks(k); if (k < 1) raf = requestAnimationFrame(frame); };
+      raf = requestAnimationFrame(frame);
+    };
+    const on = (sel: string) => q(sel).classList.add('is-on');
+
+    const reset = () => {
+      cancelAnimationFrame(raf);
+      root.dataset.phase = 'evening';
+      setClocks(0);
+      all('[data-ana], [data-item], [data-lena], [data-lena-go]').forEach((el) => el.classList.remove('is-on', 'is-sent'));
+      anaState.textContent = 'Finishing the tax rules';
+      lenaState.textContent = 'Asleep';
+      cloudState.textContent = 'Keeping the team in sync';
+    };
+    const steps = [
+      ...keys.map((k, i) => ({ t: 500 + i * 1300, run: () => { on(`[data-ana="${k}"]`); on(`[data-item="${k}"]`); } })),
+      { t: 5900, run: () => { anaState.textContent = final.ana; cloudState.textContent = 'Waiting for Lena'; root.dataset.phase = 'night'; runClocks(2600); } },
+      { t: 8800, run: () => { root.dataset.phase = 'morning'; lenaState.textContent = final.lena; } },
+      ...keys.map((k, i) => ({ t: 9400 + i * 450, run: () => { q(`[data-item="${k}"]`).classList.add('is-sent'); on(`[data-lena="${k}"]`); } })),
+      { t: 11600, run: () => { on('[data-lena-go]'); cloudState.textContent = final.cloud; } },
+    ];
+    createSequence(root, steps, { reset, loopAfter: 6000, onFinish: () => setClocks(1) });
+  }
+</script>

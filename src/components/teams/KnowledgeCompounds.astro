@@ -1,0 +1,165 @@
+---
+/**
+ * Engineering intelligence compounds. Over twelve weeks an organization's
+ * decisions, verified fixes and discoveries join one network, each new
+ * record linking to what the team already knew, while reuse by teammates and
+ * their agents climbs faster every week. The network, counters and curve
+ * grow week by week while the figure is on screen.
+ *
+ * The markup is the final state; under reduced motion it is shown at once.
+ * Demonstration data, generated deterministically below.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+
+type Kind = 'decision' | 'fix' | 'discovery';
+type Node = { x: number; y: number; w: number; k: Kind };
+const W = 600, H = 360, cx = W / 2, cy = H / 2, weeks = 12;
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const kinds: Kind[] = ['decision', 'fix', 'discovery'];
+const nodes: Node[] = [];
+const links: { a: number; b: number; w: number }[] = [];
+for (let w = 1; w <= weeks; w++) {
+  const n = 2 + Math.floor(w / 3);
+  for (let j = 0; j < n; j++) {
+    const ang = rnd() * Math.PI * 2, r = 22 + w * 13 + rnd() * 16;
+    const node: Node = { x: Math.round(cx + r * Math.cos(ang) * 1.45), y: Math.round(cy + r * Math.sin(ang) * 0.82), w, k: kinds[Math.floor(rnd() * 3)]! };
+    node.x = Math.max(14, Math.min(W - 14, node.x)); node.y = Math.max(14, Math.min(H - 14, node.y));
+    const i = nodes.length;
+    const near = nodes.map((o, k) => [k, Math.hypot(o.x - node.x, o.y - node.y)] as const).sort((p, q) => p[1] - q[1]);
+    if (near[0]) links.push({ a: near[0][0], b: i, w });
+    if (near[1] && rnd() < 0.55) links.push({ a: near[1][0], b: i, w });
+    if (near.length > 6 && rnd() < 0.35) links.push({ a: near[Math.floor(rnd() * near.length)]![0], b: i, w });
+    nodes.push(node);
+  }
+}
+// Per week: totals so far, and reuse that compounds with everything already known.
+const stats: { d: number; f: number; r: number }[] = [];
+let reuse = 0;
+for (let w = 1; w <= weeks; w++) {
+  const upTo = nodes.filter((n) => n.w <= w);
+  reuse += links.filter((l) => l.w <= w).length * 2;
+  stats.push({ d: upTo.filter((n) => n.k === 'decision').length, f: upTo.filter((n) => n.k === 'fix').length, r: reuse });
+}
+const last = stats[weeks - 1]!;
+const maxR = last.r;
+const pts = stats.map((s, i) => `${(i / (weeks - 1)) * 100},${(40 - (s.r / maxR) * 36).toFixed(2)}`);
+const curve = pts.join(' ');
+---
+<figure class="kc" data-compound aria-label="Example: an organization's engineering knowledge growing and being reused over twelve weeks">
+  <div class="kc-side">
+    <p class="kc-week"><span>Week</span> <b data-kc-week>{weeks}</b></p>
+    <dl class="kc-stats">
+      <div><dt>Decisions shared</dt><dd data-kc-d>{last.d}</dd></div>
+      <div><dt>Verified fixes</dt><dd data-kc-f>{last.f}</dd></div>
+      <div class="is-big"><dt>Times reused by teammates and agents</dt><dd data-kc-r>{last.r.toLocaleString('en-US')}</dd></div>
+    </dl>
+    <svg class="kc-curve" viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true">
+      <polyline class="kc-curve-bg" points={curve} />
+      <polyline class="kc-curve-fg" points={curve} data-kc-curve data-pts={JSON.stringify(pts)} />
+    </svg>
+    <ul class="kc-legend">
+      <li class="is-decision">Decision</li><li class="is-fix">Verified fix</li><li class="is-discovery">Discovery</li>
+    </ul>
+  </div>
+  <div class="kc-net">
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <g class="kc-links">{links.map((l) => <line x1={nodes[l.a]!.x} y1={nodes[l.a]!.y} x2={nodes[l.b]!.x} y2={nodes[l.b]!.y} data-w={l.w} class="is-on" />)}</g>
+      <g class="kc-nodes">{nodes.map((n) => <circle cx={n.x} cy={n.y} r={n.k === 'decision' ? 6 : 5} data-w={n.w} class:list={[`is-${n.k}`, 'is-on']} />)}</g>
+    </svg>
+  </div>
+  <div class="kc-foot"><span class="kc-tag">Example</span><DemoControls /></div>
+  <script type="application/json" data-stats set:html={JSON.stringify(stats)} />
+</figure>
+
+<style>
+  .kc { margin: 0; display: grid; gap: 1.25rem; padding: 1.4rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: radial-gradient(ellipse 60% 70% at 70% 50%, color-mix(in srgb, var(--accent) 7%, var(--surface)) 0%, var(--surface) 70%); }
+  @media (min-width: 60rem) { .kc { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 2rem; padding: 1.8rem; } }
+  .kc-week { margin: 0; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .kc-week b { font-family: var(--font-mono); font-size: 0.95rem; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+  .kc-stats { margin: 0.9rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1rem; }
+  .kc-stats div { padding-top: 0.6rem; border-top: 1px solid var(--border); }
+  .kc-stats .is-big { grid-column: 1 / -1; }
+  .kc-stats dt { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .kc-stats dd { margin: 0.15rem 0 0; font-size: 1.6rem; font-weight: 650; letter-spacing: -0.03em; color: var(--foreground); font-variant-numeric: tabular-nums; }
+  .kc-stats .is-big dd { font-size: clamp(2.2rem, 1.8rem + 1.5vw, 3rem); color: var(--accent-text); }
+  .kc-curve { display: block; width: 100%; height: 3.5rem; margin-top: 0.5rem; overflow: visible; }
+  .kc-curve polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .kc-curve-bg { stroke: var(--border); }
+  .kc-curve-fg { stroke: var(--accent-text); }
+  .kc-legend { margin: 0.9rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .kc-legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .kc-legend li::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 999px; }
+  .kc-legend .is-decision::before { background: var(--accent); }
+  .kc-legend .is-fix::before { border: 1.5px solid var(--accent-text); background: var(--background); }
+  .kc-legend .is-discovery::before { background: var(--foreground-muted); }
+  .kc-net svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .kc-links line { stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 600ms var(--ease-out), stroke 900ms; }
+  .kc-links line.is-new { stroke: var(--accent-text); }
+  .kc-nodes circle { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 500ms var(--ease-out), transform 600ms var(--ease-out); }
+  .kc-net .is-on { opacity: 1; }
+  .kc-nodes circle.is-on { transform: none; }
+  .kc-nodes .is-decision { fill: var(--accent); }
+  .kc-nodes .is-fix { fill: var(--background); stroke: var(--accent-text); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .kc-nodes .is-discovery { fill: var(--foreground-muted); }
+  .kc-nodes circle.is-pulse { transform: scale(1.7); }
+  .kc-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  @media (min-width: 60rem) { .kc-foot { grid-column: 1 / -1; } }
+  .kc-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) {
+    .kc-links line, .kc-nodes circle { transition: none; }
+    .kc-nodes circle.is-pulse { transform: none; }
+  }
+</style>
+
+<script>
+  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-compound]')) {
+    const stats: { d: number; f: number; r: number }[] = JSON.parse(root.querySelector('[data-stats]')!.textContent || '[]');
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const week = q('[data-kc-week]'), d = q('[data-kc-d]'), f = q('[data-kc-f]'), r = q('[data-kc-r]');
+    const curve = root.querySelector<SVGPolylineElement>('[data-kc-curve]')!;
+    const items = [...root.querySelectorAll<SVGElement>('[data-w]')];
+    const circles = items.filter((el) => el.tagName === 'circle');
+    const timers: number[] = [];
+    const rafs: number[] = [];
+    const pts: string[] = JSON.parse(curve.dataset.pts || '[]');
+    // The curve grows one week at a time; a single point still needs a segment.
+    const drawTo = (w: number) => curve.setAttribute('points', w < 1 ? '' : pts.slice(0, Math.max(2, w)).join(' '));
+
+    // Counts up from the previous value, so reuse visibly accelerates.
+    const countTo = (el: HTMLElement, to: number, ms = 900) => {
+      const from = Number((el.textContent ?? '0').replace(/,/g, '')) || 0;
+      if (reducedMotion()) { el.textContent = to.toLocaleString('en-US'); return; }
+      const t0 = performance.now();
+      const frame = (now: number) => { const k = Math.min(1, (now - t0) / ms); el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3)).toLocaleString('en-US'); if (k < 1) rafs.push(requestAnimationFrame(frame)); };
+      rafs.push(requestAnimationFrame(frame));
+    };
+    const show = (w: number) => {
+      const s = stats[w - 1]!;
+      week.textContent = String(w);
+      root.querySelectorAll('.is-new').forEach((el) => el.classList.remove('is-new'));
+      items.forEach((el) => { if (Number(el.dataset.w) === w) el.classList.add('is-on', 'is-new'); });
+      countTo(d, s.d); countTo(f, s.f); countTo(r, s.r);
+      drawTo(w);
+      // A few earlier records light up as they're reused.
+      const known = circles.filter((c) => Number(c.dataset.w) < w);
+      for (let i = 0; i < Math.min(4, known.length); i++) {
+        const c = known[(w * 7 + i * 13) % known.length]!;
+        c.classList.add('is-pulse');
+        timers.push(window.setTimeout(() => c.classList.remove('is-pulse'), 500));
+      }
+    };
+    const reset = () => {
+      timers.splice(0).forEach(clearTimeout);
+      rafs.splice(0).forEach(cancelAnimationFrame);
+      items.forEach((el) => el.classList.remove('is-on', 'is-new', 'is-pulse'));
+      week.textContent = '0'; d.textContent = '0'; f.textContent = '0'; r.textContent = '0';
+      drawTo(0);
+    };
+    createSequence(root, stats.map((_, i) => ({ t: 400 + i * 1000, run: () => show(i + 1) })), {
+      reset, loopAfter: 5000,
+      onFinish: () => { if (reducedMotion()) { timers.splice(0).forEach(clearTimeout); root.querySelectorAll('.is-new, .is-pulse').forEach((el) => el.classList.remove('is-new', 'is-pulse')); } },
+    });
+  }
+</script>

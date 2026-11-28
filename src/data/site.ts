@@ -18,7 +18,7 @@ export const site = {
   trust: ['Local-first', 'Download local AI models', 'Model-independent', 'Works with your stack', 'Free for individuals'],
   licence: {
     model: 'Proprietary',
-    summary: 'Vekrun is proprietary software. Vekrun Free costs nothing for individual developers. Vekrun Teams connects an engineering organization, on desktops or a server it controls.',
+    summary: 'Vekrun is proprietary software. Vekrun Free costs nothing for individual developers. Vekrun Teams connects an engineering organization through Vekrun Cloud, hosted by Vekrun or, with Enterprise, on the organization’s own infrastructure.',
   },
   /**
    * Release facts. These must stay true: flip `downloadAvailable` only when a
@@ -57,13 +57,28 @@ export const teamsInterestMailto = mailto(
     'I’m interested in Vekrun Teams. Email me about Teams availability. I can unsubscribe by replying "unsubscribe".',
     '',
     'Number of developers:',
-    'How we would connect (Connected Desktops, Dedicated Coordinator, not sure):',
+    'Managed by Vekrun, or customer-hosted with Enterprise (or not sure):',
     'What we want Teams for most:',
   ].join('\n'),
 );
 
+/**
+ * The Enterprise conversation, for customer-hosted Vekrun Cloud. Same inbox,
+ * same rules as Teams interest.
+ */
+export const enterpriseMailto = mailto(
+  'Vekrun Enterprise',
+  [
+    'I’d like to talk about Vekrun Enterprise and customer-hosted Vekrun Cloud. I can unsubscribe by replying "unsubscribe".',
+    '',
+    'Number of developers:',
+    'Where we would host Vekrun Cloud:',
+    'Security or compliance requirements:',
+  ].join('\n'),
+);
+
 export type Plan = {
-  key: 'free' | 'teams';
+  key: 'free' | 'teams' | 'enterprise';
   name: string;
   price: string;
   priceNote: string;
@@ -84,9 +99,9 @@ export type Plan = {
 
 /**
  * Teams pricing. Flat monthly price for up to `included` developers, then a
- * fixed amount per developer beyond that. One subscription covers both
- * deployment options. No usage fees of any kind: customers run and pay for
- * their own infrastructure and model usage.
+ * fixed amount per developer beyond that, on Vekrun Cloud hosted by Vekrun.
+ * Customer-hosted Vekrun Cloud is Enterprise, at custom pricing. No usage fees
+ * of any kind: customers pay for their own workers and model usage.
  */
 export const teamsPricing = { base: 199, included: 5, perExtra: 29, currency: 'USD' } as const;
 
@@ -99,25 +114,30 @@ export const teamsMonthly = (developers: number): number => {
 export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 /**
- * The two ways a Teams organization connects. Both come with every Teams
- * subscription at the same price; neither is a separate tier.
+ * Where Vekrun Cloud, the coordination layer that connects an organization,
+ * runs. Hosted by Vekrun comes with Teams; customer-hosted is Enterprise, at
+ * custom pricing. Code and agent execution stay on the developers' machines
+ * either way.
  */
 export const teamsDeployments = [
   {
-    key: 'desktops',
-    name: 'Connected Desktops',
-    line: 'No server required. Authorized Vekrun apps form a peer network and synchronize shared engineering intelligence directly between developers’ Macs.',
+    key: 'hosted',
+    name: 'Hosted by Vekrun',
+    plan: 'Included in Teams',
+    line: 'We run and manage Vekrun Cloud for you. Your developers sign in and they’re connected, with nothing to install, patch or keep online.',
   },
   {
-    key: 'coordinator',
-    name: 'Dedicated Coordinator',
-    line: 'A coordination service you host on your own server, for persistent synchronization, centralized governance and always-on availability.',
+    key: 'customer',
+    name: 'Customer-hosted Vekrun Cloud',
+    plan: 'Enterprise · custom pricing',
+    line: 'We deploy Vekrun Cloud on your own infrastructure, for organizations whose security or compliance requirements call for it.',
   },
 ] as const;
 
 /**
- * Two plans. Free is the individual engineering platform. Teams connects an
- * engineering organization, with a fixed price and no checkout.
+ * Three plans. Free is the individual engineering platform. Teams connects an
+ * engineering organization on hosted Vekrun Cloud, at a fixed price with no
+ * checkout. Enterprise adds customer-hosted Vekrun Cloud, at custom pricing.
  */
 export const plans: Plan[] = [
   {
@@ -142,6 +162,7 @@ export const plans: Plan[] = [
       'Work Anywhere: run the Factory on your own VPS',
       'Local and external model connections',
       'CLI and MCP',
+      'Community support',
     ],
     cta: { label: 'Request early access', href: '/download/' },
   },
@@ -152,7 +173,7 @@ export const plans: Plan[] = [
     priceNote: `per month, includes ${teamsPricing.included} developers`,
     priceAlt: `USD. ${usd(teamsPricing.perExtra)} per month for each additional developer.`,
     audience: 'For engineering organizations',
-    summary: 'Your engineering organization, working as one. Connected Desktops or a Dedicated Coordinator, both included.',
+    summary: 'Your entire engineering team, one shared intelligence. Managed Vekrun Cloud connects your developers, AI agents, knowledge and workflows.',
     planned: true,
     lead: 'Everything in Free, plus:',
     features: [
@@ -162,13 +183,34 @@ export const plans: Plan[] = [
       'Engineering safeguards and organization policies',
       'Shared Engineering Memory and organizational intelligence',
       'SSO and role-based access control',
-      'Connected Desktops: no server required',
-      'Dedicated Coordinator on your own server',
+      'Organization-wide engineering standards',
+      'Managed Vekrun Cloud',
       'Shared worker pools on your servers',
       'Works with your Git and engineering workflows',
+      'Email support',
     ],
     cta: { label: 'Register Teams interest', href: teamsInterestMailto },
     more: { label: 'Explore Vekrun Teams', href: '/teams/' },
+  },
+  {
+    key: 'enterprise',
+    name: 'Enterprise',
+    price: 'Custom',
+    priceNote: 'pricing',
+    priceAlt: 'Shaped around your deployment and agreements.',
+    audience: 'For organizations with their own infrastructure requirements',
+    summary: 'Vekrun Cloud on your own infrastructure, deployed by Vekrun, with dedicated infrastructure, custom security requirements and tailored support.',
+    planned: true,
+    lead: 'Everything in Teams, plus:',
+    features: [
+      'Customer-hosted Vekrun Cloud',
+      'Deployment by Vekrun, with your team',
+      'Dedicated infrastructure',
+      'Custom security requirements',
+      'Tailored support agreements',
+    ],
+    cta: { label: 'Talk to us', href: enterpriseMailto },
+    more: { label: 'How hosting works', href: '/teams/#hosting' },
   },
 ];
 

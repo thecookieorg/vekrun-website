@@ -1,23 +1,34 @@
 ---
 /**
- * Vekrun Teams: an engineering organization working as one. The page leads
- * with the connected network (Factories, Proof Packs, handoffs, safeguards),
- * then what Teams adds beyond shared memory, the two deployment options (both
- * in one subscription), and a price that can't be misread.
- * Pricing comes from `teamsPricing`; the calculator is shared with /pricing/.
+ * Vekrun Teams: your entire engineering team, one shared intelligence. Vekrun
+ * Cloud connects developers, AI agents, engineering knowledge and workflows
+ * into one engineering organization. The page leads with what the team gains,
+ * then intelligence that compounds, work across time zones, organization-wide
+ * standards, the team on desktop, mobile and web, local-first architecture,
+ * offline behaviour, what is shared, identity, workers, where Vekrun Cloud
+ * runs and who looks after what, and a price that can't be misread. Pricing comes from `teamsPricing`; the calculator is shared with
+ * /pricing/.
  */
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Button from '@/components/Button.astro';
 import OrgNetwork from '@/components/teams/OrgNetwork.astro';
+import KnowledgeCompounds from '@/components/teams/KnowledgeCompounds.astro';
+import StandardsDemo from '@/components/teams/StandardsDemo.astro';
+import TeamsCta from '@/components/teams/TeamsCta.astro';
+import AnywhereCloud from '@/components/teams/AnywhereCloud.astro';
+import CloudArchitecture from '@/components/teams/CloudArchitecture.astro';
+import FollowTheSun from '@/components/teams/FollowTheSun.astro';
+import DataBoundaries from '@/components/teams/DataBoundaries.astro';
+import OfflineSync from '@/components/teams/OfflineSync.astro';
 import DeployCompare from '@/components/teams/DeployCompare.astro';
 import MemoryStory from '@/components/teams/MemoryStory.astro';
 import WorkerPool from '@/components/teams/WorkerPool.astro';
 import SsoDemo from '@/components/teams/SsoDemo.astro';
 import TeamsCalc from '@/components/pricing/TeamsCalc.astro';
-import { site, teamsInterestMailto, teamsPricing, teamsMonthly, usd } from '@/data/site';
-import { ArrowRight, Check, ChevronDown, Brain, Users, Cpu, ShieldCheck, ShieldAlert, Workflow, FileCode2, CircleDashed, GitCommitHorizontal, Lock } from '@lucide/astro';
+import { site, teamsInterestMailto, enterpriseMailto, teamsPricing, teamsMonthly, usd } from '@/data/site';
+import { ArrowRight, Check, ChevronDown, Brain, Cloud, ShieldCheck, ShieldAlert, FileCode2, CircleDashed, GitCommitHorizontal, Lock, Laptop, Network, Scale, LayoutDashboard, BookCopy, UserCheck, ChartLine, Wallet, ArrowRightLeft, Server, Copy, Globe, Eye, Bot, Gauge } from '@lucide/astro';
 
 const base = usd(teamsPricing.base);
 const extra = usd(teamsPricing.perExtra);
@@ -25,12 +36,31 @@ const n = teamsPricing.included;
 const priceLine = `${base} a month includes ${n} developers. ${extra} a month for each additional developer.`;
 
 const pillars = [
-  { i: Cpu, t: 'Connected AI Factories', d: 'Every developer’s Factory knows what the others are building, so work is split instead of duplicated.' },
-  { i: Users, t: 'Cross-developer coordination', d: 'Shared Work Items, reviews across machines and large changes split between developers.' },
-  { i: ShieldCheck, t: 'Shared verified Proof Packs', d: 'Evidence travels with the work. A teammate’s verified result is reused, not re-proved from scratch.' },
-  { i: ShieldAlert, t: 'Engineering safeguards', d: 'Organization policies, required approvals and risk checks apply on every developer’s machine.' },
-  { i: Workflow, t: 'Dependencies and handoffs', d: 'Vekrun sees what blocks what, and hands work over with its plan, decisions and evidence.' },
-  { i: Brain, t: 'Organizational intelligence', d: 'Shared Engineering Memory, architecture knowledge and engineering insights that grow with every task.' },
+  { i: Brain, t: 'Shared intelligence', d: 'Knowledge that grows with your team.' },
+  { i: Network, t: 'Connected execution', d: 'Coordinate engineering work across developers.' },
+  { i: ShieldCheck, t: 'Consistent verification', d: 'Shared standards and inspectable evidence.' },
+  { i: Laptop, t: 'Local-first engineering', d: 'Keep control of your development environment.' },
+];
+const gains = [
+  { i: Copy, t: 'Less duplicated work' },
+  { i: Brain, t: 'Shared organizational intelligence' },
+  { i: Globe, t: 'Collaboration across time zones' },
+  { i: Gauge, t: 'Consistent engineering quality' },
+  { i: Eye, t: 'Visibility into engineering progress' },
+  { i: Bot, t: 'The AI coding agents your developers prefer' },
+  { i: Network, t: 'Connected engineering from anywhere' },
+];
+const capabilities = [
+  { i: Brain, c: 'Shared Engineering Memory', t: 'Stop rediscovering what teammates already know.' },
+  { i: Scale, c: 'Shared architectural decisions', t: 'Keep developers and agents aligned.' },
+  { i: LayoutDashboard, c: 'Organization-wide Factory view', t: 'See engineering work across the whole team.' },
+  { i: ShieldCheck, c: 'Shared Proof Packs', t: 'Know what has actually been verified.' },
+  { i: ShieldAlert, c: 'Organization policies', t: 'Set consistent engineering standards.' },
+  { i: BookCopy, c: 'Shared Workflow Templates', t: 'Reuse the workflows that already work.' },
+  { i: UserCheck, c: 'Centralized approvals', t: 'Keep people in charge of what matters.' },
+  { i: ChartLine, c: 'Engineering Insights', t: 'Understand delivery and verification across the team.' },
+  { i: Wallet, c: 'AI spending policies', t: 'Keep AI engineering spend under control.' },
+  { i: ArrowRightLeft, c: 'Asynchronous collaboration', t: 'Continue exactly where a teammate left off.' },
 ];
 const better = [
   { i: FileCode2, t: 'Cites its sources', d: 'Every record links to the code, pull request or incident it came from.' },
@@ -47,52 +77,60 @@ const sso = [
   'Organizational actions recorded in an audit trail',
 ];
 const price = [
-  'Connected Desktops and Dedicated Coordinator, both included',
+  'Managed Vekrun Cloud',
   'Every Teams capability, with SSO and access control',
   'No per-agent, per-task, per-PR or per-Work-Item fees',
-  'Your servers and model usage are billed by their providers',
+  'Email support',
 ];
+const enterprise = ['Customer-hosted Vekrun Cloud', 'Dedicated infrastructure', 'Custom security requirements', 'Tailored support agreements'];
 const faq: [string, string][] = [
-  ['What does Vekrun Teams cost?', `${base} USD per month, including ${n} developers. Each additional developer is ${extra} per month: ${n + 1} developers is ${usd(teamsMonthly(n + 1))}, 10 is ${usd(teamsMonthly(10))} and 20 is ${usd(teamsMonthly(20))}. One subscription includes both deployment options.`],
-  ['Is Teams just shared memory?', 'No. Shared Engineering Memory is one part. Teams connects every developer’s AI Factory, coordinates work across machines, shares verified Proof Packs, enforces engineering safeguards, tracks dependencies and handoffs, and builds organizational intelligence.'],
-  ['What’s the difference between Connected Desktops and a Dedicated Coordinator?', 'Connected Desktops needs no server: the authorized Vekrun apps on your developers’ Macs form a peer network and synchronize directly. A Dedicated Coordinator is a service you host on your own server, for persistent synchronization, centralized governance and always-on availability.'],
-  ['Do we pay more for the Dedicated Coordinator?', 'No. Both deployment options are part of the same Teams subscription, at the same price. You run the Coordinator on your own server, billed by your hosting provider.'],
-  ['Where does our shared data live?', 'On machines your organization controls: the developers’ own Macs with Connected Desktops, plus your server with a Dedicated Coordinator. There’s no Vekrun-operated cloud, and each developer’s private work stays on their machine.'],
-  ['Can we control who sees what?', 'Yes. Access follows SSO identities, roles and repository or project permissions, and revoking a member closes shared projects, memory and workers to them.'],
+  ['What does Vekrun Teams cost?', `${base} USD per month, including ${n} developers. Each additional developer is ${extra} per month: ${n + 1} developers is ${usd(teamsMonthly(n + 1))}, 10 is ${usd(teamsMonthly(10))} and 20 is ${usd(teamsMonthly(20))}. Managed Vekrun Cloud is included with Teams.`],
+  ['Is Teams just shared memory or a shared task board?', 'Much more. Teams connects every developer’s AI Factory and turns what each of them learns, decides and proves into intelligence the whole organization uses. It adds organization-wide engineering standards, shared Proof Packs, handoffs across time zones, visibility into progress and governance your leaders control.'],
+  ['Do we have to move our development environment into the cloud?', 'No. Vekrun is local-first, not local-only. Coding agents work in isolated VMs on each developer’s Mac or on workers you run, with your repositories and tools. Vekrun Cloud connects the engineering intelligence, collaboration, governance and workflows around that work.'],
+  ['What does Vekrun Cloud hold?', 'What the organization shares to work as one: membership and roles, architectural decisions, Shared Engineering Memory as your sharing policies allow, Work Item status, handoffs and dependencies, and Proof Pack results. Source code, credentials and development environments stay on your developers’ machines by default.'],
+  ['How do organization-wide standards work?', 'Engineering leaders set standards once, such as security reviews for authentication changes, independent verification of migrations or approval for production deployments. Every developer and AI agent in the organization works within them from their first task, without anyone having to explain them again.'],
+  ['Which AI models and coding agents can we use?', 'The ones your developers prefer. Teams works with the models and coding agents Vekrun supports, under your own accounts. Model providers receive the prompts and code a job sends them, under those accounts and their terms; local models keep that on your hardware.'],
+  ['What happens when a developer goes offline?', 'They keep working locally and the rest of the team stays connected. When they reconnect, their work synchronizes with the organization, and conflicting changes to shared decisions are brought to the team for review.'],
+  ['Can Vekrun Cloud run on our own infrastructure?', 'Yes, with Vekrun Enterprise. We deploy customer-hosted Vekrun Cloud on your infrastructure, with dedicated infrastructure, custom security requirements and tailored support agreements, at custom pricing. The responsibilities table above shows who looks after what.'],
   ['Why would a team pay when individuals use Vekrun for free?', 'Free gives each developer a complete AI engineering team for their own work. Teams makes those teams work together, so the organization coordinates, proves and learns as one.'],
-  ['How do we get started?', 'Register your interest by email. We’ll talk through your team size and which deployment option suits you, and set Teams up with you.'],
+  ['How do we get started?', 'Register your interest by email. We’ll talk through your team size and how you work, and set Teams up with you. For customer-hosted Vekrun Cloud, talk to us about Enterprise.'],
 ];
 
 const structuredData = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Teams" fullTitle="Vekrun Teams: your engineering organization, working as one · Vekrun" image="/og/teams.png" description={`Vekrun Teams connects every developer’s AI Factory: coordination, shared verified Proof Packs, safeguards, dependencies, handoffs and organizational intelligence. ${priceLine}`} structuredData={structuredData}>
+<Base title="Teams" fullTitle="Vekrun Teams: your entire engineering team, one shared intelligence · Vekrun" image="/og/teams.png" description={`Your entire engineering team, one shared intelligence. Vekrun Cloud connects developers, AI agents, engineering knowledge and workflows into one engineering organization. ${priceLine}`} structuredData={structuredData}>
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('tm-motion');</script>
-  <PageHero eyebrow="Vekrun Teams" title="Your engineering organization, working as one." lede="Teams connects every developer’s Vekrun: AI Factories that coordinate, verified Proof Packs the whole team can trust, safeguards, dependencies, handoffs and the intelligence your organization builds with every task." cta={{ label: 'Register Teams interest', href: teamsInterestMailto }} secondary={{ label: 'See Teams pricing', href: '#pricing' }} wide>
-    <p slot="after" class="hero-price enter" style="--i: 4"><b>{base}</b> a month includes {n} developers, then {extra} for each additional developer. Connected Desktops and Dedicated Coordinator, both included.</p>
+  <PageHero eyebrow="Vekrun Teams" title="Your entire engineering team." accent="One shared intelligence." lede="Vekrun Cloud connects your developers, their AI agents, your engineering knowledge and your workflows into one engineering organization. Work locally, collaborate globally and deliver with greater confidence." cta={{ label: 'Register Teams interest', href: teamsInterestMailto }} secondary={{ label: 'See Teams pricing', href: '#pricing' }} wide>
+    <div slot="after">
+      <ul class="hp enter" style="--i: 4">
+        {pillars.map((p) => <li><span class="hp-ic"><p.i class="h-4 w-4" aria-hidden="true" /></span><b>{p.t}</b><span>{p.d}</span></li>)}
+      </ul>
+      <p class="hero-cloud enter" style="--i: 5"><Cloud class="h-4 w-4" aria-hidden="true" /><span><b>Powered by Vekrun Cloud.</b> Managed by us, or on your own infrastructure with Enterprise.</span></p>
+      <p class="hero-price enter" style="--i: 5"><b>{base}</b> a month includes {n} developers, then {extra} for each additional developer.</p>
+    </div>
     <div id="network" class="scroll-mt-24"><OrgNetwork /></div>
   </PageHero>
 
   <section id="platform" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="pl-title">
     <div class="container-site">
-      <SectionHeading id="pl-title" title="Much more than shared memory." lede="Free gives each developer their own AI engineering team. Teams makes all of those teams work together." />
-      <ul class="pillars">
-        {pillars.map((p, i) => <li class="reveal" style={`--d:${i}`}><span class="pillar-ic"><p.i class="h-5 w-5" aria-hidden="true" /></span><h3>{p.t}</h3><p>{p.d}</p></li>)}
+      <SectionHeading id="pl-title" title="What a connected engineering organization can do." lede="Vekrun Cloud connects engineering intelligence, not just computers. Free gives each developer their own AI engineering team; Teams makes all of those teams work together." />
+      <ul class="gains">
+        {gains.map((g, i) => <li class="reveal" style={`--d:${i}`}><g.i class="h-4 w-4" aria-hidden="true" />{g.t}</li>)}
+      </ul>
+      <ul class="caps">
+        {capabilities.map((c, i) => <li class="reveal" style={`--d:${i % 5}`}><span class="cap-ic"><c.i class="h-5 w-5" aria-hidden="true" /></span><p class="cap-c">{c.c}</p><h3>{c.t}</h3></li>)}
       </ul>
     </div>
   </section>
 
-  <section id="deploy" class="section-pad rule scroll-mt-16" aria-labelledby="dp-title">
+  <section id="shared-memory" class="section-pad rule scroll-mt-16" aria-labelledby="sm-title">
     <div class="container-site">
-      <SectionHeading id="dp-title" title="Two ways to connect. One subscription." lede="Connect the developers’ Macs directly, or run a Coordinator on your own server. Either way there’s no Vekrun-operated cloud, and your code stays on machines you control." />
-      <div class="mt-12 reveal"><DeployCompare /></div>
-    </div>
-  </section>
-
-  <section id="shared-memory" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="sm-title">
-    <div class="container-site">
-      <SectionHeading id="sm-title" title="Every lesson becomes organizational intelligence." lede="Decisions, verified fixes and architecture discoveries stop disappearing into closed sessions and review threads. They become knowledge every authorized teammate and their agents can use." />
+      <SectionHeading id="sm-title" title="Solved once. Known by everyone." lede="When one developer cracks a hard problem, makes an architectural decision or finds a better approach, the whole organization gains it, and so do their AI agents. Engineering intelligence compounds with every task your team runs." />
+      <div class="mt-12"><KnowledgeCompounds /></div>
+      <h3 class="h3 mt-20">Every lesson becomes organizational intelligence.</h3>
+      <p class="sub">Decisions, verified fixes and discoveries stop disappearing into closed sessions and review threads. They reach the teammates and agents who need them next.</p>
     </div>
     <div class="container-wide mt-12"><MemoryStory /></div>
     <div class="container-site">
@@ -100,10 +138,65 @@ const structuredData = [
       <ul class="better">
         {better.map((b, i) => <li class="reveal" style={`--d:${i}`}><span class="better-ic"><b.i class="h-4 w-4" aria-hidden="true" /></span><h4>{b.t}</h4><p>{b.d}</p></li>)}
       </ul>
+      <TeamsCta title="Stop solving the same problems twice." text="Turn every developer’s discoveries into intelligence your entire engineering organization can use." />
     </div>
   </section>
 
-  <section id="sso" class="section-pad rule scroll-mt-16" aria-labelledby="sso-title">
+  <section id="async" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="as-title">
+    <div class="container-site">
+      <SectionHeading id="as-title" title="Finish in Toronto. Continue in Berlin." lede="A developer in Canada completes a feature in the evening. The next morning a teammate in Europe opens Vekrun and already has the decisions, the engineering knowledge and the verified results. No handover call, no digging through threads." />
+    </div>
+    <div class="container-wide mt-12"><FollowTheSun /></div>
+  </section>
+
+  <section id="standards" class="section-pad rule scroll-mt-16" aria-labelledby="st-title">
+    <div class="container-site">
+      <SectionHeading id="st-title" title="One engineering organization. Consistent standards." lede="Set your engineering standards once. Every developer and every AI agent works within them from their first task, so nobody has to explain them again. Developers keep the freedom to work their way; the organization keeps control of engineering quality." />
+      <div class="mt-12"><StandardsDemo /></div>
+      <TeamsCta title="Set your standards once. Every developer and agent follows them." text="Give your organization consistent engineering quality, while your developers keep the freedom to work their way." />
+    </div>
+  </section>
+
+  <section id="anywhere" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="aw-title">
+    <div class="container-site">
+      <SectionHeading id="aw-title" title="Your engineering team. Wherever you are." lede="Vekrun Cloud connects the desktop where work is built with mobile and web, in one connected engineering workspace. Start on your Mac, keep it moving from your phone, and review the results from any browser." />
+      <div class="mt-12"><AnywhereCloud /></div>
+    </div>
+  </section>
+
+  <section id="architecture" class="section-pad rule scroll-mt-16" aria-labelledby="ar-title">
+    <div class="container-site">
+      <p class="kicker">Centralized coordination. Distributed execution.</p>
+      <SectionHeading id="ar-title" title="Your engineering work runs on your machines. Your organization stays connected through Vekrun Cloud." lede="Local-first, not local-only. Coding agents, including the ones your developers prefer, work in isolated VMs on each Mac, against the local repository. Decisions, status, proof and shared knowledge travel through Vekrun Cloud, so nobody has to move their development environment into our cloud." />
+      <div class="mt-12"><CloudArchitecture /></div>
+    </div>
+  </section>
+
+  <section id="offline" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="off-title">
+    <div class="container-site split">
+      <div>
+        <SectionHeading id="off-title" title="A Mac goes offline. The team doesn’t." lede="Local-first means losing the connection to Vekrun Cloud doesn’t stop local engineering work, on a train or in a data centre. Cloud model providers still need an internet connection; local models don’t." />
+        <ul class="ticks">
+          <li><Check class="h-4 w-4" aria-hidden="true" />Personal work carries on locally, without Vekrun Cloud</li>
+          <li><Check class="h-4 w-4" aria-hidden="true" />Teammates stay connected while one developer is offline</li>
+          <li><Check class="h-4 w-4" aria-hidden="true" />Changes synchronize when the developer reconnects</li>
+          <li><Check class="h-4 w-4" aria-hidden="true" />Local work keeps going if Vekrun Cloud can’t be reached</li>
+          <li><Check class="h-4 w-4" aria-hidden="true" />Conflicting decisions come to the team for review</li>
+        </ul>
+      </div>
+      <div class="min-w-0"><OfflineSync /></div>
+    </div>
+  </section>
+
+  <section id="data" class="section-pad rule scroll-mt-16" aria-labelledby="data-title">
+    <div class="container-site">
+      <SectionHeading id="data-title" title="Know exactly what’s shared." lede="Vekrun Cloud carries what your organization needs to work as one. Your code, credentials and development environments stay on your developers’ machines by default, and model providers work under your own accounts." />
+      <div class="mt-12"><DataBoundaries /></div>
+      <p class="note mt-8"><Lock class="h-4 w-4" aria-hidden="true" />Engineering Memory can hold code excerpts, architecture details and business logic, so your sharing policies decide what the organization shares. Mark a repository, project or record private to keep it out of Shared Engineering Memory.</p>
+    </div>
+  </section>
+
+  <section id="sso" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="sso-title">
     <div class="container-site split">
       <div>
         <SectionHeading id="sso-title" title="Your developers. Your identities. Your access rules." lede="Developers sign in with the identity your organization already manages, and see only the projects and memory they’re allowed to. SSO is part of Teams, not an add-on." />
@@ -113,7 +206,7 @@ const structuredData = [
     </div>
   </section>
 
-  <section id="workers" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="workers-title">
+  <section id="workers" class="section-pad rule scroll-mt-16" aria-labelledby="workers-title">
     <div class="container-site split">
       <div>
         <SectionHeading id="workers-title" title="One pool of workers. Many developers." lede="Work Anywhere, in Vekrun Free, lets one developer run the Factory on their own VPS. Teams turns that into shared infrastructure: a pool of workers your organization hosts, used by the people your policies allow." />
@@ -129,9 +222,16 @@ const structuredData = [
     </div>
   </section>
 
+  <section id="hosting" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="ho-title">
+    <div class="container-site">
+      <SectionHeading id="ho-title" title="Hosted by us. Or on your infrastructure." lede="Teams runs on Vekrun Cloud that we host and operate, so there’s nothing for you to run. When your security or compliance requirements call for your own infrastructure, Vekrun Enterprise deploys Vekrun Cloud there. Either way, code and coding agents stay on your developers’ Macs." />
+      <div class="mt-12 reveal"><DeployCompare /></div>
+    </div>
+  </section>
+
   <section id="pricing" class="section-pad rule scroll-mt-16" aria-labelledby="tp-title">
     <div class="container-site">
-      <SectionHeading id="tp-title" title="One price for the whole organization." lede="No tiers to choose between and no usage fees. Every Teams capability and both deployment options are in one subscription." />
+      <SectionHeading id="tp-title" title="One price for the whole organization." lede="Teams is one fixed price with managed Vekrun Cloud, every capability and no usage fees. Enterprise adds Vekrun Cloud on your own infrastructure, priced around your deployment." />
       <div class="tp">
         <div class="tp-card">
           <h3>Vekrun Teams</h3>
@@ -140,12 +240,21 @@ const structuredData = [
           <p class="tp-extra"><b>+{extra}</b> per month for each additional developer</p>
           <ul>{price.map((p) => <li><Check class="h-4 w-4" aria-hidden="true" />{p}</li>)}</ul>
           <Button href={teamsInterestMailto} size="lg" class="mt-6 w-full justify-center" data-teams-interest>Register Teams interest</Button>
-          <p class="tp-fine">Opens an email to {site.earlyAccess.email}; nothing is sent until you send it.</p>
+          <p class="tp-fine">Managed Vekrun Cloud is included with Teams. Opens an email to {site.earlyAccess.email}; nothing is sent until you send it.</p>
         </div>
         <div class="min-w-0">
           <TeamsCalc />
           <p class="mt-6"><a href="/pricing/#teams" class="link-more group">Compare Teams with Vekrun Free<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
         </div>
+      </div>
+      <div class="tp-ent reveal">
+        <div>
+          <p class="tp-ek"><Server class="h-4 w-4" aria-hidden="true" />Vekrun Enterprise</p>
+          <h3>Custom pricing</h3>
+          <p>Vekrun Cloud on your own infrastructure, deployed by Vekrun. Everything in Teams, plus:</p>
+        </div>
+        <ul>{enterprise.map((e) => <li><Check class="h-4 w-4" aria-hidden="true" />{e}</li>)}</ul>
+        <Button href={enterpriseMailto} size="lg" variant="secondary">Talk to us</Button>
       </div>
     </div>
   </section>
@@ -167,7 +276,7 @@ const structuredData = [
   <section class="section-pad rule" aria-labelledby="go-title">
     <div class="container-site text-center">
       <h2 id="go-title" class="heading-2 text-text">Bring your whole engineering organization.</h2>
-      <p class="lede mx-auto mt-4 max-w-2xl">{priceLine} Connected Desktops and Dedicated Coordinator included.</p>
+      <p class="lede mx-auto mt-4 max-w-2xl">{priceLine} Managed Vekrun Cloud included. Enterprise brings it to your own infrastructure.</p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <Button href={teamsInterestMailto} size="lg">Register Teams interest</Button>
         <Button href="/pricing/" size="lg" variant="secondary">Compare plans</Button>
@@ -187,16 +296,38 @@ const structuredData = [
   :global(html.tm-motion) .reveal { transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 80ms); }
   :global(html.tm-motion) .reveal:not(:global(.is-visible)) { opacity: 0; transform: translateY(18px); }
 
-  .pillars { margin: 3rem 0 0; padding: 0; list-style: none; display: grid; gap: 0 2.5rem; }
-  @media (min-width: 40rem) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .pillars li { position: relative; padding: 1.6rem 0 1.8rem; border-top: 1px solid var(--border); }
-  .pillars li::after { content: ''; position: absolute; left: 0; top: -1px; width: 100%; height: 1px; background: var(--accent-text); transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease-out); }
-  .pillars li:hover::after { transform: scaleX(1); }
-  .pillar-ic { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--accent-text); transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
-  .pillars li:hover .pillar-ic { background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
-  .pillars h3 { margin: 1rem 0 0; font-size: 1.12rem; font-weight: 620; letter-spacing: -0.015em; color: var(--foreground); }
-  .pillars p { margin: 0.4rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
+  /* The hero's four pillars and the Vekrun Cloud line. */
+  .hp { margin: 2.25rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--border); list-style: none; display: grid; gap: 1.1rem 2rem; max-width: 64rem; }
+  @media (min-width: 36rem) { .hp { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 44rem; } }
+  .hp li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.7rem; align-items: center; }
+  .hp-ic { grid-row: span 2; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--accent-text); transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+  .hp li:hover .hp-ic { background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .hp b { font-size: 0.98rem; font-weight: 620; color: var(--foreground); }
+  .hp span:last-child { font-size: 0.88rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .hero-cloud { margin: 1.75rem 0 0; display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.95rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .hero-cloud > :global(svg) { margin-top: 0.2rem; flex-shrink: 0; color: var(--accent-text); }
+  .hero-cloud b { font-weight: 620; color: var(--accent-text); }
+  .kicker { margin: 0 0 0.9rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-text); }
+  .note { display: flex; gap: 0.6rem; align-items: flex-start; max-width: 52rem; font-size: 0.93rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .note > :global(svg) { margin-top: 0.2rem; flex-shrink: 0; color: var(--accent-text); }
+
+  .sub { margin: 0.6rem 0 0; max-width: 44rem; font-size: 1rem; line-height: 1.6; color: var(--foreground-secondary); }
+  .gains { margin: 2.25rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .gains li { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.9rem; font-weight: 540; color: var(--foreground); transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+  .gains li:hover { border-color: var(--border-interactive); box-shadow: var(--glow-accent); }
+  .gains :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+
+  /* Ten capabilities, each led by what it does for the team. */
+  .caps { margin: 3rem 0 0; padding: 0; list-style: none; display: grid; gap: 0 2rem; }
+  @media (min-width: 40rem) { .caps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .caps { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .caps li { position: relative; padding: 1.5rem 0 1.7rem; border-top: 1px solid var(--border); }
+  .caps li::after { content: ''; position: absolute; left: 0; top: -1px; width: 100%; height: 1px; background: var(--accent-text); transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease-out); }
+  .caps li:hover::after { transform: scaleX(1); }
+  .cap-ic { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--accent-text); transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), transform 300ms var(--ease-out); }
+  .caps li:hover .cap-ic { background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-2px); }
+  .cap-c { margin: 0.95rem 0 0; font-size: 0.8rem; font-weight: 600; color: var(--accent-text); }
+  .caps h3 { margin: 0.3rem 0 0; font-size: 1.05rem; font-weight: 620; line-height: 1.35; letter-spacing: -0.015em; color: var(--foreground); }
 
   .better { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; column-gap: 3rem; }
   @media (min-width: 48rem) { .better { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -222,5 +353,13 @@ const structuredData = [
   .tp-card li { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.93rem; color: var(--foreground); }
   .tp-card li :global(svg) { margin-top: 0.2rem; flex-shrink: 0; color: var(--accent-text); }
   .tp-fine { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--foreground-muted); }
-  @media (prefers-reduced-motion: reduce) { .pillars li::after, .pillar-ic { transition: none; } }
+  .tp-ent { margin-top: 2rem; display: grid; gap: 1.25rem 2.5rem; padding: 1.6rem 1.8rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  @media (min-width: 64rem) { .tp-ent { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) auto; align-items: center; } }
+  .tp-ek { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--accent-text); }
+  .tp-ent h3 { margin: 0.35rem 0 0; font-size: 1.6rem; font-weight: 650; letter-spacing: -0.03em; color: var(--foreground); }
+  .tp-ent p:not(.tp-ek) { margin: 0.4rem 0 0; font-size: 0.93rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .tp-ent ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .tp-ent li { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.92rem; color: var(--foreground); }
+  .tp-ent li :global(svg) { margin-top: 0.2rem; flex-shrink: 0; color: var(--accent-text); }
+  @media (prefers-reduced-motion: reduce) { .caps li::after, .cap-ic, .hp-ic { transition: none; } }
 </style>

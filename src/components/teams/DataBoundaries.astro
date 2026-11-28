@@ -1,0 +1,81 @@
+---
+/**
+ * What goes where with Vekrun Teams: what stays on the developers' Macs, what
+ * is shared through Vekrun Cloud, and what the model provider a developer
+ * chooses receives, under their own account. The lanes fill in once when they
+ * scroll into view; static without JavaScript and under reduced motion.
+ */
+import { Laptop, Cloud, Sparkles, FileCode2, KeyRound, Container, Boxes, Lock, Users, Scale, Brain, ListChecks, ShieldCheck, Image, MessageSquareCode, Cpu } from '@lucide/astro';
+
+const lanes = [
+  {
+    key: 'local', i: Laptop, t: 'Stays on your Macs', s: 'Local by default',
+    items: [
+      { i: FileCode2, t: 'Source code and repositories' },
+      { i: KeyRound, t: 'Model provider keys and Git credentials' },
+      { i: Container, t: 'Development environments and their secrets' },
+      { i: Boxes, t: 'Coding agents and their execution' },
+      { i: Lock, t: 'Private work and private Engineering Memory' },
+    ],
+  },
+  {
+    key: 'cloud', i: Cloud, t: 'Shared through Vekrun Cloud', s: 'What the organization needs to work as one',
+    items: [
+      { i: Users, t: 'Organization membership, roles and permissions' },
+      { i: Scale, t: 'Shared architectural decisions' },
+      { i: Brain, t: 'Shared Engineering Memory, as your sharing policies allow' },
+      { i: ListChecks, t: 'Work Item status, handoffs and dependencies' },
+      { i: ShieldCheck, t: 'Proof Pack summaries and verification results' },
+      { i: Image, t: 'Screenshots, logs and artifacts people choose to share' },
+    ],
+  },
+  {
+    key: 'model', i: Sparkles, t: 'Sent to the model provider you choose', s: 'Under your own accounts and their terms',
+    items: [
+      { i: MessageSquareCode, t: 'The prompts and code a job sends, under your own account' },
+      { i: Cpu, t: 'Local models keep prompts on your hardware' },
+    ],
+  },
+];
+---
+<div class="db" data-db>
+  {lanes.map((l, li) => (
+    <section class:list={['db-l', `is-${l.key}`]} aria-labelledby={`db-${l.key}`} style={`--l:${li}`}>
+      <header>
+        <span class="db-ic"><l.i class="h-5 w-5" aria-hidden="true" /></span>
+        <h3 id={`db-${l.key}`}>{l.t}</h3>
+        <p>{l.s}</p>
+      </header>
+      <ul>
+        {l.items.map((it, i) => <li style={`--i:${i}`}><it.i class="h-4 w-4" aria-hidden="true" />{it.t}</li>)}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .db { display: grid; gap: 1rem; }
+  @media (min-width: 60rem) { .db { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .db-l { position: relative; padding: 1.4rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+  .db-l.is-cloud { border-color: var(--border-interactive); box-shadow: var(--glow-accent); }
+  .db-l:hover { border-color: var(--border-interactive); }
+  .db-l header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8rem; align-items: center; }
+  .db-ic { grid-row: span 2; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--accent-text); }
+  .is-cloud .db-ic { background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .db-l h3 { margin: 0; font-size: 1.08rem; font-weight: 620; letter-spacing: -0.015em; color: var(--foreground); }
+  .db-l header p { margin: 0.1rem 0 0; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .db-l ul { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; }
+  .db-l li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.6rem 0; border-top: 1px solid var(--border); font-size: 0.9rem; line-height: 1.45; color: var(--foreground); }
+  .db-l li :global(svg) { margin-top: 0.15rem; flex-shrink: 0; color: var(--accent-text); }
+  /* Filled lane by lane, item by item, once. */
+  :global(.tm-motion) .db-l li { opacity: 0; transform: translateY(6px); transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out); transition-delay: calc(var(--l) * 260ms + var(--i) * 90ms); }
+  :global(.tm-motion) .db.is-in li { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .db-l li { opacity: 1 !important; transform: none !important; transition: none !important; } }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-db]')) {
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { root.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.2 });
+    io.observe(root);
+  }
+</script>
