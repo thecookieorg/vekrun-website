@@ -1,0 +1,150 @@
+---
+/**
+ * One front door: engineering work arrives from a request typed in plain
+ * language, a ticket, a production error, Live Share feedback, a coding agent
+ * handing off through MCP, or a design and its documents. Choose a source and
+ * its context flows into the Factory composer, alongside / skills, @
+ * references and attachments, ready for you to start.
+ *
+ * Feedback from a Live Share guest arrives as a suggestion: only a developer
+ * starts work. While on screen the hub cycles through the sources; choosing
+ * one holds it. The markup shows the ticket arriving.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import { repo } from '@/data/factoryRun';
+import { MessageSquareText, Ticket, Activity, Radio, Bot, PenTool, Slash, AtSign, Paperclip, FolderGit2, ArrowRight, Sparkles, Hand } from '@lucide/astro';
+
+type Logo = [string, string, string];
+type Src = { key: string; tab: string; i: typeof Ticket; logos: Logo[]; from: string; title: string; body: string[]; req: string; chips: [string, string][]; guest?: boolean };
+const sources: Src[] = [
+  { key: 'request', tab: 'Natural language', i: MessageSquareText, logos: [], from: 'Typed or dictated in Vekrun', title: 'Describe the outcome', body: ['Plain language, as you’d brief a colleague.', 'Vekrun asks when something important is unclear.'],
+    req: 'Add team billing with per-seat subscriptions, invoices and permissions.', chips: [['Skill', '/rails-conventions'], ['Reference', '@app/models/team.rb'], ['Attachment', 'billing-rules.pdf']] },
+  { key: 'tickets', tab: 'Project tickets', i: Ticket, logos: [['linear', 'Linear', 'Li'], ['jira', 'Jira', 'Ji'], ['asana', 'Asana', 'As'], ['github-issues', 'GitHub Issues', 'GI'], ['gitlab-issues', 'GitLab Issues', 'GL']], from: 'Linear · ENG-482', title: 'Team billing for the portal', body: ['Per-seat subscriptions with monthly and annual plans.', 'Acceptance: admins manage seats; invoices list changes.'],
+    req: 'Implement ENG-482: team billing with seats, invoices and permissions.', chips: [['Ticket', 'ENG-482'], ['Context', '3 acceptance notes'], ['Reference', '@app/models/team.rb']] },
+  { key: 'production', tab: 'Production issues', i: Activity, logos: [['honeybadger', 'Honeybadger', 'Hb'], ['appsignal', 'AppSignal', 'As'], ['sentry', 'Sentry', 'Se'], ['datadog', 'Datadog', 'Dd']], from: 'Honeybadger · 14 occurrences', title: 'SeatLimitExceeded in InvitesController#create', body: ['app/controllers/invites_controller.rb:18', 'First seen after release 3f0d2aa'],
+    req: 'Fix the seat-limit error teams hit when inviting teammates.', chips: [['Error', 'Stack trace'], ['Release', '3f0d2aa'], ['Reference', '@invites_controller.rb:18']] },
+  { key: 'liveshare', tab: 'Live Share feedback', i: Radio, logos: [], from: 'Live Share · client review', title: '“The seat count doesn’t update after I invite someone.”', body: ['Pinned on Billing settings, iPhone 15', 'Waiting for a developer to accept'],
+    req: 'Update the seat count as soon as an invite is sent.', chips: [['Feedback', 'Pinned screenshot'], ['Page', '/settings/billing'], ['Device', 'iPhone 15']], guest: true },
+  { key: 'agents', tab: 'External agents', i: Bot, logos: [['claude-code', 'Claude Code', 'CC'], ['codex', 'Codex', 'Cx'], ['mcp', 'MCP', 'MC']], from: 'Claude Code · handed off through MCP', title: 'Continue team billing in the Factory', body: ['The plan and constraints from your session', '4 files already identified'],
+    req: 'Take the team billing plan from my Claude Code session and build it.', chips: [['Handoff', 'Plan and constraints'], ['Files', '4 identified'], ['Agent', 'Claude Code']] },
+  { key: 'designs', tab: 'Designs and specs', i: PenTool, logos: [['figma', 'Figma', 'Fi']], from: 'Figma · Team billing', title: 'Billing settings frame', body: ['Seats, plan and invoice history', 'With the spec it was designed against'],
+    req: 'Build the billing settings from the Figma frame and the spec.', chips: [['Design', 'Billing settings frame'], ['Document', 'billing-spec.pdf'], ['Skill', '/design-system']] },
+];
+const first = 1;
+const chipIcon: Record<string, typeof Slash> = { Skill: Slash, Reference: AtSign };
+---
+<div class="ih" data-intake>
+  <ul class="pk-tabs ih-tabs" role="tablist" aria-label="Where work comes from">
+    {sources.map((s, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`ih-t-${s.key}`} aria-controls="ih-panel" aria-selected={i === first ? 'true' : 'false'} tabindex={i === first ? 0 : -1} data-key={s.key}><s.i class="h-4 w-4" aria-hidden="true" />{s.tab}</button></li>)}
+  </ul>
+
+  <div class="pk-stage is-grid ih-stage" id="ih-panel" role="tabpanel" aria-labelledby={`ih-t-${sources[first]!.key}`}>
+    <div class="ih-src">
+      {sources.map((s, i) => (
+        <div class:list={['ih-card', i !== first && 'is-off']} data-src={s.key} inert={i !== first}>
+          {s.logos.length > 0 && <p class="ih-logos">{s.logos.map(([id, name, mono]) => <IntegrationLogo id={id} name={name} monogram={mono} size="sm" />)}</p>}
+          <div class="pk-card ih-item">
+            <p class="ih-from">{s.from}</p>
+            <p class="ih-title">{s.title}</p>
+            <ul>{s.body.map((b) => <li>{b}</li>)}</ul>
+          </div>
+          {s.guest && <p class="ih-guest"><Hand class="h-4 w-4" aria-hidden="true" />Guests suggest. Only a developer starts work, within your project’s policies.</p>}
+        </div>
+      ))}
+    </div>
+
+    <div class="ih-flow" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <div class="ih-comp pk-card" aria-label="The Factory composer">
+      <p class="ih-ch"><Sparkles class="h-4 w-4" aria-hidden="true" /><b>AI Factory</b></p>
+      <div class="ih-reqs">{sources.map((s, i) => <p class:list={['ih-req', i !== first && 'is-off']} data-req={s.key}>{s.req}</p>)}</div>
+      <div class="ih-chips">
+        {sources.map((s, i) => (
+          <ul class:list={['ih-cl', i !== first && 'is-off']} data-chips={s.key}>
+            {s.chips.map(([k, t]) => { const I = chipIcon[k]; return <li class="pk-in"><em>{k}</em>{I ? <I class="h-3.5 w-3.5" aria-hidden="true" /> : null}<span>{t}</span></li>; })}
+          </ul>
+        ))}
+      </div>
+      <p class="ih-bar">
+        <span class="ih-tools"><span><Slash class="h-3.5 w-3.5" aria-hidden="true" />skill</span><span><AtSign class="h-3.5 w-3.5" aria-hidden="true" />reference</span><span><Paperclip class="h-3.5 w-3.5" aria-hidden="true" />attach</span></span>
+        <span class="ih-proj"><FolderGit2 class="h-3.5 w-3.5" aria-hidden="true" />{repo}</span>
+        <span class="ih-start" data-start>Start<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-intake]')) {
+    const keys = [...root.querySelectorAll<HTMLElement>('[role="tab"]')].map((t) => t.dataset.key!);
+    const panel = root.querySelector<HTMLElement>('[role="tabpanel"]')!;
+    const start = root.querySelector<HTMLElement>('[data-start]')!;
+    // Swap everything for one source; with `animate`, its chips then arrive one by one.
+    const show = (key: string, animate: boolean) => {
+      panel.setAttribute('aria-labelledby', `ih-t-${key}`);
+      for (const el of root.querySelectorAll<HTMLElement>('[data-src], [data-req], [data-chips]')) {
+        const on = (el.dataset.src ?? el.dataset.req ?? el.dataset.chips) === key;
+        el.classList.toggle('is-off', !on);
+        if (el.dataset.src) el.inert = !on;
+      }
+      const chips = [...root.querySelectorAll<HTMLElement>(`[data-chips="${key}"] li`)];
+      start.classList.remove('is-on');
+      if (!animate) { chips.forEach((c) => c.classList.remove('is-hidden')); return; }
+      chips.forEach((c) => c.classList.add('is-hidden'));
+      chips.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-hidden'), 500 + i * 380));
+      window.setTimeout(() => start.classList.add('is-on'), 600 + chips.length * 380);
+    };
+    let select: (k: string, v?: boolean) => void = () => {};
+    const steps: Step[] = keys.map((k, i) => ({ t: 200 + i * 4200, run: () => select(k) }));
+    const seq = createSequence(root, steps, { loopAfter: 4200, reset: () => {} });
+    select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => {
+      if (byVisitor) seq.pause();
+      show(key, root.dataset.demo === 'playing' || byVisitor);
+    });
+  }
+</script>
+
+<style>
+  .ih-tabs { margin-bottom: 1rem; }
+  .ih-stage { display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 56rem) { .ih-stage { grid-template-columns: minmax(0, 1fr) 4rem minmax(0, 1.15fr); } }
+  /* Every source shares one cell, so switching never changes the height. */
+  .ih-src, .ih-reqs, .ih-chips { display: grid; }
+  .ih-src > *, .ih-reqs > *, .ih-chips > * { grid-area: 1 / 1; transition: opacity 350ms var(--ease-out), transform 350ms var(--ease-out); }
+  .is-off { opacity: 0; visibility: hidden; transform: translateY(6px); }
+  .ih-card { display: grid; gap: 0.75rem; align-content: start; }
+  .ih-logos { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ih-item { padding: 1rem 1.1rem; }
+  .ih-from { margin: 0; font-size: 0.76rem; font-weight: 620; color: var(--accent-text); }
+  .ih-title { margin: 0.35rem 0 0; font-size: 1rem; font-weight: 640; line-height: 1.35; color: var(--foreground); overflow-wrap: anywhere; }
+  .ih-item ul { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; font-size: 0.82rem; color: var(--foreground-secondary); overflow-wrap: anywhere; }
+  .ih-guest { margin: 0; display: flex; gap: 0.45rem; font-size: 0.84rem; line-height: 1.45; color: var(--warning); }
+  .ih-guest :global(svg) { flex-shrink: 0; margin-top: 0.15rem; }
+
+  .ih-flow { display: none; }
+  @media (min-width: 56rem) {
+    .ih-flow { display: grid; gap: 0.6rem; justify-items: center; }
+    .ih-flow span { width: 100%; height: 0; border-top: 1.5px dashed var(--accent-text); opacity: 0.55; }
+    :global(.ih[data-demo='playing']) .ih-flow span { animation: ih-flow 1.4s linear infinite; }
+    .ih-flow span:nth-child(2) { animation-delay: 0.25s !important; } .ih-flow span:nth-child(3) { animation-delay: 0.5s !important; }
+  }
+  @keyframes ih-flow { 0% { clip-path: inset(0 100% 0 0); } 50% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+
+  .ih-comp { padding: 1rem 1.1rem; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent); }
+  .ih-ch { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; color: var(--foreground); }
+  .ih-ch :global(svg) { color: var(--accent-text); }
+  .ih-req { margin: 0.7rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--foreground); }
+  .ih-cl { margin: 0.8rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; align-content: start; }
+  .ih-cl li { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.78rem; color: var(--foreground); }
+  .ih-cl li em { font-style: normal; font-size: 0.68rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-text); }
+  .ih-cl li :global(svg) { color: var(--foreground-secondary); }
+  .ih-bar { margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .ih-tools { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
+  .ih-tools span, .ih-proj { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.76rem; color: var(--foreground-secondary); }
+  .ih-proj { font-family: var(--font-mono); font-size: 0.72rem; }
+  .ih-start { margin-left: auto; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 0.82rem; font-weight: 650; transition: box-shadow 300ms; }
+  .ih-start.is-on { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
+  @media (prefers-reduced-motion: reduce) { .ih-src > *, .ih-reqs > *, .ih-chips > * { transition: none; } .ih-flow span { animation: none !important; } }
+</style>

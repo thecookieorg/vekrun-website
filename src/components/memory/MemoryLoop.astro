@@ -19,6 +19,8 @@ const stages = [
   { i: ShieldCheck, t: 'Independent verification', d: 'Checked against the request, with a Proof Pack: tests, screenshots and review.' },
   { i: BadgeCheck, t: 'Verified outcome', d: 'WI-214 joins the graph, linked to the code, tests and decision it touched.' },
 ];
+interface Props { more?: { href: string; t: string } }
+const { more = { href: '/ai-factory/', t: 'Explore the AI Factory' } } = Astro.props;
 const n = stages.length;
 const pos = stages.map((_, k) => { const a = (k / n) * Math.PI * 2 - Math.PI / 2; return { x: 50 + Math.cos(a) * 40, y: 50 + Math.sin(a) * 40 }; });
 const last = n - 1;
@@ -47,7 +49,7 @@ const rec = [['Touched', 'billing_service.rb, invoices/renew.rb'], ['Checked by'
     <p class="pk-k">In the Memory Graph</p>
     <p class="ml-rh"><b>WI-214 · Annual billing</b><span class="pk-badge is-ok">Verified</span></p>
     <dl>{rec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <a href="/product/#factory-map" class="link-more group ml-more">See the AI Factory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
+    <a href={more.href} class="link-more group ml-more">{more.t}<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
   </aside>
 </div>
 

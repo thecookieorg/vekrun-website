@@ -1,0 +1,15 @@
+---
+/** The mark of the agent working a Work Item: the Vekrun mark for the native agent, otherwise the agent's official logo. */
+import Logo from '@/components/Logo.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import { agents, type AgentId } from '@/data/factoryRun';
+interface Props { id: AgentId; size?: 'sm' | 'md' }
+const { id, size = 'sm' } = Astro.props;
+const a = agents[id];
+---
+{id === 'vekrun'
+  ? <span class:list={['am', `is-${size}`]} title={a.name}><Logo wordmark={false} size={size === 'sm' ? 24 : 40} /></span>
+  : <IntegrationLogo id={id} name={a.name} monogram={a.mono} size={size} />}
+<style>
+  .am { display: inline-flex; flex-shrink: 0; }
+</style>

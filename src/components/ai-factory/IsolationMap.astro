@@ -1,0 +1,147 @@
+---
+/**
+ * Execution isolation: the developer's repository is made available, through
+ * the boundary Vekrun controls, to an isolated VM for each Work Item. Every
+ * agent works in its own workspace while the developer's checkout stays
+ * theirs. Changes come back only as collected commits, for integration and
+ * review, never written over the working copy.
+ *
+ * While on screen the repository reaches each environment, the agents work
+ * and their commits are collected. The markup is the collected state.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { wiById, repo } from '@/data/factoryRun';
+import { Laptop, Box, ShieldCheck, GitCommitHorizontal, GitPullRequest } from '@lucide/astro';
+
+const vms = [
+  { id: 'wi1', lines: ['bundle install', 'editing subscription.rb', 'bin/rails test · 31 passing'] },
+  { id: 'wi2', lines: ['migrating a copy of the schema', 'rolling back and forward', 'rollback rehearsed'] },
+  { id: 'wi4', lines: ['editing team_policy.rb', 'bin/rails test · 12 passing', 'seat checks in place'] },
+].map((v) => ({ ...v, w: wiById(v.id) }));
+---
+<figure class="iso" data-isolation aria-label="Your repository is made available through Vekrun's execution boundary to an isolated environment for each Work Item. Each agent works in its own workspace while your checkout stays yours, and changes return only as collected commits for integration and your review.">
+  <div class="pk-stage is-grid iso-stage">
+    <section class="iso-mac pk-card" aria-label="Your Mac">
+      <span class="iso-ic"><Laptop class="h-5 w-5" aria-hidden="true" /></span>
+      <span class="iso-mt"><b>Your Mac · {repo}</b><small>Your checkout on <code>main</code>: unchanged. You keep working.</small></span>
+      <span class="iso-you" aria-hidden="true"><i></i>You’re editing <code>README.md</code></span>
+    </section>
+
+    <span class="iso-c is-down" data-c="0" aria-hidden="true"><i></i></span>
+
+    <section class="iso-bound" aria-label="Vekrun execution boundary">
+      <p><ShieldCheck class="h-4 w-4" aria-hidden="true" /><b>Vekrun execution boundary</b></p>
+      <span class="iso-auth"><AgentMark id="vekrun" /><AgentMark id="codex" /><AgentMark id="claude-code" /><small>Authorized agents, with only the access you allow</small></span>
+    </section>
+
+    <div class="iso-vms">
+      {vms.map((v, i) => (
+        <div class="iso-col">
+          <span class="iso-c is-down" data-c={i + 1} aria-hidden="true"><i></i></span>
+          <section class="iso-vm pk-card" data-vm={v.id} data-s="done" aria-label={`${v.w.t}: isolated environment`}>
+            <p class="iso-vh"><Box class="h-4 w-4" aria-hidden="true" /><b>{v.w.t}</b><AgentMark id={v.w.agent} /></p>
+            <p class="iso-tags"><span>Isolated VM</span><span>Own workspace</span><span>Own branch</span></p>
+            <p class="iso-act" data-act>{v.lines[2]}</p>
+            <p class="iso-col-c" data-commit><GitCommitHorizontal class="h-3.5 w-3.5" aria-hidden="true" />Commit collected</p>
+          </section>
+        </div>
+      ))}
+    </div>
+
+    <section class="iso-back" aria-label="Collected changes">
+      <GitPullRequest class="h-4 w-4" aria-hidden="true" />
+      <p><b data-n>3 commits collected</b> for integration and your review. Nothing is written over your working copy.</p>
+    </section>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  const lines: Record<string, string[]> = {
+    wi1: ['bundle install', 'editing subscription.rb', 'bin/rails test · 31 passing'],
+    wi2: ['migrating a copy of the schema', 'rolling back and forward', 'rollback rehearsed'],
+    wi4: ['editing team_policy.rb', 'bin/rails test · 12 passing', 'seat checks in place'],
+  };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-isolation]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const conn = (n: number, on: boolean) => q(`[data-c="${n}"]`).classList.toggle('is-on', on);
+    const vm = (id: string, s: string, line?: string) => { const v = q(`[data-vm="${id}"]`); v.dataset.s = s; if (line) v.querySelector('[data-act]')!.textContent = line; };
+    let collected = 0;
+    const collect = (id: string) => { collected++; vm(id, 'done', lines[id]![2]); q('[data-n]').textContent = `${collected} ${collected === 1 ? 'commit' : 'commits'} collected`; };
+    const ids = ['wi1', 'wi2', 'wi4'];
+    const steps: Step[] = [
+      { t: 300, run: () => { conn(0, true); root.dataset.phase = 'share'; } },
+      { t: 1100, run: () => { q('.iso-bound').classList.add('is-on'); ids.forEach((_, i) => conn(i + 1, true)); } },
+      ...ids.flatMap((id, i) => [
+        { t: 1700 + i * 250, run: () => vm(id, 'run', lines[id]![0]) },
+        { t: 3300 + i * 350, run: () => vm(id, 'run', lines[id]![1]) },
+      ]),
+      { t: 5200, run: () => collect('wi2') },
+      { t: 6000, run: () => collect('wi4') },
+      { t: 6800, run: () => collect('wi1') },
+      { t: 7400, run: () => { root.dataset.phase = 'done'; q('.iso-back').classList.add('is-on'); } },
+    ];
+    createSequence(root, steps, {
+      loopAfter: 5000,
+      reset: () => {
+        root.dataset.phase = 'idle'; collected = 0;
+        for (let i = 0; i <= ids.length; i++) conn(i, false);
+        q('.iso-bound').classList.remove('is-on'); q('.iso-back').classList.remove('is-on');
+        ids.forEach((id) => vm(id, 'idle', 'Waiting for the repository'));
+        q('[data-n]').textContent = '0 commits collected';
+      },
+    });
+  }
+</script>
+
+<style>
+  .iso { margin: 0; }
+  .iso-stage { display: grid; justify-items: stretch; }
+  .iso-mac { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 0.8rem; align-items: center; padding: 1rem 1.1rem; border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  @media (min-width: 48rem) { .iso-mac { grid-template-columns: auto minmax(0, 1fr) auto; } }
+  .iso-ic { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--accent-text); }
+  .iso-mt { display: grid; gap: 0.15rem; } .iso-mt b { color: var(--foreground); } .iso-mt small { font-size: 0.84rem; color: var(--foreground-secondary); }
+  .iso-mac code, .iso-you code { font-size: 0.78rem; }
+  .iso-you { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; color: var(--foreground-secondary); }
+  @media (min-width: 48rem) { .iso-you { grid-column: auto; } }
+  .iso-you i { width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--ok); }
+
+  /* Connectors: a dashed line with a dot that travels down while live. */
+  .iso-c { position: relative; justify-self: center; display: block; width: 0; height: 1.75rem; border-left: 1.5px dashed var(--border-strong); transition: border-color 400ms; }
+  .iso-c.is-on { border-left-color: var(--accent-text); }
+  .iso-c i { position: absolute; left: -4px; top: 0; width: 7px; height: 7px; border-radius: 999px; background: var(--accent); opacity: 0; }
+  :global(.iso[data-demo='playing']) .iso-c.is-on i { animation: iso-drop 1.4s var(--ease-out) infinite; }
+  @keyframes iso-drop { 0% { top: 0; opacity: 0; } 20%, 80% { opacity: 1; } 100% { top: calc(100% - 7px); opacity: 0; } }
+
+  .iso-bound { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.7rem 1rem; border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); transition: border-style 300ms, box-shadow 400ms; }
+  .iso-bound.is-on, :global(.iso:not([data-demo])) .iso-bound { border-style: solid; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent); }
+  .iso-bound p { margin: 0; display: flex; align-items: center; gap: 0.45rem; color: var(--foreground); }
+  .iso-bound p :global(svg) { color: var(--accent-text); }
+  .iso-auth { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+  .iso-auth small { margin-left: 0.3rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+
+  .iso-vms { display: grid; gap: 0 0.75rem; }
+  @media (min-width: 48rem) { .iso-vms { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .iso-col { display: grid; }
+  .iso-vm { display: grid; gap: 0.5rem; padding: 0.9rem 1rem; transition: border-color 350ms, box-shadow 350ms, opacity 350ms; }
+  .iso-vm[data-s='idle'] { opacity: 0.55; }
+  .iso-vm[data-s='run'] { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .iso-vm[data-s='done'] { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .iso-vh { margin: 0; display: flex; align-items: center; gap: 0.45rem; color: var(--foreground); }
+  .iso-vh :global(svg) { color: var(--accent-text); }
+  .iso-vh > :last-child { margin-left: auto; }
+  .iso-tags { margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .iso-tags span { padding: 0.12rem 0.5rem; border-radius: 999px; background: var(--accent-subtle); font-size: 0.72rem; font-weight: 560; color: var(--accent-text); }
+  .iso-act { margin: 0; min-height: 1.4em; font-family: var(--font-mono); font-size: 0.74rem; color: var(--foreground-secondary); }
+  .iso-col-c { margin: 0; display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; color: var(--accent-text); opacity: 0; transition: opacity 400ms; }
+  .iso-vm[data-s='done'] .iso-col-c { opacity: 1; }
+
+  .iso-back { margin-top: 1rem; display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 400ms; }
+  .iso-back.is-on, :global(.iso:not([data-demo])) .iso-back { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+  .iso-back :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--accent-text); }
+  .iso-back p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .iso-back b { color: var(--foreground); }
+  @media (prefers-reduced-motion: reduce) { .iso-c i { animation: none !important; } }
+</style>

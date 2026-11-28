@@ -8,7 +8,7 @@ const noOverflow = async (page: Page) => {
 const purchase = /buy|checkout|subscribe|start trial|free trial|sign up/i;
 const statusWords = /\b(in development|planned feature|under consideration|not (yet )?implemented|verified in development|status:)\b/i;
 
-const pages = ['/', '/product/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
+const pages = ['/', '/product/', '/ai-factory/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
 
 test.describe('every page', () => {
   for (const path of pages) {
@@ -1306,7 +1306,8 @@ test.describe('retired routes and SEO', () => {
       ['/docs/getting-started/installation/', /\/download\/$/],
       ['/docs/settings/data-storage/', /\/privacy\/$/],
       ['/roadmap/', /\/product\/$/],
-      ['/features/factory/', /\/how-it-works\/#factory$/],
+      ['/features/factory/', /\/ai-factory\/$/],
+      ['/features/ai-teams/', /\/how-it-works\/#factory$/],
       ['/features/planning/', /\/how-it-works\/#council$/],
       ['/features/insights/', /\/product\/#board$/],
       ['/features/engineering-memory/', /\/engineering-memory\/$/],
@@ -1422,7 +1423,7 @@ test.describe('engineering memory page', () => {
     for (const t of ['From the entire architecture to a single function.', 'Find what you mean. Even when you don’t know what it’s called.', 'Know what your change could break before you write it.', 'Never lose the reasoning behind your software.', 'Understand how your software became what it is today.', 'Solve the problem once. Keep the lesson.', 'Better context. Better-informed engineering.', 'From your first commit to millions of lines of code.', 'Every completed Work Item makes the project better understood.', 'One developer’s discovery. Everyone’s advantage.', 'Your knowledge stays yours.']) await expect(page.getByRole('heading', { name: t }), t).toBeVisible();
     await expect(page.locator('#close-title')).toHaveText(/Know your software\.\s*Remember what matters\.\s*Never start from zero again\./);
     await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon|Planned)\b/);
-    await expect(page.locator('#factory a[href="/product/#factory-map"]')).toBeVisible();
+    await expect(page.locator('#factory a[href="/ai-factory/"]')).toBeVisible();
     for (const h of ['/teams/', '/pricing/']) await expect(page.locator(`#teams a[href="${h}"]`)).toBeVisible();
     await expect(page.locator('#teams')).toContainText('$49 per developer per month');
     await expect(page.locator('#teams').getByRole('link', { name: 'Bring Vekrun to your team' })).toHaveAttribute('href', /^mailto:/);
@@ -1597,6 +1598,235 @@ test.describe('engineering memory page', () => {
     await expect(pv).toHaveAttribute('data-demo', 'paused');
     await page.waitForTimeout(4000);
     await expect(pv).toHaveAttribute('data-view', 'compare');
+  });
+});
+
+test.describe('ai factory page', () => {
+  test('tells the AI Factory story with its SEO, sections and incoming links', async ({ page }) => {
+    await page.goto('/ai-factory/');
+    await expect(page).toHaveTitle('Vekrun AI Factory — Outcome-Driven AI Software Engineering');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Turn engineering requests into verified software/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Give it an outcome\.\s*Get engineering, not just code\./);
+    await expect(page.locator('main')).toContainText('Your models · Your infrastructure · Your engineering standards');
+    await expect(page.locator('main')).toContainText('You define the outcome. Vekrun coordinates the engineering. You review the evidence.');
+    for (const t of ['Work comes from everywhere. It moves forward here.', 'Not every task needs an engineering committee.', 'Let different minds challenge the same problem.', 'More work moving forward. Less work managing it.', 'See the big picture. Inspect every detail.', 'Give agents room to work. Keep your workspace yours.', 'An agent saying it’s done is where verification begins.', 'Life interrupts. Your engineering work doesn’t have to start over.', 'Choose the intelligence. Vekrun handles the coordination.', 'Verified software. Ready for your review.', 'Engineering that compounds.']) await expect(page.getByRole('heading', { name: t }), t).toBeVisible();
+    await expect(page.locator('#close-title')).toHaveText(/Stop coordinating agents\.\s*Start directing engineering\.\s*Ship with evidence\./);
+    await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon|Planned)\b/);
+    await expect(page.locator('main')).not.toContainText(/Context Compiler|per agent|per-agent price|Factory subscription costs/i);
+    await expect(page.getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '#map');
+    for (const [id, h] of [['intake', '/integrations/'], ['intake', '/live-share/'], ['council', '/product/#competitive'], ['isolation', '/security/'], ['isolation', '/integrations/'], ['delivery', '/product/#guardian'], ['delivery', '/product/#deploy'], ['memory', '/engineering-memory/'], ['memory', '/teams/']]) await expect(page.locator(`#${id} a[href="${h}"]`).first(), `${id} → ${h}`).toBeVisible();
+    await expect(page.locator('a[href*="competitive-engineering"], a[href*="pr-guardian"]')).toHaveCount(0);
+    await expect(page.locator('#memory').getByRole('link', { name: 'Explore Engineering Memory' })).toHaveAttribute('href', '/engineering-memory/');
+    await expect(page.locator('.faq-i')).toHaveCount(13);
+    await expect(page.locator('.close')).toContainText('Included in Vekrun Free');
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
+    expect(ld).toContain('FAQPage');
+    expect(ld).toContain('"WebPage"');
+    expect(ld).toContain('Vekrun AI Factory');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/ai-factory\.png$/);
+    expect((await page.request.get('/og/ai-factory.png')).status()).toBe(200);
+    expect(await (await page.request.get('/sitemap-0.xml')).text()).toContain('https://vekrunapp.com/ai-factory/');
+    await page.goto('/');
+    await expect(page.locator('#direct').getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '/ai-factory/');
+    await page.goto('/product/');
+    await expect(page.locator('#factory-map a[href="/ai-factory/"]')).toHaveCount(1);
+    for (const a of ['#factory-map', '#adaptive-planning', '#council', '#verification']) await expect(page.locator(a), a).toHaveCount(1);
+    await page.goto('/live-share/');
+    await expect(page.locator('#feedback-loop a[href="/ai-factory/"]')).toHaveCount(1);
+    await page.goto('/teams/');
+    await expect(page.locator('#platform a[href="/ai-factory/"]')).toHaveCount(1);
+    await expect(page.locator('footer').getByRole('link', { name: 'AI Factory', exact: true })).toHaveAttribute('href', '/ai-factory/');
+  });
+
+  test('every demo reaches its final state under reduced motion, and the hero holds working software, the PR and the Proof Pack', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ai-factory/');
+    for (const sel of ['[data-fx-hero]', '[data-factory-run]', '[data-verify-loop]', '[data-resume-film]', '[data-delivery]', '[data-isolation]']) await expect(page.locator(sel), sel).toHaveAttribute('data-demo', 'done');
+    const h = page.locator('[data-fx-hero]');
+    await expect(h).toHaveAttribute('data-phase', 'done');
+    for (const t of ['Seat limit reached', 'Pull request #512', '6 of 6 criteria verified']) await expect(h, t).toContainText(t);
+    await expect(page.locator('[data-verify-loop] [data-verdict]')).toHaveText('Outcome verified · 6 of 6');
+  });
+
+  test('the hero plays once and holds its final state', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/ai-factory/');
+    const h = page.locator('[data-fx-hero]');
+    await h.scrollIntoViewIfNeeded();
+    await expect(h).toHaveAttribute('data-demo', 'playing');
+    await expect(h).toHaveAttribute('data-phase', 'ask');
+    for (let i = 0; i < 80 && (await h.getAttribute('data-demo')) !== 'done'; i++) await page.clock.runFor(500);
+    await expect(h).toHaveAttribute('data-phase', 'done');
+    await page.clock.runFor(20_000);
+    await expect(h).toHaveAttribute('data-demo', 'done');
+    await expect(h).toContainText('Seat limit reached');
+    expect(await h.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.playState === 'running').length)).toBe(0);
+  });
+
+  test('the Coordinator adapts the path to the request', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ai-factory/');
+    const ap = page.locator('[data-adaptive]');
+    const path = ap.locator('.ap-path');
+    const before = await path.boundingBox();
+    const shown = () => ap.locator('.ap-s:not(.is-skip)').count();
+    await ap.getByRole('tab', { name: 'Simple fix' }).click();
+    await expect(ap).toHaveAttribute('data-path', 'simple');
+    const simple = await shown();
+    await ap.getByRole('tab', { name: 'Simple fix' }).press('ArrowRight');
+    await expect(ap).toHaveAttribute('data-path', 'feature');
+    const feature = await shown();
+    await ap.getByRole('tab', { name: 'Feature' }).press('ArrowRight');
+    await expect(ap).toHaveAttribute('data-path', 'complex');
+    const complex = await shown();
+    expect(simple).toBeLessThan(feature);
+    expect(feature).toBeLessThan(complex);
+    await expect(ap).toContainText('Council deliberation');
+    expect((await path.boundingBox())!.height).toBeCloseTo(before!.height, 0);
+  });
+
+  test('the Factory Map steps through dependencies, parallel work, failure and repair, and inspects any stage', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ai-factory/');
+    const fr = page.locator('[data-factory-run]');
+    const node = (id: string) => fr.locator(`[data-node="${id}"]`);
+    const stage = fr.locator('[data-stage]');
+    await expect(stage).toHaveText('Stage 13 of 13');
+    const box = await fr.boundingBox();
+    const back = fr.getByRole('button', { name: 'Previous stage' });
+    const next = fr.getByRole('button', { name: 'Next stage' });
+    for (let i = 0; i < 9; i++) await back.click();
+    await expect(stage).toHaveText('Stage 4 of 13');
+    for (const id of ['wi1', 'wi2', 'wi4']) await expect(node(id), id).toHaveAttribute('data-s', 'run');
+    await expect(node('wi3')).toHaveAttribute('data-s', 'wait');
+    await next.click();
+    await expect(node('wi2')).toHaveAttribute('data-s', 'done');
+    await expect(node('wi3'), 'still waits for the Billing API').toHaveAttribute('data-s', 'wait');
+    await next.click(); await next.click();
+    await expect(node('wi1')).toHaveAttribute('data-s', 'done');
+    await expect(node('wi3')).toHaveAttribute('data-s', 'run');
+    for (let i = 0; i < 3; i++) await next.click();
+    await expect(stage).toHaveText('Stage 10 of 13');
+    await expect(node('verify')).toHaveAttribute('data-s', 'fail');
+    await expect(fr.locator('[data-count="crit"]')).toHaveText('5');
+    await next.click();
+    await expect(node('repair')).toHaveAttribute('data-s', 'run');
+    await expect(node('wi4')).toHaveAttribute('data-s', 'run');
+    await expect(node('wi1'), 'only the responsible work goes back').toHaveAttribute('data-s', 'done');
+    await node('wi3').click();
+    await expect(node('wi3')).toHaveAttribute('aria-pressed', 'true');
+    const card = fr.locator('[data-insp="wi3"]');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Billing API and Database migration');
+    await expect(fr.locator('[data-insp="outcome"]')).toBeHidden();
+    expect((await fr.boundingBox())!.height, 'inspecting never shifts the layout').toBeCloseTo(box!.height, 0);
+    await fr.getByRole('button', { name: 'Replay' }).click();
+    await expect(fr).toHaveAttribute('data-demo', 'done');
+    await expect(stage).toHaveText('Stage 13 of 13');
+  });
+
+  test('intake, perspectives and verdicts switch by tab and keyboard without changing height', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ai-factory/');
+    const ih = page.locator('[data-intake]');
+    await ih.getByRole('tab', { name: 'Live Share feedback' }).click();
+    await expect(ih.locator('[data-src="liveshare"]')).toBeVisible();
+    await expect(ih).toContainText('Only a developer starts work');
+    await expect(ih).toContainText('acme/portal');
+    for (const t of ['skill', 'reference', 'attach']) await expect(ih.getByText(t, { exact: true }).first(), t).toBeVisible();
+    await expect(ih.getByRole('button', { name: /Start/ }).or(ih.getByText('Start', { exact: true })).first()).toBeVisible();
+    const fv = page.locator('[data-factory-views]');
+    const h = (await fv.boundingBox())!.height;
+    for (const v of ['Workspace', 'Timeline', 'Conversation', 'Map']) {
+      await fv.getByRole('tab', { name: v }).click();
+      await expect(fv.getByRole('tab', { name: v })).toHaveAttribute('aria-selected', 'true');
+      await expect(fv.getByRole('tabpanel', { name: v })).toBeVisible();
+      expect((await fv.boundingBox())!.height, v).toBeCloseTo(h, 0);
+    }
+    await fv.getByRole('tab', { name: 'Map' }).press('ArrowRight');
+    await expect(fv.getByRole('tab', { name: 'Workspace' })).toBeFocused();
+    await expect(page.locator('#perspectives img[src*="project-delivery"]')).toHaveCount(1);
+    const vl = page.locator('[data-verify-loop]');
+    const verdict = vl.locator('[data-verdict]');
+    await vl.getByRole('tab', { name: 'Tests passed' }).click();
+    await expect(verdict).toContainText('outcome not verified');
+    await vl.getByRole('tab', { name: 'Not verified' }).click();
+    await expect(verdict).toHaveText('Not verified · 5 of 6');
+    await vl.getByRole('tab', { name: 'Blocked' }).click();
+    await expect(vl).toContainText('never as evidence');
+    await vl.getByRole('tab', { name: 'Outcome verified' }).click();
+    await expect(verdict).toHaveText('Outcome verified · 6 of 6');
+  });
+
+  test('resume, delivery, models and spending keep their promises', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ai-factory/');
+    const rf = page.locator('[data-resume-film]');
+    for (const t of ['Existing plan', 'Compatible environment', 'Collected commits', 'Applicable baseline results', 'Continues from the stopped step.']) await expect(rf, t).toContainText(t);
+    await expect(page.locator('#resume')).not.toContainText(/(keeps? running|continues|carries on) (while|when) (your Mac|it’s|it is) (is )?(off|powered off|shut down)/i);
+    await expect(rf).toContainText('Nothing runs while it’s off.');
+    const df = page.locator('[data-delivery]');
+    for (const t of ['All 6 criteria verified', 'Evidence matches the branch head', 'Your review and approval', 'GitHub Actions passed', 'Merging the pull request doesn’t grant it']) await expect(df, t).toContainText(t);
+    await expect(df.locator('[data-card="guardian"]')).toContainText('GitHub');
+    await expect(df.locator('[data-card="guardian"]')).not.toContainText('GitLab');
+    await expect(page.locator('#models [data-model-roles], #models').first()).toContainText('We use those coding agents. We coordinate the engineering around them.');
+    await expect(page.locator('#spending')).toBeVisible();
+    const perf = page.locator('#performance');
+    for (const t of ['36–44 seconds', '88–107 s', 'No verification check was removed', 'Which stages overlap, not how long each takes']) await expect(perf, t).toContainText(t);
+  });
+
+  test('demos pause off screen, in hidden tabs and on request', async ({ page }) => {
+    await page.goto('/ai-factory/');
+    const fr = page.locator('[data-factory-run]');
+    await expect(fr).not.toHaveAttribute('data-demo', 'playing');
+    await fr.scrollIntoViewIfNeeded();
+    await expect(fr).toHaveAttribute('data-demo', 'playing');
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await expect(fr).not.toHaveAttribute('data-demo', 'playing');
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+    await expect(fr).toHaveAttribute('data-demo', 'playing');
+    await fr.getByRole('button', { name: 'Pause or play the demonstration' }).click();
+    await expect(fr).toHaveAttribute('data-demo', 'paused');
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await expect(fr).not.toHaveAttribute('data-demo', 'playing');
+    await page.locator('#delivery').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-delivery]')).toHaveAttribute('data-demo', 'playing');
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-delivery]')).not.toHaveAttribute('data-demo', 'playing');
+  });
+
+  test('without JavaScript every section still shows its finished state', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/ai-factory/');
+    await expect(page.locator('[data-fx-hero]')).toContainText('6 of 6 criteria verified');
+    await expect(page.locator('[data-factory-run] [data-stage]')).toHaveText('Stage 13 of 13');
+    await expect(page.locator('[data-verify-loop] [data-verdict]')).toHaveText('Outcome verified · 6 of 6');
+    await expect(page.locator('[data-resume-film]')).toContainText('Continues from the stopped step.');
+    await ctx.close();
+  });
+
+  test('on a phone the hero, the map and the delivery stay inside the screen', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto('/ai-factory/');
+    await noOverflow(page);
+    for (const sel of ['[data-fx-hero]', '[data-factory-run]', '[data-intake]', '[data-delivery]', '[data-verify-loop]']) {
+      const b = (await page.locator(sel).boundingBox())!;
+      expect(b.x, sel).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, sel).toBeLessThanOrEqual(391);
+    }
+    const nodes = page.locator('[data-factory-run] [data-node]');
+    for (let i = 0; i < await nodes.count(); i++) expect(await nodes.nth(i).evaluate((e) => e.scrollWidth <= e.clientWidth + 1), `node ${i} fits`).toBe(true);
+    await ctx.close();
+  });
+
+  test('on a laptop the hero film fits below the fold of the copy', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ai-factory/');
+    const b = (await page.locator('[data-fx-hero] .pk-stage').first().boundingBox())!;
+    expect(b.height, 'the whole film fits on a laptop screen').toBeLessThanOrEqual(900 - 64);
   });
 });
 

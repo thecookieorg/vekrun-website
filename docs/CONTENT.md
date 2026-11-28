@@ -66,6 +66,26 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   The homepage and Product `#memory`, Product `#architecture`, Teams
   `#shared-memory` and the footer link to it; `/features/engineering-memory/`
   redirects there.
+- `/ai-factory/` is the AI Factory's own landing page (components in
+  `src/components/ai-factory/`). One engineering run in `src/data/factoryRun.ts`
+  (team billing for `acme/portal`: six acceptance criteria, Work Items WI-1 to
+  WI-4, PR #512 on revision a41c9e2) runs through the hero, Council, Factory
+  Map, verification, resume and delivery, and Product's ProofInspector reads
+  the same criteria. Keep the story consistent: the Council's concurrent-invite
+  objection becomes criterion 2, tests pass, verification fails that criterion,
+  and only Seat permissions goes back for repair. Never call tests passing
+  "verified"; exceptions are never evidence. Execution stops while the Mac is
+  off and continues from the stopped step. PR Guardian is GitHub only, CI is
+  reported as passed only after external CI, and deployment needs its own
+  approval that merging never grants. Performance: only the Vekrun 0.7.9
+  measurement (36–44 s vs 88–107 s in 0.7.7, four small Codex tasks on
+  prepared projects, independent evaluator in a fresh VM) with its source; the
+  0.7.13 schedule shows overlap, never stage durations. No Context Compiler
+  savings, no Factory subscription, no per-agent pricing. The personal Factory
+  is in Free; connected Factories are Teams. The homepage `#direct`, Product
+  `#factory-map`, Engineering Memory `#factory`, Live Share `#feedback-loop`,
+  Teams `#platform` and the footer link to it; `/features/factory/` redirects
+  there.
 
 `src/data/capabilities.ts` holds content shared between pages: project
 examples and the eight Before & After comparisons.
