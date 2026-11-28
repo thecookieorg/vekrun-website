@@ -1,0 +1,123 @@
+---
+/**
+ * The Live Share hero film: a running customer portal inside Vekrun, Share
+ * is turned on, one permanent link appears and branches to three reviewers.
+ * Each reviewer uses the app; their feedback travels back into Vekrun.
+ *
+ * Always dark, like the app window it shows. Wide screens branch the link
+ * to three reviewer cards; phones stack them. The markup is the finished
+ * state (sharing on, feedback in); the script plays it from the start.
+ */
+import Logo from '@/components/Logo.astro';
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Link2, Share2 } from '@lucide/astro';
+const reviewers = [
+  { i: 'JD', t: 'Client', now: 'Reviewing the dashboard', done: 'Feedback sent', c: '#5660b8' },
+  { i: 'AL', t: 'Designer', now: 'Selecting the chart', done: 'Feedback sent', c: '#a65a39' },
+  { i: 'MK', t: 'QA', now: 'Testing on a phone', done: 'Feedback sent', c: '#357a5f' },
+];
+const notes = ['Can we add an annual billing option?', 'The chart labels feel cramped.', 'Settings overlaps on 390 px.'];
+---
+<figure class="lh2" data-ls-hero data-step="5" aria-label="A running app in Vekrun is shared with one permanent link that reaches a client, a designer and a QA tester; their feedback travels back into Vekrun">
+  <div class="lh2-win">
+    <div class="lh2-bar"><span class="lh2-dots"><i></i><i></i><i></i></span><b>Customer portal</b><span class="lh2-share" data-share><Share2 class="h-3.5 w-3.5" aria-hidden="true" /><span data-share-t>Sharing</span></span></div>
+    <div class="lh2-app">
+      <aside><b><Logo size={14} wordmark={false} /> Acme</b><span>Overview</span><span>Subscriptions</span><span>Invoices</span><span>Settings</span></aside>
+      <div class="lh2-main">
+        <p class="lh2-h">Overview</p>
+        <div class="lh2-kpis"><div><small>Revenue</small><b>$24,850</b></div><div><small>Customers</small><b>1,284</b></div></div>
+        <svg class="lh2-chart" viewBox="0 0 400 90" aria-hidden="true"><path d="M0 80 L50 70 L95 74 L150 50 L200 58 L250 32 L300 38 L360 14 L400 6" /></svg>
+        <ol class="lh2-inbox" aria-label="Feedback in Vekrun">{notes.map((n, i) => <li class="is-on" data-note={i}><span>{i + 1}</span>{n}</li>)}</ol>
+      </div>
+    </div>
+  </div>
+  <div class="lh2-link is-on" data-link><Link2 class="h-4 w-4" aria-hidden="true" />One permanent sharing link</div>
+  <svg class="lh2-branch" viewBox="0 0 900 60" preserveAspectRatio="none" aria-hidden="true">
+    {[150, 450, 750].map((x, i) => { const p = x === 450 ? 'M450 0 V60' : `M450 0 V24 C450 30 ${x} 26 ${x} 34 V60`; return <g><path class="lh2-w" d={p} data-wire={i} /><circle class="lh2-out" r="4" style={`offset-path: path('${p}'); --d:${i * 0.4}s`} /><circle class="lh2-back" r="4" style={`offset-path: path('${p}'); --d:${0.9 + i * 0.5}s`} /></g>; })}
+  </svg>
+  <ul class="lh2-rev">
+    {reviewers.map((r, i) => (
+      <li class="is-done" data-rev={i}>
+        <span class="lh2-av" style={`background:${r.c}`}>{r.i}</span>
+        <b>{r.t}</b>
+        <small data-now={r.now} data-done={r.done}>{r.done}</small>
+      </li>
+    ))}
+  </ul>
+  <DemoControls class="lh2-ctl" />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ls-hero]')) {
+    const share = root.querySelector<HTMLElement>('[data-share]')!;
+    const link = root.querySelector<HTMLElement>('[data-link]')!;
+    const revs = [...root.querySelectorAll<HTMLElement>('[data-rev]')];
+    const notes = [...root.querySelectorAll<HTMLElement>('[data-note]')];
+    const st = (n: number) => { root.dataset.step = String(n); };
+    const rev = (i: number, s: 'idle' | 'now' | 'done') => {
+      const li = revs[i]!; const sm = li.querySelector<HTMLElement>('small')!;
+      li.className = s === 'idle' ? '' : `is-${s}`;
+      sm.textContent = s === 'idle' ? 'Waiting for the link' : s === 'now' ? sm.dataset.now! : sm.dataset.done!;
+    };
+    const steps: Step[] = [
+      { t: 400, run: () => { share.classList.add('is-on'); st(1); } },
+      { t: 1400, run: () => { link.classList.add('is-on'); st(2); } },
+      { t: 2300, run: () => { st(3); revs.forEach((_, i) => rev(i, 'now')); } },
+      ...revs.map((_, i) => ({ t: 4200 + i * 1100, run: () => { rev(i, 'done'); notes[i]!.classList.add('is-on'); st(4); } })),
+      { t: 4200 + revs.length * 1100 + 200, run: () => st(5) },
+    ];
+    createSequence(root, steps, {
+      loopAfter: 4000,
+      reset: () => { st(0); share.classList.remove('is-on'); link.classList.remove('is-on'); revs.forEach((_, i) => rev(i, 'idle')); notes.forEach((n) => n.classList.remove('is-on')); },
+    });
+  }
+</script>
+
+<style>
+  .lh2 { --bg: #15161c; --pane: #1e2028; --line: rgb(255 255 255 / 0.1); --fg: #eceef2; --mut: #9a9cab; --acc: #b9f58b; margin: 0; position: relative; padding: clamp(1rem, 0.5rem + 2vw, 2rem); border-radius: calc(var(--radius-lg) * 1.4); background: radial-gradient(ellipse 60% 50% at 50% 100%, rgb(185 245 139 / 0.12), transparent 70%), var(--bg); color: var(--fg); border: 1px solid rgb(255 255 255 / 0.06); }
+  .lh2-win { border: 1px solid var(--line); border-radius: 14px; background: var(--pane); overflow: hidden; box-shadow: 0 30px 80px rgb(0 0 0 / 0.35); }
+  .lh2-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); font-size: 0.85rem; }
+  .lh2-bar b { flex: 1; text-align: center; font-weight: 560; color: var(--mut); }
+  .lh2-dots { display: inline-flex; gap: 0.35rem; } .lh2-dots i { width: 0.6rem; height: 0.6rem; border-radius: 999px; background: rgb(255 255 255 / 0.18); }
+  .lh2-share { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.75rem; font-weight: 640; color: var(--mut); transition: all 400ms; }
+  .lh2-share.is-on, .lh2[data-step='5'] .lh2-share { color: var(--acc); border-color: rgb(185 245 139 / 0.5); background: rgb(185 245 139 / 0.1); }
+  .lh2-app { display: grid; grid-template-columns: 9rem minmax(0, 1fr); min-height: 15rem; }
+  @media (max-width: 40rem) { .lh2-app { grid-template-columns: 1fr; } .lh2-app aside { display: none !important; } }
+  .lh2-app aside { display: grid; align-content: start; gap: 0.6rem; padding: 1rem; border-right: 1px solid var(--line); font-size: 0.8rem; color: var(--mut); }
+  .lh2-app aside b { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--fg); margin-bottom: 0.3rem; }
+  .lh2-main { padding: 1rem 1.1rem; display: grid; gap: 0.8rem; align-content: start; }
+  .lh2-h { margin: 0; font-weight: 640; }
+  .lh2-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .lh2-kpis div { padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; }
+  .lh2-kpis small { display: block; font-size: 0.72rem; color: var(--mut); }
+  .lh2-kpis b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .lh2-chart { width: 100%; height: 4.5rem; }
+  .lh2-chart path { fill: none; stroke: var(--acc); stroke-width: 2.5; stroke-linejoin: round; }
+  .lh2-inbox { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; min-height: 6.6rem; align-content: end; }
+  .lh2-inbox li { display: none; align-items: center; gap: 0.55rem; padding: 0.45rem 0.7rem; border: 1px solid rgb(185 245 139 / 0.4); border-radius: 9px; background: rgb(185 245 139 / 0.08); font-size: 0.82rem; color: #dff7c8; }
+  .lh2-inbox li.is-on { display: flex; animation: lh2-in 450ms var(--ease-out); }
+  .lh2-inbox span { display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 999px; background: var(--acc); color: #13200a; font-size: 0.7rem; font-weight: 700; }
+  @keyframes lh2-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+  .lh2-link { position: relative; z-index: 1; display: flex; width: max-content; max-width: 100%; margin: 1rem auto 0; align-items: center; gap: 0.5rem; padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid rgb(185 245 139 / 0.5); background: #1f2a17; color: var(--acc); font-size: 0.9rem; font-weight: 600; opacity: 0.3; transform: scale(0.94); transition: opacity 500ms, transform 500ms var(--ease-out), box-shadow 500ms; }
+  .lh2-link.is-on { opacity: 1; transform: none; box-shadow: 0 0 0 6px rgb(185 245 139 / 0.08), 0 0 30px rgb(185 245 139 / 0.2); }
+  .lh2-branch { display: block; width: 100%; height: 2.5rem; overflow: visible; }
+  .lh2-w { fill: none; stroke: rgb(185 245 139 / 0.55); stroke-width: 1.6; stroke-dasharray: 3 6; vector-effect: non-scaling-stroke; }
+  .lh2-out, .lh2-back { opacity: 0; offset-rotate: 0deg; }
+  .lh2-out { fill: var(--acc); } .lh2-back { fill: #fbbf24; }
+  :global(.lh2[data-demo='playing'][data-step='3']) .lh2-out, :global(.lh2[data-demo='playing'][data-step='2']) .lh2-out { animation: lh2-go 1.6s var(--ease-out) infinite; animation-delay: var(--d); }
+  :global(.lh2[data-demo='playing'][data-step='4']) .lh2-back { animation: lh2-go 1.6s var(--ease-out) infinite reverse; animation-delay: var(--d); }
+  @keyframes lh2-go { 0% { offset-distance: 0%; opacity: 0; } 15%, 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+  @media (max-width: 40rem) { .lh2-branch { display: none; } .lh2-rev { margin-top: 1rem !important; } }
+  .lh2-rev { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .lh2-rev li { display: grid; justify-items: center; gap: 0.3rem; padding: 1rem 0.5rem; border: 1px solid var(--line); border-radius: 12px; background: rgb(255 255 255 / 0.03); text-align: center; transition: border-color 400ms, background-color 400ms; }
+  .lh2-rev li.is-now { border-color: rgb(185 245 139 / 0.35); }
+  .lh2-rev li.is-done { border-color: rgb(185 245 139 / 0.55); background: rgb(185 245 139 / 0.06); }
+  .lh2-av { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 650; color: #fff; }
+  .lh2-rev b { font-size: 0.92rem; }
+  .lh2-rev small { font-size: 0.75rem; color: var(--mut); }
+  .lh2-rev li.is-done small { color: var(--acc); }
+  .lh2 :global([data-demo-controls]) { margin-top: 1rem; }
+  .lh2 :global([data-demo-controls] button) { color: var(--fg); border-color: var(--line); background: transparent; }
+  @media (prefers-reduced-motion: reduce) { .lh2-out, .lh2-back { display: none; } .lh2-inbox li.is-on { animation: none; } }
+</style>

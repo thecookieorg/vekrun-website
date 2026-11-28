@@ -14,6 +14,7 @@ const images = [
   { file: 'pricing', kicker: 'Pricing', title: 'Free for you. Teams for your whole organization.', foot: 'Free for every developer. Teams: $49 per developer per month' },
   { file: 'before-and-after', kicker: 'Before & After', title: 'Stop managing AI agents. Start directing engineering.' },
   { file: 'product', kicker: 'The Vekrun engineering platform', title: 'The entire engineering lifecycle. One intelligent workspace.' },
+  { file: 'live-share', kicker: 'Vekrun Live Share', title: 'Don’t send screenshots. Send the app.', foot: 'Web · Mobile · Desktop · Included in Vekrun Free' },
 ];
 
 const page = (i) => `<!doctype html><html><head><style>

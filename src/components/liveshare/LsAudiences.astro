@@ -1,0 +1,83 @@
+---
+/**
+ * Built for everyone involved in shipping software: six audiences, each
+ * with its own small application-centric illustration rather than a stock
+ * photo or a lone icon. Illustrations move gently while on screen.
+ */
+const people = [
+  { k: 'agency', t: 'Software agencies', d: 'Give clients ongoing access to the software you’re building and turn their feedback directly into engineering work.' },
+  { k: 'freelance', t: 'Freelancers', d: 'Fewer review meetings, screenshot exchanges and scattered client messages. One link, one conversation.' },
+  { k: 'design', t: 'Designers', d: 'Review the real implementation, not a screenshot of it, and point at the spacing, colour or copy that needs to change.' },
+  { k: 'qa', t: 'QA teams', d: 'Capture issues with the screenshot, page, viewport and revision developers need to reproduce them.' },
+  { k: 'pm', t: 'Product managers', d: 'Use features while they’re being built and give feedback that turns straight into work.' },
+  { k: 'eng', t: 'Engineering teams', d: 'Connect implementation, feedback, review and verification in one continuous loop.' },
+];
+---
+<ul class="au" data-ls-audiences>
+  {people.map((p) => (
+    <li class={`au-c is-${p.k}`}>
+      <div class="au-vis" aria-hidden="true">
+        {p.k === 'agency' && <div class="v-win"><i class="v-bar"></i><i class="v-blk"></i><i class="v-blk is-s"></i><span class="v-pin">1</span><span class="v-av is-a">CL</span></div>}
+        {p.k === 'freelance' && <div class="v-chat"><span class="v-msg is-x">final_v3.png</span><span class="v-msg is-x">see Slack?</span><span class="v-msg is-x">call at 4?</span><span class="v-link">One link</span></div>}
+        {p.k === 'design' && <div class="v-design"><span class="v-frame"><i></i><i></i></span><span class="v-impl"><i></i><i></i></span><span class="v-guide"></span></div>}
+        {p.k === 'qa' && <div class="v-qa"><span class="v-phone"><i></i><i></i><i class="v-bug"></i></span><span class="v-tags"><em>390 × 844</em><em>/settings</em><em>3f9a2c1</em></span></div>}
+        {p.k === 'pm' && <div class="v-win"><i class="v-bar"></i><span class="v-feat">New · Annual billing</span><i class="v-blk is-s"></i><span class="v-av is-p">PM</span></div>}
+        {p.k === 'eng' && <div class="v-loop"><span>Feedback</span><span>Build</span><span>Verify</span><span>Review</span></div>}
+      </div>
+      <h3>{p.t}</h3>
+      <p>{p.d}</p>
+    </li>
+  ))}
+</ul>
+
+<script>
+  import { live } from '@/scripts/product';
+  document.querySelectorAll<HTMLElement>('[data-ls-audiences]').forEach((el) => live(el));
+</script>
+
+<style>
+  .au { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+  @media (min-width: 44rem) { .au { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .au { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .au-c { padding: 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .au-c h3 { margin: 1rem 0 0; font-size: 1.1rem; font-weight: 640; color: var(--foreground); }
+  .au-c p { margin: 0.4rem 0 0; font-size: 0.92rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .au-vis { position: relative; display: grid; place-items: center; height: 9.5rem; border-radius: var(--radius-md); background: radial-gradient(ellipse 70% 70% at 50% 40%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--background); border: 1px solid var(--border); overflow: hidden; }
+  .v-win { position: relative; width: 72%; height: 70%; display: grid; align-content: start; gap: 0.45rem; padding: 0.5rem; border: 1.5px solid var(--border-strong); border-radius: 8px; background: var(--surface); }
+  .v-bar { height: 0.45rem; width: 40%; border-radius: 999px; background: var(--border-strong); }
+  .v-blk { height: 1.6rem; border-radius: 6px; background: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); }
+  .v-blk.is-s { width: 60%; height: 1rem; background: var(--surface-2); }
+  .v-pin { position: absolute; top: 1.2rem; right: 1.6rem; display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 0.7rem; font-weight: 700; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .v-av { position: absolute; right: -0.8rem; bottom: -0.8rem; display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 999px; border: 3px solid var(--background); color: #fff; font-size: 0.7rem; font-weight: 700; }
+  .v-av.is-a { background: #5660b8; } .v-av.is-p { background: #6f5499; }
+  .v-feat { justify-self: start; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 0.7rem; font-weight: 700; }
+  .v-chat { display: grid; gap: 0.3rem; justify-items: start; }
+  .v-msg { padding: 0.2rem 0.6rem; border-radius: 10px 10px 10px 2px; background: var(--surface-2); font-size: 0.72rem; color: var(--foreground-muted); text-decoration: line-through; }
+  .v-link { margin-top: 0.2rem; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-subtle); font-size: 0.78rem; font-weight: 650; color: var(--accent-text); }
+  .v-design { position: relative; width: 70%; height: 70%; }
+  .v-frame, .v-impl { position: absolute; inset: 0; display: grid; align-content: start; gap: 0.4rem; padding: 0.6rem; border-radius: 8px; }
+  .v-frame { border: 1.5px dashed #c77d5b; transform: translate(-6px, -6px); }
+  .v-impl { border: 1.5px solid var(--border-strong); background: color-mix(in srgb, var(--surface) 85%, transparent); transform: translate(6px, 6px); }
+  .v-frame i, .v-impl i { height: 0.5rem; border-radius: 999px; background: var(--border-strong); }
+  .v-frame i { background: color-mix(in srgb, #c77d5b 50%, transparent); width: 60%; } .v-frame i + i { width: 40%; }
+  .v-impl i { width: 70%; } .v-impl i + i { width: 45%; }
+  .v-guide { position: absolute; left: -10%; right: -10%; top: 38%; border-top: 1px solid #e56b9c; }
+  .v-qa { display: flex; align-items: center; gap: 0.8rem; }
+  .v-phone { position: relative; display: grid; align-content: start; gap: 0.35rem; width: 3.6rem; height: 6.6rem; padding: 0.9rem 0.4rem; border: 1.5px solid var(--border-strong); border-radius: 0.8rem; background: var(--surface); }
+  .v-phone i { height: 0.45rem; border-radius: 999px; background: var(--border-strong); }
+  .v-phone .v-bug { height: 1rem; border-radius: 4px; background: none; border: 1.5px solid var(--danger); }
+  .v-tags { display: grid; gap: 0.25rem; }
+  .v-tags em { padding: 0.12rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.68rem; font-style: normal; color: var(--foreground-secondary); }
+  .v-loop { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.2rem; }
+  .v-loop span { padding: 0.3rem 0.65rem; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); font-size: 0.74rem; text-align: center; color: var(--foreground); }
+  :global(.au.is-live) .v-pin, :global(.au.is-live) .v-link, :global(.au.is-live) .v-feat { animation: au-pop 2.8s ease-in-out infinite; }
+  :global(.au.is-live) .v-guide { animation: au-scan 3s ease-in-out infinite; }
+  :global(.au.is-live) .v-bug { animation: au-blink 1.6s ease-in-out infinite; }
+  :global(.au.is-live) .v-loop span { animation: au-step 4s ease-in-out infinite; }
+  .v-loop span:nth-child(2) { animation-delay: 1s !important; } .v-loop span:nth-child(4) { animation-delay: 2s !important; } .v-loop span:nth-child(3) { animation-delay: 3s !important; }
+  @keyframes au-pop { 50% { transform: scale(1.08); } }
+  @keyframes au-scan { 50% { top: 62%; } }
+  @keyframes au-blink { 50% { opacity: 0.35; } }
+  @keyframes au-step { 0%, 30%, 100% { border-color: var(--border-strong); } 10%, 20% { border-color: var(--accent); background: var(--accent-subtle); } }
+  @media (prefers-reduced-motion: reduce) { .au * { animation: none !important; } }
+</style>

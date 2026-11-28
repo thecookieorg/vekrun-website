@@ -1,0 +1,105 @@
+---
+/**
+ * One link, every screen: a single frame that transforms between a browser
+ * window, an iPhone, an Android phone and a desktop app window as the
+ * visitor chooses a platform. The app inside reflows with it. Official logos
+ * for each platform's supported technologies sit underneath.
+ *
+ * Without JavaScript the web preview shows with every platform's logos.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import { Radio } from '@lucide/astro';
+const modes = [
+  { key: 'web', t: 'Web', head: 'Web preview', d: 'Reviewers use your running web application directly in their browser.', logos: [['rails', 'Rails', 'Rb'], ['laravel', 'Laravel', 'Lv'], ['django', 'Django', 'Dj'], ['nextjs', 'Next.js', 'Nx']] },
+  { key: 'ios', t: 'iOS', head: 'iOS preview', d: 'Your app running in the iOS Simulator, opened in the reviewer’s browser. No TestFlight build to send.', logos: [['swift', 'Swift', 'Sw'], ['expo', 'Expo', 'Ex'], ['react-native', 'React Native', 'RN'], ['flutter', 'Flutter', 'Fl']] },
+  { key: 'android', t: 'Android', head: 'Android preview', d: 'Your app running in the Android emulator, opened from the same link in any browser.', logos: [['kotlin', 'Kotlin', 'Kt'], ['expo', 'Expo', 'Ex'], ['react-native', 'React Native', 'RN'], ['flutter', 'Flutter', 'Fl']] },
+  { key: 'desktop', t: 'Desktop', head: 'Desktop preview', d: 'Supported desktop app windows, shared so reviewers can use them from their browser.', logos: [['tauri', 'Tauri', 'Ta'], ['electron', 'Electron', 'El']] },
+] as const;
+---
+<div class="lp" data-ls-platforms data-mode="web">
+  <ul class="pk-tabs lp-tabs" role="tablist" aria-label="Platform">
+    {modes.map((m, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`lp-t-${m.key}`} aria-controls="lp-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={m.key}>{m.t}</button></li>)}
+  </ul>
+  <div class="pk-stage is-grid lp-stage" id="lp-panel" role="tabpanel" aria-labelledby="lp-t-web">
+    <div class="lp-frame" aria-hidden="true">
+      <div class="lp-bar"><span class="lp-dots"><i></i><i></i><i></i></span><span class="lp-url">acme-portal · Live Share</span></div>
+      <span class="lp-notch"></span>
+      <div class="lp-app">
+        <div class="lp-side"><i class="is-b"></i><i></i><i></i><i></i></div>
+        <div class="lp-body">
+          <div class="lp-kpis"><div><small>Revenue</small><b>$24.8k</b></div><div><small>Orders</small><b>342</b></div><div><small>Active</small><b>128</b></div></div>
+          <svg viewBox="0 0 300 80" preserveAspectRatio="none" class="lp-chart"><path d="M0 72 L40 60 L80 64 L130 40 L170 46 L220 20 L260 28 L300 6" /></svg>
+        </div>
+      </div>
+      <span class="lp-home"></span>
+    </div>
+    <p class="lp-head"><Radio class="h-4 w-4" aria-hidden="true" /><b data-lp-head>Web preview</b></p>
+  </div>
+  {modes.map((m, i) => (
+    <div class="lp-info" data-info={m.key} hidden={i !== 0}>
+      <p class="lp-logos">{m.logos.map(([id, name, mono]) => <span><IntegrationLogo id={id} name={name} monogram={mono} size="sm" />{name}</span>)}</p>
+      <p class="lp-d">{m.d}</p>
+    </div>
+  ))}
+</div>
+
+<script>
+  import { tabs } from '@/scripts/product';
+  const heads: Record<string, string> = { web: 'Web preview', ios: 'iOS preview', android: 'Android preview', desktop: 'Desktop preview' };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ls-platforms]')) {
+    const panel = root.querySelector<HTMLElement>('[role="tabpanel"]')!;
+    tabs(root.querySelector('[role="tablist"]')!, (key) => {
+      root.dataset.mode = key;
+      panel.setAttribute('aria-labelledby', `lp-t-${key}`);
+      root.querySelector('[data-lp-head]')!.textContent = heads[key]!;
+      root.querySelectorAll<HTMLElement>('[data-info]').forEach((d) => { d.hidden = d.dataset.info !== key; });
+    });
+  }
+</script>
+
+<style>
+  .lp-tabs { justify-content: center; }
+  .lp-stage { margin-top: 1.25rem; display: grid; justify-items: center; gap: 1.25rem; min-height: 30rem; align-content: center; }
+  .lp-frame {
+    --w: min(100%, 40rem); --h: 22rem; --r: 14px;
+    position: relative; width: var(--w); height: var(--h); border: 2px solid var(--border-strong); border-radius: var(--r); background: var(--background); overflow: hidden;
+    box-shadow: var(--shadow-md); transition: width 700ms var(--ease-out), height 700ms var(--ease-out), border-radius 700ms var(--ease-out), padding 700ms var(--ease-out);
+  }
+  :global(.lp[data-mode='ios']) .lp-frame, :global(.lp[data-mode='android']) .lp-frame { --w: 14rem; --h: 27rem; --r: 2.3rem; padding: 2.2rem 0.6rem 1.6rem; background: var(--surface-2); }
+  :global(.lp[data-mode='android']) .lp-frame { --r: 1.4rem; }
+  :global(.lp[data-mode='desktop']) .lp-frame { --w: min(100%, 34rem); --h: 21rem; --r: 10px; }
+  .lp-bar { display: flex; align-items: center; gap: 0.6rem; height: 2.4rem; padding: 0 0.8rem; border-bottom: 1px solid var(--border); background: var(--surface); transition: height 500ms, opacity 400ms; }
+  .lp-dots { display: inline-flex; gap: 0.3rem; } .lp-dots i { width: 0.55rem; height: 0.55rem; border-radius: 999px; background: var(--border-strong); }
+  .lp-url { flex: 1; padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--background); font-size: 0.74rem; color: var(--foreground-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 300ms; }
+  :global(.lp[data-mode='desktop']) .lp-url { background: none; text-align: center; font-weight: 600; }
+  :global(.lp[data-mode='ios']) .lp-bar, :global(.lp[data-mode='android']) .lp-bar { height: 0; opacity: 0; border: 0; }
+  .lp-notch { position: absolute; top: 0.8rem; left: 50%; translate: -50% 0; width: 4.5rem; height: 1.1rem; border-radius: 999px; background: var(--border-strong); opacity: 0; transition: opacity 400ms; }
+  :global(.lp[data-mode='ios']) .lp-notch { opacity: 1; }
+  :global(.lp[data-mode='android']) .lp-notch { opacity: 1; width: 0.7rem; height: 0.7rem; }
+  .lp-home { position: absolute; bottom: 0.6rem; left: 50%; translate: -50% 0; width: 5rem; height: 0.3rem; border-radius: 999px; background: var(--border-strong); opacity: 0; transition: opacity 400ms; }
+  :global(.lp[data-mode='ios']) .lp-home { opacity: 1; }
+  .lp-app { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; height: calc(100% - 2.4rem); padding: 1rem; background: var(--background); transition: all 600ms var(--ease-out); }
+  :global(.lp[data-mode='ios']) .lp-app, :global(.lp[data-mode='android']) .lp-app { grid-template-columns: 0 minmax(0, 1fr); gap: 0; height: 100%; padding: 0.8rem 0.6rem; border-radius: 1.6rem; }
+  :global(.lp[data-mode='android']) .lp-app { border-radius: 0.9rem; }
+  .lp-side { display: grid; align-content: start; gap: 0.7rem; padding: 0.9rem; border-radius: 10px; background: var(--surface); overflow: hidden; }
+  .lp-side i { height: 0.4rem; width: 70%; border-radius: 999px; background: var(--border-strong); }
+  .lp-side i.is-b { width: 90%; height: 0.5rem; background: var(--foreground-muted); }
+  :global(.lp[data-mode='ios']) .lp-side, :global(.lp[data-mode='android']) .lp-side { padding: 0; opacity: 0; }
+  .lp-body { display: grid; align-content: start; gap: 0.9rem; min-width: 0; }
+  .lp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  :global(.lp[data-mode='ios']) .lp-kpis, :global(.lp[data-mode='android']) .lp-kpis { grid-template-columns: 1fr; gap: 0.4rem; }
+  .lp-kpis div { padding: 0.6rem 0.7rem; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 10px; background: color-mix(in srgb, var(--accent) 6%, var(--background)); }
+  .lp-kpis small { display: block; font-size: 0.72rem; color: var(--foreground-secondary); }
+  .lp-kpis b { font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  :global(.lp[data-mode='ios']) .lp-kpis b, :global(.lp[data-mode='android']) .lp-kpis b { font-size: 1rem; }
+  .lp-chart { width: 100%; height: 6rem; }
+  .lp-chart path { fill: none; stroke: var(--accent-text); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .lp-head { margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1rem; color: var(--foreground); }
+  .lp-head :global(svg) { color: var(--accent-text); }
+  .lp-info { margin-top: 1.25rem; text-align: center; }
+  .lp-logos { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .lp-logos span { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.75rem 0.3rem 0.35rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.86rem; color: var(--foreground); }
+  .lp-d { margin: 0.9rem auto 0; max-width: 36rem; font-size: 1rem; line-height: 1.55; color: var(--foreground-secondary); }
+  @media (max-width: 40rem) { .lp-stage { min-height: 0; } .lp-frame { --h: 17rem; } .lp-app { grid-template-columns: 0 minmax(0, 1fr); gap: 0; } .lp-side { padding: 0; opacity: 0; } .lp-kpis b { font-size: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .lp-frame, .lp-app, .lp-bar { transition: none; } }
+</style>

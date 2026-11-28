@@ -1,0 +1,96 @@
+---
+/**
+ * Transparency without a status meeting: what a Live Share guest sees when
+ * you choose to share Factory progress. The running app on one side, a
+ * read-only, high-level Factory Map on the other, advancing through plan,
+ * implementation and verification. No code, prompts, logs, models, costs or
+ * memory: only progress.
+ *
+ * Always dark, like the guest view. The markup is the finished map.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Radio, Eye } from '@lucide/astro';
+const map = [
+  { k: 'outcome', t: 'Outcome', s: ['Agreed', 'Agreed', 'Agreed', 'Agreed', 'Agreed'] },
+  { k: 'plan', t: 'Plan', s: ['Drafting', 'Ready', 'Ready', 'Ready', 'Ready'] },
+  { k: 'p1', t: 'Part 1', s: ['Waiting', 'Building', 'Complete', 'Complete', 'Complete'] },
+  { k: 'p2', t: 'Part 2', s: ['Waiting', 'Building', 'Building', 'Complete', 'Complete'] },
+  { k: 'ver', t: 'Verification', s: ['Waiting', 'Waiting', 'Waiting', 'Checking', 'Verified'] },
+];
+const done = ['Agreed', 'Ready', 'Complete', 'Verified'];
+const hidden = ['Source code', 'Prompts', 'Agent conversations', 'Logs', 'Models and costs', 'Engineering Memory'];
+---
+<figure class="gm" data-ls-guest data-map={JSON.stringify(map.map((m) => m.s))} aria-label="A guest's view: the shared customer portal beside a read-only Factory Map whose outcome, plan, two parts and verification progress to verified">
+  <div class="gm-top"><b>Customer portal</b><span><Radio class="h-3.5 w-3.5" aria-hidden="true" />Live progress</span></div>
+  <div class="gm-grid">
+    <div class="gm-pane">
+      <p class="gm-k">Application preview</p>
+      <p class="gm-h">Your subscription</p>
+      <div class="gm-card"><small>Current plan</small><b>Pro</b><em>$49 / month <span class="gm-save" data-save>Save 17% yearly</span></em></div>
+      <div class="gm-card"><small>Recent invoice</small><b class="is-sm">INV-1042</b><em>Paid</em></div>
+    </div>
+    <div class="gm-pane">
+      <p class="gm-k">Factory progress</p>
+      <ol class="gm-map">
+        {map.map((m) => { const s = m.s[m.s.length - 1]!; return <li class:list={[`gm-${m.k}`, done.includes(s) && 'is-done']} data-node><b>{m.t}</b><span>{s}</span></li>; })}
+      </ol>
+    </div>
+  </div>
+  <div class="gm-foot">
+    <p><Eye class="h-4 w-4" aria-hidden="true" />Stakeholder view · Read-only engineering progress</p>
+    <ul aria-label="Never shown to guests">{hidden.map((h) => <li>{h}</li>)}</ul>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  const done = ['Agreed', 'Ready', 'Complete', 'Verified'];
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ls-guest]')) {
+    const states: string[][] = JSON.parse(root.dataset.map!);
+    const nodes = [...root.querySelectorAll<HTMLElement>('[data-node]')];
+    const save = root.querySelector<HTMLElement>('[data-save]')!;
+    const at = (t: number) => {
+      nodes.forEach((n, i) => { const s = states[i]![t]!; n.querySelector('span')!.textContent = s; n.classList.toggle('is-done', done.includes(s)); n.classList.toggle('is-run', s === 'Building' || s === 'Checking' || s === 'Drafting'); });
+      save.classList.toggle('is-on', t === 4);
+    };
+    createSequence(root, [0, 1, 2, 3, 4].map((t) => ({ t: 300 + t * 1800, run: () => at(t) })), { loopAfter: 4500, reset: () => at(0) });
+  }
+</script>
+
+<style>
+  .gm { --bg: #15161c; --pane: #1e2028; --line: rgb(255 255 255 / 0.1); --fg: #eceef2; --mut: #9a9cab; --acc: #b9f58b; margin: 0; padding: clamp(1rem, 0.6rem + 1.6vw, 1.6rem); border-radius: calc(var(--radius-lg) * 1.3); background: var(--bg); color: var(--fg); }
+  .gm-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .gm-top b { font-size: 1.05rem; }
+  .gm-top span { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--acc); }
+  .gm-grid { margin-top: 1rem; display: grid; gap: 0.9rem; }
+  @media (min-width: 52rem) { .gm-grid { grid-template-columns: 1fr 1fr; } }
+  .gm-pane { padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--pane); }
+  .gm-k { margin: 0; font-size: 0.8rem; color: var(--mut); }
+  .gm-h { margin: 0.4rem 0 0.7rem; font-weight: 620; }
+  .gm-card { display: grid; gap: 0.15rem; margin-top: 0.6rem; padding: 0.75rem 0.85rem; border-radius: 10px; background: rgb(255 255 255 / 0.05); }
+  .gm-card small { font-size: 0.76rem; color: var(--mut); }
+  .gm-card b { font-size: 1.3rem; } .gm-card b.is-sm { font-size: 1rem; font-weight: 560; }
+  .gm-card em { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-style: normal; font-size: 0.85rem; color: var(--acc); }
+  .gm-save { padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--acc); color: #13200a; font-size: 0.72rem; font-weight: 700; opacity: 0; transform: scale(0.8); transition: opacity 400ms, transform 400ms var(--ease-out); }
+  .gm-save.is-on, .gm:not([data-demo]) .gm-save { opacity: 1; transform: none; }
+  .gm-map { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 0.7rem; position: relative; }
+  .gm-map li { position: relative; display: grid; justify-items: center; padding: 0.6rem; border: 1.5px solid var(--line); border-radius: 12px; background: rgb(255 255 255 / 0.03); text-align: center; transition: all 400ms; }
+  .gm-outcome, .gm-plan, .gm-ver { grid-column: 1 / -1; width: 62%; justify-self: center; }
+  .gm-map li:not(:last-child)::after { content: ''; position: absolute; left: 50%; bottom: -1.15rem; height: 1.1rem; border-left: 1.5px solid var(--line); }
+  .gm-p1::after { left: 100% !important; } .gm-p2::after { display: none; }
+  .gm-map b { font-size: 0.95rem; }
+  .gm-map span { font-size: 0.8rem; color: var(--mut); }
+  .gm-map li.is-done { border-color: rgb(185 245 139 / 0.7); background: rgb(185 245 139 / 0.1); }
+  .gm-map li.is-done span { color: var(--acc); }
+  .gm-map li.is-run { border-color: rgb(185 245 139 / 0.4); }
+  .gm-map li.is-run span { color: var(--fg); }
+  :global(.gm[data-demo='playing']) .gm-map li.is-run { animation: gm-pulse 1.4s ease-in-out infinite; }
+  @keyframes gm-pulse { 50% { box-shadow: 0 0 0 5px rgb(185 245 139 / 0.12); } }
+  .gm-foot { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  .gm-foot p { margin: 0; display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--mut); }
+  .gm-foot p :global(svg) { color: var(--acc); }
+  .gm-foot ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .gm-foot li { padding: 0.15rem 0.55rem; border: 1px dashed var(--line); border-radius: 999px; font-size: 0.72rem; color: var(--mut); text-decoration: line-through; text-decoration-color: rgb(255 255 255 / 0.3); }
+  .gm :global([data-demo-controls] button) { color: var(--fg); border-color: var(--line); background: transparent; }
+</style>

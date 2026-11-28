@@ -1,0 +1,117 @@
+---
+/**
+ * From feedback to finished work: the Live Share centrepiece. Eight stages on
+ * one continuous ring, from a reviewer using the app to the updated app on
+ * the same link, with an orb that keeps travelling round. The developer's
+ * decision to start the Factory is the amber stage: feedback never starts
+ * work on its own. Visitors can pick any stage; the centre explains it.
+ *
+ * Wide screens get the ring; phones a numbered list with the same detail.
+ * The markup shows the loop closed, on its last stage.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { MousePointerClick, MessageSquarePlus, Inbox, Play, Search, Boxes, ShieldCheck, RefreshCw } from '@lucide/astro';
+const stages = [
+  { i: MousePointerClick, t: 'Reviewer uses the app', d: 'Alex opens the permanent link and clicks through the billing page in a browser.', who: 'Reviewer' },
+  { i: MessageSquarePlus, t: 'Feedback with context', d: '“Show the annual savings.” Sent with the context the shared app provides: screenshot, selection and revision where available.', who: 'Reviewer' },
+  { i: Inbox, t: 'Arrives in Vekrun', d: 'The comment lands in your Feedback Inbox. Reply, ask a question or resolve it.', who: 'You' },
+  { i: Play, t: 'You start the Factory', d: 'You decide it’s worth building and start a Factory task from the feedback. Reviewers can’t start work themselves.', who: 'You', tone: 'warn' },
+  { i: Search, t: 'Investigate', d: 'Vekrun finds the billing page, the plan component and the pricing rules involved.', who: 'Factory' },
+  { i: Boxes, t: 'Implement', d: 'Work Items run in parallel: the savings badge, the pricing calculation and a test for both.', who: 'Factory' },
+  { i: ShieldCheck, t: 'Verify independently', d: 'The change is checked against the request in a real browser, with screenshots as evidence.', who: 'Factory' },
+  { i: RefreshCw, t: 'Ready on the same link', d: 'The updated app is ready for another look at the link Alex already has. The conversation continues.', who: 'Reviewer' },
+];
+const n = stages.length;
+const pos = stages.map((_, k) => { const a = (k / n) * Math.PI * 2 - Math.PI / 2; return { x: 50 + Math.cos(a) * 42, y: 50 + Math.sin(a) * 42 }; });
+const last = n - 1;
+---
+<figure class="ll" data-ls-loop data-k={last} aria-label="A continuous loop: a reviewer uses the app and sends feedback with context, it arrives in Vekrun, you start a Factory task, Vekrun investigates, implements and verifies, and the updated app is ready on the same link">
+  <div class="ll-wrap">
+    <div class="ll-ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ll-track" cx="50" cy="50" r="42" /><circle class="ll-arc" cx="50" cy="50" r="42" pathLength="100" /><circle class="ll-orb" r="1.6" style="offset-path: path('M50 8 A42 42 0 1 1 49.99 8')" /></svg>
+      <ol class="ll-st" role="tablist" aria-label="Stages">
+        {stages.map((s, k) => (
+          <li role="presentation" style={`left:${pos[k]!.x}%;top:${pos[k]!.y}%`}>
+            <button type="button" role="tab" id={`ll-t-${k}`} aria-controls="ll-panel" aria-selected={k === last ? 'true' : 'false'} tabindex={k === last ? 0 : -1} data-key={String(k)} class:list={['ll-b', s.tone && `is-${s.tone}`, 'is-done']}>
+              <s.i class="h-4 w-4" aria-hidden="true" /><span class="ll-num">{k + 1}</span><span class="ll-bt">{s.t}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div class="ll-core" id="ll-panel" role="tabpanel" aria-labelledby={`ll-t-${last}`} aria-live="polite">
+        {stages.map((s, k) => (
+          <div class="ll-card" data-card={k} hidden={k !== last}>
+            <p class="ll-who">{k + 1} of {n} · {s.who}</p>
+            <p class="ll-t">{s.t}</p>
+            <p class="ll-d">{s.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ls-loop]')) {
+    const btns = [...root.querySelectorAll<HTMLElement>('.ll-b')];
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const panel = root.querySelector<HTMLElement>('#ll-panel')!;
+    const show = (k: number) => {
+      root.dataset.k = String(k);
+      btns.forEach((b, i) => { b.classList.toggle('is-done', i < k || (k === btns.length - 1)); b.classList.toggle('is-now', i === k); });
+      cards.forEach((c, i) => { c.hidden = i !== k; });
+      panel.setAttribute('aria-labelledby', `ll-t-${k}`);
+    };
+    let select: (key: string, byVisitor?: boolean) => void = () => {};
+    const seq = createSequence(root, btns.map((_, k) => ({ t: 300 + k * 2400, run: () => select(String(k)) })), { loopAfter: 3000, reset: () => select('0') });
+    select = tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { if (byVisitor) seq.pause(); show(Number(key)); });
+  }
+</script>
+
+<style>
+  .ll { margin: 0; }
+  .ll-wrap { padding: 2rem 0; }
+  .ll-ring { position: relative; width: min(100%, 44rem); margin-inline: auto; aspect-ratio: 1; }
+  .ll-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ll-track { fill: none; stroke: var(--border-strong); stroke-width: 0.35; stroke-dasharray: 0.8 1.4; }
+  .ll-arc { fill: none; stroke: var(--accent-text); stroke-width: 0.6; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50px 50px; stroke-dasharray: calc((var(--k1, 8)) * 12.5) 100; transition: stroke-dasharray 800ms var(--ease-out); }
+  .ll[data-k='0'] .ll-arc { --k1: 1; } .ll[data-k='1'] .ll-arc { --k1: 2; } .ll[data-k='2'] .ll-arc { --k1: 3; } .ll[data-k='3'] .ll-arc { --k1: 4; }
+  .ll[data-k='4'] .ll-arc { --k1: 5; } .ll[data-k='5'] .ll-arc { --k1: 6; } .ll[data-k='6'] .ll-arc { --k1: 7; } .ll[data-k='7'] .ll-arc { --k1: 8; }
+  .ll-orb { fill: var(--accent); opacity: 0; offset-rotate: 0deg; filter: drop-shadow(0 0 1.5px var(--accent)); }
+  :global(.ll[data-demo='playing']) .ll-orb { opacity: 1; animation: ll-orbit 19.2s linear infinite; }
+  @keyframes ll-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .ll-st { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+  .ll-st li { position: absolute; translate: -50% -50%; }
+  .ll-b { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; gap: 0.15rem 0.35rem; width: 9.5rem; padding: 0.55rem 0.6rem; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; text-align: center; transition: border-color 300ms, box-shadow 300ms, background-color 300ms, opacity 300ms; opacity: 0.55; }
+  .ll-b :global(svg) { color: var(--foreground-secondary); justify-self: end; }
+  .ll-num { justify-self: start; font-size: 0.7rem; font-weight: 650; color: var(--foreground-muted); }
+  .ll-bt { grid-column: 1 / -1; font-size: 0.8rem; font-weight: 600; line-height: 1.25; color: var(--foreground); }
+  .ll-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .ll-b.is-done { opacity: 1; border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .ll-b.is-done :global(svg) { color: var(--accent-text); }
+  .ll-b.is-now { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .ll-b.is-warn.is-now, .ll-b.is-warn.is-done { border-color: var(--warning); }
+  .ll-b.is-warn :global(svg) { color: var(--warning) !important; }
+  .ll-b.is-warn.is-now { background: color-mix(in srgb, var(--warning) 10%, var(--surface)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--warning) 16%, transparent); }
+  .ll-core { position: absolute; inset: 27%; display: grid; place-items: center; text-align: center; border-radius: 999px; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface) 72%); }
+  .ll-card { max-width: 15rem; animation: ll-in 400ms var(--ease-out); }
+  .ll-who { margin: 0; font-size: 0.74rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-text); }
+  .ll[data-k='3'] .ll-who { color: var(--warning); }
+  .ll-t { margin: 0.4rem 0 0; font-size: 1.2rem; font-weight: 660; letter-spacing: -0.015em; color: var(--foreground); }
+  .ll-d { margin: 0.45rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--foreground-secondary); }
+  @keyframes ll-in { from { opacity: 0; transform: scale(0.97); } }
+  @media (max-width: 55.99rem) {
+    .ll-wrap { padding: 0; }
+    .ll-ring { aspect-ratio: auto; width: 100%; }
+    .ll-ring > svg { display: none; }
+    .ll-st { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+    .ll-st li { position: static; translate: none; }
+    .ll-b { width: 100%; height: 100%; }
+    .ll-core { position: static; margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .ll-card { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ll-orb { display: none; } .ll-card { animation: none; } .ll-arc { transition: none; } }
+</style>

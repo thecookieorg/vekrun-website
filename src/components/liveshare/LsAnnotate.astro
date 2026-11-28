@@ -1,0 +1,134 @@
+---
+/**
+ * Point at the problem: a product manager moves over the shared billing
+ * page, selects the annual plan, writes a comment and sends it. The comment
+ * travels into Vekrun's Feedback Inbox carrying its context: screenshot,
+ * selected element, page, viewport, shared app, revision and conversation.
+ * Visitors can open each piece of context, and see what a developer can do
+ * with the feedback.
+ *
+ * The markup is the delivered state; the script plays the reviewer's moves.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Globe, MessageCircle, MousePointer2, Inbox, Image, MousePointerClick, Link2, Monitor, AppWindow, GitCommitHorizontal, MessagesSquare, Reply, CheckCircle2, RotateCcw, Play } from '@lucide/astro';
+const comment = 'Can we show the annual savings here? It would make the difference between the two plans much clearer.';
+const ctx = [
+  { key: 'shot', i: Image, t: 'Screenshot', v: 'What Alex saw, with the selection marked', why: 'See exactly what the reviewer saw.' },
+  { key: 'el', i: MousePointerClick, t: 'Selected element', v: 'Annual plan card', why: 'Know which part of the interface is meant.' },
+  { key: 'url', i: Link2, t: 'Page', v: '/billing', why: 'Know where it happened.' },
+  { key: 'vp', i: Monitor, t: 'Viewport', v: '1440 × 900', why: 'Understand responsive layout problems.' },
+  { key: 'app', i: AppWindow, t: 'Shared application', v: 'Customer portal', why: 'Attach feedback to the right project.' },
+  { key: 'rev', i: GitCommitHorizontal, t: 'Revision', v: '3f9a2c1', why: 'Know which version was reviewed.' },
+  { key: 'conv', i: MessagesSquare, t: 'Conversation', v: '2 replies', why: 'Keep the clarification with the feedback.' },
+];
+---
+<figure class="la" data-ls-annotate data-phase="sent" aria-label="A product manager selects the annual plan on a shared billing page and asks for the savings to be shown; the comment arrives in Vekrun's Feedback Inbox with its context">
+  <div class="la-grid">
+    <div class="la-app pk-stage">
+      <p class="la-url"><Globe class="h-4 w-4" aria-hidden="true" /><span>Customer portal / billing</span><MessageCircle class="h-4 w-4" aria-hidden="true" /></p>
+      <div class="la-page">
+        <p class="la-h">Manage your subscription</p>
+        <div class="la-plans">
+          <div class="la-plan"><small>Monthly plan</small><b>$49</b><small>per month</small></div>
+          <div class="la-plan is-target"><small>Annual plan</small><b>$490</b><small>per year</small><span class="la-pin">1</span></div>
+        </div>
+        <div class="la-note">
+          <p class="la-who"><span class="la-av">AL</span><span><b>Alex · Product manager</b><small>Just now</small></span></p>
+          <p class="la-c">{comment}</p>
+          <p class="la-meta">Selected element · Billing page · Screenshot attached</p>
+        </div>
+        <MousePointer2 class="la-cursor h-5 w-5" aria-hidden="true" />
+      </div>
+    </div>
+    <div class="la-flow" aria-hidden="true"><i></i></div>
+    <div class="la-inbox pk-stage">
+      <p class="la-ih"><Inbox class="h-4 w-4" aria-hidden="true" /><b>Feedback Inbox</b><span class="pk-badge is-ok">New</span></p>
+      <div class="la-item">
+        <p class="la-q">“Can we show the annual savings here?”</p>
+        <p class="la-from">Alex · Customer portal · /billing</p>
+        <ul class="la-ctx" role="tablist" aria-label="Feedback context">
+          {ctx.map((c, i) => <li role="presentation"><button type="button" role="tab" class="la-chip" id={`la-t-${c.key}`} aria-controls="la-detail" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={c.key} data-v={c.v} data-why={c.why}><c.i class="h-3.5 w-3.5" aria-hidden="true" />{c.t}</button></li>)}
+        </ul>
+        <div class="la-detail" id="la-detail" role="tabpanel" aria-labelledby="la-t-shot"><b data-d-v>{ctx[0]!.v}</b><span data-d-why>{ctx[0]!.why}</span></div>
+        <ul class="la-acts" aria-label="What you can do with it">
+          <li><Reply class="h-3.5 w-3.5" aria-hidden="true" />Reply</li>
+          <li><CheckCircle2 class="h-3.5 w-3.5" aria-hidden="true" />Resolve</li>
+          <li><RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />Reopen</li>
+          <li class="is-go"><Play class="h-3.5 w-3.5" aria-hidden="true" />Start in Factory</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence } from '@/scripts/sequence';
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ls-annotate]')) {
+    const phases = ['move', 'select', 'write', 'sent'];
+    createSequence(root, phases.map((p, i) => ({ t: 500 + i * 1700, run: () => { root.dataset.phase = p; } })), { loopAfter: 5000, reset: () => { root.dataset.phase = 'start'; } });
+    const detail = root.querySelector<HTMLElement>('#la-detail')!;
+    tabs(root.querySelector('[role="tablist"]')!, (key) => {
+      const b = root.querySelector<HTMLElement>(`[data-key="${key}"]`)!;
+      detail.setAttribute('aria-labelledby', b.id);
+      detail.querySelector('[data-d-v]')!.textContent = b.dataset.v!;
+      detail.querySelector('[data-d-why]')!.textContent = b.dataset.why!;
+    });
+  }
+</script>
+
+<style>
+  .la { margin: 0; }
+  .la-grid { display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 64rem) { .la-grid { grid-template-columns: minmax(0, 1.15fr) 4rem minmax(0, 1fr); } }
+  .la-url { margin: 0 0 0.9rem; display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.75rem; border-radius: 999px; background: var(--background); font-size: 0.85rem; color: var(--foreground-secondary); }
+  .la-url span { flex: 1; } .la-url :global(svg:last-child) { color: var(--accent-text); }
+  .la-page { position: relative; padding: 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); }
+  .la-h { margin: 0; font-size: 1.1rem; font-weight: 650; color: var(--foreground); }
+  .la-plans { margin-top: 0.9rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .la-plan { position: relative; display: grid; gap: 0.15rem; padding: 0.85rem; border: 1.5px solid var(--border); border-radius: var(--radius-md); transition: border-color 300ms, box-shadow 300ms; }
+  .la-plan small { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .la-plan b { font-size: 1.6rem; font-weight: 680; color: var(--foreground); }
+  .la-pin { position: absolute; top: 0.6rem; right: 0.6rem; display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 0.75rem; font-weight: 700; transition: transform 300ms var(--ease-out), opacity 300ms; }
+  :global(.la:not([data-phase='start']):not([data-phase='move'])) .la-plan.is-target { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+  :global(.la[data-phase='start']) .la-pin, :global(.la[data-phase='move']) .la-pin { opacity: 0; transform: scale(0.4); }
+  .la-note { margin-top: 0.9rem; padding: 0.85rem; border-radius: var(--radius-md); background: var(--surface); transition: opacity 400ms, transform 600ms var(--ease-out); }
+  :global(.la[data-phase='start']) .la-note, :global(.la[data-phase='move']) .la-note, :global(.la[data-phase='select']) .la-note { opacity: 0; transform: translateY(6px); }
+  .la-who { margin: 0; display: flex; align-items: center; gap: 0.6rem; }
+  .la-who span:last-child { display: grid; }
+  .la-who b { font-size: 0.88rem; color: var(--foreground); } .la-who small { font-size: 0.74rem; color: var(--foreground-muted); }
+  .la-av { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: #6f5499; color: #fff; font-size: 0.75rem; font-weight: 650; }
+  .la-c { margin: 0.6rem 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--foreground); }
+  .la-meta { margin: 0.5rem 0 0; font-size: 0.76rem; color: var(--foreground-muted); }
+  .la-cursor { position: absolute; left: 18%; top: 30%; color: var(--foreground); filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25)); transition: left 1s var(--ease-out), top 1s var(--ease-out), opacity 300ms; }
+  :global(.la[data-phase='move']) .la-cursor, :global(.la[data-phase='select']) .la-cursor { left: 74%; top: 34%; }
+  :global(.la[data-phase='write']) .la-cursor { left: 62%; top: 78%; }
+  :global(.la[data-phase='sent']) .la-cursor { opacity: 0; }
+  .la-flow { position: relative; height: 3rem; }
+  .la-flow::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 2px dashed var(--border-strong); }
+  .la-flow i { position: absolute; top: calc(50% - 0.45rem); left: 0; width: 0.9rem; height: 0.9rem; border-radius: 4px; background: var(--accent); opacity: 0; }
+  :global(.la[data-phase='sent'][data-demo='playing']) .la-flow i { animation: la-go 900ms var(--ease-out) 1 forwards; }
+  @keyframes la-go { 0% { left: 0; opacity: 1; } 100% { left: calc(100% - 0.9rem); opacity: 0; } }
+  @media (max-width: 63.99rem) { .la-flow::before { inset: 0 auto 0 50%; border-top: 0; border-left: 2px dashed var(--border-strong); } .la-flow i { display: none; } }
+  .la-inbox { transition: border-color 400ms, box-shadow 400ms; }
+  :global(.la[data-phase='sent']) .la-inbox { border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent); }
+  .la-ih { margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--foreground); }
+  .la-ih .pk-badge { margin-left: auto; }
+  .la-ih :global(svg) { color: var(--accent-text); }
+  .la-item { margin-top: 0.9rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: opacity 400ms; }
+  :global(.la:not([data-phase='sent'])) .la-item { opacity: 0.25; }
+  .la-q { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--foreground); }
+  .la-from { margin: 0.25rem 0 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .la-ctx { margin: 0.8rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .la-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.74rem; color: var(--foreground-secondary); cursor: pointer; }
+  .la-chip:hover { color: var(--foreground); }
+  .la-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .la-chip[aria-selected='true'] { border-color: var(--accent); background: var(--accent-subtle); color: var(--foreground); }
+  .la-detail { margin-top: 0.6rem; display: grid; gap: 0.15rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-sm); background: var(--surface); font-size: 0.82rem; }
+  .la-detail b { color: var(--foreground); } .la-detail span { color: var(--foreground-secondary); }
+  .la-acts { margin: 0.8rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .la-acts li { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--foreground-secondary); }
+  .la-acts .is-go { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); font-weight: 620; }
+  @media (prefers-reduced-motion: reduce) { .la-cursor, .la-note, .la-plan { transition: none; } .la-flow i { display: none; } }
+</style>

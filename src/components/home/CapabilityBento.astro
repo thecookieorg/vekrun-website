@@ -80,7 +80,10 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
       </div>
       <h3><MonitorSmartphone class="h-4 w-4" aria-hidden="true" />See what actually works.</h3>
       <p>Inspect how the browser and mobile app behave, not just the source code behind them.</p>
-      <a href="/product/#browser" class="cb-more link-slide">Browser and mobile checks<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+      <span class="cb-links">
+        <a href="/product/#browser" class="cb-more link-slide">Browser and mobile checks<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+        <a href="/live-share/" class="cb-more link-slide">Share what you’re building<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+      </span>
     </li>
   </ul>
 </div>
@@ -94,6 +97,8 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
   .cb-card h3 { margin: 1.1rem 0.2rem 0; display: flex; align-items: center; gap: 0.45rem; font-size: 1.1rem; font-weight: 640; letter-spacing: -0.01em; color: var(--foreground); }
   .cb-card h3 :global(svg) { color: var(--accent-text); }
   .cb-card > p { margin: 0.4rem 0.2rem 0; font-size: 0.93rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .cb-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .cb-links .cb-more { margin-top: 0; }
   .cb-more { margin: auto 0.2rem 0; padding-top: 0.9rem; display: inline-flex; align-items: center; gap: 0.3rem; align-self: flex-start; font-size: 0.88rem; font-weight: 560; color: var(--accent-text); }
   .cb-viz { position: relative; height: 12rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: radial-gradient(ellipse 80% 90% at 50% 100%, color-mix(in srgb, var(--accent) 7%, var(--background)) 0%, var(--background) 70%); overflow: hidden; }
   /* Still, and in its final state, until on screen. */

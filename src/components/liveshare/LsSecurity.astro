@@ -1,0 +1,62 @@
+---
+/**
+ * Share your application, not your machine: the Mac with its private
+ * workspace dimmed, only the selected app lit and leaving through a protected
+ * connection to the reviewer. Four plain promises beside it.
+ */
+import { Laptop, Lock, ShieldCheck, EyeOff, Power, AppWindow, Globe } from '@lucide/astro';
+const privateParts = ['Source code', 'Terminal', 'Agent conversations', 'Engineering Memory'];
+const points = [
+  { i: Lock, t: 'Password protection', d: 'Keep a link open, or require a password to choose who gets in.' },
+  { i: ShieldCheck, t: 'No open inbound ports', d: 'Share through Vekrun without opening inbound ports on your Mac.' },
+  { i: EyeOff, t: 'Private engineering workspace', d: 'Only the app you choose is shared. Source code, agent conversations and internal information stay private.' },
+  { i: Power, t: 'You’re in control', d: 'Stop sharing, change access or sign reviewers out whenever you need to. Feedback and Factory progress sharing are optional.' },
+];
+---
+<div class="ss" data-ls-security>
+  <figure class="ss-vis pk-stage is-grid" aria-label="On your Mac, only the selected app is shared, through a protected connection, while source code, terminal, agent conversations and Engineering Memory stay private">
+    <div class="ss-mac">
+      <p class="ss-mh"><Laptop class="h-4 w-4" aria-hidden="true" />Your Mac</p>
+      <div class="ss-app"><AppWindow class="h-4 w-4" aria-hidden="true" />Customer portal<span>Shared</span></div>
+      <ul>{privateParts.map((p) => <li><Lock class="h-3 w-3" aria-hidden="true" />{p}</li>)}</ul>
+    </div>
+    <div class="ss-pipe" aria-hidden="true"><span><Lock class="h-3.5 w-3.5" /></span><i></i><i></i></div>
+    <div class="ss-guest"><Globe class="h-5 w-5" aria-hidden="true" /><b>Reviewer</b><small>In any browser</small></div>
+  </figure>
+  <ul class="ss-pts">{points.map((p) => <li><span class="ss-ic"><p.i class="h-4 w-4" aria-hidden="true" /></span><h3>{p.t}</h3><p>{p.d}</p></li>)}</ul>
+</div>
+
+<script>
+  import { live } from '@/scripts/product';
+  document.querySelectorAll<HTMLElement>('[data-ls-security] .ss-vis').forEach((el) => live(el));
+</script>
+
+<style>
+  .ss { display: grid; gap: 1.25rem; }
+  @media (min-width: 64rem) { .ss { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: center; } }
+  .ss-vis { margin: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(3rem, 1fr) auto; align-items: center; gap: 0.5rem; }
+  .ss-mac { padding: 0.9rem; border: 1.5px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--background); }
+  .ss-mh { margin: 0 0 0.6rem; display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 620; color: var(--foreground); }
+  .ss-app { display: flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.65rem; border: 1.5px solid var(--accent); border-radius: var(--radius-md); background: var(--accent-subtle); font-size: 0.84rem; font-weight: 620; color: var(--foreground); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .ss-app span { margin-left: auto; font-size: 0.7rem; color: var(--accent-text); }
+  .ss-mac ul { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+  .ss-mac li { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.6rem; border: 1px dashed var(--border); border-radius: var(--radius-sm); font-size: 0.76rem; color: var(--foreground-muted); }
+  .ss-pipe { position: relative; height: 2.6rem; display: grid; place-items: center; }
+  .ss-pipe::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+  .ss-pipe span { position: relative; display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); }
+  .ss-pipe i { position: absolute; top: calc(50% - 3px); left: 0; width: 6px; height: 6px; border-radius: 999px; background: var(--accent-text); opacity: 0; }
+  :global(.ss-vis.is-live) .ss-pipe i { animation: ss-go 2s linear infinite; }
+  .ss-pipe i + i { animation-delay: 1s !important; }
+  @keyframes ss-go { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(100% - 6px); opacity: 0; } }
+  .ss-guest { display: grid; justify-items: center; gap: 0.2rem; padding: 0.9rem 0.8rem; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--background); text-align: center; }
+  .ss-guest :global(svg) { color: var(--accent-text); }
+  .ss-guest b { font-size: 0.86rem; color: var(--foreground); } .ss-guest small { font-size: 0.72rem; color: var(--foreground-secondary); }
+  @media (max-width: 36rem) { .ss-vis { grid-template-columns: 1fr; justify-items: stretch; } .ss-pipe { height: 2.6rem; } .ss-pipe::before { left: 50%; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); } .ss-pipe i { display: none; } }
+  .ss-pts { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+  @media (min-width: 40rem) { .ss-pts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ss-pts li { padding: 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .ss-ic { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .ss-pts h3 { margin: 0.7rem 0 0; font-size: 1rem; font-weight: 620; color: var(--foreground); }
+  .ss-pts p { margin: 0.35rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .ss-pipe i { display: none; } }
+</style>

@@ -224,6 +224,7 @@ export const footerColumns: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Product', href: '/product/' },
       { label: 'How It Works', href: '/how-it-works/' },
+      { label: 'Live Share', href: '/live-share/' },
       { label: 'Before & After', href: '/before-and-after/' },
       { label: 'Teams', href: '/teams/' },
       { label: 'Pricing', href: '/pricing/' },
