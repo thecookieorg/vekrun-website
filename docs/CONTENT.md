@@ -67,14 +67,33 @@ independent, fully offline execution, or support for physical devices. See
 
 ## Homepage
 
-The homepage is exactly five acts, and stays that way: the promise with the
-app-window stage (`EngineHero`, Factory and CLI views, step navigation),
-Competitive Engineering (`CompeteDemo`), one journey from context to reviewed
-pull request (`JourneyDemo`), Engineering Memory with a short Teams bridge
-(`MemoryBridge`), and Your rules with the two plans. Capability detail,
-provider logos, Live Share and Before & After belong on their own pages. Every
-demo renders its final state without JavaScript, respects reduced motion and
-stops when the visitor takes control.
+The homepage answers a visitor's questions in order, told through one customer
+portal from request to review, and stays benefit-first (mechanisms such as the
+Council, Factory and Proof Packs are explained on Product and How it works):
+
+1. The promise: "Your AI engineering team. From idea to proven software." with
+   the request-to-result film (`HeroFlow`); "Watch it work" (`#watch`) replays it.
+2. A real outcome: four example outcomes (`OutcomeGallery`).
+3. A better way to work: eight manual handoffs against define-and-review
+   (`DirectDemo`).
+4. Proof, not promises: an agent's claim against independent verification that
+   catches and repairs a failure (`EvidenceDemo`), with a pointer to
+   Competitive Engineering on Product.
+5. Intelligence that compounds: `KnowledgeCompounds` over six weeks and the
+   week-six recall (`MemoryRecall`).
+6. Built for real engineering: the capability bento (`CapabilityBento`).
+7. From one developer to an organization: the Teams network (`OrgNetwork`)
+   with registration of interest.
+8. Your AI, your rules: models, agents and machines (`ModelHub`), then the
+   three plans.
+
+It closes on the four promises: Build more. Supervise less. Ship with evidence.
+Never start from zero again. Motion follows one language: branching paths for
+parallel work, a green sweep for evidence, amber for a person's decision, red
+returning to an earlier step for failure and repair, a growing network for
+knowledge. Every demo carries an Example label, renders its final state
+without JavaScript, respects reduced motion and pauses off screen. No animation
+library is needed beyond `src/scripts/sequence.ts` and CSS.
 
 ## Integrations
 

@@ -1,0 +1,144 @@
+---
+/**
+ * What Vekrun builds: four outcomes, each with a small live preview drawn
+ * in HTML so it follows the theme. A SaaS dashboard whose chart grows, a
+ * phone app that responds to a tap, an existing page made faster with the
+ * measurement to show it, and a reported bug turned into a verified pull
+ * request. The previews move only while on screen and never under reduced
+ * motion. Demonstration data.
+ */
+import { LayoutDashboard, Smartphone, Gauge, Bug, ArrowRight, GitPullRequest, Check } from '@lucide/astro';
+
+const outcomes = [
+  { k: 'saas', i: LayoutDashboard, t: 'Build a SaaS product', d: 'From requirements to a working application.' },
+  { k: 'mobile', i: Smartphone, t: 'Build mobile experiences', d: 'Implement and verify real application flows.' },
+  { k: 'improve', i: Gauge, t: 'Improve existing software', d: 'Make changes with measurable evidence.' },
+  { k: 'fix', i: Bug, t: 'Fix and deliver', d: 'Turn a reported problem into a reviewable change.' },
+];
+const bars = [38, 52, 46, 64, 58, 76, 88];
+---
+<div class="og" data-outcomes>
+  <ul class="og-grid">
+    {outcomes.map((o) => (
+      <li class:list={['og-card', `is-${o.k}`]}>
+        <div class="og-view" aria-hidden="true">
+          {o.k === 'saas' && (
+            <div class="og-dash">
+              <div class="og-kpis"><span><em>MRR</em><b>$48.2k</b></span><span><em>Active</em><b>1,284</b></span><span><em>Churn</em><b>1.9%</b></span></div>
+              <div class="og-chart">{bars.map((h, i) => <i style={`--h:${h}%;--i:${i}`}></i>)}</div>
+            </div>
+          )}
+          {o.k === 'mobile' && (
+            <div class="og-phone">
+              <span class="og-notch"></span>
+              <b>Orders</b>
+              <span class="og-row"><i></i>Order #2041<em>Shipped</em></span>
+              <span class="og-row"><i></i>Order #2040<em>Delivered</em></span>
+              <span class="og-row"><i></i>Order #2039<em>Delivered</em></span>
+              <span class="og-btn">Track order<span class="og-tap"></span></span>
+            </div>
+          )}
+          {o.k === 'improve' && (
+            <div class="og-perf">
+              <p>Invoices page load</p>
+              <span class="og-m is-before"><em>Before</em><span class="og-mb"><i></i></span><b>2.8 s</b></span>
+              <span class="og-m is-after"><em>After</em><span class="og-mb"><i></i></span><b>0.9 s</b></span>
+              <code><span class="is-del">- invoices.each {'{'} |i| i.customer {'}'}</span><span class="is-add">+ invoices.includes(:customer)</span></code>
+            </div>
+          )}
+          {o.k === 'fix' && (
+            <div class="og-fix">
+              <span class="og-issue"><Bug class="h-3.5 w-3.5" /><span><b>#341</b> Invoices show the wrong currency</span></span>
+              <span class="og-arrow"><ArrowRight class="h-4 w-4" /></span>
+              <span class="og-pr"><GitPullRequest class="h-3.5 w-3.5" /><span><b>PR #342</b> Use the account’s currency</span></span>
+              <span class="og-ok"><Check class="h-3 w-3" />Reproduced, fixed, verified</span>
+            </div>
+          )}
+        </div>
+        <h3><o.i class="h-4 w-4" aria-hidden="true" />{o.t}</h3>
+        <p>{o.d}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="og-tag"><span>Example</span> Illustrations of the kinds of work Vekrun delivers.</p>
+</div>
+
+<style>
+  .og-grid { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+  @media (min-width: 40rem) { .og-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .og-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .og-card { display: flex; flex-direction: column; padding: 0.9rem 0.9rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), transform 400ms var(--ease-out); }
+  .og-card:hover { border-color: var(--border-interactive); box-shadow: var(--glow-accent), 0 18px 48px -26px color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-3px); }
+  .og-view { display: grid; place-items: center; height: 11.5rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: radial-gradient(ellipse 80% 80% at 50% 100%, color-mix(in srgb, var(--accent) 8%, var(--background)) 0%, var(--background) 70%); overflow: hidden; }
+  .og-card h3 { margin: 1rem 0.2rem 0; display: flex; align-items: center; gap: 0.45rem; font-size: 1.05rem; font-weight: 630; color: var(--foreground); }
+  .og-card h3 :global(svg) { color: var(--accent-text); }
+  .og-card > p { margin: 0.35rem 0.2rem 0; font-size: 0.92rem; line-height: 1.5; color: var(--foreground-secondary); }
+
+  /* SaaS dashboard */
+  .og-dash { width: 100%; display: grid; gap: 0.6rem; }
+  .og-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+  .og-kpis span { display: flex; flex-direction: column; padding: 0.35rem 0.45rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+  .og-kpis em { font-style: normal; font-size: 0.6rem; color: var(--foreground-secondary); }
+  .og-kpis b { font-size: 0.82rem; font-weight: 650; color: var(--foreground); }
+  .og-chart { height: 4.6rem; display: flex; align-items: flex-end; gap: 0.3rem; padding: 0 0.2rem; border-bottom: 1px solid var(--border); }
+  .og-chart i { flex: 1; height: var(--h); border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--accent) 75%, transparent); transform-origin: bottom; }
+  .og-chart i:last-child { background: var(--accent); }
+  :global(.og.is-live) .og-chart i { animation: og-grow 4.5s var(--ease-out) infinite; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes og-grow { 0% { transform: scaleY(0.1); } 25%, 100% { transform: none; } }
+
+  /* Phone */
+  .og-phone { position: relative; width: 9.5rem; height: 10.5rem; margin-top: 1.6rem; padding: 1.1rem 0.55rem 0; display: flex; flex-direction: column; gap: 0.3rem; border: 1.5px solid var(--border-strong); border-bottom: 0; border-radius: 1.2rem 1.2rem 0 0; background: var(--surface); }
+  .og-notch { position: absolute; top: 0.4rem; left: 50%; width: 2rem; height: 0.3rem; translate: -50% 0; border-radius: 999px; background: var(--border-strong); }
+  .og-phone b { font-size: 0.75rem; color: var(--foreground); }
+  .og-row { display: flex; align-items: center; gap: 0.3rem; padding: 0.3rem; border: 1px solid var(--border); border-radius: 0.4rem; font-size: 0.55rem; color: var(--foreground); }
+  .og-row i { width: 0.7rem; height: 0.7rem; border-radius: 0.2rem; background: var(--accent-subtle); }
+  .og-row em { margin-left: auto; font-style: normal; color: var(--accent-text); }
+  .og-btn { position: relative; margin-top: 0.15rem; padding: 0.35rem; border-radius: 0.4rem; background: var(--accent); color: var(--accent-foreground); text-align: center; font-size: 0.6rem; font-weight: 650; overflow: hidden; }
+  .og-tap { position: absolute; left: 50%; top: 50%; width: 1.4rem; height: 1.4rem; margin: -0.7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent-foreground) 30%, transparent); opacity: 0; }
+  :global(.og.is-live) .og-tap { animation: og-tap 3.2s ease-out infinite; }
+  @keyframes og-tap { 0%, 55% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; } 85%, 100% { opacity: 0; transform: scale(4); } }
+
+  /* Performance */
+  .og-perf { width: 100%; display: grid; gap: 0.45rem; }
+  .og-perf p { margin: 0; font-size: 0.72rem; font-weight: 600; color: var(--foreground); }
+  .og-m { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 2.4rem; align-items: center; gap: 0.4rem; font-size: 0.66rem; color: var(--foreground-secondary); }
+  .og-m em { font-style: normal; }
+  .og-m b { font-weight: 650; color: var(--foreground); text-align: right; font-variant-numeric: tabular-nums; }
+  .og-mb { height: 0.5rem; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .og-mb i { display: block; height: 100%; border-radius: inherit; }
+  .og-m.is-before .og-mb i { width: 100%; background: var(--foreground-muted); }
+  .og-m.is-after .og-mb i { width: 32%; background: var(--accent); }
+  .og-m.is-after b { color: var(--accent-text); }
+  :global(.og.is-live) .og-m.is-after .og-mb i { animation: og-shrink 4.5s var(--ease-out) infinite; }
+  @keyframes og-shrink { 0%, 15% { width: 100%; } 45%, 100% { width: 32%; } }
+  .og-perf code { margin-top: 0.2rem; display: grid; gap: 0.15rem; padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-size: 0.58rem; white-space: nowrap; overflow: hidden; }
+  .og-perf .is-del { color: var(--danger); }
+  .og-perf .is-add { color: var(--accent-text); }
+
+  /* Fix */
+  .og-fix { width: 100%; display: grid; justify-items: start; gap: 0.35rem; }
+  .og-issue, .og-pr { display: flex; align-items: flex-start; gap: 0.4rem; width: 100%; padding: 0.45rem 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-size: 0.68rem; line-height: 1.35; color: var(--foreground); }
+  .og-issue :global(svg) { flex-shrink: 0; margin-top: 0.05rem; color: var(--danger); }
+  .og-pr { border-color: var(--border-interactive); }
+  .og-pr :global(svg) { flex-shrink: 0; margin-top: 0.05rem; color: var(--accent-text); }
+  .og-arrow { justify-self: center; rotate: 90deg; color: var(--foreground-secondary); }
+  .og-ok { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.62rem; font-weight: 600; }
+  :global(.og.is-live) .og-pr, :global(.og.is-live) .og-ok { animation: og-in 5s var(--ease-out) infinite; }
+  :global(.og.is-live) .og-ok { animation-delay: 0.3s; }
+  @keyframes og-in { 0%, 20% { opacity: 0; transform: translateY(6px); } 35%, 100% { opacity: 1; transform: none; } }
+
+  .og-tag { margin: 1rem 0 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .og-tag span { padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .og-card { transition: none; }
+    .og-card:hover { transform: none; }
+    :global(.og.is-live) * { animation: none !important; }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-outcomes]')) {
+    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.15 }).observe(root);
+  }
+</script>

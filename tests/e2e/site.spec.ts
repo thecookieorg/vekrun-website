@@ -49,112 +49,103 @@ test.describe('accessibility', () => {
 });
 
 test.describe('homepage', () => {
-  test('renders the central message, both calls to action, metadata and structured data', async ({ page }) => {
+  test('renders the promise, both calls to action, metadata and structured data', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your AI engineering team. On your machine.');
-    await expect(page.getByText('From idea to verified software.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your AI engineering team. From idea to proven software.');
     await expect(page).toHaveTitle('Vekrun · Your AI engineering team. On your machine.');
     const hero = page.locator('main section').first();
+    await expect(hero).toContainText('The outcome-driven AI engineering platform');
+    await expect(hero).toContainText('Describe what you want. Vekrun plans, builds, tests and delivers it, while you stay in control.');
+    await expect(hero.locator('.hero-line span')).toHaveText(['Free for individuals', 'Local-first', 'Your choice of AI']);
     await expect(hero.getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
-    await expect(hero.getByRole('link', { name: 'See it in action' })).toHaveAttribute('href', '#demo');
-    await expect(page.locator('#demo')).toHaveCount(1);
+    await expect(hero.getByRole('link', { name: 'Watch it work' })).toHaveAttribute('href', '#watch');
+    await expect(page.locator('#watch')).toHaveCount(1);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/default\.png$/);
     const types = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? '{}')['@type']));
     expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'SoftwareApplication']));
   });
 
-  test('tells the story in exactly five acts, with nothing else between them', async ({ page }) => {
+  test('answers the visitor’s questions in order and closes on the four promises', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('main h2')).toHaveText([
-      'Don’t guess which approach is better. Build both. Prove it.',
-      'From request to reviewed pull request.',
-      'The next task starts where the last one finished.',
-      'Your models. Your infrastructure. Your rules.',
+    await expect(page.locator('main .act-k')).toHaveText(['A real outcome', 'A better way to work', 'Proof, not promises', 'Intelligence that compounds', 'Built for real engineering', 'From one developer to an organization', 'Your AI. Your rules.']);
+    await expect(page.locator('main h2.act-h')).toHaveText([
+      'From an idea to something you can actually use.',
+      'Stop managing AI. Start directing engineering.',
+      'Done isn’t an opinion. It’s evidence.',
+      'Every task makes the next one smarter.',
+      'Your existing codebase. Not just your next side project.',
+      'One developer’s discovery. Everyone’s advantage.',
+      'Your AI. Your infrastructure. Your decisions.',
     ]);
-    await expect(page.locator('main > section')).toHaveCount(5);
-    await expect(page.locator('#team-memory').getByRole('heading', { level: 3 })).toHaveText('Your entire engineering team. One shared intelligence.');
-    await expect(page.locator('#team-memory')).toContainText('Work runs on each developer’s Mac; Vekrun Cloud connects the organization.');
-    await expect(page.locator('#team-memory').getByRole('link', { name: 'Explore Vekrun Teams' })).toHaveAttribute('href', '/teams/');
+    await expect(page.locator('main > section')).toHaveCount(9);
+    await expect(page.locator('.promise .pr-line')).toHaveText(['Build more.', 'Supervise less.', 'Ship with evidence.', 'Never start from zero again.']);
+    await expect(page.locator('.promise')).toContainText('Your AI engineering team. On your terms.');
+    await expect(page.locator('#outcomes .og-card h3')).toHaveText(['Build a SaaS product', 'Build mobile experiences', 'Improve existing software', 'Fix and deliver']);
+    await expect(page.locator('#evidence').getByRole('link', { name: 'How Competitive Engineering works' })).toHaveAttribute('href', '/product/#competitive');
+    await expect(page.locator('#codebase .cb-card h3')).toHaveText(['Understand before changing.', 'Keep experiments isolated.', 'Life interrupts. Work continues.', 'Know what AI costs.', 'See what actually works.']);
+    await expect(page.locator('#teams .tg b')).toHaveText(['Less duplicated work', 'Faster onboarding', 'Consistent standards', 'Connected execution']);
+    await expect(page.locator('#teams').getByRole('link', { name: 'Explore the Teams experience' })).toHaveAttribute('href', '/teams/');
+    await expect(page.locator('#teams').getByRole('link', { name: 'Register Teams interest' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest/);
     await expect(page.locator('main')).not.toContainText(/What’s next for Vekrun|coming to Vekrun Free|Work Anywhere is coming/i);
-    // Provider catalogues live on Integrations. The only logos here are the stack strip under the hero.
-    await expect(page.getByRole('region', { name: 'Technologies Vekrun works with' })).toHaveCount(0);
-    const logos = 'main .logo-glyph, main .vendor-glyph, main .vendor-img';
-    expect(await page.locator(logos).count()).toBe(await page.locator('[aria-label="Stacks Vekrun works with"]').locator('.logo-glyph, .vendor-glyph, .vendor-img').count());
+    await expect(page.locator('main')).not.toContainText(/\b(Rust|PostgreSQL)\b/);
   });
 
-  test('Act 5 states the control promise, names models and agents in one line and offers all three plans', async ({ page }) => {
+  test('the last section shows the models and agents you choose, the machines you run, and all three plans', async ({ page }) => {
     await page.goto('/');
     const sec = page.locator('#control');
+    const hub = sec.getByRole('figure', { name: /models and coding agents you choose/ });
+    await expect(hub.getByRole('list', { name: 'Models and coding agents you can use' }).locator('li')).toHaveText(['OpenRouter', 'xAI', 'Ollama', 'LM Studio', 'Claude Code', 'Codex', 'Antigravity CLI', 'Grok Build']);
+    await expect(hub.getByRole('list', { name: 'Models and coding agents you can use' }).locator('li').filter({ has: page.locator('.logo-glyph, .vendor-glyph, .vendor-img') })).toHaveCount(8);
+    await expect(hub).toContainText('Orchestration · Engineering · Verification');
+    await expect(hub.getByRole('list', { name: 'Where the work runs' })).toContainText('Your server');
     await expect(sec.locator('#models')).toContainText(/OpenRouter, xAI.*Ollama and LM Studio.*Claude Code, Codex, Antigravity CLI and Grok Build are optional/);
     await expect(sec.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations/');
-    await expect(sec.getByRole('figure', { name: /Your Mac runs Vekrun/ })).toContainText('Your VPS');
     await expect(sec.locator('.plan h3')).toHaveText(['Free', 'Teams', 'Enterprise']);
     await expect(sec.locator('.plan').first()).toContainText('Work Anywhere on your own VPS');
     await expect(sec.locator('.plan.is-enterprise')).toContainText('Customer-hosted Vekrun Cloud');
     await expect(sec.locator('.plan.is-enterprise').getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Enterprise/);
     await expect(sec.locator('.plan').first().getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
     await expect(sec.locator('.plan.is-teams').getByRole('link', { name: 'Explore Teams' })).toHaveAttribute('href', '/teams/');
-    await expect(sec.locator('.plan.is-teams').getByRole('link', { name: 'Register interest' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest/);
     await expect(sec).toContainText('$199 a month includes 5 developers, plus $29 for each additional developer');
-    await expect(sec).toContainText('Works in the repositories you already have');
+    await expect(sec).toContainText('Model provider and infrastructure costs are separate.');
+    await expect(page.locator('#codebase')).toContainText('Works in the repositories you already have');
     await expect(page.locator('[data-teams-calc]')).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(/partner(ed|ship)? with xAI|endorsed by xAI/i);
   });
 
-  test('the hero is a Vekrun window that goes from request to a reviewable pull request', async ({ page }) => {
+  test('the hero film ends on a working customer portal with its pull request and evidence', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const f = page.locator('[data-engine]');
+    const f = page.locator('[data-hero-flow]');
     await expect(f).toHaveAttribute('data-demo', 'done');
-    await expect(f).toHaveAttribute('data-phase', '5');
-    await expect(f.locator('[data-req]')).toContainText('keep their cart across web and mobile');
-    await expect(f.locator('.is-off')).toHaveCount(0);
-    await expect(f.getByRole('list', { name: 'Steps' }).getByRole('button')).toHaveText(['1Request', '2Plan', '3Approaches', '4Verify', '5Pull request']);
-    for (const t of ['Plan approved by you', 'Codex', 'Grok Build', 'from a41c9e2', '52 of 52', 'Loses carts on restart', 'Not checked', 'build-01, your VPS', 'Ready for review', 'B is kept with its evidence']) await expect(f).toContainText(t);
-    await expect(f.locator('.eh-proof .is-pass')).toHaveCount(3);
-    await expect(f.locator('.eh-proof .is-none')).toHaveCount(1);
-    await expect(f.locator('.eh-tag')).toHaveText('Example');
-    await f.getByRole('button', { name: 'Replay' }).click();
-    await expect(f).toHaveAttribute('data-demo', /playing|done/);
+    await expect(f).toHaveAttribute('data-scene', 'deliver');
+    await expect(f.getByRole('list', { name: 'Steps' }).locator('li')).toHaveText(['Request', 'Plan', 'Build', 'Verify', 'Deliver']);
+    const end = f.locator('[data-hf-scene="deliver"]');
+    await expect(end).toBeVisible();
+    for (const t of ['Your plan', 'INV-1042', 'PR #128 · Customer portal', 'Ready for your review', 'Proof Pack · 7f3a9c1', '1 not checked']) await expect(end).toContainText(t);
+    await expect(f.locator('[data-hf-scene="request"]')).toBeHidden();
+    await expect(f.locator('.hf-tag')).toHaveText('Example');
     await noOverflow(page);
   });
 
-  test('the hero steps can be chosen by hand, and the CLI view tells the same run', async ({ page }) => {
+  test('the hero film plays every scene without moving the page, and Watch it work replays it', async ({ page }) => {
     await page.goto('/');
-    const f = page.locator('[data-engine]');
-    await f.scrollIntoViewIfNeeded();
-    await expect(f).toHaveAttribute('data-demo', 'playing');
-    await f.getByRole('button', { name: /Plan$/ }).click();
-    await expect(f).toHaveAttribute('data-phase', '2');
-    await expect(f.getByRole('button', { name: /Plan$/ })).toHaveAttribute('aria-pressed', 'true');
-    await expect(f).not.toHaveAttribute('data-demo', 'playing');
-    await expect(f.locator('.eh-lane').first()).toHaveClass(/is-off|eh-lane/);
-    await expect(f.locator('.eh-ev.is-pr')).toHaveClass(/is-off/);
-    await f.getByRole('button', { name: 'CLI' }).click();
-    await expect(f.getByRole('button', { name: 'CLI' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(f.locator('[data-pane="cli"]')).toBeVisible();
-    await expect(f.locator('[data-pane="factory"]')).toBeHidden();
-    await f.getByRole('button', { name: /Pull request$/ }).click();
-    await expect(f.locator('[data-pane="cli"]')).toContainText('PR #512 opened');
-    await f.getByRole('button', { name: 'Factory' }).click();
-    await expect(f.locator('[data-pane="factory"]')).toBeVisible();
-  });
-
-  test('the hero plays in phases without moving the page', async ({ page }) => {
-    await page.goto('/');
-    const f = page.locator('[data-engine]');
+    const f = page.locator('[data-hero-flow]');
     await f.scrollIntoViewIfNeeded();
     const h = (await f.boundingBox())!.height;
     await expect(f).toHaveAttribute('data-demo', 'playing');
-    await expect(f).toHaveAttribute('data-phase', '3', { timeout: 10_000 });
-    await expect(f).toHaveAttribute('data-phase', '5', { timeout: 15_000 });
-    await expect(f).toHaveAttribute('data-demo', 'done');
+    await expect(f.locator('[data-hf-typed]')).toContainText('customer portal', { timeout: 5_000 });
+    for (const s of ['plan', 'build', 'verify', 'deliver']) await expect(f).toHaveAttribute('data-scene', s, { timeout: 8_000 });
+    await expect(f.locator('.hf-checks .is-pass')).toHaveCount(6);
     expect(Math.abs((await f.boundingBox())!.height - h)).toBeLessThan(2);
+    await page.locator('.home-hero').getByRole('link', { name: 'Watch it work' }).click();
+    await expect(f).toHaveAttribute('data-scene', 'request');
+    await expect(f).toHaveAttribute('data-demo', 'playing');
   });
 
   test('a demo pauses with the pause control and resumes', async ({ page }) => {
     await page.goto('/');
-    const f = page.locator('[data-engine]');
+    const f = page.locator('[data-hero-flow]');
     await f.scrollIntoViewIfNeeded();
     await expect(f).toHaveAttribute('data-demo', 'playing');
     await f.locator('[data-demo-play]').click();
@@ -163,59 +154,57 @@ test.describe('homepage', () => {
     await expect(f).toHaveAttribute('data-demo', 'playing');
   });
 
-  test('the journey walks six moments, can be driven by keyboard and never changes height', async ({ page }) => {
+  test('the story demos settle on their final states under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const j = page.locator('[data-journey]');
-    await j.scrollIntoViewIfNeeded();
-    const tabs = j.getByRole('tab');
-    await expect(tabs).toHaveCount(6);
-    for (const [i, t] of ['Context', 'Plan', 'Build', 'Verify', 'Proof', 'Review'].entries()) await expect(tabs.nth(i)).toContainText(t);
-    const h = (await j.locator('.jd-stage').boundingBox())!.height;
-    await tabs.nth(3).click();
-    await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
-    const verify = j.getByRole('tabpanel', { name: /Verify/ });
-    await expect(verify).toBeVisible();
-    await expect(verify).toContainText('Risk: high');
-    await expect(verify.locator('.is-pass')).toHaveCount(3);
-    await expect(verify.locator('.is-fail')).toHaveCount(1);
-    await expect(verify.locator('.is-none')).toHaveCount(1);
-    await page.keyboard.press('ArrowDown');
-    await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
-    await expect(tabs.nth(4)).toBeFocused();
-    await expect(j.getByRole('tabpanel', { name: /Proof/ })).toContainText('listed rather than hidden');
-    for (const k of [0, 1, 2, 5]) { await tabs.nth(k).click(); expect(Math.abs((await j.locator('.jd-stage').boundingBox())!.height - h), `moment ${k}`).toBeLessThan(2); }
-    await expect(j.getByRole('tabpanel', { name: /Review/ })).toContainText('PR Guardian');
-    await expect(j.getByRole('tabpanel', { name: /Review/ })).toContainText('Waiting for your approval');
+    const d = page.locator('[data-direct]');
+    await expect(d).toHaveAttribute('data-demo', 'done');
+    await expect(d.locator('[data-dd-mc]')).toHaveText('8');
+    await expect(d.locator('[data-dd-vc]')).toHaveText('2');
+    await expect(d.locator('[data-dd-f]')).toHaveText(['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver']);
+    const e = page.locator('[data-evidence]');
+    await expect(e).toHaveAttribute('data-demo', 'done');
+    await expect(e.locator('[data-ev-state]')).toHaveText('Verified');
+    await expect(e.locator('.ev-list li.is-pass')).toHaveCount(8);
+    await expect(e.locator('.ev-list li.is-none')).toContainText('Not checked');
+    await expect(e).toContainText('Passed after repair');
+    await expect(e).toContainText('Another customer’s invoice was reachable by changing the URL.');
+    await expect(e.locator('[data-ev-pr]')).not.toHaveClass(/is-off/);
+    const k = page.locator('#memory [data-compound]');
+    await expect(k.locator('[data-kc-week]')).toHaveText('6');
+    await expect(k).toContainText('Decisions retained');
+    const r = page.locator('[data-recall]');
+    await expect(r).toHaveAttribute('data-demo', 'done');
+    await expect(r.locator('[data-mr].is-on')).toHaveCount(3);
+    await expect(r).toContainText('Add annual billing to the customer portal');
+    await expect(r.locator('[data-mr-plan]')).toHaveClass(/is-on/);
   });
 
   test('every homepage demo reads in full without JavaScript', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(page.locator('[data-engine]')).toContainText('Ready for review');
-    for (const t of ['Change impact at a41c9e2', 'Plan · 3 Work Items', 'Factory · 3 isolated worktrees', 'Risk: high', 'Proof Pack · pinned to 9c41a7e', 'Idempotent payment retries']) await expect(page.locator('[data-journey]')).toContainText(t);
-    await expect(page.locator('[data-membridge]')).toContainText('Add partial refunds');
-    await expect(page.locator('[data-compete]')).toContainText('Recommended: A');
+    await expect(page.locator('[data-hero-flow]')).toContainText('Ready for your review');
+    await expect(page.locator('[data-direct]')).toContainText('2 handoffs');
+    await expect(page.locator('[data-evidence]')).toContainText('Pull request ready for review');
+    await expect(page.locator('[data-recall]')).toContainText('The plan starts with all three lessons applied');
+    await expect(page.locator('[data-bento]')).toContainText('$2.38');
+    await expect(page.locator('.promise .pr-line').first()).toBeVisible();
     await ctx.close();
   });
 
-  test('the memory demo recalls a verified fix and a decision with their sources and freshness', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const m = page.locator('[data-membridge]');
-    await expect(m).toHaveAttribute('data-demo', 'done');
-    await expect(m).toHaveAttribute('data-step', '3');
-    for (const t of ['Verified fix', 'Decision', 'Proof Pack · 9c41a7e', 'PR #412 · a41c9e2', 'Add partial refunds', 'still current']) await expect(m).toContainText(t);
-    await expect(page.locator('#memory')).toContainText('checked for freshness');
-  });
-
-  test('the homepage demos all play to their final state', async ({ page }) => {
+  test('the homepage demos all play when they come into view', async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto('/');
-    for (const sel of ['[data-engine]', '[data-compete]', '[data-journey]', '[data-membridge]']) {
+    for (const sel of ['[data-hero-flow]', '[data-direct]', '[data-evidence]', '[data-compound]', '[data-recall]']) {
       const d = page.locator(sel).first();
       await d.scrollIntoViewIfNeeded();
       await expect(d, sel).toHaveAttribute('data-demo', /playing|done/);
+    }
+    for (const sel of ['[data-outcomes]', '[data-bento]', '[data-model-hub]']) {
+      const d = page.locator(sel).first();
+      await d.scrollIntoViewIfNeeded();
+      await expect(d, sel).toHaveClass(/is-live/);
     }
   });
 
@@ -404,7 +393,7 @@ test.describe('how it works', () => {
   test('walks the six stages and keeps the sections old URLs point at', async ({ page }) => {
     await page.goto('/how-it-works/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The workflow, step by step.');
-    await expect(page.locator('main section').first().getByRole('link', { name: 'See one change, start to finish' })).toHaveAttribute('href', '/#journey');
+    await expect(page.locator('main section').first().getByRole('link', { name: 'Watch one request become software' })).toHaveAttribute('href', '/#watch');
     await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveText(['Describe', 'Plan and compare', 'Build', 'Verify', 'Deliver', 'Remember']);
     for (const id of ['describe', 'council', 'compare', 'factory', 'verification', 'git', 'inbox', 'remember']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
     await expect(page.locator('#verification')).toContainText('what wasn’t checked');
@@ -618,7 +607,7 @@ test.describe('teams', () => {
 test.describe('competitive engineering', () => {
   test('compares approaches from one commit, shows passed, failed and unchecked criteria, and says when nothing qualifies', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/product/');
     const cx = page.locator('[data-compete]');
     await cx.scrollIntoViewIfNeeded();
     await expect(cx).toHaveAttribute('data-demo', 'done');
@@ -644,13 +633,16 @@ test.describe('competitive engineering', () => {
 });
 
 test.describe('conversion paths', () => {
-  test('/ ends with the two plans instead of a separate closing band', async ({ page }) => {
+  test('/ offers the plans, then closes on the four promises with early access', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('section[aria-labelledby="next-title"]')).toHaveCount(0);
+    const plans = page.locator('#control');
+    await expect(plans.getByRole('link', { name: 'Compare plans' })).toHaveAttribute('href', '/pricing/');
+    await expect(plans).toContainText('Early access is by email');
     const last = page.locator('main > section').last();
+    await expect(last).toContainText('Never start from zero again.');
     await expect(last.getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
-    await expect(last.getByRole('link', { name: 'Compare plans' })).toHaveAttribute('href', '/pricing/');
-    await expect(last).toContainText('Early access is by email');
+    await expect(last.getByRole('link', { name: 'Watch it work' })).toHaveAttribute('href', '#watch');
   });
   for (const path of ['/product/', '/how-it-works/', '/before-and-after/', '/integrations/']) {
     test(`${path} ends with early access and pricing`, async ({ page }) => {
@@ -1064,10 +1056,10 @@ test.describe('home stacks', () => {
     const strip = page.getByLabel('Stacks Vekrun works with');
     await expect(strip).toBeVisible();
     await expect(strip.locator('ul:not([aria-hidden]) li')).toHaveCount(24);
-    const heroBottom = await page.locator('[data-engine-hero], .home-hero').first().evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+    const heroBottom = await page.locator('.home-hero').first().evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
     const stripTop = await strip.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     expect(stripTop).toBeLessThan(heroBottom + 1);
-    expect(stripTop).toBeLessThan(await page.locator('#competitive').evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
+    expect(stripTop).toBeLessThan(await page.locator('#outcomes').evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
   });
 });
 

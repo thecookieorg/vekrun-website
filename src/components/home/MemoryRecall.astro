@@ -1,0 +1,82 @@
+---
+/**
+ * Why the growing knowledge matters: six weeks after the customer portal was
+ * built, a developer asks for annual billing. Before any code is written,
+ * Vekrun recalls the billing decision, the access failure verification
+ * caught in week one and its verified fix, checks each against the current
+ * code, and starts the plan with those lessons already applied.
+ *
+ * The markup is the final state; the script replays it while on screen.
+ * Under reduced motion the final state is shown at once. Demonstration data.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Scale, TriangleAlert, ShieldCheck, Check, Sparkles, ListChecks } from '@lucide/astro';
+
+const recalls = [
+  { k: 'decision', i: Scale, c: 'Decision · week 1', t: 'All billing changes go through BillingService, never straight to the payment provider.', s: 'ADR-3' },
+  { k: 'failure', i: TriangleAlert, c: 'Past failure · week 1', t: 'Another customer’s invoice was reachable by changing the URL.', s: 'Caught by verification' },
+  { k: 'fix', i: ShieldCheck, c: 'Verified fix · week 1', t: 'Every invoice and subscription route checks ownership first.', s: 'Proof Pack 7f3a9c1' },
+];
+---
+<figure class="mr" data-recall aria-label="Example: six weeks later, Vekrun recalls a decision, a past failure and its verified fix before planning new work">
+  <p class="mr-when">Week 6 · a new request</p>
+  <p class="mr-ask"><Sparkles class="h-4 w-4" aria-hidden="true" />“Add annual billing to the customer portal.”</p>
+  <p class="mr-k">Before any code is written, Vekrun recalls:</p>
+  <ul class="mr-list">
+    {recalls.map((r, i) => (
+      <li class:list={['is-on', `is-${r.k}`]} data-mr={i}>
+        <span class="mr-ic"><r.i class="h-4 w-4" aria-hidden="true" /></span>
+        <span class="mr-txt"><em>{r.c}</em>{r.t}<span class="mr-src">{r.s}</span></span>
+        <span class="mr-fresh" data-mr-fresh><Check class="h-3 w-3" aria-hidden="true" />Still current</span>
+      </li>
+    ))}
+  </ul>
+  <p class="mr-plan is-on" data-mr-plan><ListChecks class="h-4 w-4" aria-hidden="true" />The plan starts with all three lessons applied. Nothing to re-explain.</p>
+  <div class="mr-foot"><span class="mr-tag">Example</span><DemoControls /></div>
+</figure>
+
+<style>
+  .mr { margin: 0; padding: 1.4rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--glow-accent); }
+  .mr-when { margin: 0; font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-text); }
+  .mr-ask { margin: 0.5rem 0 0; display: flex; align-items: flex-start; gap: 0.5rem; font-size: 1.15rem; font-weight: 620; line-height: 1.4; color: var(--foreground); }
+  .mr-ask :global(svg) { flex-shrink: 0; margin-top: 0.3rem; color: var(--accent-text); }
+  .mr-k { margin: 1.1rem 0 0; font-size: 0.85rem; color: var(--foreground-secondary); }
+  .mr-list { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  @media (min-width: 64rem) { .mr-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .mr-list li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.25rem 0.75rem; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); opacity: 0; transform: translateX(-10px); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out), border-color 400ms; }
+  .mr-list li.is-on { opacity: 1; transform: none; }
+  .mr-list li.is-new { border-color: var(--border-interactive); }
+  .mr-ic { grid-row: span 2; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .mr-list .is-failure .mr-ic { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+  .mr-txt { display: flex; flex-direction: column; font-size: 0.9rem; line-height: 1.45; color: var(--foreground); }
+  .mr-txt em { font-style: normal; font-size: 0.72rem; font-weight: 600; color: var(--foreground-secondary); }
+  .mr-src { margin-top: 0.15rem; font-family: var(--font-mono); font-size: 0.7rem; color: var(--foreground-secondary); }
+  .mr-fresh { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.7rem; font-weight: 600; transition: opacity 400ms; }
+  .mr-fresh.is-off { opacity: 0; }
+  .mr-plan { margin: 0.9rem 0 0; display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-md); background: var(--accent-subtle); font-size: 0.92rem; font-weight: 560; line-height: 1.45; color: var(--foreground); opacity: 0; transition: opacity 500ms var(--ease-out); }
+  .mr-plan :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--accent-text); }
+  .mr-plan.is-on { opacity: 1; }
+  .mr-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .mr-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .mr-list li, .mr-fresh, .mr-plan { transition: none; } }
+</style>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-recall]')) {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-mr]')];
+    const plan = root.querySelector<HTMLElement>('[data-mr-plan]')!;
+    const fresh = (li: HTMLElement) => li.querySelector<HTMLElement>('[data-mr-fresh]')!;
+    const reset = () => {
+      items.forEach((li) => { li.classList.remove('is-on', 'is-new'); fresh(li).classList.add('is-off'); });
+      plan.classList.remove('is-on');
+    };
+    const steps: Step[] = [];
+    items.forEach((li, i) => {
+      steps.push({ t: 900 + i * 1300, run: () => { items.forEach((x) => x.classList.remove('is-new')); li.classList.add('is-on', 'is-new'); } });
+      steps.push({ t: 1600 + i * 1300, run: () => fresh(li).classList.remove('is-off') });
+    });
+    steps.push({ t: 900 + items.length * 1300 + 400, run: () => { items.forEach((x) => x.classList.remove('is-new')); plan.classList.add('is-on'); } });
+    createSequence(root, steps, { reset, loopAfter: 6000 });
+  }
+</script>

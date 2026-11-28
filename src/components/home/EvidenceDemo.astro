@@ -1,0 +1,159 @@
+---
+/**
+ * Done isn't an opinion. The coding agent reports the customer portal is
+ * finished; then Vekrun verifies it independently against the requested
+ * outcome. One check fails (another customer's invoice was reachable by
+ * URL), the work goes back for repair, the check is run again and passes,
+ * one check is honestly listed as not checked, and the pull request arrives
+ * with its evidence on the tested revision.
+ *
+ * The markup is the final state; the script replays it while on screen.
+ * Under reduced motion the final state is shown at once. Demonstration data.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Bot, ShieldCheck, Check, X, CircleDashed, Undo2, GitPullRequest } from '@lucide/astro';
+
+const checks = [
+  'User registration and sign-in',
+  'Password reset',
+  'Subscription checkout',
+  'Payment webhook handling',
+  'Dashboard data accuracy',
+  'Responsive layout on phones',
+  'Unauthorized access blocked',
+  'Existing regression tests',
+];
+const guard = 6;
+---
+<figure class="ev" data-evidence data-phase="done" aria-label="Example: an agent claims the work is done, and independent verification catches and repairs a failure before the pull request">
+  <div class="ev-agent">
+    <p class="ev-k"><Bot class="h-4 w-4" aria-hidden="true" />The agent says</p>
+    <p class="ev-bubble">“All done. The customer portal is implemented and the tests I wrote pass.”</p>
+    <p class="ev-claim"><span>Claimed</span>An opinion about the work, not evidence of it</p>
+  </div>
+
+  <div class="ev-proof">
+    <header class="ev-h">
+      <span class="ev-ic"><ShieldCheck class="h-4 w-4" aria-hidden="true" /></span>
+      <span><b>Independent verification</b><em>Customer portal · Proof Pack 7f3a9c1</em></span>
+      <span class="ev-state" data-ev-state>Verified</span>
+    </header>
+    <ul class="ev-list">
+      {checks.map((c, i) => (
+        <li class="is-pass" data-ev-check={i}>
+          <span class="ev-dot" aria-hidden="true"><Check class="ev-i-pass h-3 w-3" /><X class="ev-i-fail h-3 w-3" /></span>
+          <span class="ev-name">{c}</span>
+          <span class="ev-res" data-ev-res>{i === guard ? 'Passed after repair' : 'Passed'}</span>
+        </li>
+      ))}
+      <li class="is-none">
+        <span class="ev-dot" aria-hidden="true"><CircleDashed class="h-3 w-3" /></span>
+        <span class="ev-name">Production load<em>Production traffic profile unavailable</em></span>
+        <span class="ev-res">Not checked</span>
+      </li>
+    </ul>
+    <p class="ev-repair" data-ev-repair><Undo2 class="h-3.5 w-3.5" aria-hidden="true" /><span><b>Caught and returned for repair.</b> Another customer’s invoice was reachable by changing the URL. Fixed, then verified again.</span></p>
+    <p class="ev-pr" data-ev-pr><GitPullRequest class="h-4 w-4" aria-hidden="true" /><span><b>Pull request ready for review</b><em>Evidence attached to the tested revision</em></span></p>
+  </div>
+  <div class="ev-foot"><span class="ev-tag">Example</span><DemoControls /></div>
+</figure>
+
+<style>
+  .ev { margin: 0; display: grid; gap: 1rem; }
+  @media (min-width: 60rem) { .ev { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem; align-items: start; } }
+  .ev-agent { padding: 1.3rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  @media (min-width: 60rem) { .ev-agent { position: sticky; top: 6rem; } }
+  .ev-k { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--foreground-secondary); }
+  .ev-bubble { margin: 0.9rem 0 0; padding: 0.95rem 1.05rem; border: 1px solid var(--border); border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 0.2rem; background: var(--background); font-size: 1.02rem; line-height: 1.5; color: var(--foreground); }
+  .ev-claim { margin: 0.9rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--foreground-secondary); }
+  .ev-claim span { padding: 0.1rem 0.55rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--foreground); }
+
+  .ev-proof { padding: 1.3rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--glow-accent); }
+  .ev-h { display: flex; align-items: center; gap: 0.7rem; }
+  .ev-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.2rem; height: 2.2rem; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-foreground); }
+  .ev-h > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; }
+  .ev-h b { font-size: 1rem; font-weight: 640; color: var(--foreground); }
+  .ev-h em { font-style: normal; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .ev-state { margin-left: auto; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 0.75rem; font-weight: 650; white-space: nowrap; transition: background-color 300ms, color 300ms; }
+  .ev[data-phase='checking'] .ev-state, .ev[data-phase='repair'] .ev-state { background: var(--surface-2); color: var(--foreground-secondary); }
+  .ev[data-phase='repair'] .ev-state { background: color-mix(in srgb, var(--danger) 14%, var(--background)); color: var(--danger); }
+
+  .ev-list { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+  .ev-list li { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr) auto; align-items: center; gap: 0.65rem; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); font-size: 0.9rem; color: var(--foreground-secondary); transition: border-color 300ms, background-color 300ms, color 300ms; }
+  .ev-dot { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 999px; border: 1px solid var(--border-strong); color: transparent; transition: background-color 300ms, border-color 300ms, color 300ms; }
+  .ev-i-fail { display: none; }
+  .ev-name { display: flex; flex-direction: column; min-width: 0; }
+  .ev-name em { font-style: normal; font-size: 0.76rem; color: var(--foreground-secondary); }
+  .ev-res { font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+  .ev-list li.is-pass { color: var(--foreground); }
+  .ev-list li.is-pass .ev-dot { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+  .ev-list li.is-pass .ev-res { color: var(--accent-text); }
+  .ev-list li.is-run { border-color: var(--border-interactive); }
+  .ev-list li.is-run .ev-dot { border-color: var(--accent-text); border-top-color: transparent; animation: ev-spin 0.8s linear infinite; }
+  @keyframes ev-spin { to { transform: rotate(360deg); } }
+  .ev-list li.is-fail { color: var(--foreground); border-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, var(--background)); }
+  .ev-list li.is-fail .ev-dot { background: var(--danger); border-color: var(--danger); color: var(--background); }
+  .ev-list li.is-fail .ev-i-pass { display: none; }
+  .ev-list li.is-fail .ev-i-fail { display: block; }
+  .ev-list li.is-fail .ev-res { color: var(--danger); }
+  .ev-list li.is-none { border-style: dashed; color: var(--foreground); }
+  .ev-list li.is-none .ev-dot { border-style: dashed; color: var(--foreground-secondary); }
+  .ev-list li.is-none .ev-res { color: var(--foreground-secondary); }
+  .ev-list li.is-hidden { opacity: 0; }
+
+  .ev-repair { margin: 0.8rem 0 0; display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.65rem 0.8rem; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: var(--radius-md); font-size: 0.84rem; line-height: 1.45; color: var(--foreground); transition: opacity 400ms, transform 400ms var(--ease-out); }
+  .ev-repair :global(svg) { flex-shrink: 0; margin-top: 0.12rem; color: var(--danger); }
+  .ev-repair b { font-weight: 640; }
+  .ev-pr { margin: 0.8rem 0 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--foreground); transition: opacity 400ms, transform 400ms var(--ease-out); }
+  .ev-pr :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  .ev-pr span { display: flex; flex-direction: column; }
+  .ev-pr b { font-size: 0.95rem; font-weight: 640; }
+  .ev-pr em { font-style: normal; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .ev-repair.is-off, .ev-pr.is-off { opacity: 0; transform: translateY(6px); }
+
+  .ev-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  @media (min-width: 60rem) { .ev-foot { grid-column: 1 / -1; } }
+  .ev-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) {
+    .ev-list li, .ev-dot, .ev-repair, .ev-pr, .ev-state { transition: none; }
+    .ev-list li.is-run .ev-dot { animation: none; }
+  }
+</style>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-evidence]')) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-ev-check]')];
+    const none = root.querySelector<HTMLElement>('.ev-list li.is-none')!;
+    const repair = root.querySelector<HTMLElement>('[data-ev-repair]')!;
+    const pr = root.querySelector<HTMLElement>('[data-ev-pr]')!;
+    const state = root.querySelector<HTMLElement>('[data-ev-state]')!;
+    const guard = 6;
+    const res = (el: HTMLElement, t: string) => { el.querySelector<HTMLElement>('[data-ev-res]')!.textContent = t; };
+    const phase = (p: string, label: string) => { root.dataset.phase = p; state.textContent = label; };
+
+    const reset = () => {
+      rows.forEach((r) => { r.classList.remove('is-pass', 'is-fail', 'is-run'); res(r, 'Waiting'); });
+      none.classList.add('is-hidden');
+      repair.classList.add('is-off'); pr.classList.add('is-off');
+      phase('checking', 'Checking');
+    };
+    const steps: Step[] = [];
+    let t = 700;
+    rows.forEach((r, i) => {
+      steps.push({ t, run: () => { r.classList.add('is-run'); res(r, 'Checking'); } });
+      t += 420;
+      if (i === guard) steps.push({ t, run: () => { r.classList.remove('is-run'); r.classList.add('is-fail'); res(r, 'Failed'); phase('repair', 'Returned for repair'); repair.classList.remove('is-off'); } });
+      else steps.push({ t, run: () => { r.classList.remove('is-run'); r.classList.add('is-pass'); res(r, 'Passed'); } });
+      if (i === guard) t += 1800;
+      t += 120;
+    });
+    steps.push({ t: t + 200, run: () => none.classList.remove('is-hidden') });
+    // The repaired check runs again, then everything is pinned to the revision.
+    const r = rows[guard]!;
+    steps.push({ t: t + 900, run: () => { r.classList.remove('is-fail'); r.classList.add('is-run'); res(r, 'Checking again'); phase('checking', 'Re-checking'); } });
+    steps.push({ t: t + 2000, run: () => { r.classList.remove('is-run'); r.classList.add('is-pass'); res(r, 'Passed after repair'); phase('done', 'Verified'); } });
+    steps.push({ t: t + 2700, run: () => pr.classList.remove('is-off') });
+    createSequence(root, steps, { reset, loopAfter: 6000 });
+  }
+</script>

@@ -10,7 +10,7 @@ export const site = {
   /** Category line, used in titles, the footer and structured data. */
   tagline: 'Your AI engineering team. On your machine.',
   headline: 'Your AI engineering team. On your machine.',
-  subheadline: 'From idea to verified software.',
+  subheadline: 'From idea to proven software.',
   subheading: 'Describe what you want built. Vekrun plans the work, coordinates AI models, writes and tests code in isolated environments, and delivers results you can verify.',
   description:
     'Vekrun is a local-first AI software engineering platform. Describe an outcome; Vekrun plans the work, coordinates the models you choose, builds and tests in isolated environments and delivers pull requests with the evidence attached. No coding-agent subscription required.',
