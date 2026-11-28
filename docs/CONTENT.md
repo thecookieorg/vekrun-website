@@ -15,12 +15,15 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   published, then add the release to the Download page.
 - `site.contact`: set the general and security addresses when they exist; the
   Contact and Security pages render them automatically.
-- `plans`: Free, Teams and Enterprise, nothing else. Teams pricing comes from
-  `teamsPricing` and `teamsMonthly` ($199 per month including 5 developers,
-  $29 per month for each additional developer) with managed Vekrun Cloud
-  included. Enterprise is customer-hosted Vekrun
-  Cloud at custom pricing (`enterpriseMailto`). Support: Free community,
-  Teams email, Enterprise tailored agreements. The central message is "Your
+- `plans`: Free and Teams, nothing else. Teams pricing comes from
+  `teamsPricing` and `teamsMonthly` ($49 per developer per month, no base fee,
+  no minimum seats). Teams runs on Vekrun Cloud (our managed hosting,
+  included) or self-hosted on the customer's infrastructure at the same price
+  (`teamsDeployments`). Enterprise is not a plan: it means custom deployment,
+  security, SLA and support arrangements, raised through `enterpriseMailto`
+  ("Have enterprise requirements?"). Support: Free community, Teams email.
+  Terminology: Vekrun (the product), Vekrun Free, Vekrun Teams, Vekrun Cloud
+  (managed hosting), self-hosted (customer-owned hosting). The central message is "Your
   entire engineering team. One shared intelligence."; Vekrun Cloud connects
   developers, AI agents, engineering knowledge and workflows, and reaches
   desktop, mobile and web. Vekrun is local-first, not local-only: code, agents
@@ -32,9 +35,8 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   option. Never name Vekrun Cloud's implementation stack or present it as a
   separate Cloud tier. Teams is positioned as "Your
   engineering organization, working as one", far more than shared memory.
-  Never write "per developer" (an e2e test bans it); say "for each additional
-  developer". There is no checkout; purchase controls must not be added before
-  one exists. There is no Cloud or Enterprise tier.
+  There is no checkout; purchase controls must not be added before one
+  exists. There is no Cloud or Enterprise tier.
 - `teamsInterestMailto`: the Teams interest email to the support inbox.
 - `primaryNav`, `footerColumns`: Product, Teams, Pricing, Integrations; How It
   Works and Before & After live in the footer and in contextual links, with
@@ -58,7 +60,7 @@ early access" and "Register Teams interest"; an e2e test bans the wording site-w
 Living Architecture Intelligence is
 available; show its sources and uncertainty rather than claiming it sees every
 relationship. SSO and RBAC are included in Teams: never present them as an
-add-on or an Enterprise upsell. Remote execution runs on the customer's own
+add-on or an enterprise upsell. Remote execution runs on the customer's own
 servers; never imply Vekrun hosting, guaranteed security or certifications.
 Example measurements (Competitive Engineering, experiments) carry a small
 "Example" tag. Don't claim every task convenes a Council, every review is

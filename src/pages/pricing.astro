@@ -1,11 +1,15 @@
 ---
 /**
- * Pricing: three plans. Free is the individual engineering platform; Teams
- * connects an engineering organization on managed Vekrun Cloud at a fixed
- * price (see `teamsPricing`); Enterprise brings Vekrun Cloud to the
- * customer's own infrastructure, at custom pricing. There is no checkout.
- * Teams interest and Enterprise conversations are emails to the team
- * (`teamsInterestMailto`, `enterpriseMailto`), not forms.
+ * Pricing: two plans and a choice of infrastructure. Free is the complete
+ * individual engineering platform; Teams is one price per developer (see
+ * `teamsPricing`), on Vekrun Cloud or self-hosted. Enterprise requirements
+ * (dedicated deployment, security, SLAs, support) are a conversation, not a
+ * third plan. There is no checkout: Teams interest and enterprise
+ * requirements are emails to the team (`teamsInterestMailto`,
+ * `enterpriseMailto`), not forms.
+ *
+ * Order: hero, the two plans, deployment options, the calculator, the
+ * comparison, questions, and the closing call to action.
  */
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
@@ -13,43 +17,38 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import Button from '@/components/Button.astro';
 import PlanCards from '@/components/PlanCards.astro';
 import TeamsCalc from '@/components/pricing/TeamsCalc.astro';
-import { ArrowRight, Cloud, Cpu, ChevronDown, KeyRound, Mail, ShieldCheck } from '@lucide/astro';
+import DeployCompare from '@/components/teams/DeployCompare.astro';
+import { ChevronDown, Mail } from '@lucide/astro';
 import { site, teamsInterestMailto, enterpriseMailto, teamsPricing, teamsMonthly, usd } from '@/data/site';
 
-const base = usd(teamsPricing.base);
-const extra = usd(teamsPricing.perExtra);
-const n = teamsPricing.included;
+const per = usd(teamsPricing.perDeveloper);
 
-const compare: [string, string, string, string][] = [
-  ['Who it’s for', 'You, on your own projects', 'An engineering organization working as one', 'Organizations with their own infrastructure requirements'],
-  ['AI Factories', 'Your own Factory', 'Every developer’s Factory, connected and coordinated', 'As in Teams'],
-  ['Proof Packs', 'Verified evidence for your changes', 'Shared, verified Proof Packs across the team', 'As in Teams'],
-  ['Engineering Memory', 'Personal Engineering Memory', 'Shared Engineering Memory across developers, repositories and team workflows', 'As in Teams'],
-  ['Sign-in and access', 'No Vekrun account needed', 'SSO, role-based access and repository permissions', 'As in Teams'],
-  ['Where code and agents run', 'Your machine', 'Your developers’ Macs and your own workers', 'Your developers’ Macs and your own workers'],
-  ['Vekrun Cloud', 'Not needed', 'Managed by Vekrun, included', 'Customer-hosted on your infrastructure, deployed by Vekrun'],
-  ['Engineering standards', 'Your rules for your repositories', 'Organization-wide standards for every developer and AI agent', 'As in Teams, plus custom security requirements'],
-  ['Remote execution', 'Work Anywhere: run the Factory on your own VPS', 'Shared remote worker pools and team-level management', 'As in Teams, with dedicated infrastructure'],
-  ['Work Items', 'Your work, planned and tracked', 'Team-wide coordination of Work Items', 'As in Teams'],
-  ['Safeguards and approvals', 'Your approvals', 'Centralized approvals and AI spending policies', 'As in Teams'],
-  ['Collaboration', 'Live Share reviews with anyone', 'Dependencies, handoffs and reviews across developers', 'As in Teams'],
-  ['Support', 'Community support', 'Email support', 'Tailored support agreements'],
-  ['Models and compute', 'Yours, billed by your providers', 'Yours, billed by your providers', 'Yours, billed by your providers'],
-  ['Price', '$0, forever', `${base} per month including ${n} developers, then ${extra} for each additional developer`, 'Custom pricing'],
-  ['How to start', 'Request early access', 'Register Teams interest', 'Talk to us'],
+const compare: [string, string, string][] = [
+  ['Who it’s for', 'You, on your own projects', 'An engineering organization working as one'],
+  ['AI Factories', 'Your own Factory', 'Every developer’s Factory, connected and coordinated'],
+  ['Proof Packs', 'Verified evidence for your changes', 'Shared, verified Proof Packs across the team'],
+  ['Engineering Memory', 'Personal Engineering Memory', 'Shared Engineering Memory across developers and repositories'],
+  ['Engineering standards', 'Your rules for your repositories', 'Organization-wide standards for every developer and AI agent'],
+  ['Safeguards and approvals', 'Your approvals', 'Centralized safeguards, approvals and AI spending policies'],
+  ['Collaboration', 'Live Share reviews with anyone', 'Coordination, handoffs and dependencies across developers'],
+  ['Sign-in and access', 'No Vekrun account needed', 'SSO and role-based access'],
+  ['Where code and agents run', 'Your machine', 'Your developers’ Macs and your own workers'],
+  ['Remote execution', 'Your own VPS', 'Shared remote worker pools'],
+  ['Hosting', 'Nothing to host', 'Vekrun Cloud, or self-hosted on your infrastructure'],
+  ['Support', 'Community support', 'Email support'],
+  ['Models and compute', 'Yours, billed by your providers', 'Yours, billed by your providers'],
+  ['Price', '$0, forever', `${per} per developer per month`],
 ];
 
 const faq: [string, string][] = [
-  ['Is Vekrun Free really free?', 'Yes. Free is the full local-first engineering experience for an individual, at $0 forever: the Factory and Coordinator, Council, Competitive Engineering, Work Items, Engineering Memory, Proof Packs, Live Share and more. No trial, no usage limits set by Vekrun and no paid feature gates. You bring your own model accounts and computer.'],
-  ['What’s included in Teams?', 'Everything in Free for every developer, plus connected AI Factories, cross-developer coordination, shared verified Proof Packs and decisions, engineering safeguards, dependencies and handoffs, and organizational intelligence, including Shared Engineering Memory. Organization-wide engineering standards, managed Vekrun Cloud, SSO, role-based access, shared worker pools and email support are included too.'],
-  ['How does pricing change when the team grows?', `${base} per month includes ${n} developers, so a team of 3 pays the same as a team of ${n}. Each additional developer adds ${extra} per month: ${n + 1} developers is ${usd(teamsMonthly(n + 1))}, 10 is ${usd(teamsMonthly(10))} and 20 is ${usd(teamsMonthly(20))}. There are no per-agent, per-task, per-pull-request or per-Work-Item fees.`],
-  ['Does Teams include cloud infrastructure?', 'Yes. Managed Vekrun Cloud is included with Teams. It connects your developers’ engineering intelligence, collaboration and governance. Vekrun stays local-first: Factories run on your developers’ Macs and your own workers, and model usage stays with your providers.'],
-  ['What is Vekrun Enterprise?', 'Enterprise is for organizations whose security or compliance requirements call for Vekrun Cloud on their own infrastructure. We deploy customer-hosted Vekrun Cloud there, with dedicated infrastructure, custom security requirements and tailored support agreements, at custom pricing. Everything in Teams is included.'],
-  ['Who pays for AI model usage and remote workers?', 'You do, directly. Model usage is billed by the providers you choose, under your accounts, and remote workers run on servers you rent or own, billed by your hosting provider. No plan includes those bills, and Vekrun adds no markup or per-worker fees.'],
-  ['Do I need Teams to run Vekrun on my own server?', 'No. Work Anywhere, included in Vekrun Free, lets an individual connect their own VPS and run the Factory there at no Vekrun cost. Teams adds shared worker pools and team-level management.'],
-  ['Is SSO an extra cost?', 'No. SSO and role-based access control are part of Teams at the same price, with no add-on. You don’t need Enterprise for SSO.'],
-  ['Can an individual use Vekrun without Teams?', 'Yes. Vekrun Free is complete for individual work and needs no Vekrun-hosted account. Teams is for organizations that want several developers working as one.'],
-  ['Do we need Enterprise?', `Only if Vekrun Cloud has to run on your own infrastructure. Teams, including SSO and managed Vekrun Cloud, serves organizations of any size, at ${base} per month including ${n} developers and ${extra} per month for each additional developer.`],
+  ['Is Vekrun Free really free?', 'Yes. Free is your complete personal engineering platform at $0 forever, not a restricted trial: the Factory and Coordinator, Council, Competitive Engineering, Engineering Memory, Proof Packs, Live Share, remote execution on your own VPS and more. You bring your own model accounts and compute.'],
+  ['How does Teams pricing work?', `${per} per developer per month, in USD. No base fee and no minimum seats: 1 developer is ${usd(teamsMonthly(1))}, 10 are ${usd(teamsMonthly(10))} and 50 are ${usd(teamsMonthly(50))}. There are no per-agent, per-task or per-pull-request fees.`],
+  ['What does Teams add to Free?', 'Everything in Free for every developer, plus what makes them one organization: connected AI Factories, Shared Engineering Memory, cross-developer coordination, shared verified Proof Packs, organization-wide standards, centralized safeguards and approvals, SSO and role-based access, AI spending policies, shared remote worker pools and email support.'],
+  ['Where does Teams run?', `Your choice. Vekrun Cloud is our managed hosting and is included with Teams: managed infrastructure, automatic platform updates and no servers to maintain. Or run Teams self-hosted on your own infrastructure, inside your security perimeter, with deployment assistance available. It’s the same Teams experience at the same ${per} per developer.`],
+  ['Is Vekrun Cloud a separate subscription?', 'No. Vekrun Cloud is where we host Teams for you, and it’s included with Teams. Hosting adds nothing to the price per developer.'],
+  ['We have enterprise requirements. What then?', 'Talk to us about dedicated deployment, security requirements, custom SLAs and support agreements. Enterprise is an arrangement around Teams, shaped to your organization, not a different product.'],
+  ['Who pays for AI models and compute?', 'You do, directly. Model usage is billed by the providers you choose, under your own accounts, and workers run on servers you rent or own. Vekrun adds no markup and no usage fees.'],
+  ['Is SSO an extra cost?', 'No. SSO and role-based access are part of Teams at the same price per developer, with no add-on.'],
 ];
 
 const structuredData = [
@@ -60,58 +59,41 @@ const structuredData = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Pricing" fullTitle="Pricing: Vekrun Free, Teams and Enterprise · Vekrun" description={`Vekrun Free is $0 forever for individual developers. Vekrun Teams is ${base} USD per month including ${n} developers, plus ${extra} for each additional developer, with managed Vekrun Cloud. Vekrun Enterprise brings Vekrun Cloud to your own infrastructure, at custom pricing.`} image="/og/pricing.png" structuredData={structuredData}>
-  <PageHero eyebrow="Pricing" title="Free for you. Teams for your whole organization." lede={`Your own AI engineering team, free on your machine. When your organization wants to work as one, Vekrun Teams is ${base} per month including ${n} developers, plus ${extra} for each additional developer.`} />
+<Base title="Pricing" fullTitle="Pricing: Vekrun Free and Teams · Vekrun" description={`Vekrun Free is $0 forever for individual developers. Vekrun Teams is ${per} USD per developer per month, with no base fee or minimum seats, on Vekrun Cloud or self-hosted on your own infrastructure.`} image="/og/pricing.png" structuredData={structuredData}>
+  <PageHero eyebrow="Pricing" title="Free for you. Teams for your whole organization." lede="Powerful AI engineering for every developer. Shared intelligence for every team." />
 
-  <section class="rule pb-20 pt-14" aria-label="Plans">
+  <section id="plans" class="rule pb-20 pt-14 scroll-mt-16" aria-label="Plans">
     <div class="container-site">
       <PlanCards />
-      <p class="mt-8 max-w-3xl text-[0.92rem] text-text-2">Every plan uses the models and servers you choose: OpenRouter, xAI, local models or optional coding agents, under your own accounts. Vekrun charges no usage fees: none per agent, task, pull request or Work Item. External models and your infrastructure are billed by their providers.</p>
     </div>
   </section>
 
-  <section id="teams" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="teams-title">
-    <div class="container-site teams">
-      <div>
-        <SectionHeading id="teams-title" title="Vekrun Teams: your engineering organization, working as one." lede={`${base} per month including ${n} developers, then ${extra} per month for each additional developer. Managed Vekrun Cloud included, with no usage fees.`} />
-        <div class="lead-b">
-          <Cpu class="h-5 w-5" aria-hidden="true" />
-          <div>
-            <h3>Connected AI Factories</h3>
-            <p>Every developer’s Factory coordinates with the others: shared verified Proof Packs, handoffs, dependencies and safeguards, plus Shared Engineering Memory that grows with every task.</p>
-          </div>
-        </div>
-        <ul class="sup">
-          <li><Cloud class="h-4 w-4" aria-hidden="true" />Managed Vekrun Cloud: one shared intelligence for the whole team</li>
-          <li><ShieldCheck class="h-4 w-4" aria-hidden="true" />Organization-wide engineering standards for every developer and agent</li>
-          <li><KeyRound class="h-4 w-4" aria-hidden="true" />SSO and role-based access, included</li>
-        </ul>
-        <p class="mt-6 max-w-xl text-[0.92rem] leading-relaxed text-text-2">Teams keeps Vekrun local-first: code and coding agents stay on your developers’ Macs, and Vekrun Cloud connects them as one organization. Need Vekrun Cloud on your own infrastructure? <a href={enterpriseMailto} class="text-accent link-slide">Talk to us about Enterprise</a>.</p>
-        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button href={teamsInterestMailto} size="lg" data-teams-interest><Mail class="h-4 w-4" aria-hidden="true" />Register Teams interest</Button>
-          <a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
-        </div>
-        <p class="mt-4 max-w-xl text-[0.85rem] leading-relaxed text-text-3">Opens an email to {site.earlyAccess.email} with optional questions filled in. Nothing is sent until you send it; reply “unsubscribe” to be removed. <a href="/privacy/" class="text-accent link-slide">Privacy</a></p>
-      </div>
-      <div class="min-w-0"><TeamsCalc /></div>
-    </div>
-  </section>
-
-  <section class="section-pad rule" aria-labelledby="compare-title">
+  <section id="hosting" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="ho-title">
     <div class="container-site">
-      <SectionHeading id="compare-title" title="Personal engineering, or an organization working as one." lede="Free is the individual engineering platform. Teams connects every developer’s Factory through managed Vekrun Cloud. Enterprise runs Vekrun Cloud on your own infrastructure. No plan includes model provider bills or the workers you run." />
+      <SectionHeading id="ho-title" title="One platform. Your choice of infrastructure." lede="The same Vekrun Teams experience, wherever you choose to run it." />
+      <div class="mt-12"><DeployCompare variant="pricing" /></div>
+    </div>
+  </section>
+
+  <section id="teams" class="section-pad rule scroll-mt-16" aria-label="Teams price for your team">
+    <div class="container-site calc"><TeamsCalc /></div>
+  </section>
+
+  <section id="compare" class="section-pad rule bg-bg-elevated scroll-mt-16" aria-labelledby="compare-title">
+    <div class="container-site">
+      <SectionHeading id="compare-title" title="Personal engineering, or an organization working as one." lede="Free is the complete individual engineering platform. Teams connects every developer into one shared intelligence. Neither includes model provider bills or the workers you run." />
       <div class="cmp-wrap mt-10" tabindex="0" role="region" aria-labelledby="compare-title">
         <table class="cmp">
-          <thead><tr><th scope="col"><span class="sr-only">Compared</span></th><th scope="col">Free</th><th scope="col">Teams</th><th scope="col">Enterprise</th></tr></thead>
+          <thead><tr><th scope="col"><span class="sr-only">Compared</span></th><th scope="col">Free</th><th scope="col">Teams</th></tr></thead>
           <tbody>
-            {compare.map(([k, a, b, c]) => <tr><th scope="row">{k}</th><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}
+            {compare.map(([k, a, b]) => <tr><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>)}
           </tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <section class="section-pad rule bg-bg-elevated" aria-labelledby="faq-title">
+  <section class="section-pad rule" aria-labelledby="faq-title">
     <div class="container-site grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
       <h2 id="faq-title" class="heading-2 text-text">Questions.</h2>
       <div class="faq">
@@ -124,24 +106,35 @@ const structuredData = [
       </div>
     </div>
   </section>
+
+  <section class="section-pad rule bg-bg-elevated" aria-labelledby="go-title">
+    <div class="container-site text-center">
+      <h2 id="go-title" class="sr-only">Pricing in three lines</h2>
+      <ul class="three">
+        <li>Free for every developer.</li>
+        <li>{per} a month per developer for connected teams.</li>
+        <li class="is-accent">Hosted by us or deployed on your infrastructure.</li>
+      </ul>
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <Button href="/download/" size="lg">Get Vekrun</Button>
+        <Button href={teamsInterestMailto} size="lg" variant="secondary" data-teams-interest><Mail class="h-4 w-4" aria-hidden="true" />Register Teams interest</Button>
+      </div>
+      <p class="mx-auto mt-5 max-w-xl text-[0.85rem] leading-relaxed text-text-3">Teams interest opens an email to {site.earlyAccess.email} with optional questions filled in. Nothing is sent until you send it; reply “unsubscribe” to be removed. <a href="/privacy/" class="text-accent link-slide">Privacy</a></p>
+      <p class="mt-3 text-[0.9rem] text-text-2">Enterprise requirements? <a href={enterpriseMailto} class="text-accent link-slide">Talk to us</a></p>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .teams { display: grid; gap: 2.5rem; }
-  @media (min-width: 64rem) { .teams { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4rem; align-items: center; } }
-  .lead-b { margin-top: 2rem; display: flex; gap: 0.9rem; align-items: flex-start; padding: 1.2rem 1.3rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--glow-accent); }
-  .lead-b > :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--accent-text); }
-  .lead-b h3 { margin: 0; font-size: 1.15rem; font-weight: 620; color: var(--foreground); }
-  .lead-b p { margin: 0.35rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
-  .sup { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
-  .sup li { display: flex; gap: 0.55rem; align-items: center; font-size: 0.95rem; color: var(--foreground); }
-  .sup :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  .calc { max-width: 56rem; }
   .cmp-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
   .cmp-wrap:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .cmp { width: 100%; min-width: 48rem; border-collapse: collapse; font-size: 0.92rem; }
+  .cmp { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: 0.92rem; }
   .cmp th, .cmp td { padding: 0.85rem 1.1rem; text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
   .cmp thead th { border-top: 0; font-size: 0.95rem; font-weight: 620; color: var(--foreground); }
-  .cmp tbody th { width: 24%; font-weight: 560; color: var(--foreground); }
+  .cmp thead th:last-child { color: var(--accent-text); }
+  .cmp tbody th { width: 26%; font-weight: 560; color: var(--foreground); }
   .cmp td { color: var(--foreground-secondary); }
-  .cmp-tag { margin-left: 0.4rem; padding: 0.1rem 0.4rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.72rem; font-weight: 540; color: var(--foreground-secondary); }
+  .three { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.9rem); font-weight: 660; line-height: 1.12; letter-spacing: -0.035em; color: var(--foreground); }
+  .three .is-accent { color: var(--accent-text); }
 </style>

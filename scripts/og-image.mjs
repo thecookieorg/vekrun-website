@@ -11,7 +11,7 @@ const images = [
   { file: 'default', kicker: 'From idea to verified software', title: 'Your AI engineering team. On your machine.' },
   { file: 'how-it-works', kicker: 'How Vekrun works', title: 'From idea to verified software, in six steps.' },
   { file: 'teams', kicker: 'Vekrun Teams', title: 'Your engineering organization, working as one.', foot: 'Connected AI Factories, shared Proof Packs, safeguards and SSO' },
-  { file: 'pricing', kicker: 'Pricing', title: 'Free for you. Teams for your whole organization.', foot: 'Free for individuals. Teams: $199 a month includes 5 developers' },
+  { file: 'pricing', kicker: 'Pricing', title: 'Free for you. Teams for your whole organization.', foot: 'Free for every developer. Teams: $49 per developer per month' },
   { file: 'before-and-after', kicker: 'Before & After', title: 'Stop managing AI agents. Start directing engineering.' },
   { file: 'product', kicker: 'Product', title: 'Everything your AI engineering team can do.' },
 ];

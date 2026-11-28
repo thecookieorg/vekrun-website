@@ -34,8 +34,7 @@ import { site, personalCta, teamsInterestMailto, enterpriseMailto, teamsPricing,
 import { ArrowRight, Check, Copy, GraduationCap, ShieldCheck, Network, Scale } from '@lucide/astro';
 
 const free = ['Your own AI engineering team, on your Mac', 'Independent verification and Proof Packs', 'Personal Engineering Memory', 'Work Anywhere on your own VPS'];
-const teams = ['Connected AI Factories and coordination', 'Shared decisions, Proof Packs and memory', 'Organization-wide engineering standards', 'Managed Vekrun Cloud'];
-const enterprise = ['Everything in Teams', 'Customer-hosted Vekrun Cloud', 'Custom security requirements', 'Tailored support agreements'];
+const teams = ['Connected AI Factories and coordination', 'Shared Engineering Memory and Proof Packs', 'Organization-wide standards and approvals', 'Vekrun Cloud or self-hosted'];
 const teamGains = [
   { i: Copy, t: 'Less duplicated work', d: 'Reuse what teammates have already discovered.' },
   { i: GraduationCap, t: 'Faster onboarding', d: 'New developers start with the knowledge the team has built.' },
@@ -197,22 +196,16 @@ const stackline: [string, string][] = [
         <h3>Free</h3>
         <p class="plan-p"><b>$0</b> forever, for individual developers</p>
         <ul>{free.map((f) => <li><Check class="h-4 w-4" aria-hidden="true" />{f}</li>)}</ul>
-        <div class="plan-a"><Button href={personalCta.href}>{personalCta.label}</Button></div>
+        <div class="plan-a"><Button href="/download/" variant="secondary">Get Vekrun</Button></div>
       </article>
       <article class="plan is-teams">
         <h3>Teams</h3>
-        <p class="plan-p"><b>{usd(teamsPricing.base)}</b> a month includes {teamsPricing.included} developers, plus {usd(teamsPricing.perExtra)} for each additional developer</p>
+        <p class="plan-p"><b>{usd(teamsPricing.perDeveloper)}</b> per developer per month. No base fee, no minimum seats</p>
         <ul>{teams.map((f) => <li><Check class="h-4 w-4" aria-hidden="true" />{f}</li>)}</ul>
-        <div class="plan-a"><Button href="/teams/" variant="secondary">Explore Teams</Button><a href={teamsInterestMailto} class="text-accent link-slide text-[0.9rem]">Register interest</a></div>
-      </article>
-      <article class="plan is-enterprise">
-        <h3>Enterprise</h3>
-        <p class="plan-p"><b>Custom</b> pricing, for Vekrun Cloud on your own infrastructure</p>
-        <ul>{enterprise.map((f) => <li><Check class="h-4 w-4" aria-hidden="true" />{f}</li>)}</ul>
-        <div class="plan-a"><Button href={enterpriseMailto} variant="secondary">Talk to us</Button><a href="/teams/#hosting" class="text-accent link-slide text-[0.9rem]">How hosting works</a></div>
+        <div class="plan-a"><Button href={teamsInterestMailto}>Register Teams interest</Button><a href="/teams/" class="text-accent link-slide text-[0.9rem]">Explore Teams</a></div>
       </article>
     </div>
-    <p class="container-site plans-note">Prices in USD. Model provider and infrastructure costs are separate. Early access is by email, and Teams and Enterprise start with a conversation. <a href="/pricing/" class="text-accent link-slide">Compare plans</a></p>
+    <p class="container-site plans-note">Prices in USD. Teams runs on Vekrun Cloud, included, or self-hosted on your infrastructure, at the same price. Model provider and infrastructure costs are separate. Early access is by email. Enterprise requirements? <a href={enterpriseMailto} class="text-accent link-slide">Talk to us</a>. <a href="/pricing/" class="text-accent link-slide">Compare plans</a></p>
   </section>
 
   <!-- The four promises -->
@@ -275,11 +268,8 @@ const stackline: [string, string][] = [
   .ctl-models { margin: 2rem 0 0; max-width: 46rem; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
   .plans { margin-top: 5rem; display: grid; gap: 0.9rem; }
   @media (min-width: 48rem) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 48rem) and (max-width: 63.99rem) { .plan.is-enterprise { grid-column: 1 / -1; } }
   .plan { display: flex; flex-direction: column; padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-  .plan.is-teams { border-color: var(--border-interactive); }
-  .plan.is-enterprise { border-style: dashed; border-color: var(--border-strong); }
+  .plan.is-teams { border-color: var(--accent); background: radial-gradient(ellipse 90% 60% at 50% 0%, color-mix(in srgb, var(--accent) 10%, var(--surface)) 0%, var(--surface) 70%); box-shadow: var(--glow-accent), 0 24px 60px -32px color-mix(in srgb, var(--accent) 45%, transparent); }
   .plan h3 { margin: 0; font-size: 1.2rem; font-weight: 640; color: var(--foreground); }
   .plan-p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--foreground-secondary); }
   .plan-p b { font-size: 1.6rem; font-weight: 660; letter-spacing: -0.02em; color: var(--foreground); }
