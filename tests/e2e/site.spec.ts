@@ -243,6 +243,13 @@ test.describe('homepage anchors and examples', () => {
     await expect(page.locator('main')).not.toContainText(/\b(benchmark|measured|on average|customers report)\b/i);
   });
 
+  test('the codebase section lists the stacks you already use with their logos', async ({ page }) => {
+    await page.goto('/');
+    const list = page.getByRole('list', { name: 'Works in the repositories you already have:' });
+    await expect(list.getByRole('listitem')).toHaveText(['Rails', 'Laravel', 'Django', 'Next.js', 'Expo', 'Flutter', 'Swift', 'Kotlin', 'and more']);
+    await expect(list.locator('li').filter({ has: page.locator('.logo-glyph, .vendor-glyph, .vendor-img') })).toHaveCount(8);
+  });
+
   test('the resume card says the same Work Item continues from the stopped step, reusing completed work', async ({ page }) => {
     await page.goto('/');
     const card = page.locator('#codebase .cb-card').filter({ hasText: 'Life interrupts. Work continues.' });
