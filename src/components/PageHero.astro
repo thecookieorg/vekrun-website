@@ -19,15 +19,17 @@ interface Props {
   class?: string;
   /** Set each sentence of the title on its own line. */
   breakTitle?: boolean;
+  /** An optional last line of the headline, set in the accent colour. */
+  accent?: string;
 }
-const { eyebrow, title, subtitle, lede, cta, secondary, align = 'left', wide = false, id = 'page-title', class: className = '', breakTitle = false } = Astro.props;
+const { eyebrow, title, subtitle, lede, cta, secondary, align = 'left', wide = false, id = 'page-title', class: className = '', breakTitle = false, accent } = Astro.props;
 const hasStage = Astro.slots.has('default');
 ---
 <section class:list={['page-hero', hasStage ? 'has-stage' : 'no-stage', className]} aria-labelledby={id}>
   <div class="container-site relative">
     <div class:list={['page-hero-copy', align === 'center' ? 'is-center' : 'is-left']}>
       {eyebrow && <p class="eyebrow enter" style="--i: 0">{eyebrow}</p>}
-      <h1 id={id} class:list={['display enter text-text', eyebrow && 'mt-5']} style="--i: 1">{breakTitle ? title.split(/(?<=\.) /).map((t, i) => <>{i > 0 && ' '}<span class="block">{t}</span></>) : title}</h1>
+      <h1 id={id} class:list={['display enter text-text', eyebrow && 'mt-5']} style="--i: 1">{breakTitle ? title.split(/(?<=\.) /).map((t, i) => <>{i > 0 && ' '}<span class="block">{t}</span></>) : title}{accent && <> <span class="page-hero-accent">{accent}</span></>}</h1>
       {subtitle && <p class="page-hero-sub enter" style="--i: 2">{subtitle}</p>}
       <p class:list={['lede enter max-w-2xl', subtitle ? 'mt-4' : 'mt-6']} style="--i: 2">{lede}</p>
       {(cta || secondary) && (
@@ -43,6 +45,7 @@ const hasStage = Astro.slots.has('default');
 </section>
 
 <style>
+  .page-hero-accent { display: block; color: var(--accent-text); }
   .page-hero { position: relative; overflow: clip; padding-top: 4.5rem; padding-bottom: 4.5rem; }
   /* A faint green light behind the hero in dark; almost nothing on white. */
   .page-hero::before { content: ''; position: absolute; inset: -18rem -10rem auto; height: 38rem; pointer-events: none; background: radial-gradient(ellipse 42% 48% at 32% 50%, var(--hero-light), transparent 70%); }

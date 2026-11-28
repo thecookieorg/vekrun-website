@@ -17,11 +17,13 @@ import JourneyDemo from '@/components/home/JourneyDemo.astro';
 import MemoryBridge from '@/components/home/MemoryBridge.astro';
 import CompeteDemo from '@/components/compete/CompeteDemo.astro';
 import Button from '@/components/Button.astro';
-import { site, personalCta, teamsInterestMailto, teamsPricing, usd } from '@/data/site';
+import { site, personalCta, teamsInterestMailto, enterpriseMailto, teamsPricing, usd } from '@/data/site';
 import { ArrowRight, Check, Laptop, Server, Lock } from '@lucide/astro';
 
 const free = ['Your own AI engineering team, on your Mac', 'Competitive Engineering and Proof Packs', 'Personal Engineering Memory', 'Work Anywhere on your own VPS'];
-const teams = ['Connected AI Factories and coordination', 'Shared verified Proof Packs and memory', 'SSO, safeguards and organization policies', 'Connected Desktops or your own Coordinator'];
+const teams = ['Connected AI Factories and coordination', 'Shared decisions, Proof Packs and memory', 'Organization-wide engineering standards', 'Managed Vekrun Cloud'];
+const gains = ['Less duplicated work', 'Collaboration across time zones', 'Consistent engineering quality', 'Connected from anywhere'];
+const enterprise = ['Everything in Teams', 'Customer-hosted Vekrun Cloud', 'Custom security requirements', 'Tailored support agreements'];
 
 const structuredData = [
   { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, logo: `${site.url}/brand/vekrun-mark-dark-512.png`, email: site.earlyAccess.email },
@@ -76,8 +78,9 @@ const structuredData = [
     <div class="container-site act-stage"><MemoryBridge /></div>
     <div id="team-memory" class="container-site"><div class="bridge">
       <div>
-        <h3 class="bridge-h">Your engineering organization, working as one.</h3>
-        <p class="bridge-l">Vekrun Teams shares that memory, and much more: every developer’s Factory, Proof Packs, handoffs and safeguards, connected on their own Macs or a server you control.</p>
+        <h3 class="bridge-h">Your entire engineering team. One shared intelligence.</h3>
+        <p class="bridge-l">With Vekrun Teams, what one developer learns, decides and proves is there for everyone the next morning, in any time zone. Work runs on each developer’s Mac; Vekrun Cloud connects the organization.</p>
+        <ul class="bridge-g">{gains.map((g) => <li><Check class="h-3.5 w-3.5" aria-hidden="true" />{g}</li>)}</ul>
       </div>
       <a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
     </div></div>
@@ -112,8 +115,14 @@ const structuredData = [
         <ul>{teams.map((f) => <li><Check class="h-4 w-4" aria-hidden="true" />{f}</li>)}</ul>
         <div class="plan-a"><Button href="/teams/" variant="secondary">Explore Teams</Button><a href={teamsInterestMailto} class="text-accent link-slide text-[0.9rem]">Register interest</a></div>
       </article>
+      <article class="plan is-enterprise">
+        <h3>Enterprise</h3>
+        <p class="plan-p"><b>Custom</b> pricing, for Vekrun Cloud on your own infrastructure</p>
+        <ul>{enterprise.map((f) => <li><Check class="h-4 w-4" aria-hidden="true" />{f}</li>)}</ul>
+        <div class="plan-a"><Button href={enterpriseMailto} variant="secondary">Talk to us</Button><a href="/teams/#hosting" class="text-accent link-slide text-[0.9rem]">How hosting works</a></div>
+      </article>
     </div>
-    <p class="container-site plans-note">Early access is by email, and Teams starts with a conversation. <a href="/pricing/" class="text-accent link-slide">Compare plans</a></p>
+    <p class="container-site plans-note">Early access is by email, and Teams and Enterprise start with a conversation. <a href="/pricing/" class="text-accent link-slide">Compare plans</a></p>
     <div class="container-site"><p class="stackline">Works in the repositories you already have: Rails, Laravel, Django, Next.js, Expo, Flutter, Swift, Kotlin and more.</p></div>
   </section>
 </Base>
@@ -161,8 +170,11 @@ const structuredData = [
 
   .plans { margin-top: 6rem; display: grid; gap: 0.9rem; }
   @media (min-width: 48rem) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .plan.is-enterprise { grid-column: 1 / -1; } }
   .plan { display: flex; flex-direction: column; padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
   .plan.is-teams { border-color: var(--border-interactive); }
+  .plan.is-enterprise { border-style: dashed; border-color: var(--border-strong); }
   .plan h3 { margin: 0; font-size: 1.2rem; font-weight: 640; color: var(--foreground); }
   .plan-p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--foreground-secondary); }
   .plan-p b { font-size: 1.6rem; font-weight: 660; letter-spacing: -0.02em; color: var(--foreground); }
@@ -170,6 +182,9 @@ const structuredData = [
   .plan li { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.95rem; color: var(--foreground); }
   .plan li :global(svg) { margin-top: 0.2rem; flex-shrink: 0; color: var(--accent-text); }
   .plan-a { margin-top: auto; padding-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+  .bridge-g { margin: 1rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem 1.1rem; }
+  .bridge-g li { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; color: var(--foreground); }
+  .bridge-g :global(svg) { flex-shrink: 0; color: var(--accent-text); }
   .plans-note { margin-top: 1.25rem; font-size: 0.88rem; color: var(--foreground-secondary); }
   .stackline { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--foreground-secondary); }
 </style>

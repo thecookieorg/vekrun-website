@@ -55,8 +55,8 @@ pnpm test:e2e     # playwright + axe: pages, nav, pricing, demos, a11y, SEO (des
 ## Rules
 
 - Pricing comes only from `site.ts`: $199 a month including 5 developers, then
-  $29 a month for each additional developer, with Connected Desktops and a
-  Dedicated Coordinator both included. No checkout.
+  $29 a month for each additional developer, on hosted Vekrun Cloud.
+  Enterprise (customer-hosted Vekrun Cloud) is custom pricing. No checkout.
 - No status labels, no "coming soon", no fabricated testimonials, screenshots,
   downloads or certifications. Download availability lives in `site.release`.
 - Concept visuals carry an "Illustrative product concept" notice.

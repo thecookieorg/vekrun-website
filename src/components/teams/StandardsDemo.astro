@@ -1,0 +1,179 @@
+---
+/**
+ * One engineering organization, consistent standards. An engineering leader's
+ * standards sit above three developers. Jordan joins and receives every
+ * standard at once; then each standard meets real work: an authentication
+ * change gets a security review, a migration is verified independently, a
+ * production deploy waits for a person, an agent follows an approved
+ * decision, a plan gains acceptance criteria and an expensive operation asks
+ * a lead.
+ *
+ * The markup is the final state; the script replays it while the figure is
+ * on screen. Under reduced motion the final state is shown at once.
+ * Demonstration data.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { ShieldCheck, ShieldAlert, DatabaseZap, Rocket, Scale, ListChecks, Wallet, Laptop, UserPlus } from '@lucide/astro';
+
+const rules = [
+  { k: 'security', c: 'Security', i: ShieldAlert, t: 'Authentication changes get a security review' },
+  { k: 'verify', c: 'Verification', i: DatabaseZap, t: 'Database migrations are verified independently' },
+  { k: 'deploy', c: 'Approval', i: Rocket, t: 'Production deployments need a person’s approval' },
+  { k: 'arch', c: 'Architecture', i: Scale, t: 'Agents follow approved architectural decisions' },
+  { k: 'accept', c: 'Acceptance', i: ListChecks, t: 'Every feature has objective acceptance criteria' },
+  { k: 'spend', c: 'Spending', i: Wallet, t: 'AI operations over $25 need a lead’s approval' },
+];
+const devs = [
+  { id: 'ana', who: 'Ana', init: 'AR', role: 'Checkout' },
+  { id: 'marco', who: 'Marco', init: 'MB', role: 'Payments' },
+  { id: 'jordan', who: 'Jordan', init: 'JL', role: 'Joined today' },
+];
+type Ev = { dev: string; rule?: string; t: string };
+const events: Ev[] = [
+  { dev: 'jordan', t: 'Jordan signed in. All 6 standards applied from the first task.' },
+  { dev: 'marco', rule: 'security', t: 'Marco’s agent changed session handling. Security review requested.' },
+  { dev: 'ana', rule: 'verify', t: 'A second agent re-ran Ana’s migration on another worker. Verified.' },
+  { dev: 'jordan', rule: 'accept', t: 'Jordan’s plan gained 4 objective acceptance criteria.' },
+  { dev: 'ana', rule: 'arch', t: 'Ana’s agent retried payments in CheckoutService, as ADR-12 requires.' },
+  { dev: 'marco', rule: 'spend', t: 'A $38 refactor waited for a lead. Sam approved it.' },
+  { dev: 'ana', rule: 'deploy', t: 'The checkout release waited for Sam’s approval, then shipped.' },
+];
+---
+<figure class="sd" data-standards aria-label="Example: an organization's engineering standards applied to every developer and AI agent">
+  <div class="sd-org">
+    <header class="sd-h">
+      <span class="sd-ic"><ShieldCheck class="h-5 w-5" aria-hidden="true" /></span>
+      <span><b>Acme Engineering standards</b><em>Set once by engineering leadership · applied everywhere</em></span>
+      <span class="sd-count"><b data-sd-applied>{events.length - 1}</b> applied today</span>
+    </header>
+    <ul class="sd-rules">
+      {rules.map((r) => (
+        <li data-rule={r.k}>
+          <span class="sd-ric"><r.i class="h-4 w-4" aria-hidden="true" /></span>
+          <span class="sd-rt"><em>{r.c}</em>{r.t}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="sd-bus" aria-hidden="true"><i></i></div>
+  <ul class="sd-devs">
+    {devs.map((d) => (
+      <li class="sd-dev" data-sd-dev={d.id}>
+        <span class="sd-av" aria-hidden="true">{d.init}</span>
+        <span class="sd-txt">
+          <span class="sd-who">{d.id === 'jordan' ? <UserPlus class="h-3 w-3" aria-hidden="true" /> : <Laptop class="h-3 w-3" aria-hidden="true" />}{d.who}<i>{d.role}</i></span>
+          <span class="sd-pol"><b data-sd-pol={d.id}>6</b> of 6 standards</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+  <ol class="sd-feed" aria-label="What the standards did">
+    {events.map((e, i) => <li class="is-on" data-sd-ev={i}>{e.t}</li>)}
+  </ol>
+  <div class="sd-foot"><span class="sd-tag">Example</span><DemoControls /></div>
+  <script type="application/json" data-events set:html={JSON.stringify(events)} />
+</figure>
+
+<style>
+  .sd { margin: 0; }
+  .sd-org { position: relative; z-index: 1; padding: 1.3rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: radial-gradient(ellipse 80% 110% at 50% 0%, color-mix(in srgb, var(--accent) 9%, var(--surface)) 0%, var(--surface) 70%); box-shadow: var(--glow-accent), 0 24px 60px -36px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .sd-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .sd-ic { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-foreground); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .sd-h > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; }
+  .sd-h b { font-size: 1.05rem; font-weight: 640; color: var(--foreground); }
+  .sd-h em { font-style: normal; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .sd-count { margin-left: auto; padding: 0.25rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); font-size: 0.78rem; color: var(--foreground-secondary); }
+  .sd-count b { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .sd-rules { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  @media (min-width: 40rem) { .sd-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .sd-rules { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sd-rules li { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 350ms var(--ease-out), box-shadow 350ms var(--ease-out), transform 350ms var(--ease-out); }
+  .sd-rules li.is-hot { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 30%, transparent); transform: translateY(-2px); }
+  .sd-ric { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.9rem; height: 1.9rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); transition: background-color 300ms, color 300ms; }
+  .sd-rules li.is-hot .sd-ric { background: var(--accent); color: var(--accent-foreground); }
+  .sd-rt { display: flex; flex-direction: column; font-size: 0.86rem; line-height: 1.4; color: var(--foreground); }
+  .sd-rt em { font-style: normal; font-size: 0.7rem; font-weight: 600; color: var(--accent-text); }
+
+  .sd-bus { display: none; }
+  .sd-devs { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  @media (min-width: 48rem) {
+    .sd-devs { margin-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .sd-bus { display: block; position: relative; height: 2.75rem; }
+    .sd-bus::before, .sd-bus::after, .sd-bus i { content: ''; position: absolute; }
+    .sd-bus::before { left: 50%; top: 0; height: 100%; border-left: 1.5px dashed var(--border-interactive); }
+    .sd-bus i { left: calc(100% / 6); right: calc(100% / 6); top: 50%; border-top: 1.5px dashed var(--border-interactive); }
+    .sd-bus::after { left: calc(100% / 6); right: calc(100% / 6); top: 50%; height: 50%; border-left: 1.5px dashed var(--border-interactive); border-right: 1.5px dashed var(--border-interactive); }
+    :global(.sd.is-live) .sd-bus { animation: sd-pulse 1.6s ease-in-out infinite; }
+  }
+  @keyframes sd-pulse { 50% { opacity: 0.5; } }
+  .sd-dev { display: flex; align-items: center; gap: 0.65rem; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); transition: border-color 350ms var(--ease-out), box-shadow 350ms var(--ease-out); }
+  .sd-dev.is-hot { border-color: var(--border-interactive); box-shadow: var(--glow-accent); }
+  .sd-av { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.1rem; height: 2.1rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.68rem; font-weight: 650; }
+  .sd-txt { display: flex; flex-direction: column; min-width: 0; }
+  .sd-who { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 600; color: var(--foreground); }
+  .sd-who :global(svg) { color: var(--foreground-secondary); }
+  .sd-who i { font-style: normal; font-size: 0.74rem; font-weight: 500; color: var(--foreground-secondary); }
+  .sd-pol { margin-top: 0.1rem; font-family: var(--font-mono); font-size: 0.7rem; color: var(--foreground-secondary); }
+  .sd-pol b { font-weight: 600; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+  .sd-feed { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  @media (min-width: 60rem) { .sd-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sd-feed li { padding: 0.5rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); font-size: 0.82rem; line-height: 1.45; color: var(--foreground); opacity: 0; transform: translateY(5px); transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out), border-color 400ms; }
+  .sd-feed li.is-on { opacity: 1; transform: none; }
+  .sd-feed li.is-new { border-color: var(--border-interactive); }
+  .sd-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .sd-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-rules li, .sd-ric, .sd-dev, .sd-feed li { transition: none; }
+    .sd-rules li.is-hot { transform: none; }
+    :global(.sd.is-live) .sd-bus { animation: none; }
+  }
+</style>
+
+<script>
+  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  type Ev = { dev: string; rule?: string; t: string };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-standards]')) {
+    const events: Ev[] = JSON.parse(root.querySelector('[data-events]')!.textContent || '[]');
+    const rule = (k: string) => root.querySelector<HTMLElement>(`[data-rule="${k}"]`)!;
+    const dev = (id: string) => root.querySelector<HTMLElement>(`[data-sd-dev="${id}"]`)!;
+    const pol = (id: string) => root.querySelector<HTMLElement>(`[data-sd-pol="${id}"]`)!;
+    const applied = root.querySelector<HTMLElement>('[data-sd-applied]')!;
+    const evs = [...root.querySelectorAll<HTMLElement>('[data-sd-ev]')];
+    const rules = [...root.querySelectorAll<HTMLElement>('[data-rule]')];
+    const timers: number[] = [];
+    const later = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, ms)); };
+    const flash = (el: HTMLElement, ms = 1600) => { el.classList.add('is-hot'); later(ms, () => el.classList.remove('is-hot')); };
+    let count = 0;
+
+    const say = (i: number) => { evs.forEach((e) => e.classList.remove('is-new')); evs[i]!.classList.add('is-on', 'is-new'); };
+    const reset = () => {
+      timers.splice(0).forEach(clearTimeout);
+      root.querySelectorAll('.is-hot').forEach((el) => el.classList.remove('is-hot'));
+      evs.forEach((e) => e.classList.remove('is-on', 'is-new'));
+      pol('jordan').textContent = '0';
+      count = 0; applied.textContent = '0';
+    };
+    const play = (e: Ev, i: number) => {
+      say(i);
+      flash(dev(e.dev));
+      if (!e.rule) {
+        // Jordan joins: every standard reaches the new Mac, one after another.
+        rules.forEach((r, n) => later(n * 160, () => { flash(r, 700); pol('jordan').textContent = String(n + 1); }));
+        return;
+      }
+      flash(rule(e.rule));
+      applied.textContent = String(++count);
+    };
+    createSequence(root, events.map((e, i) => ({ t: 600 + i * 2000, run: () => play(e, i) })), {
+      reset, loopAfter: 5000,
+      onFinish: () => {
+        evs.forEach((e) => e.classList.remove('is-new'));
+        if (!reducedMotion()) return;
+        timers.splice(0).forEach(clearTimeout);
+        root.querySelectorAll('.is-hot').forEach((el) => el.classList.remove('is-hot'));
+        pol('jordan').textContent = '6';
+      },
+    });
+    new IntersectionObserver(([en]) => root.classList.toggle('is-live', !!en?.isIntersecting && !reducedMotion()), { threshold: 0.05 }).observe(root);
+  }
+</script>

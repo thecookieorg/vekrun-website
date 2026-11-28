@@ -1,0 +1,124 @@
+---
+/**
+ * A Mac goes offline; the team doesn't. Kenji's connection drops, his Factory
+ * keeps working locally and queues its changes while Ana and Priya stay
+ * connected; when he reconnects his changes synchronize, and a decision both
+ * he and Ana edited comes to the team for review.
+ *
+ * The markup is the final state; the script replays it while the figure is
+ * on screen. Under reduced motion the final state is shown at once.
+ * Demonstration data.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { Cloud, Laptop, WifiOff, RefreshCw, GitMerge } from '@lucide/astro';
+
+const macs = [
+  { id: 'ana', who: 'Ana', init: 'AR', end: 'Reviewing ADR-14' },
+  { id: 'kenji', who: 'Kenji', init: 'KT', end: 'Synchronized · 3 changes' },
+  { id: 'priya', who: 'Priya', init: 'PS', end: 'Reusing Proof Pack 9c41a7e' },
+];
+const feed = [
+  { k: 'off', t: 'Kenji’s Mac went offline. His Factory keeps working on his Mac.' },
+  { k: 'team', t: 'Ana and Priya stay connected: Priya shares Proof Pack 9c41a7e.' },
+  { k: 'local', t: 'Kenji commits twice and updates decision ADR-14, locally.' },
+  { k: 'sync', t: 'Kenji reconnects. His 3 changes synchronize.' },
+  { k: 'conflict', t: 'Ana had edited ADR-14 too. Both edits come to the team for review.' },
+];
+---
+<figure class="os" data-offline aria-label="Example: one developer goes offline, keeps working locally and synchronizes when he reconnects">
+  <div class="os-cloud"><Cloud class="h-4 w-4" aria-hidden="true" /><b>Vekrun Cloud</b><span data-os-cloud>3 of 3 Macs connected</span></div>
+  <ul class="os-macs">
+    {macs.map((m) => (
+      <li class="os-mac" data-mac={m.id}>
+        <span class="os-wire" aria-hidden="true"></span>
+        <div class="os-card">
+          <span class="os-av" aria-hidden="true">{m.init}</span>
+          <span class="os-txt">
+            <span class="os-who"><Laptop class="h-3 w-3" aria-hidden="true" />{m.who}’s Mac</span>
+            <span class="os-doing" data-end={m.end}>{m.end}</span>
+          </span>
+          {m.id === 'kenji' && <span class="os-q" data-os-q aria-hidden="true"><RefreshCw class="h-3 w-3" />3</span>}
+          {m.id === 'kenji' && <span class="os-off" aria-hidden="true"><WifiOff class="h-3 w-3" />Offline</span>}
+        </div>
+      </li>
+    ))}
+  </ul>
+  <ol class="os-feed" aria-label="What happened">
+    {feed.map((f) => <li class="is-on" data-os-ev={f.k}>{f.k === 'conflict' && <GitMerge class="h-3.5 w-3.5" aria-hidden="true" />}{f.t}</li>)}
+  </ol>
+  <div class="os-foot"><span class="os-tag">Example</span><DemoControls /></div>
+</figure>
+
+<style>
+  .os { margin: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .os-cloud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 0.6rem; padding: 0.8rem 1rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-md); background: var(--background); box-shadow: var(--glow-accent); font-size: 0.88rem; }
+  .os-cloud > :global(svg) { color: var(--accent-text); }
+  .os-cloud b { font-weight: 620; color: var(--foreground); }
+  .os-cloud span { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .os-macs { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .os-mac { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+  .os-wire { align-self: center; height: 1.6rem; border-left: 1.5px dashed var(--border-interactive); transition: border-color 400ms, opacity 400ms; }
+  :global(.os.is-live) .os-wire { animation: os-pulse 1.6s ease-in-out infinite; }
+  @keyframes os-pulse { 50% { opacity: 0.45; } }
+  .os-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.8rem 0.5rem; text-align: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 400ms var(--ease-out), box-shadow 400ms var(--ease-out), opacity 400ms var(--ease-out); }
+  .os-mac.is-hot .os-card { border-color: var(--border-interactive); box-shadow: var(--glow-accent); }
+  .os-av { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.68rem; font-weight: 650; }
+  .os-txt { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .os-who { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 600; color: var(--foreground); }
+  .os-who :global(svg) { color: var(--foreground-secondary); }
+  .os-doing { margin-top: 0.15rem; font-family: var(--font-mono); font-size: 0.66rem; line-height: 1.35; color: var(--foreground-secondary); }
+  .os-q, .os-off { position: absolute; top: -0.55rem; display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.64rem; font-weight: 600; transition: opacity 300ms, transform 300ms var(--ease-out); }
+  .os-q { right: -0.3rem; background: var(--accent); color: var(--accent-foreground); opacity: 0; transform: scale(0.8); }
+  .os-off { left: 50%; translate: -50% 0; border: 1px solid var(--border-strong); background: var(--surface); color: var(--foreground-secondary); opacity: 0; }
+  .os-mac.is-off .os-wire { border-left-color: var(--border); opacity: 0.35; animation: none !important; }
+  .os-mac.is-off .os-card { border-style: dashed; border-color: var(--border-strong); background: var(--surface); }
+  .os-mac.is-off .os-off { opacity: 1; }
+  .os-mac.is-queued .os-q { opacity: 1; transform: none; }
+  .os-feed { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .os-feed li { display: flex; align-items: flex-start; gap: 0.45rem; padding: 0.5rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.82rem; line-height: 1.45; color: var(--foreground); opacity: 0; transform: translateY(5px); transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out), border-color 400ms; }
+  .os-feed li.is-on { opacity: 1; transform: none; }
+  .os-feed li.is-new { border-color: var(--border-interactive); }
+  .os-feed :global(svg) { margin-top: 0.15rem; flex-shrink: 0; color: var(--accent-text); }
+  .os-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .os-tag { margin-top: 1.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.7rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) {
+    .os-wire, .os-card, .os-q, .os-off, .os-feed li { transition: none; }
+    :global(.os.is-live) .os-wire { animation: none; }
+  }
+</style>
+
+<script>
+  import { createSequence, reducedMotion } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-offline]')) {
+    const mac = (id: string) => root.querySelector<HTMLElement>(`[data-mac="${id}"]`)!;
+    const doing = (id: string, t: string) => { mac(id).querySelector<HTMLElement>('.os-doing')!.textContent = t; };
+    const cloud = root.querySelector<HTMLElement>('[data-os-cloud]')!;
+    const q = root.querySelector<HTMLElement>('[data-os-q]')!;
+    const evs = [...root.querySelectorAll<HTMLElement>('[data-os-ev]')];
+    const timers: number[] = [];
+    const hot = (id: string) => { mac(id).classList.add('is-hot'); timers.push(window.setTimeout(() => mac(id).classList.remove('is-hot'), 1400)); };
+    const say = (k: string) => { evs.forEach((e) => e.classList.remove('is-new')); const e = evs.find((x) => x.dataset.osEv === k)!; e.classList.add('is-on', 'is-new'); };
+    const queued = (n: number) => { q.lastChild!.textContent = String(n); mac('kenji').classList.toggle('is-queued', n > 0); };
+
+    const reset = () => {
+      timers.splice(0).forEach(clearTimeout);
+      root.querySelectorAll('.os-mac').forEach((m) => m.classList.remove('is-hot', 'is-off', 'is-queued'));
+      evs.forEach((e) => e.classList.remove('is-on', 'is-new'));
+      doing('ana', 'Planning checkout-v2'); doing('kenji', 'Fixing webhooks'); doing('priya', 'Verifying refunds');
+      cloud.textContent = '3 of 3 Macs connected';
+      queued(0);
+    };
+    const steps = [
+      { t: 700, run: () => { mac('kenji').classList.add('is-off'); doing('kenji', 'Working locally'); cloud.textContent = '2 of 3 Macs connected'; say('off'); } },
+      { t: 2400, run: () => { hot('priya'); hot('ana'); doing('priya', 'Shared Proof Pack 9c41a7e'); doing('ana', 'Reusing Proof Pack 9c41a7e'); say('team'); } },
+      { t: 4000, run: () => { queued(1); say('local'); } },
+      { t: 4600, run: () => queued(2) },
+      { t: 5200, run: () => { queued(3); doing('kenji', 'Updated ADR-14 locally'); doing('ana', 'Editing ADR-14'); } },
+      { t: 6900, run: () => { mac('kenji').classList.remove('is-off'); hot('kenji'); cloud.textContent = '3 of 3 Macs connected'; doing('kenji', 'Synchronizing…'); say('sync'); } },
+      { t: 7900, run: () => { queued(0); doing('kenji', mac('kenji').querySelector<HTMLElement>('.os-doing')!.dataset.end!); doing('priya', 'Reusing Proof Pack 9c41a7e'); } },
+      { t: 9000, run: () => { hot('ana'); doing('ana', 'Reviewing ADR-14'); say('conflict'); } },
+    ];
+    createSequence(root, steps, { reset, loopAfter: 5000, onFinish: () => evs.forEach((e) => e.classList.remove('is-new')) });
+    new IntersectionObserver(([e]) => root.classList.toggle('is-live', !!e?.isIntersecting && !reducedMotion()), { threshold: 0.05 }).observe(root);
+  }
+</script>
