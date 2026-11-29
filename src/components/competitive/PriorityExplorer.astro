@@ -8,7 +8,7 @@
  * winner. Cost and smallest change resolve that trade-off their own way.
  * Execution duration is shown and never used. The markup is Balanced.
  */
-import { byId, clearlyLess, lines, usd } from '@/data/competition';
+import { secs, byId, clearlyLess, lines, usd } from '@/data/competition';
 import { ShieldCheck, Check, Minus, Award } from '@lucide/astro';
 
 const A = byId('A'), C = byId('C');
@@ -17,7 +17,7 @@ const cmp = (a: number, c: number) => (clearlyLess(a, c) ? 'A' : clearlyLess(c, 
 const measures: M[] = [
   { k: 'size', t: 'Change size', a: lines(A), c: lines(C), fmt: (n) => `${n} lines`, win: cmp(lines(A), lines(C)), uses: ['balanced', 'smallest'] },
   { k: 'callers', t: 'Possible unresolved callers', a: A.unresolvedCallers, c: C.unresolvedCallers, fmt: String, win: cmp(A.unresolvedCallers, C.unresolvedCallers), uses: ['balanced'] },
-  { k: 'p95', t: 'p95 under the workload', a: A.p95, c: C.p95, fmt: (n) => `${n} ms`, win: cmp(A.p95, C.p95), uses: ['balanced'] },
+  { k: 'p95', t: 'p95 per workload run', a: A.p95, c: C.p95, fmt: secs, win: cmp(A.p95, C.p95), uses: ['balanced'] },
   { k: 'spend', t: 'Known model spending', a: A.spend, c: C.spend, fmt: usd, win: cmp(A.spend, C.spend), uses: ['balanced', 'cost'] },
 ];
 const verdicts = {

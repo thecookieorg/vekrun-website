@@ -104,7 +104,16 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   candidate at least as good on everything, Cost the clearly cheaper and
   Smallest the clearly smaller; duration is shown for information and never
   decides; calls with unknown prices are listed, never counted as $0; optional
-  measurements never stand in for a required criterion. A vs C is a real
+  measurements never stand in for a required criterion. The workload records
+  one timing per successful repetition (20 per revision, at most 30), and p50
+  and p95 are nearest-rank quantiles of those timings; deliveries per
+  repetition are volume, not samples. The behaviour invariant (valid payment
+  amounts and invoice totals unchanged) holds at the original and in every
+  candidate and is rerun after rollback; duplicate prevention stays a required
+  criterion. Change size is lines added plus removed; files changed is
+  evidence only. Unpriced calls are shown beside every known total, including
+  the revision round. Keep all and Choose none complete the comparison without
+  a selected implementation or delivery. A vs C is a real
   trade-off (A smaller, C faster and cheaper), so Balanced gives no clear
   winner. One revision round only, from the same commit, and it can fail.
   Choosing records a decision in Engineering Memory and never merges or

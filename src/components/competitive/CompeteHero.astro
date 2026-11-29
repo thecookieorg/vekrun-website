@@ -14,7 +14,7 @@
 import DemoControls from '@/components/mock/DemoControls.astro';
 import AgentMark from '@/components/ai-factory/AgentMark.astro';
 import { agents } from '@/data/factoryRun';
-import { goal, base, repo, criteria, candidates, passed, lines, usd } from '@/data/competition';
+import { secs, goal, base, repo, criteria, candidates, passed, lines, usd } from '@/data/competition';
 import { Lock, Sparkles, Check, Scale, FolderGit2 } from '@lucide/astro';
 ---
 <figure id="compete-film" class="chf" data-ce-hero data-phase="done" aria-label={`The goal “${goal}” is pinned to revision ${base} with four acceptance criteria. The Coordinator proposes three approaches: database uniqueness, distributed locking and a durable event ledger, each built in its own environment. Distributed locking fails two required criteria and can’t be recommended. Database uniqueness and the event ledger both pass all four, and their evidence is compared: one is the smaller change, the other faster and cheaper, so the developer decides.`}>
@@ -61,7 +61,7 @@ import { Lock, Sparkles, Check, Scale, FolderGit2 } from '@lucide/astro';
           <tbody>
             <tr class="pk-in" data-row><th scope="row">Required criteria</th>{candidates.map((c) => <td class:list={[c.eligible ? 'is-ok' : 'is-fail']}>{passed(c)} of 4</td>)}</tr>
             <tr class="pk-in" data-row><th scope="row">Change size</th>{candidates.map((c) => <td class:list={[!c.eligible && 'is-out']}>{lines(c)} lines</td>)}</tr>
-            <tr class="pk-in" data-row><th scope="row">p95 under the workload</th>{candidates.map((c) => <td class:list={[!c.eligible && 'is-out']}>{c.p95} ms</td>)}</tr>
+            <tr class="pk-in" data-row><th scope="row">p95 per workload run</th>{candidates.map((c) => <td class:list={[!c.eligible && 'is-out']}>{secs(c.p95)}</td>)}</tr>
             <tr class="pk-in" data-row><th scope="row">Model spending</th>{candidates.map((c) => <td class:list={[!c.eligible && 'is-out']}>{usd(c.spend)}{c.unpriced > 0 && <small> + {c.unpriced} unpriced</small>}</td>)}</tr>
           </tbody>
         </table>

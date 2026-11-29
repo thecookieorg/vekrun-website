@@ -7,7 +7,7 @@
  * eligible candidates, a value is marked better only when it's clearly
  * better (more than 10%). Unknown spending is never shown as free.
  */
-import { candidates, workload, usd, clearlyLess, lines, passed, type Candidate } from '@/data/competition';
+import { candidates, workload, usd, secs, clearlyLess, lines, passed, type Candidate } from '@/data/competition';
 import { Scale, Info } from '@lucide/astro';
 
 type Use = 'gate' | 'input' | 'info' | 'evidence';
@@ -24,18 +24,19 @@ const groups: Group[] = [
     { key: 'unpriced', t: 'Calls with unknown prices', v: (c) => (c.unpriced ? `${c.unpriced} calls` : 'None'), use: 'evidence', from: 'Recorded model calls', about: 'A call without a known price isn’t free and isn’t counted as $0. It makes that total incomparable.' },
   ] },
   { t: 'Change', rows: [
-    { key: 'files', t: 'Files changed', v: (c) => String(c.files), use: 'input', from: 'Git', about: 'Part of the change size the recommendation compares.' },
-    { key: 'lines', t: 'Lines added and removed', v: (c) => `+${c.added} −${c.removed}`, use: 'input', from: 'Git', about: 'Change size: smaller is preferred when everything else is equal, and decides under the smallest-change priority.', best: (c) => lines(c) },
+    { key: 'lines', t: 'Change size', v: (c) => `${lines(c)} lines · +${c.added} −${c.removed}`, use: 'input', from: 'Git', about: 'Lines added plus lines removed. Smaller is preferred when everything else is equal, and it decides under the smallest-change priority.', best: (c) => lines(c) },
+    { key: 'files', t: 'Files changed', v: (c) => String(c.files), use: 'evidence', from: 'Git', about: 'Where the change lands, for your review. The recommendation compares change size in lines, not the number of files.' },
     { key: 'rel', t: 'Architecture relationships added', v: (c) => c.relationships, use: 'evidence', from: 'Engineering Memory', about: 'New connections between parts of the system, read from the code. A trade-off for you to review.' },
     { key: 'sym', t: 'Removed interfaces or symbols', v: (c) => String(c.removedSymbols), use: 'evidence', from: 'Engineering Memory', about: 'What the change takes away, so nothing disappears unnoticed.' },
     { key: 'callers', t: 'Possible unresolved callers', v: (c) => String(c.unresolvedCallers), use: 'input', from: 'Engineering Memory', about: 'Code that might still call something removed. Fewer is better; the recommendation compares it.' },
   ] },
   { t: 'Measured under the workload', rows: [
-    { key: 'p50', t: 'Latency p50', v: (c) => `${c.p50} ms`, use: 'evidence', from: 'Workload run', about: `Median latency under the workload: ${workload.setup} The original code measured ${workload.original.p50} ms.` },
-    { key: 'p95', t: 'Latency p95', v: (c) => `${c.p95} ms`, use: 'input', from: 'Workload run', about: `95th percentile under the same workload; the original measured ${workload.original.p95} ms. Compared when both candidates were measured.`, best: (c) => c.p95 },
-    { key: 'samples', t: 'Workload samples', v: () => '10,000', use: 'evidence', from: 'Workload run', about: `${workload.repetitions}. Results hold for this workload and these conditions.` },
-    { key: 'inv', t: 'Behaviour invariant', v: (c) => (c.invariant.ok ? 'Held' : 'Broken'), use: 'evidence', from: 'Workload run', about: `${workload.invariant} Checked across every workload run.` },
-    { key: 'rollback', t: 'Rollback rehearsal', v: () => 'Rehearsed', use: 'evidence', from: 'Disposable copy', about: 'The change was undone on a disposable copy and the payment suite passed again. It shows the change can be undone under the tested conditions.' },
+    { key: 'p50', t: 'Time per run, p50', v: (c) => secs(c.p50), use: 'evidence', from: 'Workload run', about: `The median of the ${workload.runs} timed repetitions, each one processing a burst of ${workload.deliveries.toLocaleString('en-US')} deliveries. The original code measured ${secs(workload.original.p50)}.` },
+    { key: 'p95', t: 'Time per run, p95', v: (c) => secs(c.p95), use: 'input', from: 'Workload run', about: `The nearest-rank 95th percentile of the same ${workload.runs} timed repetitions; the original measured ${secs(workload.original.p95)}. Compared when both candidates were measured.`, best: (c) => c.p95 },
+    { key: 'runs', t: 'Timed repetitions', v: (c) => String(c.samples.length), use: 'evidence', from: 'Workload run', about: `One timing is recorded per successful repetition, so p50 and p95 come from these ${workload.runs} timings. Results hold for this workload and these conditions.` },
+    { key: 'volume', t: 'Deliveries per repetition', v: () => workload.deliveries.toLocaleString('en-US'), use: 'evidence', from: 'Workload definition', about: `${workload.setup} This is the workload’s volume; each repetition still records a single timing.` },
+    { key: 'inv', t: 'Behaviour invariant', v: (c) => (c.invariant.ok ? 'Held' : 'Broken'), use: 'evidence', from: 'Workload run', about: `${workload.invariant} It holds at the original revision, and every candidate must leave it unchanged.` },
+    { key: 'rollback', t: 'Rollback demonstrated', v: () => 'Yes', use: 'evidence', from: 'Disposable copy', about: 'The change was undone on a disposable copy, then the payment suite and the invariant were rerun and held. It shows the change can be undone under the tested conditions.' },
   ] },
   { t: 'For information', rows: [
     { key: 'minutes', t: 'Execution duration', v: (c) => `${c.minutes} min`, use: 'info', from: 'Factory run', about: 'How long each candidate took to build and verify. Shown for information; it never decides the recommendation.' },

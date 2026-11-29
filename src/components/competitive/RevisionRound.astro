@@ -11,6 +11,7 @@ import DemoControls from '@/components/mock/DemoControls.astro';
 import { candidates, revisionRound as r, base, spendLimit, usd, criteria } from '@/data/competition';
 import { RefreshCw, ShieldCheck, ShieldX, Lightbulb, Lock } from '@lucide/astro';
 const spent = candidates.reduce((s, c) => s + c.spend, 0);
+const unpriced = candidates.reduce((s, c) => s + c.unpriced, 0);
 ---
 <figure class="rr" data-revision data-phase="done" aria-label={`Round one: A and C verified, B failed concurrent duplicates. The developer revises B once. B2 is built fresh from ${base} with round one’s findings, verified against the same four criteria, and passes. The originals stay on record.`}>
   <div class="pk-stage is-grid rr-stage">
@@ -44,8 +45,8 @@ const spent = candidates.reduce((s, c) => s + c.spend, 0);
     </section>
 
     <div class="rr-foot">
-      <p class="rr-budget"><span>Comparison spending</span><b data-spent>{usd(spent + r.spend)}</b><span>of {usd(spendLimit)}</span></p>
-      <p class="rr-note">B2 joins the comparison. B, A and C stay on record with their evidence. A revision can fail too; it’s checked exactly like the first round.</p>
+      <p class="rr-budget"><span>Known spending</span><b data-spent>{usd(spent + r.spend)}</b><span>of {usd(spendLimit)}</span>{unpriced > 0 && <span class="rr-unp">+ {unpriced} calls with unknown prices</span>}</p>
+      <p class="rr-note">B2 joins the comparison. B, A and C stay on record with their evidence. A revision can fail too; it’s checked exactly like the first round. B’s unpriced calls stay listed, never counted as $0.</p>
     </div>
   </div>
   <DemoControls />
@@ -117,7 +118,9 @@ const spent = candidates.reduce((s, c) => s + c.spend, 0);
   .rr-res { margin: 0; }
   .rr-foot { display: grid; gap: 0.5rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
   @media (min-width: 52rem) { .rr-foot { grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: center; } }
-  .rr-budget { margin: 0; display: flex; align-items: baseline; gap: 0.45rem; font-size: 0.82rem; color: var(--foreground-secondary); white-space: nowrap; }
+  .rr-budget { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.45rem; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .rr-budget > span { white-space: nowrap; }
+  .rr-unp { flex-basis: 100%; color: var(--warning); font-weight: 560; }
   .rr-budget b { font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--foreground); }
   .rr-note { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--foreground-secondary); }
 </style>

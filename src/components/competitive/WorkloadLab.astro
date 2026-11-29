@@ -1,30 +1,29 @@
 ---
 /**
- * Future Simulation: one repeatable synthetic workload, run five times
- * against the original revision and each candidate. Samples land on a shared
- * latency axis, then p50 and p95 settle; the behaviour invariant is checked
- * on every lane, and a rollback is rehearsed on a disposable copy. Visitors
+ * Future Simulation: one repeatable synthetic workload, repeated against the
+ * original revision and each candidate. Each repetition processes one burst
+ * of deliveries and records one timing, so every dot is one repetition;
+ * p50 and p95 are the nearest-rank quantiles of exactly those dots. The
+ * behaviour invariant holds at the original and is checked on every lane,
+ * and a rollback is rehearsed on a disposable copy, where the invariant is
+ * rerun before the rollback counts as demonstrated. Visitors
  * inspect the workload's setup, fixture, assumptions, repetitions, command,
  * invariant and rollback, choose whether Vekrun drafts it or they bring
  * their own, and include C or not. The markup is the final frame.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
-import { candidates, workload, base } from '@/data/competition';
+import { candidates, workload, base, secs } from '@/data/competition';
 import { FlaskConical, ShieldCheck, ShieldX, RotateCcw, Check } from '@lucide/astro';
 
 const lanes = [
-  { id: 'O', t: `Original · ${base}`, p50: workload.original.p50, p95: workload.original.p95, inv: { ok: false, v: 'Duplicates charged' } },
-  ...candidates.map((c) => ({ id: c.id, t: `${c.id} · ${c.name}`, p50: c.p50, p95: c.p95, inv: { ok: c.invariant.ok, v: c.invariant.ok ? 'Held' : c.invariant.v } })),
+  { id: 'O', t: `Original · ${base}`, ...workload.original, inv: true },
+  ...candidates.map((c) => ({ id: c.id, t: `${c.id} · ${c.name}`, samples: c.samples, p50: c.p50, p95: c.p95, inv: c.invariant.ok })),
 ];
-const MAX = 260; // ms, the right edge of the shared axis
-/** Deterministic samples shaped by p50 and p95, so the drawn spread matches the numbers. */
-const samples = (p50: number, p95: number, seed: number) => Array.from({ length: 30 }, (_, i) => {
-  const q = (i + 0.5) / 30;
-  const v = q <= 0.5 ? p50 * (0.62 + 0.76 * q) : q <= 0.95 ? p50 + (p95 - p50) * ((q - 0.5) / 0.45) ** 1.6 : p95 * (1 + (q - 0.95) * 2.4);
-  const h = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453;
-  return { x: Math.min(v, MAX) / MAX * 100, y: 22 + ((h - Math.floor(h)) - 0.5) * 26, run: i % 5 };
-});
-const pct = (ms: number) => `${(Math.min(ms, MAX) / MAX) * 100}%`;
+// The shared axis, in ms per repetition.
+const MIN = 3500, MAX = 9500;
+const pct = (ms: number) => `${((Math.min(Math.max(ms, MIN), MAX) - MIN) / (MAX - MIN)) * 100}%`;
+/** A steady vertical spread, so dots at similar times don't sit on top of each other. */
+const lift = (i: number, seed: number) => { const h = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453; return 20 + (h - Math.floor(h)) * 60; };
 const tabs = [
   { k: 'setup', t: 'Setup', v: workload.setup },
   { k: 'fixture', t: 'Fixture', v: workload.fixture },
@@ -34,9 +33,9 @@ const tabs = [
   { k: 'invariant', t: 'Invariant', v: workload.invariant },
   { k: 'rollback', t: 'Rollback', v: workload.rollback },
 ];
-const yours = 'script/benchmarks/webhook_burst.sh --runs 5';
+const yours = `script/benchmarks/webhook_burst.sh --runs ${workload.runs}`;
 ---
-<figure class="wl" data-workload data-c="on" data-source="vekrun" data-phase="done" aria-label={`The same synthetic workload runs five times against the original code and each candidate. The original measures p95 ${workload.original.p95} ms and charges duplicates. A measures ${candidates[0]!.p95} ms, B ${candidates[1]!.p95} ms and C ${candidates[2]!.p95} ms. The invariant holds for A and C and breaks for B. A rollback is rehearsed on a disposable copy.`}>
+<figure class="wl" data-workload data-c="on" data-source="vekrun" data-phase="done" aria-label={`The same synthetic workload is repeated ${workload.runs} times against the original code and each candidate, every repetition processing ${workload.deliveries.toLocaleString('en-US')} deliveries and recording one timing. p95 per repetition: original ${secs(workload.original.p95)}, A ${secs(candidates[0]!.p95)}, B ${secs(candidates[1]!.p95)}, C ${secs(candidates[2]!.p95)}. The invariant holds on every revision, and a rollback is demonstrated on a disposable copy.`}>
   <div class="wl-grid">
     <section class="wl-def pk-stage" aria-labelledby="wl-def-h">
       <p class="wl-dh" id="wl-def-h"><FlaskConical class="h-5 w-5" aria-hidden="true" /><b>{workload.title}</b></p>
@@ -60,28 +59,28 @@ const yours = 'script/benchmarks/webhook_burst.sh --runs 5';
 
     <section class="wl-runs pk-stage is-grid" aria-label="Measurements">
       <div class="wl-rh">
-        <p class="pk-k">Latency under the workload</p>
+        <p class="pk-k">Time per repetition · one dot per run</p>
         <label class="wl-cx"><input type="checkbox" data-include-c checked /> Include C</label>
       </div>
       <ol class="wl-lanes">
         {lanes.map((l, li) => (
           <li class="wl-l" data-lane={l.id}>
-            <p class="wl-lt"><b>{l.t}</b><span class="wl-pips" aria-hidden="true">{[0, 1, 2, 3, 4].map((n) => <i class="is-on" data-pip={n}></i>)}</span></p>
+            <p class="wl-lt"><b>{l.t}</b><span class="wl-n"><b data-n>{l.samples.length}</b> of {workload.runs} runs</span></p>
             <div class="wl-axis" aria-hidden="true">
-              {samples(l.p50, l.p95, li).map((s) => <i class="wl-s is-on" data-run={s.run} style={`left: ${s.x}%; top: ${(s.y / 44) * 100}%`}></i>)}
+              {l.samples.map((ms, i) => <i class="wl-s is-on" data-run={i} data-ms={ms} style={`left: ${pct(ms)}; top: ${lift(i, li)}%`}></i>)}
               <i class="wl-m is-50" style={`left: ${pct(l.p50)}`}></i>
               <i class="wl-m is-95" style={`left: ${pct(l.p95)}`}></i>
             </div>
-            <p class="wl-v" data-v><span>p50 <b>{l.p50} ms</b></span><span>p95 <b>{l.p95} ms</b></span><span class:list={['wl-inv', l.inv.ok ? 'is-ok' : 'is-fail']}>{l.inv.ok ? <ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" /> : <ShieldX class="h-3.5 w-3.5" aria-hidden="true" />}{l.inv.v}</span></p>
+            <p class="wl-v" data-v><span>p50 <b data-p50>{secs(l.p50)}</b></span><span>p95 <b data-p95>{secs(l.p95)}</b></span><span class:list={['wl-inv', l.inv ? 'is-ok' : 'is-fail']}>{l.inv ? <ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" /> : <ShieldX class="h-3.5 w-3.5" aria-hidden="true" />}Invariant {l.inv ? 'held' : 'broken'}</span></p>
           </li>
         ))}
       </ol>
-      <p class="wl-scale" aria-hidden="true"><span>0 ms</span><span>{MAX / 2} ms</span><span>{MAX} ms</span></p>
+      <p class="wl-scale" aria-hidden="true"><span>{secs(MIN)}</span><span>{secs((MIN + MAX) / 2)}</span><span>{secs(MAX)}</span></p>
 
       <div class="wl-rb" data-rb>
         <p class="wl-rbh"><RotateCcw class="h-4 w-4" aria-hidden="true" /><b>Rollback rehearsal</b><span>on a disposable copy</span></p>
         <ol class="wl-rs">
-          {['Apply the change', 'Undo it', 'Rerun the payment suite', 'Original behaviour restored'].map((s, i) => <li class="is-on" data-rs={i}><Check class="h-3.5 w-3.5" aria-hidden="true" />{s}</li>)}
+          {['Apply the change', 'Undo it', 'Rerun the suite and invariant', 'Rollback demonstrated'].map((s, i) => <li class="is-on" data-rs={i}><Check class="h-3.5 w-3.5" aria-hidden="true" />{s}</li>)}
         </ol>
       </div>
       <p class="wl-fine">Results hold for this workload and these conditions. A rehearsal shows the change can be undone as tested, not that every production rollback is safe.</p>
@@ -96,12 +95,12 @@ const yours = 'script/benchmarks/webhook_burst.sh --runs 5';
     const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
     const runs = (n: number) => {
       qa('.wl-s').forEach((s) => s.classList.toggle('is-on', Number(s.dataset.run) < n));
-      qa('[data-pip]').forEach((p) => p.classList.toggle('is-on', Number(p.dataset.pip) < n));
+      qa('[data-n]').forEach((c) => { c.textContent = String(n); });
     };
     const rb = (n: number) => qa('[data-rs]').forEach((s) => s.classList.toggle('is-on', Number(s.dataset.rs) < n));
     const steps: Step[] = [
       { t: 300, run: () => { root.dataset.phase = 'run'; } },
-      ...[1, 2, 3, 4, 5].map((n) => ({ t: 400 + n * 850, run: () => runs(n) })),
+      ...Array.from({ length: 20 }, (_, i) => ({ t: 500 + i * 220, run: () => runs(i + 1) })),
       { t: 5000, run: () => { root.dataset.phase = 'measured'; } },
       { t: 5900, run: () => { root.dataset.phase = 'invariant'; } },
       ...[1, 2, 3, 4].map((n) => ({ t: 6600 + n * 650, run: () => rb(n) })),
@@ -160,21 +159,20 @@ const yours = 'script/benchmarks/webhook_burst.sh --runs 5';
 
   .wl-runs { display: grid; gap: 0.6rem; }
   .wl-rh { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-  .wl-cx { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 560; color: var(--foreground); cursor: pointer; }
+  .wl-cx { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 560; color: var(--foreground); cursor: pointer; white-space: nowrap; }
   .wl-cx input { accent-color: var(--accent); width: 1rem; height: 1rem; }
   .wl-lanes { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
   .wl-l { padding: 0.55rem 0.7rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: opacity 300ms; }
   .wl-l[data-lane='O'] { border-style: dashed; }
   :global(.wl[data-c='off']) .wl-l[data-lane='C'] { display: none; }
   .wl-lt { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; color: var(--foreground); }
-  .wl-pips { display: inline-flex; gap: 0.2rem; }
-  .wl-pips i { width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--border); transition: background-color 250ms; }
-  .wl-pips i.is-on { background: var(--accent-text); }
+  .wl-n { font-size: 0.74rem; color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+  .wl-n b { display: inline-block; min-width: 1.2em; text-align: right; color: var(--foreground); }
   .wl-axis { position: relative; height: 2.4rem; margin-top: 0.3rem; border-bottom: 1px solid var(--border); }
-  .wl-s { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 999px; background: var(--accent-text); opacity: 0; transition: opacity 300ms; }
+  .wl-s { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 999px; background: var(--accent-text); opacity: 0; transform: scale(0.4); transition: opacity 300ms, transform 300ms var(--ease-out); }
   .wl-l[data-lane='O'] .wl-s { background: var(--foreground-secondary); }
   .wl-l[data-lane='B'] .wl-s { background: var(--warning); }
-  .wl-s.is-on { opacity: 0.75; }
+  .wl-s.is-on { opacity: 0.8; transform: none; }
   .wl-m { position: absolute; top: -0.1rem; bottom: -0.25rem; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--foreground); transition: opacity 400ms; }
   .wl-m.is-95 { background: var(--foreground-secondary); }
   :global(.wl[data-phase='idle']) .wl-m, :global(.wl[data-phase='run']) .wl-m { opacity: 0; }
@@ -197,5 +195,5 @@ const yours = 'script/benchmarks/webhook_burst.sh --runs 5';
   .wl-rs li.is-on { color: var(--foreground); }
   .wl-rs li.is-on :global(svg) { color: var(--accent-text); }
   .wl-fine { margin: 0; font-size: 0.78rem; line-height: 1.5; color: var(--foreground-secondary); }
-  @media (prefers-reduced-motion: reduce) { .wl-s, .wl-m, .wl-v, .wl-inv, .wl-pips i, .wl-rs li { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .wl-s, .wl-m, .wl-v, .wl-inv, .wl-rs li { transition: none; } }
 </style>

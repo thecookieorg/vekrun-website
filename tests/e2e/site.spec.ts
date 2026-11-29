@@ -2048,8 +2048,10 @@ test.describe('competitive engineering page', () => {
     await expect(hero).toContainText('No clear winner');
     await expect(hero).toContainText('2 of 4 · not eligible');
     await expect(hero).toContainText('$2.10 + 3 unpriced');
+    await expect(hero).toContainText('5.91 s');
     await expect(page.locator('[data-revision]')).toContainText('Independently verified · 4 of 4');
     await expect(page.locator('[data-revision] [data-spent]')).toHaveText('$11.60');
+    await expect(page.locator('[data-revision] .rr-budget')).toContainText('+ 3 calls with unknown prices');
   });
 
   test('the hero film plays once, holds its decision, pauses in a hidden tab and replays from the link', async ({ page }) => {
@@ -2143,13 +2145,39 @@ test.describe('competitive engineering page', () => {
     await sc.getByRole('button', { name: 'Model spending' }).click();
     await expect(sc.locator('[data-d-use]')).toHaveText('Used by the recommendation');
     await expect(sc.locator('[data-d-from]')).toHaveText('Recorded model calls');
+    // Change size is lines added plus removed; files changed is evidence, not an input.
+    await sc.getByRole('button', { name: 'Change size' }).click();
+    await expect(sc.locator('[data-d-use]')).toHaveText('Used by the recommendation');
+    await expect(sc.locator('[data-d-about]')).toContainText('Lines added plus lines removed');
+    await expect(sc.locator('[data-r="lines"] [data-col="A"]')).toContainText(/160 lines · \+142 −18/);
+    await sc.getByRole('button', { name: 'Files changed' }).click();
+    await expect(sc.locator('[data-d-use]')).toHaveText('Evidence for your review');
+    // Workload volume and timing samples are different things.
+    await expect(sc.locator('[data-r="runs"] [data-col="A"]')).toContainText('20');
+    await expect(sc.locator('[data-r="volume"] [data-col="A"]')).toContainText('2,000');
+    await expect(sc).not.toContainText('10,000');
+    for (const id of ['A', 'B', 'C']) {
+      await expect(sc.locator(`[data-r="inv"] [data-col="${id}"]`)).toContainText('Held');
+      await expect(sc.locator(`[data-r="rollback"] [data-col="${id}"]`)).toContainText('Yes');
+    }
   });
 
   test('the workload lab is configurable and keeps the original as the baseline', async ({ page }) => {
     await reduced(page);
     const wl = page.locator('[data-workload]');
-    await expect(wl.locator('[data-lane="O"]')).toContainText('212 ms');
-    await expect(wl.locator('[data-lane="B"]')).toContainText('duplicate charges');
+    // One dot per timed repetition, and p50/p95 are the nearest-rank quantiles of those dots.
+    for (const lane of ['O', 'A', 'B', 'C']) {
+      const l = wl.locator(`[data-lane="${lane}"]`);
+      await expect(l.locator('.wl-s'), lane).toHaveCount(20);
+      await expect(l).toContainText('20 of 20 runs');
+      await expect(l).toContainText('Invariant held');
+      const ms = (await l.locator('.wl-s').evaluateAll((d) => d.map((e) => Number((e as HTMLElement).dataset.ms)))).sort((a, b) => a - b);
+      const q = (p: number) => `${(ms[Math.ceil(p * ms.length) - 1]! / 1000).toFixed(2)} s`;
+      await expect(l.locator('[data-p50]')).toHaveText(q(0.5));
+      await expect(l.locator('[data-p95]')).toHaveText(q(0.95));
+    }
+    await expect(wl).not.toContainText(/10,000|samples each|Invariant broken|Duplicates charged/);
+    await expect(wl.locator('[data-rs]').last()).toHaveText('Rollback demonstrated');
     await wl.getByRole('tab', { name: 'Command' }).click();
     await expect(wl.getByRole('tabpanel')).toContainText('bin/bench webhooks');
     await wl.getByRole('button', { name: 'Your own benchmark' }).click();
@@ -2196,11 +2224,18 @@ test.describe('competitive engineering page', () => {
   test('spending stops running candidates at the limit and keeps finished evidence', async ({ page }) => {
     await reduced(page);
     const bc = page.locator('[data-budget]');
-    await expect(bc.locator('[data-out]')).toContainText('Every candidate finished with $9.20 recorded');
+    await expect(bc.locator('[data-out]')).toContainText('Every candidate finished with $9.20 in known spending, plus 3 calls with unknown prices');
+    // The priority reads the finished, qualified candidates.
+    await expect(bc.locator('[data-rec]')).toContainText('No clear winner');
+    await bc.getByLabel('Decision priority').selectOption('cost');
+    await expect(bc.locator('[data-rec]')).toContainText('Recommended for lower cost: C');
+    await bc.getByLabel('Decision priority').selectOption('smallest');
+    await expect(bc.locator('[data-rec]')).toContainText('Recommended for smaller changes: A');
     await bc.locator('input[type="range"]').fill('8');
     await expect(bc.locator('[data-out]')).toContainText('The limit was reached');
     await expect(bc.locator('[data-out]')).toContainText('evidence is kept');
     await expect(bc.locator('[data-lane][data-s="stopped"]')).not.toHaveCount(0);
+    await expect(bc.locator('[data-rec]')).toContainText('No recommendation: B finished');
     await bc.getByRole('radio', { name: '2 approaches' }).check();
     await expect(bc).toHaveAttribute('data-count', '2');
     await expect(bc.locator('[data-lane="C"]')).toBeHidden();
@@ -2217,8 +2252,20 @@ test.describe('competitive engineering page', () => {
     await expect(dm.getByRole('button', { name: /Choose C/ })).toHaveAttribute('aria-pressed', 'true');
     await expect(dm.locator('[data-m-dec]')).toHaveText('Decision: durable event ledger');
     await expect(dm.locator('[data-m-file]').first()).not.toHaveText('add_event_id_index.rb');
-    await dm.getByRole('button', { name: /Keep all/ }).click();
-    await expect(dm.locator('[data-m-dec]')).toHaveText('Comparison: all candidates kept');
+    await expect(dm.locator('[data-r-k]')).toHaveText('Engineering decision');
+    await expect(dm.locator('[data-r-d]')).toHaveText('Approved decision · chosen by the developer');
+    for (const [name, title, mem] of [[/Keep all/, 'Comparison completed: every approach retained', 'Comparison: every approach retained'], [/Choose none/, 'Comparison completed: no recommendation taken', 'Comparison: no recommendation taken']] as const) {
+      await dm.getByRole('button', { name }).click();
+      await expect(dm).toHaveAttribute('data-kind', /keep|none/);
+      await expect(dm.locator('[data-r-k]')).toHaveText('Comparison outcome');
+      await expect(dm.locator('[data-r-t]')).toHaveText(title);
+      await expect(dm.locator('[data-r-d]')).toHaveText('No implementation selected · nothing sent to delivery');
+      await expect(dm.locator('[data-r-seltext]')).toHaveText('None selected');
+      await expect(dm.locator('[data-m-dec]')).toHaveText(mem);
+      await expect(dm.locator('[data-rec]')).not.toContainText(/Approved decision|selected:/);
+    }
+    await expect(dm.getByRole('button', { name: /Keep all/ })).toContainText('Retain every approach');
+    await expect(dm).not.toContainText('Decide later');
   });
 
   test('without JavaScript the page reads complete', async ({ browser }) => {

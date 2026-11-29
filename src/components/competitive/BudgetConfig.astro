@@ -5,14 +5,16 @@
  * priority and a comparison-wide limit. Each candidate is a complete Factory
  * run that records its spending; when the recorded total reaches the limit,
  * candidates still running are stopped and finished ones keep their
- * evidence. Changing the configuration runs it again. The markup is the
+ * evidence. When the run is over, the decision priority picks from the
+ * candidates that finished and qualified. Changing the configuration runs
+ * it again. The markup is the
  * finished default configuration.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
 import { candidates, spendLimit, usd } from '@/data/competition';
-import { at, summary, SPAN, type Config } from '@/scripts/compareBudget';
-import { Gauge, CircleDollarSign } from '@lucide/astro';
-const cfg: Config = { count: 3, measure: true, limit: spendLimit };
+import { at, summary, recommend, SPAN, type Config } from '@/scripts/compareBudget';
+import { Gauge, CircleDollarSign, Scale } from '@lucide/astro';
+const cfg: Config = { count: 3, measure: true, limit: spendLimit, priority: 'balanced' };
 const end = at(cfg, SPAN);
 const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 'Stopped at the limit', idle: 'Waiting' } as const;
 ---
@@ -27,7 +29,7 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
       </fieldset>
       <label class="bc-chk"><input type="checkbox" checked data-measure-in /><span><b>Measure performance before and after</b><small>Each candidate also runs the workload.</small></span></label>
       <label class="bc-sel"><span>Decision priority</span>
-        <select data-priority-in><option>Balanced</option><option>Lower implementation cost</option><option>Smaller code changes</option></select>
+        <select data-priority-in><option value="balanced" selected>Balanced</option><option value="cost">Lower implementation cost</option><option value="smallest">Smaller code changes</option></select>
       </label>
       <label class="bc-range"><span>Comparison spending limit <output data-limit-out>{usd(spendLimit)}</output></span>
         <input type="range" min="4" max="16" step="0.5" value={spendLimit} data-limit-in aria-valuetext={usd(spendLimit)} />
@@ -36,7 +38,7 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
 
     <section class="bc-run pk-stage is-grid" aria-label="The comparison running">
       <div class="bc-meter">
-        <p class="bc-mt"><CircleDollarSign class="h-4 w-4" aria-hidden="true" />Recorded spending <b data-total>{usd(end.total)}</b><span>of <span data-limit>{usd(spendLimit)}</span></span></p>
+        <p class="bc-mt"><CircleDollarSign class="h-4 w-4" aria-hidden="true" />Known spending <b data-total>{usd(end.total)}</b><span>of <span data-limit>{usd(spendLimit)}</span></span></p>
         <p class="bc-bar" aria-hidden="true"><i data-fill style={`--k:${Math.min(1, end.total / spendLimit)}`}></i></p>
       </div>
       <ol class="bc-lanes">
@@ -52,7 +54,10 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
         ); })}
       </ol>
       <p class="bc-axis" aria-hidden="true"><span>0 min</span><span>15 min</span><span>{SPAN} min</span></p>
-      <p class="bc-out" data-out aria-live="polite">{summary(cfg)}</p>
+      <div class="bc-res" aria-live="polite">
+        <p class="bc-out" data-out>{summary(cfg)}</p>
+        <p class="bc-rec" data-rec><Scale class="h-4 w-4" aria-hidden="true" /><span data-rec-t>{recommend(cfg)}</span></p>
+      </div>
     </section>
   </div>
   <p class="bc-fine"><Gauge class="h-4 w-4" aria-hidden="true" />Each candidate is a complete Factory run, so more alternatives mean more execution and potentially more model spending. The limit acts on recorded spending: calls with unknown prices are listed, never counted as $0, and each Work Item’s own spending controls still apply.</p>
@@ -61,13 +66,13 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
 
 <script>
   import { createSequence, type Step } from '@/scripts/sequence';
-  import { at, summary, SPAN, type Config } from '@/scripts/compareBudget';
+  import { at, summary, recommend, SPAN, type Config, type Priority } from '@/scripts/compareBudget';
   import { candidates } from '@/data/competition';
   const usd = (n: number) => `$${n.toFixed(2)}`;
   const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 'Stopped at the limit', idle: 'Waiting' } as const;
   for (const root of document.querySelectorAll<HTMLElement>('[data-budget]')) {
     const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
-    const cfg: Config = { count: 3, measure: true, limit: Number(q<HTMLInputElement>('[data-limit-in]').value) };
+    const cfg: Config = { count: 3, measure: true, limit: Number(q<HTMLInputElement>('[data-limit-in]').value), priority: q<HTMLSelectElement>('[data-priority-in]').value as Priority };
     const render = (t: number) => {
       const s = at(cfg, t);
       q('[data-total]').textContent = usd(s.total);
@@ -82,6 +87,8 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
         lane.querySelector<HTMLElement>('[data-sp]')!.textContent = `${usd(l?.spent ?? 0)}${c.unpriced > 0 ? ` + ${c.unpriced} calls unpriced` : ''}`;
       }
       q('[data-out]').textContent = t >= SPAN ? summary(cfg) : 'Running…';
+      q('[data-rec-t]').textContent = recommend(cfg);
+      q('[data-rec]').classList.toggle('is-wait', t < SPAN);
     };
     // One step per simulated minute.
     const steps: Step[] = Array.from({ length: SPAN + 1 }, (_, m) => ({ t: 300 + m * 170, run: () => render(m) }));
@@ -98,6 +105,12 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
     // The label follows the slider at once; the run restarts when the value settles.
     range.addEventListener('input', () => { q('[data-limit-out]').textContent = usd(Number(range.value)); });
     range.addEventListener('change', () => { cfg.limit = Number(range.value); apply(); });
+    // The priority only changes the reading of a finished run, so it doesn't run it again.
+    q<HTMLSelectElement>('[data-priority-in]').addEventListener('change', (e) => {
+      cfg.priority = (e.target as HTMLSelectElement).value as Priority;
+      seq.finish();
+      q('[data-rec-t]').textContent = recommend(cfg);
+    });
   }
 </script>
 
@@ -127,6 +140,10 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
   .bc-sel select:focus-visible, .bc-range input:focus-visible, .bc-chk input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
   .bc-run { display: grid; gap: 0.75rem; }
+  .bc-res { display: grid; gap: 0.5rem; }
+  .bc-rec { margin: 0; display: flex; gap: 0.45rem; min-height: 2.9em; padding: 0.6rem 0.75rem; border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--warning) 6%, var(--background)); font-size: 0.86rem; line-height: 1.45; color: var(--foreground); transition: opacity 300ms; }
+  .bc-rec :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--warning); }
+  .bc-rec.is-wait { opacity: 0; }
   .bc-mt { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; font-size: 0.86rem; color: var(--foreground-secondary); }
   .bc-mt :global(svg) { align-self: center; color: var(--accent-text); }
   .bc-mt b { font-size: 1.35rem; font-variant-numeric: tabular-nums; color: var(--foreground); }

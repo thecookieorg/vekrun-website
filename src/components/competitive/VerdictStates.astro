@@ -8,7 +8,7 @@
  * comparison supplies the first and third; search and order processing the
  * others. The markup shows the first state.
  */
-import { byId, lines, usd } from '@/data/competition';
+import { secs, byId, lines, usd } from '@/data/competition';
 import { Check, X, ShieldCheck, ShieldX } from '@lucide/astro';
 
 type Cand = { id: string; name: string; ok: boolean; facts: string[] };
@@ -23,14 +23,14 @@ const states: State[] = [
     t: 'Recommended: A', p: 'The only candidate verified against every required criterion. B’s evidence stays available for review.' },
   { k: 'clear', tab: 'One is clearly better', goal: 'Reduce product search latency', tone: 'ok',
     cands: [
-      { id: 'A', name: 'Query optimization', ok: true, facts: ['4 of 4 criteria', '96 lines · p95 120 ms · $1.80'] },
-      { id: 'C', name: 'Search index', ok: true, facts: ['4 of 4 criteria', '410 lines · p95 112 ms · $1.90'] },
+      { id: 'A', name: 'Query optimization', ok: true, facts: ['4 of 4 criteria', '96 lines · p95 1.20 s · $1.80'] },
+      { id: 'C', name: 'Search index', ok: true, facts: ['4 of 4 criteria', '410 lines · p95 1.12 s · $1.90'] },
     ],
-    t: 'Recommended: A', p: 'A is clearly the smaller change. Latency and spending are within 10% of each other, so they count as equal. A is at least as good on everything and better on one.' },
+    t: 'Recommended: A', p: 'A is clearly the smaller change. Time per run and spending are within 10% of each other, so they count as equal. A is at least as good on everything and better on one.' },
   { k: 'trade', tab: 'Both qualify, with trade-offs', goal: 'Prevent duplicate payment processing', tone: 'warn',
     cands: [
-      { id: 'A', name: A.name, ok: true, facts: ['4 of 4 criteria', `${lines(A)} lines · p95 ${A.p95} ms · ${usd(A.spend)}`] },
-      { id: 'C', name: C.name, ok: true, facts: ['4 of 4 criteria', `${lines(C)} lines · p95 ${C.p95} ms · ${usd(C.spend)}`] },
+      { id: 'A', name: A.name, ok: true, facts: ['4 of 4 criteria', `${lines(A)} lines · p95 ${secs(A.p95)} · ${usd(A.spend)}`] },
+      { id: 'C', name: C.name, ok: true, facts: ['4 of 4 criteria', `${lines(C)} lines · p95 ${secs(C.p95)} · ${usd(C.spend)}`] },
     ],
     t: 'No clear winner', p: 'A is the smaller change; C is faster and cheaper. Each is clearly better somewhere, so Vekrun leaves the decision to you, or to the priority you set.' },
   { k: 'none', tab: 'Neither qualifies', goal: 'Simplify order processing', tone: 'none',
