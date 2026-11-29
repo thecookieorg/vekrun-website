@@ -1,0 +1,293 @@
+---
+/**
+ * Vekrun PR Guardian: its own landing page, and the last of the five
+ * differentiator pages. Opening a pull request isn't the finish line;
+ * shipping verified software is.
+ *
+ * It continues the AI Factory's story: pull request #512 in acme/portal, the
+ * team billing change. One scenario (src/data/guardian.ts) runs through the
+ * hero, CI repair, Copilot loop, findings, replies, delivery gate, statuses,
+ * budget and history, so its revisions, checks, findings and decisions stay
+ * the same across the page. PR Guardian is GitHub-specific.
+ */
+import Base from '@/layouts/Base.astro';
+import Button from '@/components/Button.astro';
+import GuardianHero from '@/components/guardian/GuardianHero.astro';
+import BabysitContrast from '@/components/guardian/BabysitContrast.astro';
+import RepoOverview from '@/components/guardian/RepoOverview.astro';
+import CiRepair from '@/components/guardian/CiRepair.astro';
+import CopilotLoop from '@/components/guardian/CopilotLoop.astro';
+import FindingTriage from '@/components/guardian/FindingTriage.astro';
+import ReviewThread from '@/components/guardian/ReviewThread.astro';
+import AutonomyModes from '@/components/guardian/AutonomyModes.astro';
+import DeliveryGate from '@/components/guardian/DeliveryGate.astro';
+import ChecksPanel from '@/components/guardian/ChecksPanel.astro';
+import StopConditions from '@/components/guardian/StopConditions.astro';
+import RepoBudget from '@/components/guardian/RepoBudget.astro';
+import EmergencyStop from '@/components/guardian/EmergencyStop.astro';
+import ActivityTimeline from '@/components/guardian/ActivityTimeline.astro';
+import IntelligenceLoop from '@/components/guardian/IntelligenceLoop.astro';
+import { personalCta, site, teamsPricing, usd } from '@/data/site';
+import { ChevronDown, ArrowRight } from '@lucide/astro';
+import '@/styles/product-kit.css';
+
+const lifecycle = [
+  { t: 'Live Share', d: 'Collaboration between developers and stakeholders', href: '/live-share/' },
+  { t: 'Engineering Memory', d: 'Persistent, compounding engineering intelligence', href: '/engineering-memory/' },
+  { t: 'AI Factory', d: 'Coordinated, outcome-driven engineering', href: '/ai-factory/' },
+  { t: 'Competitive Engineering', d: 'Decisions backed by implementation evidence', href: '/competitive-engineering/' },
+  { t: 'PR Guardian', d: 'Continuous progress after the pull request opens', here: true },
+];
+const faq: [string, string][] = [
+  ['What is Vekrun PR Guardian?', 'PR Guardian looks after your GitHub pull requests once they’re open. It monitors checks and reviews, turns failed CI checks and actionable review findings into repair Work Items, verifies each repair independently, and publishes fixes, replies and statuses within the permissions you grant. It can merge only when you’ve separately authorized it.'],
+  ['Which Git providers does it support?', 'PR Guardian works with GitHub, including GitHub Actions and GitHub Copilot reviews. Vekrun also delivers merge requests to GitLab, but PR Guardian’s monitoring and repair automation is for GitHub.'],
+  ['Can it monitor pull requests that Vekrun didn’t create?', 'Yes. In a repository you enroll, PR Guardian discovers the eligible open pull requests, whoever opened them. Your configured scope decides what’s eligible, including target branches and whether drafts or pull requests from forks are included.'],
+  ['Can it investigate and repair failed GitHub Actions checks?', 'Yes. The failure’s context, such as the failing check, its log and the revision, becomes a targeted repair Work Item. The Factory investigates and fixes the cause, and GitHub Actions then runs again on the updated revision to report its own result.'],
+  ['Does it verify repairs before publishing them?', 'Always. Each repair is verified independently, apart from the agent that wrote it, and gets a Proof Pack. A fix that doesn’t pass isn’t published. When it does pass, it’s pushed only with your permission and only onto the expected head, never with a force push.'],
+  ['How does it work with GitHub Copilot?', 'PR Guardian reads Copilot’s review of the current revision, classifies each finding, routes actionable defects and concrete suggestions into repair Work Items and verifies the result. With your permission it replies, resolves fixed threads and requests another Copilot review of the new head. If your repository already requests a review on every push, it waits for that one instead of asking twice. Rounds are bounded by the limit you set, and a review that hasn’t arrived is never treated as complete.'],
+  ['Does it automatically accept every review suggestion?', 'No. Findings are classified as defects, suggestions, questions, style notes or informational comments. Actionable defects and concrete suggestions become repair Work Items, and a suggestion can be investigated and declined with evidence. Questions, style notes and informational comments are kept for your team and don’t become repair tasks. Review comments are treated as data: they can’t grant permissions, approve a pull request or override your policies.'],
+  ['Can it reply to review comments and resolve threads?', 'Yes, when you grant those permissions. Replies carry the evidence behind them. Only threads whose fix is verified and published are resolved. A suggestion declined with evidence stays open, and questions stay open for the developer to address.'],
+  ['What is the difference between Observe, Approval and Deliver?', 'Observe reads pull requests and comments, reviews locally and produces local reports, with no repair Work Items and no GitHub writes. Approval prepares isolated repairs and performs only the GitHub actions you’ve individually granted. Deliver does the same and can also merge, but only with its own explicit authorization. Choosing a mode never grants a GitHub write by itself.'],
+  ['Can it automatically merge pull requests?', 'Only in Deliver mode, with a separate merge authorization, using the method you choose: squash, merge commit or rebase. Before merging, PR Guardian reassesses the exact head, its evidence, the required checks and your policies. Required reviews, branch protection and organization rules still apply.'],
+  ['Can it approve pull requests on my behalf?', 'No. PR Guardian never submits a GitHub approval. Its commit statuses and Copilot rounds are evidence, not a substitute for a required human review.'],
+  ['What happens when someone pushes a new commit?', 'Earlier decisions don’t carry over. Actions are bound to the head they were evaluated for, so a new commit closes the delivery gate, and PR Guardian reassesses the new head’s evidence, checks, policies and authorization before anything else happens.'],
+  ['How do I control review rounds and spending?', 'You set how many Copilot review rounds a pull request may use, and weekly spending limits for each repository, with optional limits per pull request. The limits use the Factory’s usage ledger and take part in admitting each paid model call: a call that can’t fit waits, and nothing is charged.'],
+  ['Can I pause a pull request or stop all automation?', 'Yes. Pause a single pull request, or use the emergency stop to halt new autonomous actions across every repository. Work, evidence and history are kept. Completed actions aren’t undone, and a request already sent to GitHub finishes. Automation resumes only when a person authorizes it.'],
+  ['Does PR Guardian continue when my Mac is off?', 'PR Guardian runs where Vekrun runs: on your Mac, or on a remote worker you’ve set up. If neither is running, monitoring pauses, and when it starts again PR Guardian reassesses each pull request from its current state.'],
+  ['Does merging automatically deploy my application?', 'No. Deployment always needs its own authorization of the exact plan. Merging a pull request never grants it.'],
+  ['Is PR Guardian included in Vekrun Free?', `Yes. PR Guardian is part of Vekrun Free with no separate subscription. Model provider and infrastructure costs are billed by your providers. Vekrun Teams, at ${usd(teamsPricing.perDeveloper)} per developer per month, connects it to your organization’s shared intelligence and governance.`],
+];
+const description = 'Keep GitHub pull requests moving with Vekrun PR Guardian. Investigate CI failures, repair review findings, coordinate GitHub Copilot reviews, verify fixes and authorize delivery.';
+const structuredData = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Vekrun PR Guardian', url: `${site.url}/pr-guardian/`, description },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="PR Guardian" fullTitle="Vekrun PR Guardian — Automated Pull Request Repair and Verified Delivery" image="/og/pr-guardian.png" structuredData={structuredData} description={description}>
+  <section class="pg-hero" aria-labelledby="page-title">
+    <div class="container-site pg-hero-copy">
+      <p class="pg-k">Vekrun PR Guardian</p>
+      <h1 id="page-title" class="pg-h1">Your pull requests.<span>Always moving forward.</span></h1>
+      <p class="pg-lede">Monitor checks. Investigate failures. Address review feedback. Verify repairs. Keep your pull requests moving toward delivery, without managing every step yourself.</p>
+      <div class="pg-cta">
+        <Button href={personalCta.href} size="lg">Get Vekrun</Button>
+        <Button href="#guardian-film" size="lg" variant="secondary">See PR Guardian in action</Button>
+      </div>
+      <p class="pg-trust">GitHub · GitHub Actions · GitHub Copilot · Your engineering policies</p>
+    </div>
+    <div class="container-wide pg-hero-vis"><GuardianHero /></div>
+    <p class="container-site pg-pos">Opening a pull request isn’t the finish line. <b>Shipping verified software is.</b></p>
+  </section>
+
+  <section id="problem" class="chap anchor" aria-labelledby="problem-title">
+    <header class="container-site ch">
+      <p class="ch-n">Engineering doesn’t stop at the pull request</p>
+      <h2 id="problem-title" class="ch-h">Stop babysitting GitHub.</h2>
+      <p class="ch-l">Opening a pull request is often when the next round of work begins: a failing check, logs to read, a fix to push, review comments to answer, and again. PR Guardian connects that work into one continuous process. You still decide what it may do and make the important calls.</p>
+    </header>
+    <div class="container-wide ch-vis"><BabysitContrast /></div>
+  </section>
+
+  <section id="repository" class="chap is-alt anchor" aria-labelledby="repo-title">
+    <header class="container-site ch">
+      <p class="ch-n">One guardian. Your entire repository.</p>
+      <h2 id="repo-title" class="ch-h">Know which pull requests need attention.</h2>
+      <p class="ch-l">PR Guardian discovers the eligible open pull requests in every repository you enroll, not only the ones Vekrun opened, and follows each one on its own. Your scope decides what’s eligible, from target branches to drafts and forks. Select a pull request to see where it stands and what happens next.</p>
+    </header>
+    <div class="container-wide ch-vis"><RepoOverview /></div>
+  </section>
+
+  <section id="ci-repair" class="chap anchor" aria-labelledby="ci-title">
+    <header class="container-site ch">
+      <p class="ch-n">From failed CI to verified repair</p>
+      <h2 id="ci-title" class="ch-h">A red check becomes engineering work.</h2>
+      <p class="ch-l">A failed GitHub Actions check becomes a targeted repair Work Item in the Factory. The cause is investigated, fixed and verified independently before anything returns to the pull request. Then GitHub runs its own checks on the new revision, because Vekrun’s verification and your CI are separate evidence.</p>
+    </header>
+    <div class="container-wide ch-vis">
+      <CiRepair />
+      <p class="pg-more"><a href="/ai-factory/" class="link-more group">Explore the AI Factory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+    </div>
+  </section>
+
+  <section id="copilot" class="chap is-alt anchor" aria-labelledby="copilot-title">
+    <header class="container-site ch">
+      <p class="ch-n">AI reviewers meet real engineering execution</p>
+      <h2 id="copilot-title" class="ch-h">GitHub Copilot finds the problem. Vekrun investigates the solution.</h2>
+      <p class="ch-l">Copilot reviews the revision. PR Guardian assesses each finding, repairs the actionable ones, verifies the fix, publishes it with your permission and asks for a review of the new head. Round after round, until the evidence and your policies say it’s done, within the limit you set.</p>
+    </header>
+    <div class="container-wide ch-vis"><CopilotLoop /></div>
+  </section>
+
+  <section id="findings" class="chap anchor" aria-labelledby="findings-title">
+    <header class="container-site ch">
+      <p class="ch-n">Not every review comment deserves a code change</p>
+      <h2 id="findings-title" class="ch-h">Investigate findings. Don’t blindly obey them.</h2>
+      <p class="ch-l">PR Guardian tells a defect from a suggestion, a question, a style note or an informational comment, and responds to each the way a careful developer would. Actionable defects and concrete suggestions become repair Work Items. Questions, style notes and informational comments are classified and kept for your team, and none of them get to give orders.</p>
+    </header>
+    <div class="container-wide ch-vis"><FindingTriage /></div>
+  </section>
+
+  <section id="responses" class="chap is-alt anchor" aria-labelledby="responses-title">
+    <header class="container-site ch">
+      <p class="ch-n">Verified fixes. Meaningful replies. Resolved conversations.</p>
+      <h2 id="responses-title" class="ch-h">Every review response should have evidence behind it.</h2>
+      <p class="ch-l">A fixed thread gets its code change, its verification and its Proof Pack before the reply goes out, and it’s resolved only with your permission. An answered thread stays open. A resolved conversation means more than an AI clicked Resolve.</p>
+    </header>
+    <div class="container-wide ch-vis"><ReviewThread /></div>
+  </section>
+
+  <section id="modes" class="chap anchor" aria-labelledby="modes-title">
+    <header class="container-site ch">
+      <p class="ch-n">Choose how much autonomy you want</p>
+      <h2 id="modes-title" class="ch-h">Your repositories. Your rules.</h2>
+      <p class="ch-l">Start in Observe, move to Approval, and grant Deliver when you’re ready. Every GitHub action is its own opt-in, merging needs a separate authorization, and every grant is scoped and time-limited. Progressive autonomy: build trust before you hand over more responsibility.</p>
+    </header>
+    <div class="container-wide ch-vis"><AutonomyModes /></div>
+  </section>
+
+  <section id="revision" class="chap is-alt anchor" aria-labelledby="revision-title">
+    <header class="container-site ch">
+      <p class="ch-n">Never merge the wrong revision</p>
+      <h2 id="revision-title" class="ch-h">The exact code that was verified. The exact code that gets delivered.</h2>
+      <p class="ch-l">Every action on GitHub is bound to the head it was evaluated for and the permissions that allow it. When a new commit arrives, the delivery gate closes and PR Guardian reassesses the new head. Far more than a green CI badge.</p>
+    </header>
+    <div class="container-wide ch-vis"><DeliveryGate /></div>
+  </section>
+
+  <section id="statuses" class="chap anchor" aria-labelledby="statuses-title">
+    <header class="container-site ch">
+      <p class="ch-n">GitHub checks and Vekrun evidence, together</p>
+      <h2 id="statuses-title" class="ch-h">Make engineering assurance visible where your team already works.</h2>
+      <p class="ch-l">Alongside your GitHub Actions, PR Guardian can publish five vekrun/* commit statuses for review, verification, policy, security and external review. Each one passes only when its evidence exists, and none of them replaces your CI or a required human review.</p>
+    </header>
+    <div class="container-wide ch-vis"><ChecksPanel /></div>
+  </section>
+
+  <section id="boundaries" class="chap is-alt anchor" aria-labelledby="boundaries-title">
+    <header class="container-site ch">
+      <p class="ch-n">Automation that knows when to stop</p>
+      <h2 id="boundaries-title" class="ch-h">More autonomy doesn’t mean fewer boundaries.</h2>
+      <p class="ch-l">Review rounds are bounded. A reviewer’s requested changes take precedence. Repeated findings, reversed fixes, failed verification, spent budgets and expired permissions all stop the loop and keep the work. Automation a senior team can trust knows when to ask for help.</p>
+    </header>
+    <div class="container-wide ch-vis"><StopConditions /></div>
+  </section>
+
+  <section id="spending" class="chap anchor" aria-labelledby="spending-title">
+    <header class="container-site ch">
+      <p class="ch-n">Control spending across your repositories</p>
+      <h2 id="spending-title" class="ch-h">Autonomous engineering. Predictable boundaries.</h2>
+      <p class="ch-l">Set weekly limits for each repository and for individual pull requests. They aren’t a report after the fact: every paid model call is admitted only if its maximum cost fits, so work that can’t fit waits instead of overspending.</p>
+    </header>
+    <div class="container-wide ch-vis"><RepoBudget /></div>
+  </section>
+
+  <section id="control" class="chap is-alt anchor" aria-labelledby="control-title">
+    <header class="container-site ch">
+      <p class="ch-n">Stop everything with one action</p>
+      <h2 id="control-title" class="ch-h">You can always take back control.</h2>
+      <p class="ch-l">Pause one pull request or stop automation across every repository at once. New autonomous actions stop, everything already done stays on record, and nothing resumes until a person says so.</p>
+    </header>
+    <div class="container-wide ch-vis"><EmergencyStop /></div>
+  </section>
+
+  <section id="history" class="chap anchor" aria-labelledby="history-title">
+    <header class="container-site ch">
+      <p class="ch-n">Every action has a history</p>
+      <h2 id="history-title" class="ch-h">Know what happened, what changed and why.</h2>
+      <p class="ch-l">Every discovery, repair, push, reply and delivery decision is recorded with its revision, Work Item, evidence and authorization, rather than buried in an agent conversation. Engineering leaders get an account, not a black box.</p>
+    </header>
+    <div class="container-wide ch-vis"><ActivityTimeline /></div>
+  </section>
+
+  <section id="memory" class="chap is-alt anchor" aria-labelledby="memory-title">
+    <header class="container-site ch">
+      <p class="ch-n">From code review to organizational intelligence</p>
+      <h2 id="memory-title" class="ch-h">Every verified repair can make future engineering better informed.</h2>
+      <p class="ch-l">PR Guardian isn’t a separate review bot. It runs on the same Factory, verification and evidence as the rest of Vekrun, so applicable verified learning from its repairs is kept in Engineering Memory and informs the work that follows. With Vekrun Teams, that learning reaches every developer in your organization.</p>
+    </header>
+    <div class="container-wide ch-vis">
+      <IntelligenceLoop />
+      <p class="pg-more"><a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+    </div>
+  </section>
+
+  <section class="pg-life" aria-labelledby="life-title">
+    <div class="container-site">
+      <p class="pg-k">Vekrun</p>
+      <h2 id="life-title" class="close-lines is-quiet"><span>One intelligent engineering lifecycle.</span></h2>
+      <ol class="pg-chain" aria-label="Vekrun’s differentiators">
+        {lifecycle.map((c) => (
+          <li class:list={[c.here && 'is-here']}>
+            {c.href ? <a href={c.href}><b>{c.t}</b><span>{c.d}</span></a> : <div aria-current="page"><b>{c.t}</b><span>{c.d}</span></div>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="chap is-alt" aria-labelledby="faq-title">
+    <div class="container-site grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+      <h2 id="faq-title" class="heading-2 text-text">Questions.</h2>
+      <div class="faq">
+        {faq.map(([q, a]) => (
+          <details class="faq-i">
+            <summary>{q}<ChevronDown class="h-4 w-4" aria-hidden="true" /></summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-title">
+    <div class="container-site">
+      <p class="pg-k">Vekrun PR Guardian</p>
+      <h2 id="close-title" class="close-lines"><span>Less waiting.</span><span>Less review friction.</span><span>More software delivered.</span></h2>
+      <p class="close-sub">Keep your pull requests moving toward verified delivery, within the engineering boundaries you define.</p>
+      <div class="pg-cta is-center">
+        <Button href={personalCta.href} size="lg">Get Vekrun</Button>
+        <Button href="/ai-factory/" size="lg" variant="secondary">Explore the AI Factory</Button>
+      </div>
+      <p class="close-fine">Included in Vekrun Free · Your GitHub repositories · Your policies. Model and infrastructure costs are billed by your providers.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .anchor { scroll-margin-top: 5rem; }
+  .pg-hero { padding: clamp(2.25rem, 1.25rem + 2vw, 2.75rem) 0 clamp(3rem, 2rem + 3vw, 5rem); text-align: center; background: radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); }
+  .pg-k { margin: 0; font-size: 0.84rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+  /* Two lines on a laptop, so the film starts within the first screen. */
+  .pg-h1 { margin: 0.75rem auto 0; max-width: 72rem; font-size: clamp(2.6rem, 1.4rem + 3.4vw, 4.3rem); line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
+  .pg-h1 span { display: block; color: var(--accent-text); }
+  .pg-lede { margin: 1.1rem auto 0; max-width: 62rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.2rem); line-height: 1.55; color: var(--foreground-secondary); }
+  .pg-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+  .pg-hero .pg-cta { margin-top: 1.4rem; }
+  .pg-trust { margin: 0.85rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
+  .pg-hero-vis { max-width: 72rem; margin-top: clamp(1.5rem, 1rem + 1.2vw, 1.85rem); text-align: left; }
+  .pg-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 560; letter-spacing: -0.015em; color: var(--foreground-secondary); }
+  .pg-pos b { font-weight: 650; color: var(--foreground); }
+  .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }
+  .chap.is-alt { background: var(--bg-elevated, var(--surface)); }
+  .ch-n { margin: 0; font-size: 0.95rem; font-weight: 650; color: var(--accent-text); }
+  .ch-h { margin: 0.8rem 0 0; max-width: 54rem; font-size: clamp(2rem, 1.3rem + 3vw, 3.6rem); line-height: 1.05; font-weight: 700; letter-spacing: -0.04em; color: var(--foreground); text-wrap: balance; }
+  .ch-l { margin: 1.1rem 0 0; max-width: 48rem; font-size: 1.15rem; line-height: 1.6; color: var(--foreground-secondary); }
+  .ch-vis { margin-top: 3rem; }
+  .pg-more { margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+  .pg-life { padding: clamp(4rem, 3rem + 4vw, 7rem) 0; border-top: 1px solid var(--border); text-align: center; }
+  .pg-chain { margin: 2.5rem auto 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; max-width: 64rem; text-align: left; }
+  @media (min-width: 40rem) { .pg-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .pg-chain { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .pg-chain a, .pg-chain div { display: grid; gap: 0.2rem; height: 100%; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); transition: border-color 200ms; }
+  .pg-chain a:hover { border-color: var(--border-strong); }
+  .pg-chain a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .pg-chain b { font-size: 0.86rem; color: var(--foreground); }
+  .pg-chain span { font-size: 0.76rem; line-height: 1.4; color: var(--foreground-secondary); }
+  .pg-chain .is-here div { border-color: var(--accent); background: var(--accent-subtle); }
+  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+  .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
+  .close-lines.is-quiet { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.2rem); }
+  .close-lines span:last-child { color: var(--accent-text); }
+  .close-sub { margin: 1.5rem auto 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .close-fine { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
+</style>

@@ -1,0 +1,166 @@
+---
+/**
+ * Every review response has evidence behind it. Two of Copilot's round-one
+ * threads on #512. Fixed: the seat-limit defect gets its code change, its
+ * independent verification and Proof Pack, the verified fix is published as
+ * b62f0d8, the reply is posted and the thread resolved, all with permission.
+ * Answered: the eager-loading suggestion is investigated, the measurement
+ * shows no change is needed, and the reply says so; the thread stays open.
+ *
+ * Evidence appears only once it exists. The markup is the fixed thread's
+ * final state.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import { pr, title, rev, repairs, findings, outcomeLabel, type Outcome } from '@/data/guardian';
+import { ShieldCheck, FileCheck2, GitCommitHorizontal, CheckCircle2, CircleDot, Gauge } from '@lucide/astro';
+
+const fix = findings.find((f) => f.kind === 'defect')!;
+const ans = findings.find((f) => f.kind === 'suggestion')!;
+const w = repairs[1];
+const file = w.files[0]!;
+const outcomes: Outcome[] = ['fixing', 'fixed', 'answered', 'not-acted', 'open'];
+---
+<figure class="rt" data-thread data-mode="fixed" data-fixed={JSON.stringify(fix)} data-answered={JSON.stringify(ans)} aria-label={`Copilot's finding on ${fix.file} is repaired, verified with a Proof Pack and published as ${rev.reviewFix}; PR Guardian replies with the evidence and resolves the thread with permission. A second thread, a suggestion, is investigated and answered without a code change and stays open.`}>
+  <div class="pk-tabs rt-tabs" role="group" aria-label="Thread">
+    <button type="button" class="pk-tab" data-mode-btn="fixed" aria-pressed="true">Fixed and verified</button>
+    <button type="button" class="pk-tab" data-mode-btn="answered" aria-pressed="false">Answered, not changed</button>
+  </div>
+  <div class="pk-stage is-grid rt-stage">
+    <p class="rt-pr"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>{pr} · {title}</b><span>Conversation</span></p>
+
+    <section class="rt-c pk-card" aria-label="Review comment">
+      <p class="rt-ch"><IntegrationLogo id="github-copilot" name="GitHub Copilot" monogram="Co" size="sm" /><b>GitHub Copilot</b><code data-c-file>{fix.file}:{fix.line}</code></p>
+      <p class="rt-ct" data-c-text>{fix.text}</p>
+    </section>
+
+    <div class="rt-work">
+      <section class="rt-diff pk-card pk-in" data-mode-only="fixed" data-work aria-label="Code change">
+        <p class="rt-dh"><code>{file.p}</code><span><ins>+{file.add}</ins> <del>−{file.del}</del></span></p>
+        <pre tabindex="0" aria-label="Diff for invites_controller.rb"><code><span class="c"> def accept</span>
+<span class="d">-  invitation.accept!(current_user)</span>
+<span class="a">+  Team.transaction do</span>
+<span class="a">+    team.lock!</span>
+<span class="a">+    raise SeatLimitReached if team.seats_full?</span>
+<span class="a">+    invitation.accept!(current_user)</span>
+<span class="a">+  end</span></code></pre>
+      </section>
+      <section class="rt-diff pk-card pk-in" data-mode-only="answered" data-work hidden aria-label="Investigation">
+        <p class="rt-dh"><Gauge class="h-3.5 w-3.5" aria-hidden="true" /><code>InvoicesQuery</code><span>Investigation</span></p>
+        <pre tabindex="0" aria-label="Investigation of invoices_controller.rb"><code><span class="c"> InvoiceLine.where(invoice: invoices)</span>
+<span class="c">   .includes(:seat_holder)</span>
+<span class="k"># request test · 50 invoice lines · 3 queries</span></code></pre>
+      </section>
+
+      <ul class="rt-ev" aria-label="Evidence">
+        <li class="pk-in" data-ev="verify" data-mode-only="fixed"><ShieldCheck class="h-4 w-4" aria-hidden="true" /><span>Independent verification passed · {w.tests}</span></li>
+        <li class="pk-in" data-ev="proof" data-mode-only="fixed"><FileCheck2 class="h-4 w-4" aria-hidden="true" /><span>Proof Pack for <code>{rev.reviewFix}</code></span></li>
+        <li class="pk-in" data-ev="push" data-mode-only="fixed"><GitCommitHorizontal class="h-4 w-4" aria-hidden="true" /><span>Verified fix published · <code>{rev.reviewFix}</code></span></li>
+        <li class="pk-in" data-ev="measure" data-mode-only="answered" hidden><Gauge class="h-4 w-4" aria-hidden="true" /><span>Measured · 3 queries for 50 invoice lines</span></li>
+        <li class="pk-in" data-ev="nochange" data-mode-only="answered" hidden><CircleDot class="h-4 w-4" aria-hidden="true" /><span>No code change · nothing pushed</span></li>
+      </ul>
+    </div>
+
+    <section class="rt-r pk-card pk-in" data-reply aria-label="Reply">
+      <p class="rt-ch"><span class="rt-vm"><Logo size={18} wordmark={false} /></span><b>Vekrun PR Guardian</b><span class="rt-who">reply</span></p>
+      <p class="rt-ct" data-r-text>{fix.reply}</p>
+    </section>
+
+    <p class="rt-state pk-in" data-state data-s="resolved"><CheckCircle2 class="h-4 w-4" aria-hidden="true" /><b data-state-t>Thread resolved</b><span data-state-d>With your permission to resolve verified fixes</span></p>
+
+    <ol class="rt-out" aria-label="Thread outcomes">
+      {outcomes.map((o) => <li data-oc={o} class:list={[o === 'fixed' && 'is-on']}>{outcomeLabel[o]}</li>)}
+    </ol>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-thread]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    type F = { file: string; line: number; text: string; reply: string };
+    const data = { fixed: JSON.parse(root.dataset.fixed!) as F, answered: JSON.parse(root.dataset.answered!) as F };
+    const mode = () => root.dataset.mode as 'fixed' | 'answered';
+    const show = (sel: string, on = true) => qa(sel).forEach((e) => e.classList.toggle('is-hidden', !on));
+    const outcome = (o: string) => qa('[data-oc]').forEach((e) => e.classList.toggle('is-on', e.dataset.oc === o));
+    const state = (s: string, t: string, d: string) => { q('[data-state]').dataset.s = s; q('[data-state-t]').textContent = t; q('[data-state-d]').textContent = d; };
+    const steps: Step[] = [
+      { t: 400, run: () => { show('[data-work]'); outcome(mode() === 'fixed' ? 'fixing' : 'open'); if (mode() === 'fixed') state('run', 'Fixing and verifying', 'Repair Work Item in progress'); else state('open', 'Investigating', 'Measuring before deciding'); } },
+      { t: 1800, run: () => { show(mode() === 'fixed' ? '[data-ev="verify"]' : '[data-ev="measure"]'); } },
+      { t: 2800, run: () => { show(mode() === 'fixed' ? '[data-ev="proof"]' : '[data-ev="nochange"]'); } },
+      { t: 3800, run: () => { if (mode() === 'fixed') show('[data-ev="push"]'); } },
+      { t: 4900, run: () => { show('[data-reply]'); } },
+      { t: 6000, run: () => {
+        show('[data-state]');
+        if (mode() === 'fixed') { outcome('fixed'); state('resolved', 'Thread resolved', 'With your permission to resolve verified fixes'); }
+        else { outcome('answered'); state('open', 'Thread stays open', 'Answered with evidence, not marked as fixed'); }
+      } },
+    ];
+    const seq = createSequence(root, steps, {
+      reset: () => {
+        const f = data[mode()];
+        q('[data-c-file]').textContent = `${f.file}:${f.line}`; q('[data-c-text]').textContent = f.text; q('[data-r-text]').textContent = f.reply;
+        qa('[data-mode-only]').forEach((e) => { e.hidden = e.dataset.modeOnly !== mode(); });
+        show('[data-work], [data-ev], [data-reply], [data-state]', false);
+        outcome(''); state('open', '', '');
+      },
+    });
+    for (const b of qa('[data-mode-btn]')) b.addEventListener('click', () => {
+      root.dataset.mode = b.dataset.modeBtn!;
+      qa('[data-mode-btn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      seq.replay();
+    });
+  }
+</script>
+
+<style>
+  .rt { margin: 0; }
+  .rt-tabs { margin-bottom: 0.75rem; }
+  .rt-tabs .pk-tab[aria-pressed='true'] { color: var(--foreground); border-color: var(--accent); background: var(--accent-subtle); }
+  .rt-stage > * { min-width: 0; }
+  .rt-stage { display: grid; gap: 0.75rem; }
+  @media (min-width: 60rem) {
+    .rt-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'pr pr' 'c w' 'r w' 'st st' 'out out'; grid-template-rows: auto auto 1fr auto auto; }
+    .rt-pr { grid-area: pr; } .rt-c { grid-area: c; } .rt-r { grid-area: r; align-self: start; } .rt-work { grid-area: w; } .rt-state { grid-area: st; } .rt-out { grid-area: out; }
+  }
+  .rt-pr { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; color: var(--foreground); }
+  .rt-pr span { margin-left: auto; font-size: 0.76rem; color: var(--foreground-secondary); }
+  .rt code { font-family: var(--font-mono); font-size: 0.74rem; }
+  .rt-c, .rt-r { display: grid; gap: 0.45rem; align-content: start; padding: 0.85rem 0.95rem; }
+  .rt-r { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .rt-ch { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.86rem; color: var(--foreground); }
+  .rt-ch code { color: var(--foreground-secondary); overflow-wrap: anywhere; }
+  .rt-who { font-size: 0.74rem; color: var(--foreground-secondary); }
+  .rt-vm { display: inline-grid; place-items: center; }
+  .rt-ct { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--foreground); min-height: 4.2rem; }
+  .rt-work { display: grid; gap: 0.6rem; align-content: start; }
+  .rt-diff { padding: 0.7rem 0.8rem; display: grid; gap: 0.5rem; min-height: 11.5rem; align-content: start; }
+  .rt-diff[hidden], .rt-ev li[hidden] { display: none; }
+  .rt-dh { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; color: var(--foreground); }
+  .rt-dh code { min-width: 0; overflow-wrap: anywhere; }
+  .rt-dh span { margin-left: auto; flex-shrink: 0; white-space: nowrap; color: var(--foreground-secondary); }
+  .rt-dh ins { text-decoration: none; color: var(--accent-text); font-weight: 650; } .rt-dh del { text-decoration: none; color: var(--danger); font-weight: 650; }
+  .rt pre { margin: 0; padding: 0.55rem 0.65rem; border-radius: var(--radius-sm); background: var(--surface); overflow-x: auto; font-size: 0.74rem; line-height: 1.6; }
+  .rt pre code { white-space: normal; }
+  .rt pre:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .rt pre span { display: block; white-space: pre; color: var(--foreground-secondary); }
+  .rt pre .a { color: var(--accent-text); background: color-mix(in srgb, var(--ok) 9%, transparent); }
+  .rt pre .d { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
+  .rt pre .k { color: var(--foreground-muted); }
+  .rt-ev { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; min-height: 5.6rem; align-content: start; }
+  .rt-ev li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--foreground); }
+  .rt-ev li :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  .rt-state { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.82rem; color: var(--foreground-secondary); }
+  .rt-state b { font-size: 0.92rem; color: var(--foreground); }
+  .rt-state span { margin-left: auto; }
+  .rt-state[data-s='resolved'] { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); background: color-mix(in srgb, var(--ok) 7%, transparent); }
+  .rt-state[data-s='resolved'] b, .rt-state[data-s='resolved'] :global(svg) { color: var(--accent-text); }
+  .rt-state[data-s='open'] :global(svg) { color: var(--warning); }
+  .rt-state[data-s='run'] :global(svg) { color: var(--warning); }
+  .rt-out { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .rt-out li { padding: 0.2rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.74rem; font-weight: 560; color: var(--foreground-muted); transition: color 250ms, border-color 250ms, background-color 250ms; }
+  .rt-out li.is-on { color: var(--foreground); border-color: var(--accent); background: var(--accent-subtle); }
+</style>

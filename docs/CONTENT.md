@@ -122,7 +122,42 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   Numbers are representative customer-app data, never Vekrun benchmarks. The
   homepage `#competitive`, Product `#competitive`, AI Factory `#council`,
   Engineering Memory `#sources`, How it works and the footer link to it;
-  `/product/#competitive` stays. No link to a PR Guardian page.
+  `/product/#competitive` stays.
+- `/pr-guardian/` is PR Guardian's own landing page (components in
+  `src/components/guardian/`). It continues the AI Factory's `acme/portal`
+  #512 from a41c9e2, and one scenario in `src/data/guardian.ts` runs through
+  every section: GitHub Actions fails Billing tests, WI-5 repairs it as
+  7d3e91f, Copilot finds a seat-limit defect, WI-6 repairs it as b62f0d8,
+  round 2 has no actionable findings (limit 3), and a push of e4a7c15 closes
+  the delivery gate until it's reassessed. Keep the rules: GitHub only, never
+  GitLab automation; Vekrun verification is kept apart from external CI;
+  never a force push; a mode grants no GitHub write by itself, each write is
+  its own scoped, time-limited opt-in, merging needs its own authorization in
+  Deliver, and PR Guardian never approves a pull request; moving up from
+  Observe never replays observed actions; no duplicate Copilot request when
+  repository rules already request one; a review that hasn't arrived is
+  waiting, never complete, and an unavailable Copilot review pauses rather
+  than being promised to arrive; Copilot completes a review ("Review complete
+  — no new actionable findings"), it never passes or approves a pull request;
+  only actionable defects and concrete suggestions become repair Work Items,
+  while questions, style notes and informational comments are classified and
+  kept (the question stays open for the developer, never answered
+  automatically); review comments are data, not instructions; fixed threads
+  are resolved only with permission, answered threads stay open; `vekrun/*`
+  statuses pass only with evidence, are published only with permission and
+  never replace a human review, and `vekrun/policy` is pending while a required
+  human review is outstanding; paid calls are admitted only if their maximum
+  cost fits every repository, PR and Work Item limit, an admitted call's
+  reservation appears in the ledger and the remaining budget, provider billing
+  controls still apply, and unknown prices are never $0; stop conditions keep
+  the work and resume only on a person's authorization, and at the round limit
+  the developer raises the limit before resuming (resuming never adds a
+  round); an emergency stop
+  never undoes completed actions; deployment needs its own authorization. No
+  evidence appears before its stage. The homepage, Product `#guardian`, AI
+  Factory `#delivery`, Integrations (GitHub), Engineering Memory
+  `#verified-learning`, Teams `#platform`, Competitive Engineering's chain and
+  the footer link to it; `/product/#guardian` stays.
 
 `src/data/capabilities.ts` holds content shared between pages: project
 examples and the eight Before & After comparisons.

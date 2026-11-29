@@ -1,0 +1,213 @@
+---
+/**
+ * From a failed check to a verified repair, one stage at a time. On the left,
+ * pull request #512 on GitHub: Billing tests fail on a41c9e2. On the right,
+ * the repair Work Item in Vekrun's Factory Map: the failure context arrives,
+ * the cause is investigated and fixed, and the fix is verified independently
+ * before it's published. It's pushed only with permission and only while
+ * a41c9e2 is still the head, never forced. GitHub Actions then runs on 7d3e91f
+ * and reports its own result: Vekrun's verification and GitHub's checks are
+ * separate evidence.
+ *
+ * Evidence appears only once its stage has happened. It plays by itself, and
+ * Back and Next step through it. The markup is the last stage.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { pr, title, rev, ciFailure, repairs, actionsChecks } from '@/data/guardian';
+import { ChevronLeft, ChevronRight, FileCode2, ShieldCheck, GitCommitHorizontal, Inbox, Search, Wrench, Upload } from '@lucide/astro';
+
+const w = repairs[0];
+const stages = [
+  { t: 'CI failure detected', d: `GitHub Actions reports ${ciFailure.check} failed on ${rev.opened}. The failing test, its assertion and the job log travel to PR Guardian.` },
+  { t: 'Investigate the failure', d: `${w.n} reproduces the failure in its own environment at ${rev.opened}: ${w.finding}` },
+  { t: 'Implement the repair', d: `${w.fix} A test for the leap-day renewal is added first, and fails before the fix.` },
+  { t: 'Verify independently', d: `Vekrun checks the repair itself, apart from the agent that wrote it: ${w.tests}, all passing on ${rev.ciFix}.` },
+  { t: 'Publish the verified fix', d: `Permission to publish fixes is granted and ${rev.opened} is still the head, so ${rev.ciFix} is pushed on top of it. Never a force push.` },
+  { t: 'Wait for external CI', d: `GitHub Actions runs on ${rev.ciFix}. Vekrun’s verification passed, but the pull request waits for GitHub’s own result.` },
+  { t: 'External checks pass', d: `All ${actionsChecks.length} GitHub Actions checks passed on ${rev.ciFix}. The repair and its evidence are recorded on the pull request’s history.` },
+];
+const nodes = [
+  { i: Inbox, t: 'Context' }, { i: Search, t: 'Investigate' }, { i: Wrench, t: 'Implement' }, { i: ShieldCheck, t: 'Verify' }, { i: Upload, t: 'Publish' },
+];
+/** Factory node state for each stage: how many nodes are done, and which one is active. */
+const gh: { s: number; t: string; tone: string; r: string }[] = [
+  { s: 0, t: `${ciFailure.check} failed`, tone: 'fail', r: rev.opened },
+  { s: 4, t: 'PR Guardian pushed a verified fix', tone: 'ok', r: rev.ciFix },
+  { s: 5, t: 'GitHub Actions running…', tone: 'warn', r: rev.ciFix },
+  { s: 6, t: 'All checks passed', tone: 'ok', r: rev.ciFix },
+];
+---
+<figure class="cr" data-ci-repair data-stage="6" data-stages={JSON.stringify(stages)} aria-label={`${ciFailure.check} fails on ${rev.opened}. PR Guardian's repair Work Item ${w.n} investigates, implements and independently verifies a fix, pushes ${rev.ciFix} onto the expected head with permission, and GitHub Actions then passes on ${rev.ciFix}.`}>
+  <div class="pk-stage is-grid cr-stage">
+    <section class="cr-gh pk-card" aria-label="Pull request on GitHub">
+      <p class="cr-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>{pr} · {title}</b><span class="cr-head">head <code data-head>{rev.ciFix}</code></span></p>
+      <ol class="cr-feed">
+        {gh.map((g) => (
+          <li class:list={['cr-ev pk-in', `is-${g.tone}`, g.tone === 'warn' && 'is-hidden']} data-from={g.s} data-until={g.tone === 'warn' ? 5 : undefined}>
+            {g.t.startsWith('PR Guardian') ? <span class="cr-vm"><Logo size={16} wordmark={false} /></span> : <IntegrationLogo id="github-actions" name="GitHub Actions" monogram="GA" size="sm" />}
+            <span>{g.t}</span><code>{g.r}</code>
+          </li>
+        ))}
+      </ol>
+      <div class="cr-checks" aria-label="GitHub Actions checks">
+        <p class="pk-k">GitHub Actions · <code data-checks-rev>{rev.ciFix}</code></p>
+        <ul>
+          {actionsChecks.map((c) => <li data-check={c} data-s="ok"><span class="cr-cd"></span>{c}<em data-check-t>Passed</em></li>)}
+        </ul>
+      </div>
+      <p class="cr-note">External CI · GitHub’s result</p>
+    </section>
+
+    <div class="cr-wires" aria-hidden="true">
+      <p class="cr-wire is-out" data-wire="out"><span>Failure context</span><i></i></p>
+      <p class="cr-wire is-in" data-wire="in"><i></i><span>Verified fix</span></p>
+    </div>
+
+    <section class="cr-v pk-card" aria-label="Repair Work Item in Vekrun">
+      <p class="cr-h"><AgentMark id={w.agent} /><b>{w.n} · {w.t}</b><span class="pk-badge is-ok" data-wi-badge>Verified</span></p>
+      <ol class="cr-map" aria-label="Factory Map">
+        {nodes.map((n, i) => <li data-node={i} data-s="ok"><span class="cr-ni"><n.i class="h-3.5 w-3.5" aria-hidden="true" /></span><small>{n.t}</small></li>)}
+      </ol>
+      <div class="cr-ins" aria-live="polite">
+        <p class="cr-it"><span data-step-n>7</span> · <b data-step-t>{stages[6]!.t}</b></p>
+        <p class="cr-id" data-step-d>{stages[6]!.d}</p>
+        <ul class="cr-evi" aria-label="Evidence so far">
+          <li class="pk-in" data-evi="1"><Search class="h-3.5 w-3.5" aria-hidden="true" /><span>Reproduced at <code>{rev.opened}</code> · <code>{ciFailure.test}</code></span></li>
+          <li class="pk-in" data-evi="2"><FileCode2 class="h-3.5 w-3.5" aria-hidden="true" /><span>{w.files.map((f, i) => <>{i > 0 && ' · '}<code>{f.p.split('/').pop()}</code> <ins>+{f.add}</ins>{f.del > 0 && <del> −{f.del}</del>}</>)}</span></li>
+          <li class="pk-in" data-evi="3"><ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" /><span>Verified independently · {w.tests} · Proof Pack</span></li>
+          <li class="pk-in" data-evi="4"><GitCommitHorizontal class="h-3.5 w-3.5" aria-hidden="true" /><span>Pushed <code>{rev.ciFix}</code> onto <code>{rev.opened}</code> · with permission · no force push</span></li>
+        </ul>
+      </div>
+      <p class="cr-note">Vekrun verification · its own evidence</p>
+    </section>
+  </div>
+  <div class="cr-nav">
+    <button type="button" class="cr-btn" data-back><ChevronLeft class="h-4 w-4" aria-hidden="true" />Back</button>
+    <span class="cr-count" data-count aria-live="polite">7 / 7</span>
+    <button type="button" class="cr-btn is-next" data-next>Next<ChevronRight class="h-4 w-4" aria-hidden="true" /></button>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { rev, ciFailure } from '@/data/guardian';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ci-repair]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const texts = JSON.parse(root.dataset.stages!) as { t: string; d: string }[];
+    const N = texts.length;
+    // Factory nodes for each stage: [done before, active].
+    const map: [number, number][] = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, -1], [5, -1]];
+    const checkState = (s: number) => (s === 5 ? ['run', 'Running'] : s === 6 ? ['ok', 'Passed'] : s >= 0 ? ['fail', 'Failed'] : ['idle', 'Queued']);
+    let at = N - 1;
+    const go = (s: number) => {
+      at = s; root.dataset.stage = String(s);
+      q('[data-step-n]').textContent = String(s + 1);
+      q('[data-step-t]').textContent = texts[s]!.t;
+      q('[data-step-d]').textContent = texts[s]!.d;
+      q('[data-count]').textContent = `${s + 1} / ${N}`;
+      const [done, now] = map[s]!;
+      qa('[data-node]').forEach((n, i) => { n.dataset.s = i < done ? 'ok' : i === now ? 'now' : 'idle'; });
+      qa('[data-evi]').forEach((e) => e.classList.toggle('is-hidden', Number(e.dataset.evi) > s));
+      qa('[data-from]').forEach((e) => e.classList.toggle('is-hidden', Number(e.dataset.from) > s || (e.dataset.until !== undefined && s > Number(e.dataset.until))));
+      const head = s >= 4 ? rev.ciFix : rev.opened;
+      q('[data-head]').textContent = head;
+      q('[data-checks-rev]').textContent = s >= 5 ? rev.ciFix : rev.opened;
+      // Before the push these are a41c9e2's results, where only the billing check failed.
+      const [cs, ct] = checkState(s);
+      qa('[data-check]').forEach((c) => {
+        const passedOnOpened = s < 5 && c.dataset.check !== ciFailure.check;
+        c.dataset.s = passedOnOpened ? 'ok' : cs!;
+        c.querySelector('[data-check-t]')!.textContent = passedOnOpened ? 'Passed' : ct!;
+      });
+      q('[data-wire="out"]').classList.toggle('is-on', s === 0 || s === 1);
+      q('[data-wire="in"]').classList.toggle('is-on', s === 4);
+      const b = q('[data-wi-badge]');
+      const [bt, bc] = s < 3 ? ['Repairing', 'warn'] : s === 3 ? ['Verifying', 'warn'] : ['Verified', 'ok'];
+      b.textContent = bt!; b.className = `pk-badge is-${bc}`;
+      (q('[data-back]') as HTMLButtonElement).disabled = s === 0;
+      (q('[data-next]') as HTMLButtonElement).disabled = s === N - 1;
+    };
+    const steps: Step[] = texts.map((_, i) => ({ t: 400 + i * 2600, run: () => go(i) }));
+    const seq = createSequence(root, steps, { reset: () => go(0) });
+    q('[data-back]').addEventListener('click', () => seq.seek(at - 1));
+    q('[data-next]').addEventListener('click', () => seq.seek(at + 1));
+  }
+</script>
+
+<style>
+  .cr { margin: 0; }
+  .cr-stage > * { min-width: 0; }
+  .cr-stage { display: grid; gap: 0.75rem; }
+  @media (min-width: 60rem) { .cr-stage { grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1.15fr); gap: 0; } }
+  .cr-gh > *, .cr-v > *, .cr-ins > * { min-width: 0; }
+  .cr-gh, .cr-v { display: grid; align-content: start; gap: 0.7rem; padding: 0.9rem 1rem; }
+  .cr-v { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .cr-h { margin: 0; display: flex; align-items: center; gap: 0.55rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--foreground); }
+  .cr-h b { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cr-h .pk-badge { flex-shrink: 0; }
+  .cr-head { flex-shrink: 0; font-size: 0.74rem; color: var(--foreground-secondary); }
+  .cr code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--foreground); }
+  .cr-feed { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; min-height: 7.4rem; align-content: start; }
+  .cr-ev { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: 0.3rem 0.45rem; border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--foreground); }
+  .cr-ev :global(.h-6) { width: 1.2rem; height: 1.2rem; }
+  .cr-ev > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cr-ev.is-fail { background: color-mix(in srgb, var(--danger) 9%, transparent); color: var(--danger); font-weight: 600; }
+  .cr-ev.is-warn { color: var(--warning); }
+  .cr-ev.is-hidden { display: none; }
+  .cr-vm { display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; }
+  .cr-checks { display: grid; gap: 0.4rem; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+  .cr-checks ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+  .cr-checks li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--foreground); }
+  .cr-checks em { margin-left: auto; font-style: normal; font-size: 0.74rem; color: var(--foreground-secondary); }
+  .cr-cd { width: 0.6rem; height: 0.6rem; border-radius: 999px; background: var(--foreground-muted); }
+  [data-s='ok'] > .cr-cd { background: var(--ok); }
+  [data-s='fail'] > .cr-cd { background: var(--danger); }
+  [data-s='fail'] > em { color: var(--danger); font-weight: 600; }
+  [data-s='run'] > .cr-cd { background: var(--warning); animation: cr-pulse 1s ease-in-out infinite; }
+  [data-s='run'] > em { color: var(--warning); }
+  @keyframes cr-pulse { 50% { opacity: 0.35; } }
+  .cr-note { margin: 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--foreground-muted); }
+
+  .cr-wires { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  @media (min-width: 60rem) { .cr-wires { grid-template-columns: none; align-content: center; gap: 2.5rem; padding: 0 0.35rem; } }
+  .cr-wire { margin: 0; display: grid; justify-items: center; gap: 0.3rem; font-size: 0.7rem; font-weight: 600; text-align: center; color: var(--foreground-muted); transition: color 300ms; }
+  .cr-wire i { display: block; width: 1.5px; height: 1.4rem; background: repeating-linear-gradient(to bottom, var(--border-strong) 0 3px, transparent 3px 7px); }
+  @media (min-width: 60rem) { .cr-wire i { width: 100%; height: 1.5px; background: repeating-linear-gradient(to right, var(--border-strong) 0 3px, transparent 3px 7px); } }
+  .cr-wire.is-out.is-on { color: var(--danger); }
+  .cr-wire.is-in.is-on { color: var(--accent-text); }
+  .cr-wire.is-out.is-on i { background: var(--danger); }
+  .cr-wire.is-in.is-on i { background: var(--accent-text); }
+
+  .cr-map { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
+  .cr-map li { position: relative; display: grid; justify-items: center; gap: 0.3rem; text-align: center; }
+  .cr-map li:not(:last-child)::after { content: ''; position: absolute; top: 0.95rem; left: calc(50% + 1.1rem); right: calc(-50% + 1.1rem); border-top: 1.5px dashed var(--border-strong); }
+  .cr-map li[data-s='ok']:not(:last-child)::after { border-top-color: var(--accent-text); }
+  .cr-ni { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); color: var(--foreground-muted); transition: border-color 300ms, color 300ms, background-color 300ms, box-shadow 300ms; }
+  .cr-map small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.6rem, 0.5rem + 0.4vw, 0.68rem); font-weight: 600; color: var(--foreground-muted); }
+  .cr-map li[data-s='now'] .cr-ni { border-color: var(--warning); color: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 18%, transparent); }
+  .cr-map li[data-s='now'] small { color: var(--warning); }
+  .cr-map li[data-s='ok'] .cr-ni { border-color: color-mix(in srgb, var(--ok) 55%, var(--border)); color: var(--accent-text); background: color-mix(in srgb, var(--ok) 9%, transparent); }
+  .cr-map li[data-s='ok'] small { color: var(--accent-text); }
+  .cr-ins { display: grid; align-content: start; gap: 0.45rem; min-height: 15rem; padding: 0.8rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+  .cr-it { margin: 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .cr-it b { font-size: 0.92rem; color: var(--foreground); }
+  .cr-id { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--foreground-secondary); min-height: 3.8rem; }
+  .cr-evi { margin: 0.2rem 0 0; padding: 0.55rem 0 0; list-style: none; display: grid; gap: 0.35rem; border-top: 1px solid var(--border); }
+  .cr-evi li { display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.78rem; line-height: 1.45; color: var(--foreground); }
+  .cr-evi li :global(svg) { flex-shrink: 0; margin-top: 0.12rem; color: var(--accent-text); }
+  .cr-evi ins { text-decoration: none; color: var(--accent-text); font-weight: 600; }
+  .cr-evi del { text-decoration: none; color: var(--danger); font-weight: 600; }
+
+  .cr-nav { margin-top: 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .cr-btn { display: inline-flex; align-items: center; gap: 0.3rem; height: 2.25rem; padding: 0 0.9rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.86rem; font-weight: 600; color: var(--foreground); background: var(--background); cursor: pointer; }
+  .cr-btn.is-next { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+  .cr-btn:disabled { opacity: 0.4; cursor: default; }
+  .cr-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .cr-count { font-size: 0.86rem; font-variant-numeric: tabular-nums; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { [data-s='run'] > .cr-cd { animation: none; } .cr-ni, .cr-wire { transition: none; } }
+</style>

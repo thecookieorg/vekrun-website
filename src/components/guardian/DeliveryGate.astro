@@ -1,0 +1,156 @@
+---
+/**
+ * The exact code that was verified is the exact code that gets delivered.
+ * #512 is eligible for an authorized merge at b62f0d8: its Proof Pack, the
+ * required GitHub checks, the repository's policies and the merge
+ * authorization all apply to that head. Then a developer pushes e4a7c15. The
+ * earlier decision doesn't carry over: the gate closes, and PR Guardian
+ * reassesses the new head from scratch before it can open again.
+ *
+ * It plays when seen, and the button replays the push. The markup is the
+ * final, reassessed state.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { rev, pr } from '@/data/guardian';
+import { ShieldCheck, GitCommitHorizontal, GitMerge, Lock, Rocket, Play } from '@lucide/astro';
+
+const gates = [
+  { k: 'evidence', t: 'Verification evidence matches the head' },
+  { k: 'checks', t: 'Required GitHub checks passed on the head' },
+  { k: 'policy', t: 'Repository policies satisfied' },
+  { k: 'review', t: 'Required reviews and branch protection' },
+  { k: 'auth', t: 'Merge authorization active' },
+];
+---
+<figure class="dg" data-gate data-open="true" aria-label={`Pull request ${pr} is eligible for an authorized merge at ${rev.reviewFix}. When ${rev.pushed} is pushed, the gate closes; PR Guardian verifies ${rev.pushed}, waits for its checks and re-evaluates policy and authorization, and the gate opens again for ${rev.pushed}.`}>
+  <div class="pk-stage is-grid dg-stage">
+    <div class="dg-revs">
+      <section class="dg-card pk-card" data-verified data-s="ok" aria-label="Verified revision">
+        <p class="dg-k"><ShieldCheck class="h-4 w-4" aria-hidden="true" />Verified revision</p>
+        <p class="dg-sha"><code data-vrev>{rev.pushed}</code></p>
+        <p class="dg-sub" data-vsub>Proof Pack sealed</p>
+      </section>
+      <span class="dg-eq" data-eq aria-hidden="true">=</span>
+      <section class="dg-card pk-card" data-headcard data-s="ok" aria-label="Current pull request head">
+        <p class="dg-k"><GitCommitHorizontal class="h-4 w-4" aria-hidden="true" />Current pull request head</p>
+        <p class="dg-sha"><code data-hrev>{rev.pushed}</code></p>
+        <p class="dg-sub" data-hsub>Matches the verified revision</p>
+      </section>
+    </div>
+
+    <div class="dg-body">
+      <ul class="dg-gates" aria-label="Delivery gates">
+        {gates.map((g) => <li data-g={g.k} data-s="ok"><span class="dg-d"></span><span class="dg-gt">{g.t}</span><small data-gs>Current</small></li>)}
+      </ul>
+      <section class="dg-dec" data-dec data-s="ok" aria-live="polite" aria-label="Delivery decision">
+        <span class="dg-lock" aria-hidden="true"><GitMerge class="h-5 w-5 dg-open" /><Lock class="h-5 w-5 dg-shut" /></span>
+        <p><b data-dec-t>Eligible for authorized merge</b><small data-dec-d>Every gate applies to {rev.pushed}. The merge itself reassesses this exact head and your current policies first.</small></p>
+      </section>
+    </div>
+
+    <ol class="dg-log" aria-label="Decision history">
+      <li class="pk-in" data-log="0"><code>{rev.reviewFix}</code><span>Eligible for authorized merge</span></li>
+      <li class="pk-in" data-log="1"><code>{rev.pushed}</code><span>Pushed by Priya · earlier decision no longer applies · gate closed</span></li>
+      <li class="pk-in" data-log="2"><code>{rev.pushed}</code><span>Verified · checks passed · policies re-evaluated · eligible</span></li>
+    </ol>
+
+    <div class="dg-foot">
+      <button type="button" class="dg-btn" data-push><Play class="h-3.5 w-3.5" aria-hidden="true" />Simulate a new commit being pushed</button>
+      <p class="dg-note"><Rocket class="h-3.5 w-3.5" aria-hidden="true" />Deployment needs its own authorization. Merging a pull request never grants it.</p>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, reducedMotion, type Step } from '@/scripts/sequence';
+  import { rev } from '@/data/guardian';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gate]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const gate = (k: string, s: string, t: string) => { const g = q(`[data-g="${k}"]`); g.dataset.s = s; g.querySelector('[data-gs]')!.textContent = t; };
+    const card = (sel: string, s: string, sha: string, sub: string, shaSel: string, subSel: string) => { q(sel).dataset.s = s; q(shaSel).textContent = sha; q(subSel).textContent = sub; };
+    const dec = (s: string, t: string, d: string) => { root.dataset.open = String(s === 'ok'); q('[data-dec]').dataset.s = s; q('[data-dec-t]').textContent = t; q('[data-dec-d]').textContent = d; };
+    const eligible = (h: string) => {
+      ['evidence', 'checks', 'policy', 'review', 'auth'].forEach((k) => gate(k, 'ok', 'Current'));
+      dec('ok', 'Eligible for authorized merge', `Every gate applies to ${h}. The merge itself reassesses this exact head and your current policies first.`);
+    };
+    const steps: Step[] = [
+      { t: 2200, run: () => {
+        card('[data-headcard]', 'fail', rev.pushed, 'New commit from Priya', '[data-hrev]', '[data-hsub]');
+        q('[data-eq]').textContent = '≠';
+        gate('evidence', 'fail', `Evidence is for ${rev.reviewFix}`);
+        gate('checks', 'warn', `Running on ${rev.pushed}`);
+        gate('policy', 'warn', 'Reassessing');
+        gate('review', 'warn', 'Re-checked on the new head');
+        gate('auth', 'warn', 'Applies only to an evaluated head');
+        dec('fail', 'Gate closed', `The decision for ${rev.reviewFix} doesn’t carry over to ${rev.pushed}. Nothing merges until the new head is assessed.`);
+        q('[data-log="1"]').classList.remove('is-hidden');
+      } },
+      { t: 3800, run: () => { card('[data-verified]', 'warn', rev.pushed, 'Verifying independently…', '[data-vrev]', '[data-vsub]'); dec('warn', 'Reassessing the new head', `PR Guardian verifies ${rev.pushed} and waits for GitHub’s checks on it.`); } },
+      { t: 5600, run: () => { card('[data-verified]', 'ok', rev.pushed, 'Proof Pack sealed', '[data-vrev]', '[data-vsub]'); card('[data-headcard]', 'ok', rev.pushed, 'Matches the verified revision', '[data-hrev]', '[data-hsub]'); q('[data-eq]').textContent = '='; gate('evidence', 'ok', 'Current'); } },
+      { t: 6600, run: () => gate('checks', 'ok', 'Current') },
+      { t: 7400, run: () => { gate('policy', 'ok', 'Current'); gate('review', 'ok', 'Current'); } },
+      { t: 8100, run: () => gate('auth', 'ok', 'Current') },
+      { t: 8800, run: () => { eligible(rev.pushed); q('[data-log="2"]').classList.remove('is-hidden'); } },
+    ];
+    const seq = createSequence(root, steps, {
+      reset: () => {
+        card('[data-verified]', 'ok', rev.reviewFix, 'Proof Pack sealed', '[data-vrev]', '[data-vsub]');
+        card('[data-headcard]', 'ok', rev.reviewFix, 'Matches the verified revision', '[data-hrev]', '[data-hsub]');
+        q('[data-eq]').textContent = '='; eligible(rev.reviewFix);
+        qa('[data-log]').forEach((l, i) => l.classList.toggle('is-hidden', i > 0));
+      },
+    });
+    q('[data-push]').addEventListener('click', () => { if (reducedMotion()) seq.finish(); else seq.replay(); });
+  }
+</script>
+
+<style>
+  .dg { margin: 0; }
+  .dg-stage { display: grid; gap: 1rem; }
+  .dg-revs { display: grid; gap: 0.5rem; align-items: center; }
+  @media (min-width: 44rem) { .dg-revs { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.9rem; } }
+  .dg-card { display: grid; gap: 0.2rem; padding: 0.85rem 1rem; transition: border-color 300ms, box-shadow 300ms; }
+  .dg-card[data-s='ok'] { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+  .dg-card[data-s='warn'] { border-color: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 15%, transparent); }
+  .dg-card[data-s='fail'] { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent); }
+  .dg-k { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--foreground-secondary); }
+  .dg-sha { margin: 0; } .dg-sha code { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; color: var(--foreground); }
+  [data-s='ok'] .dg-sha code { color: var(--accent-text); } [data-s='fail'] .dg-sha code { color: var(--danger); } [data-s='warn'] .dg-sha code { color: var(--warning); }
+  .dg-sub { margin: 0; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .dg-eq { justify-self: center; font-size: 1.6rem; font-weight: 700; color: var(--foreground-muted); }
+  .dg-body { display: grid; gap: 0.9rem; }
+  @media (min-width: 56rem) { .dg-body { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+  .dg-gates { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; }
+  .dg-gates li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.45rem 0.2rem; border-bottom: 1px solid var(--border); font-size: 0.86rem; color: var(--foreground); }
+  .dg-gates small { font-size: 0.74rem; font-weight: 600; text-align: right; color: var(--foreground-secondary); }
+  .dg-d { width: 0.65rem; height: 0.65rem; border-radius: 999px; background: var(--foreground-muted); transition: background-color 300ms; }
+  [data-s='ok'] > .dg-d { background: var(--ok); } [data-s='ok'] > small { color: var(--accent-text); }
+  [data-s='warn'] > .dg-d { background: var(--warning); } [data-s='warn'] > small { color: var(--warning); }
+  [data-s='fail'] > .dg-d { background: var(--danger); } [data-s='fail'] > small { color: var(--danger); }
+  .dg-dec { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem 1.05rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, background-color 300ms; }
+  .dg-dec p { margin: 0; display: grid; gap: 0.3rem; }
+  .dg-dec b { font-size: 1.05rem; color: var(--foreground); }
+  .dg-dec small { font-size: 0.82rem; line-height: 1.5; color: var(--foreground-secondary); min-height: 3.7rem; }
+  .dg-lock { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.4rem; height: 2.4rem; border-radius: 999px; background: var(--surface-elevated); }
+  .dg-shut { display: none; }
+  .dg-dec[data-s='ok'] { border-color: color-mix(in srgb, var(--ok) 55%, var(--border)); background: color-mix(in srgb, var(--ok) 7%, var(--background)); }
+  .dg-dec[data-s='ok'] b, .dg-dec[data-s='ok'] .dg-lock { color: var(--accent-text); }
+  .dg-dec[data-s='fail'] { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--background)); }
+  .dg-dec[data-s='fail'] b, .dg-dec[data-s='fail'] .dg-lock { color: var(--danger); }
+  .dg-dec[data-s='warn'] { border-color: var(--warning); }
+  .dg-dec[data-s='warn'] b, .dg-dec[data-s='warn'] .dg-lock { color: var(--warning); }
+  .dg-dec:not([data-s='ok']) .dg-open { display: none; }
+  .dg-dec:not([data-s='ok']) .dg-shut { display: block; }
+  .dg-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; min-height: 4.6rem; }
+  .dg-log li { display: flex; gap: 0.6rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .dg-log code { flex-shrink: 0; font-family: var(--font-mono); font-size: 0.76rem; color: var(--foreground); }
+  .dg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
+  .dg-btn { display: inline-flex; align-items: center; gap: 0.45rem; height: 2.4rem; padding: 0 1rem; border: 1px solid var(--warning); border-radius: 999px; font-size: 0.86rem; font-weight: 600; color: var(--foreground); background: color-mix(in srgb, var(--warning) 10%, var(--background)); cursor: pointer; }
+  .dg-btn:hover { background: color-mix(in srgb, var(--warning) 18%, var(--background)); }
+  .dg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .dg-note { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .dg-note :global(svg) { color: var(--warning); }
+  @media (prefers-reduced-motion: reduce) { .dg-card, .dg-d, .dg-dec { transition: none; } }
+</style>

@@ -247,8 +247,9 @@ const teamsTerms = ['No minimum seats', 'No base fee', 'No per-agent, per-task o
       <GitDelivery />
     </Feature>
 
-    <Feature id="guardian" eyebrow="PR Guardian" title="Pull requests that keep working after they’re opened." lede="On GitHub, PR Guardian watches every pull request it opens. A failed check, a GitHub Copilot finding or a reviewer’s comment goes back into Vekrun, is repaired and verified, and returns: fix pushed, comment answered, thread resolved, another Copilot review requested. Within your policies and budgets, and it merges only when you’ve explicitly allowed it." wide class="is-signature">
+    <Feature id="guardian" eyebrow="PR Guardian" title="Pull requests that keep working after they’re opened." lede="On GitHub, PR Guardian watches the eligible pull requests in the repositories you enroll, including the ones Vekrun opens. A failed check, a GitHub Copilot finding or a reviewer’s comment goes back into Vekrun, is repaired and verified, and returns: fix pushed, comment answered, thread resolved, another Copilot review requested. Within your policies and budgets, and it merges only when you’ve explicitly allowed it." wide class="is-signature">
       <PRGuardian />
+      <p slot="aside" class="ft-more"><a href="/pr-guardian/" class="link-more group">Explore PR Guardian<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </Feature>
 
     <Feature id="deploy" eyebrow="Deployment" title="From verified code to your infrastructure." lede="Vekrun detects where your app deploys, checks configuration, credentials and environment variables, and prepares the plan. Deploying needs its own approval: approving or merging a pull request never deploys anything." wide>

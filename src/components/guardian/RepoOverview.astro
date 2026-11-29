@@ -1,0 +1,179 @@
+---
+/**
+ * One guardian for the whole repository. PR Guardian discovers the eligible
+ * open pull requests in an enrolled repository, including ones Vekrun didn't
+ * open, and follows each one independently. Drafts and forks here sit outside
+ * the repository's configured scope. Select a pull request to see where it
+ * stands, its evidence and what happens next.
+ *
+ * The markup is the settled dashboard; the script discovers the pull
+ * requests and moves each through its states.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import Logo from '@/components/Logo.astro';
+import { repo, pulls, excluded, stateLabel, type PrState } from '@/data/guardian';
+import { GitPullRequest, Radio, EyeOff, Filter } from '@lucide/astro';
+
+const final = (p: (typeof pulls)[number]) => p.path[p.path.length - 1]!;
+const counts = (states: PrState[]) => ({
+  watching: states.filter((s) => s !== 'completed').length,
+  progress: states.filter((s) => s === 'running' || s === 'repairing' || s === 'checks' || s === 'review').length,
+  needs: states.filter((s) => s === 'needs-you').length,
+  ready: states.filter((s) => s === 'ready').length,
+});
+const c = counts(pulls.map(final));
+const first = pulls[0]!;
+---
+<figure class="ro" data-repo-overview aria-label={`PR Guardian on ${repo} discovers ${pulls.length} eligible pull requests, opened by Vekrun and by developers, and follows each one. Two open pull requests, a draft and one from a fork, are outside the configured scope.`}>
+  <div class="pk-stage is-grid ro-stage">
+    <header class="ro-h">
+      <span class="ro-mark"><Logo size={26} wordmark={false} /></span>
+      <p class="ro-t"><b>PR Guardian</b><small>{repo} · enrolled</small></p>
+      <span class="pk-badge is-ok ro-active"><Radio class="h-3.5 w-3.5" aria-hidden="true" />Active</span>
+    </header>
+    <p class="ro-scope"><Filter class="h-3.5 w-3.5" aria-hidden="true" />Scope: pull requests into <code>main</code> · drafts and forks excluded · protected paths need a human reviewer</p>
+
+    <dl class="ro-k">
+      <div><dt>Watching</dt><dd data-k="watching">{c.watching}</dd></div>
+      <div class="is-run"><dt>In progress</dt><dd data-k="progress">{c.progress}</dd></div>
+      <div class="is-warn"><dt>Needs you</dt><dd data-k="needs">{c.needs}</dd></div>
+      <div class="is-ok"><dt>Ready</dt><dd data-k="ready">{c.ready}</dd></div>
+    </dl>
+
+    <div class="ro-body">
+      <ul class="ro-list" aria-label="Pull requests PR Guardian is following">
+        {pulls.map((p, i) => (
+          <li class="ro-row pk-in" data-pr={p.n} data-path={p.path.join(',')}>
+            <button type="button" class="ro-b" aria-pressed={i === 0 ? 'true' : 'false'} data-pick={i}>
+              <GitPullRequest class="h-4 w-4 ro-ic" aria-hidden="true" />
+              <span class="ro-n"><b>#{p.n} · {p.t}</b><small>{p.byVekrun ? 'Opened by the AI Factory' : `Opened by ${p.by}`}</small></span>
+              <span class="ro-st" data-s={final(p)} data-st>{stateLabel[final(p)]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <section class="ro-ins pk-card" aria-live="polite" aria-label="Selected pull request" data-ins>
+        <p class="ro-ih"><b data-i="title">#{first.n} · {first.t}</b><span class="ro-st" data-s={final(first)} data-i="state">{stateLabel[final(first)]}</span></p>
+        <dl class="ro-dl">
+          <div><dt>Opened by</dt><dd data-i="by">{first.byVekrun ? 'The AI Factory' : first.by}</dd></div>
+          <div><dt>Head</dt><dd><code data-i="head">{first.head}</code></dd></div>
+          <div><dt>Now</dt><dd data-i="now">{first.now}</dd></div>
+          <div><dt>Evidence</dt><dd data-i="evidence">{first.evidence}</dd></div>
+          <div><dt>Next</dt><dd data-i="next">{first.next}</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <ul class="ro-out" aria-label="Open pull requests outside the scope">
+      {excluded.map((x) => <li><EyeOff class="h-3.5 w-3.5" aria-hidden="true" /><b>#{x.n} · {x.t}</b><span>{x.why}</span></li>)}
+    </ul>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { pulls, stateLabel, type PrState } from '@/data/guardian';
+  for (const root of document.querySelectorAll<HTMLElement>("[data-repo-overview]")) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-pr]')];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const state = new Map<number, PrState | null>();
+    let picked = 0;
+    const counts = () => {
+      const s = [...state.values()].filter((x): x is PrState => !!x);
+      const n = (f: (x: PrState) => boolean) => String(s.filter(f).length);
+      q('[data-k="watching"]').textContent = n((x) => x !== 'completed');
+      q('[data-k="progress"]').textContent = n((x) => ['running', 'repairing', 'checks', 'review'].includes(x));
+      q('[data-k="needs"]').textContent = n((x) => x === 'needs-you');
+      q('[data-k="ready"]').textContent = n((x) => x === 'ready');
+    };
+    const inspect = () => {
+      const p = pulls[picked]!;
+      const s = state.get(p.n) ?? null;
+      const settled = s === p.path[p.path.length - 1];
+      q('[data-i="title"]').textContent = `#${p.n} · ${p.t}`;
+      const st = q('[data-i="state"]'); st.dataset.s = s ?? 'idle'; st.textContent = s ? stateLabel[s] : 'Not discovered';
+      q('[data-i="by"]').textContent = p.byVekrun ? 'The AI Factory' : p.by;
+      q('[data-i="head"]').textContent = p.head;
+      q('[data-i="now"]').textContent = settled ? p.now : 'Following this pull request…';
+      q('[data-i="evidence"]').textContent = settled ? p.evidence : 'Collected as it happens';
+      q('[data-i="next"]').textContent = settled ? p.next : 'Decided from the current state';
+    };
+    const set = (i: number, s: PrState) => {
+      const p = pulls[i]!; state.set(p.n, s);
+      const el = rows[i]!.querySelector<HTMLElement>('[data-st]')!; el.dataset.s = s; el.textContent = stateLabel[s];
+      counts(); if (i === picked) inspect();
+    };
+    const steps: Step[] = [];
+    pulls.forEach((p, i) => {
+      const t0 = 300 + i * 380;
+      steps.push({ t: t0, run: () => { rows[i]!.classList.remove('is-hidden'); set(i, p.path[0]!); } });
+      p.path.slice(1).forEach((s, k) => steps.push({ t: 3400 + i * 260 + k * 1700, run: () => set(i, s) }));
+    });
+    const pick = (i: number) => { picked = i; btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); inspect(); };
+    const seq = createSequence(root, steps, {
+      reset: () => {
+        pulls.forEach((p, i) => { state.set(p.n, null); rows[i]!.classList.add('is-hidden'); });
+        counts(); pick(0);
+      },
+    });
+    btns.forEach((b, i) => b.addEventListener('click', () => { seq.finish(); pick(i); }));
+  }
+</script>
+
+<style>
+  .ro { margin: 0; }
+  .ro-stage > * { min-width: 0; }
+  .ro-stage { display: grid; gap: 0.9rem; }
+  .ro-h { display: flex; align-items: center; gap: 0.7rem; }
+  .ro-mark { display: inline-grid; place-items: center; }
+  .ro-t { margin: 0; display: grid; flex: 1; }
+  .ro-t b { font-size: 1.02rem; color: var(--foreground); } .ro-t small { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .ro-active { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .ro-scope { margin: 0; display: flex; align-items: flex-start; gap: 0.4rem; font-size: 0.78rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .ro-scope :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--accent-text); }
+  .ro-scope code { font-family: var(--font-mono); color: var(--foreground); }
+  .ro-k { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  @media (min-width: 40rem) { .ro-k { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ro-k div { display: flex; flex-direction: column-reverse; gap: 0.1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .ro-k dt { font-size: 0.76rem; color: var(--foreground-secondary); }
+  .ro-k dd { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .ro-k .is-run dd { color: var(--accent-text); } .ro-k .is-warn dd { color: var(--warning); } .ro-k .is-ok dd { color: var(--accent-text); }
+
+  .ro-body { display: grid; gap: 0.75rem; }
+  @media (min-width: 60rem) { .ro-body { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; } }
+  .ro-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+  .ro-b { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); text-align: left; cursor: pointer; transition: border-color 200ms, box-shadow 200ms; }
+  .ro-b:hover { border-color: var(--border-strong); }
+  .ro-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .ro-b[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .ro-ic { color: var(--foreground-muted); }
+  .ro-n { display: grid; min-width: 0; }
+  .ro-n b { font-size: 0.86rem; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ro-n small { font-size: 0.74rem; color: var(--foreground-secondary); }
+  .ro-st { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; font-weight: 620; white-space: nowrap; color: var(--foreground-secondary); transition: color 250ms, border-color 250ms, background-color 250ms; }
+  .ro-st::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: currentColor; }
+  .ro-st[data-s='running'], .ro-st[data-s='repairing'] { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .ro-st[data-s='checks'], .ro-st[data-s='review'] { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, var(--border)); }
+  .ro-st[data-s='needs-you'] { color: var(--warning); border-color: var(--warning); background: color-mix(in srgb, var(--warning) 10%, transparent); }
+  .ro-st[data-s='ready'] { color: var(--accent-text); border-color: color-mix(in srgb, var(--ok) 55%, var(--border)); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+  .ro-st[data-s='stopped'] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+  .ro-st[data-s='completed'] { color: var(--foreground-secondary); }
+  .ro-st[data-s='repairing']::before, .ro-st[data-s='running']::before { animation: ro-blink 1.4s ease-in-out infinite; }
+  @keyframes ro-blink { 50% { opacity: 0.3; } }
+
+  .ro-ins { display: grid; gap: 0.6rem; padding: 0.9rem 1rem; min-height: 15.5rem; align-content: start; }
+  .ro-ih { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
+  .ro-ih b { font-size: 0.95rem; color: var(--foreground); }
+  .ro-dl { margin: 0; display: grid; gap: 0.45rem; }
+  .ro-dl div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.82rem; line-height: 1.45; }
+  .ro-dl dt { color: var(--foreground-secondary); } .ro-dl dd { margin: 0; color: var(--foreground); }
+  .ro-dl code { font-family: var(--font-mono); font-size: 0.78rem; }
+  .ro-out { margin: 0; padding: 0.7rem 0 0; list-style: none; display: grid; gap: 0.35rem; border-top: 1px solid var(--border); }
+  .ro-out li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; font-size: 0.78rem; color: var(--foreground-muted); }
+  .ro-out b { font-weight: 560; color: var(--foreground-secondary); }
+  .ro-out span::before { content: '· '; }
+  @media (prefers-reduced-motion: reduce) { .ro-st::before { animation: none !important; } }
+</style>

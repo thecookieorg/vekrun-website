@@ -228,6 +228,7 @@ export const footerColumns: { title: string; items: NavItem[] }[] = [
       { label: 'Competitive Engineering', href: '/competitive-engineering/' },
       { label: 'Live Share', href: '/live-share/' },
       { label: 'Engineering Memory', href: '/engineering-memory/' },
+      { label: 'PR Guardian', href: '/pr-guardian/' },
       { label: 'Before & After', href: '/before-and-after/' },
       { label: 'Teams', href: '/teams/' },
       { label: 'Pricing', href: '/pricing/' },

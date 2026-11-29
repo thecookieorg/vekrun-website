@@ -11,7 +11,7 @@ export type Tool = { id: string; name: string; mono: string; tag?: string };
  * `native`: services Vekrun connects to directly. Anything else connects as an
  * MCP server the customer adds (see the Integrations page), never as a claim here.
  */
-export type ToolGroup = { key: string; kind: 'models' | 'agents' | 'native'; title: string; line: string; tools: Tool[] };
+export type ToolGroup = { key: string; kind: 'models' | 'agents' | 'native'; title: string; line: string; tools: Tool[]; more?: { label: string; href: string } };
 
 export const toolGroups: ToolGroup[] = [
   {
@@ -53,13 +53,15 @@ export const toolGroups: ToolGroup[] = [
     key: 'git',
     kind: 'native',
     title: 'Code hosting and CI',
-    line: 'Pull and merge requests, checks, pipelines and code scanning. GitLab.com or self-managed.',
+    line: 'Pull and merge requests, checks, pipelines and code scanning. GitLab.com or self-managed. On GitHub, PR Guardian repairs failed checks and works through GitHub Copilot reviews.',
     tools: [
       { id: 'github', name: 'GitHub', mono: 'Gh' },
       { id: 'gitlab', name: 'GitLab', mono: 'Gl' },
       { id: 'github-actions', name: 'GitHub Actions', mono: 'Ga' },
       { id: 'gitlab-ci', name: 'GitLab CI', mono: 'Gc' },
+      { id: 'github-copilot', name: 'GitHub Copilot', mono: 'Co' },
     ],
+    more: { label: 'How PR Guardian works with GitHub', href: '/pr-guardian/' },
   },
   {
     key: 'monitoring',

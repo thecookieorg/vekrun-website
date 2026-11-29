@@ -1,0 +1,97 @@
+---
+/**
+ * Every action has a history. PR Guardian's activity for #512, from discovery
+ * to the delivery decision, as recorded entries rather than an agent
+ * conversation. Select an entry to see its revision, Work Item, files,
+ * evidence and the authorization behind it.
+ *
+ * Entries arrive in order while the timeline plays; the markup is the full
+ * history with the delivery decision selected.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { pr, repo, rev, ciFailure, repairs, rounds } from '@/data/guardian';
+import { History, ArrowRight } from '@lucide/astro';
+
+const [w5, w6] = repairs;
+const entries = [
+  { t: 'Pull request discovered', d: `Monitoring started under ${repo}’s scope and policy.`, rev: rev.opened, wi: '—', files: '—', ev: 'Opened by the AI Factory with its Proof Pack', auth: 'Repository enrolled by you' },
+  { t: 'CI failure detected', d: `${ciFailure.check} failed on the current revision.`, rev: rev.opened, wi: '—', files: ciFailure.test, ev: `GitHub Actions · ${ciFailure.message}`, auth: 'Reading checks needs no write permission' },
+  { t: 'Repair Work Item created', d: 'Open the Factory Map to inspect the engineering execution.', rev: rev.opened, wi: `${w5.n} · ${w5.t}`, files: w5.files.map((f) => f.p).join(', '), ev: 'Failure context attached to the Work Item', auth: 'Preparing isolated fixes is part of the mode' },
+  { t: 'Independent verification completed', d: 'Proof Pack available for the repaired code.', rev: rev.ciFix, wi: w5.n, files: w5.files.map((f) => `${f.p} +${f.add} −${f.del}`).join(', '), ev: `${w5.tests} · Proof Pack`, auth: '—' },
+  { t: 'Verified fix published', d: 'Pushed onto the expected head. No force push.', rev: `${rev.opened} → ${rev.ciFix}`, wi: w5.n, files: '2 files', ev: 'Proof Pack for the pushed revision', auth: 'Publish verified fixes · granted by you' },
+  { t: 'GitHub checks completed', d: 'External CI passed on the revised commit.', rev: rev.ciFix, wi: '—', files: '—', ev: 'GitHub Actions · 3 of 3 checks passed', auth: '—' },
+  { t: 'Copilot findings assessed', d: `Round 1: ${rounds[0].result}.`, rev: rev.ciFix, wi: `${w6.n} · ${w6.t}`, files: w6.files.map((f) => f.p).join(', '), ev: '1 defect repaired · 1 suggestion declined with evidence · question and style note kept for your team · 1 comment treated as data', auth: 'Comments can’t grant permissions' },
+  { t: 'Replies posted, thread resolved', d: `Fix verified and published as ${rev.reviewFix}.`, rev: `${rev.ciFix} → ${rev.reviewFix}`, wi: w6.n, files: w6.files.map((f) => `${f.p} +${f.add} −${f.del}`).join(', '), ev: `${w6.tests} · Proof Pack`, auth: 'Publish, reply and resolve · granted by you' },
+  { t: 'Delivery decision recorded', d: 'Current evidence and repository policy evaluated.', rev: rev.reviewFix, wi: '—', files: '—', ev: 'Verification and checks current on this head · Copilot round 2 review complete — no new actionable findings · required human review pending', auth: 'Merge waits for your authorization' },
+];
+const last = entries.length - 1;
+const field = [['rev', 'Revision'], ['wi', 'Work Item'], ['files', 'Files'], ['ev', 'Evidence'], ['auth', 'Authorization']] as const;
+---
+<figure class="at" data-activity data-entries={JSON.stringify(entries)} aria-label={`PR Guardian's recorded activity for pull request ${pr}: ${entries.map((e) => e.t).join(', ')}.`}>
+  <div class="pk-stage is-grid at-stage">
+    <div class="at-left">
+      <p class="at-h"><History class="h-4 w-4" aria-hidden="true" /><span><b>PR Guardian activity</b><small>Pull request {pr}</small></span></p>
+      <ol class="at-list">
+        {entries.map((e, i) => (
+          <li class="pk-in" data-e={i}>
+            <button type="button" class="at-b" aria-pressed={i === last ? 'true' : 'false'} data-pick={i}>
+              <span class="at-n">{i + 1}</span><span class="at-t"><b>{e.t}</b><small>{e.d}</small></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <section class="at-ins pk-card" aria-live="polite" aria-label="Entry details">
+      <p class="at-it" data-i="t">{entries[last]!.t}</p>
+      <dl class="at-dl">
+        {field.map(([k, l]) => <div><dt>{l}</dt><dd data-i={k}>{entries[last]![k]}</dd></div>)}
+      </dl>
+      <a class="at-more" href="/ai-factory/#map">Inspect Work Items in the Factory Map<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+    </section>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-activity]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const entries = JSON.parse(root.dataset.entries!) as Record<string, string>[];
+    const pick = (i: number) => {
+      qa('[data-pick]').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+      q('[data-i="t"]').textContent = entries[i]!.t!;
+      for (const k of ['rev', 'wi', 'files', 'ev', 'auth']) q(`[data-i="${k}"]`).textContent = entries[i]![k]!;
+    };
+    const items = qa('[data-e]');
+    const steps: Step[] = items.map((e, i) => ({ t: 300 + i * 850, run: () => { e.classList.remove('is-hidden'); pick(i); } }));
+    const seq = createSequence(root, steps, { reset: () => { items.forEach((e, i) => e.classList.toggle('is-hidden', i > 0)); pick(0); } });
+    qa('[data-pick]').forEach((b, i) => b.addEventListener('click', () => { seq.finish(); pick(i); }));
+  }
+</script>
+
+<style>
+  .at { margin: 0; }
+  .at-stage { display: grid; gap: 1rem; }
+  @media (min-width: 60rem) { .at-stage { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+  .at-h { margin: 0 0 0.6rem; display: flex; align-items: center; gap: 0.55rem; }
+  .at-h :global(svg) { color: var(--accent-text); }
+  .at-h > span { display: grid; } .at-h b { font-size: 0.98rem; color: var(--foreground); } .at-h small { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .at-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; }
+  .at-b { width: 100%; display: flex; gap: 0.65rem; padding: 0.45rem 0.55rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; text-align: left; cursor: pointer; }
+  .at-b:hover { background: var(--surface); }
+  .at-b[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-subtle); }
+  .at-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .at-n { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--surface-elevated); font-size: 0.74rem; font-weight: 700; color: var(--foreground); }
+  .at-b[aria-pressed='true'] .at-n { background: var(--accent); color: var(--accent-foreground, #111); }
+  .at-t { display: grid; gap: 0.05rem; }
+  .at-t b { font-size: 0.88rem; color: var(--foreground); } .at-t small { font-size: 0.76rem; line-height: 1.4; color: var(--foreground-secondary); }
+  .at-ins { display: grid; gap: 0.7rem; padding: 1rem 1.05rem; min-height: 19rem; align-content: start; }
+  @media (min-width: 60rem) { .at-ins { position: sticky; top: 6rem; } }
+  .at-it { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--foreground); }
+  .at-dl { margin: 0; display: grid; gap: 0.5rem; }
+  .at-dl div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.82rem; line-height: 1.45; }
+  .at-dl dt { color: var(--foreground-secondary); } .at-dl dd { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
+  .at-more { justify-self: start; display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; font-weight: 600; color: var(--accent-text); }
+  .at-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+</style>

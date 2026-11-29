@@ -13,6 +13,7 @@
 import DemoControls from '@/components/mock/DemoControls.astro';
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import { pr, revision } from '@/data/factoryRun';
+import { ciFailure, rev } from '@/data/guardian';
 import { ShieldCheck, GitMerge, ListChecks, GitPullRequest, RefreshCw, Rocket, Check, X, Clock, UserCheck } from '@lucide/astro';
 
 const stations = [
@@ -23,10 +24,10 @@ const stations = [
 ];
 const gates: [string, string][] = [['All 6 criteria verified', 'ok'], ['Evidence matches the branch head', 'ok'], ['Branch protection respected', 'ok'], ['Your review and approval', 'warn']];
 const feed: { s: string; t: string }[] = [
-  { s: 'fail', t: 'GitHub Actions: lint failed on billing_controller.rb' },
+  { s: 'fail', t: `GitHub Actions: ${ciFailure.check} failed on ${rev.opened}` },
   { s: 'run', t: 'Returned to the Factory as a repair Work Item' },
-  { s: 'ok', t: 'Fix verified independently, then pushed' },
-  { s: 'wait', t: 'GitHub Actions running on the new commit…' },
+  { s: 'ok', t: `Fix verified independently, then pushed as ${rev.ciFix}` },
+  { s: 'wait', t: `GitHub Actions running on ${rev.ciFix}…` },
   { s: 'ok', t: 'GitHub Actions passed' },
 ];
 const icon = { ok: Check, fail: X, run: RefreshCw, wait: Clock } as Record<string, typeof Check>;
@@ -53,7 +54,7 @@ const icon = { ok: Check, fail: X, run: RefreshCw, wait: Clock } as Record<strin
       <section class="pk-card df-card" data-card="guardian" aria-label="PR Guardian on GitHub">
         <p class="df-ch"><RefreshCw class="h-4 w-4" aria-hidden="true" /><b>PR Guardian</b><span class="df-gh"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" />GitHub</span></p>
         <ol class="df-feed">{feed.map((f) => { const I = icon[f.s]!; return <li class={`is-${f.s}`} data-feed><I class="h-3.5 w-3.5" aria-hidden="true" /><span>{f.t}</span></li>; })}</ol>
-        <a class="df-more" href="/product/#guardian">More about PR Guardian</a>
+        <a class="df-more" href="/pr-guardian/">Explore PR Guardian</a>
       </section>
 
       <section class="pk-card df-card" data-card="deploy" aria-label="Deployment preparation">

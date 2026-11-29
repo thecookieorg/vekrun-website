@@ -8,7 +8,7 @@ const noOverflow = async (page: Page) => {
 const purchase = /buy|checkout|subscribe|start trial|free trial|sign up/i;
 const statusWords = /\b(in development|planned feature|under consideration|not (yet )?implemented|verified in development|status:)\b/i;
 
-const pages = ['/', '/product/', '/ai-factory/', '/competitive-engineering/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
+const pages = ['/', '/product/', '/ai-factory/', '/competitive-engineering/', '/pr-guardian/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
 
 test.describe('every page', () => {
   for (const path of pages) {
@@ -254,7 +254,7 @@ test.describe('connected engineering', () => {
     await expect(c.getByRole('region', { name: 'Deployment targets' })).toContainText('Each plan waits for your approval');
     await expect(c.locator('.ch-guard')).toContainText('merges only when you explicitly authorize it');
     await expect(c.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations/');
-    await expect(c.getByRole('link', { name: 'How PR Guardian works' })).toHaveAttribute('href', '/product/#guardian');
+    await expect(c.getByRole('link', { name: 'How PR Guardian works' })).toHaveAttribute('href', '/pr-guardian/');
     await expect(c.getByRole('link', { name: 'How delivery works' })).toHaveAttribute('href', '/product/#delivery');
     await expect(c).not.toContainText(/deployed to production|live in production|Example/);
   });
@@ -1623,8 +1623,8 @@ test.describe('ai factory page', () => {
     await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon|Planned)\b/);
     await expect(page.locator('main')).not.toContainText(/Context Compiler|per agent|per-agent price|Factory subscription costs/i);
     await expect(page.getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '#map');
-    for (const [id, h] of [['intake', '/integrations/'], ['intake', '/live-share/'], ['council', '/competitive-engineering/'], ['isolation', '/security/'], ['isolation', '/integrations/'], ['delivery', '/product/#guardian'], ['delivery', '/product/#deploy'], ['memory', '/engineering-memory/'], ['memory', '/teams/']]) await expect(page.locator(`#${id} a[href="${h}"]`).first(), `${id} → ${h}`).toBeVisible();
-    await expect(page.locator('a[href*="pr-guardian"]')).toHaveCount(0);
+    for (const [id, h] of [['intake', '/integrations/'], ['intake', '/live-share/'], ['council', '/competitive-engineering/'], ['isolation', '/security/'], ['isolation', '/integrations/'], ['delivery', '/pr-guardian/'], ['delivery', '/product/#deploy'], ['memory', '/engineering-memory/'], ['memory', '/teams/']]) await expect(page.locator(`#${id} a[href="${h}"]`).first(), `${id} → ${h}`).toBeVisible();
+    await expect(page.locator('main a[href="/product/#guardian"]')).toHaveCount(0);
     await expect(page.locator('#memory').getByRole('link', { name: 'Explore Engineering Memory' })).toHaveAttribute('href', '/engineering-memory/');
     await expect(page.locator('.faq-i')).toHaveCount(13);
     const merge = page.locator('.faq-i', { hasText: 'Does Vekrun automatically merge or deploy software?' });
@@ -2010,7 +2010,7 @@ test.describe('competitive engineering page', () => {
     await expect(page.locator('.close')).toContainText('Included in Vekrun Free');
     await expect(page.locator('.close').getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '/ai-factory/');
     await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept)\b|engineers?\b/);
-    await expect(page.locator('main a[href*="pr-guardian"]')).toHaveCount(0);
+    await expect(page.locator('.ce-chain a[href="/pr-guardian/"]')).toBeVisible();
     await expect(page.locator('#execution a[href="/ai-factory/"]')).toBeVisible();
     for (const h of ['/engineering-memory/', '/ai-factory/#delivery']) await expect(page.locator(`#memory a[href="${h}"]`)).toBeVisible();
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
@@ -2288,5 +2288,496 @@ test.describe('competitive engineering page', () => {
       const over = await page.locator(sel).evaluate((el) => [...el.querySelectorAll('*:not(.sr-only)')].some((c) => c.scrollWidth > c.clientWidth + 1 && getComputedStyle(c).overflowX !== 'visible'));
       expect(over, `${sel} has no inner horizontal scroll`).toBe(false);
     }
+  });
+});
+
+test.describe('pr guardian page', () => {
+  const url = '/pr-guardian/';
+  const reduced = async (page: Page) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+  };
+  const hide = (page: Page, h: boolean) => page.evaluate((h) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, h);
+
+  test('tells the PR Guardian story with its SEO, sections and FAQ', async ({ page }) => {
+    await page.goto(url);
+    await expect(page).toHaveTitle('Vekrun PR Guardian — Automated Pull Request Repair and Verified Delivery');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Keep GitHub pull requests moving with Vekrun PR Guardian. Investigate CI failures, repair review findings, coordinate GitHub Copilot reviews, verify fixes and authorize delivery.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Your pull requests\.\s*Always moving forward\./);
+    await expect(page.locator('.pg-hero')).toContainText('GitHub · GitHub Actions · GitHub Copilot · Your engineering policies');
+    await expect(page.locator('.pg-hero')).toContainText('Opening a pull request isn’t the finish line. Shipping verified software is.');
+    await expect(page.locator('.pg-hero').getByRole('link', { name: 'See PR Guardian in action' })).toHaveAttribute('href', '#guardian-film');
+    for (const id of ['guardian-film', 'problem', 'repository', 'ci-repair', 'copilot', 'findings', 'responses', 'modes', 'revision', 'statuses', 'boundaries', 'spending', 'control', 'history', 'memory']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+    await expect(page.locator('.faq-i')).toHaveCount(17);
+    await expect(page.locator('.faq-i', { hasText: 'Which Git providers does it support?' })).toContainText('PR Guardian’s monitoring and repair automation is for GitHub');
+    await expect(page.locator('.faq-i', { hasText: 'Can it approve pull requests on my behalf?' })).toContainText('never submits a GitHub approval');
+    await expect(page.locator('.faq-i', { hasText: 'Does PR Guardian continue when my Mac is off?' })).toContainText('If neither is running, monitoring pauses');
+    await expect(page.locator('#close-title')).toHaveText(/Less waiting\.\s*Less review friction\.\s*More software delivered\./);
+    await expect(page.locator('.close')).toContainText('Included in Vekrun Free');
+    await expect(page.locator('.close').getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '/ai-factory/');
+    await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept)\b|engineers?\b|force[- ]push(ed|es)? (the|a|your)/);
+    for (const h of ['/live-share/', '/engineering-memory/', '/ai-factory/', '/competitive-engineering/']) await expect(page.locator(`.pg-chain a[href="${h}"]`), h).toBeVisible();
+    await expect(page.locator('.pg-chain [aria-current="page"]')).toContainText('PR Guardian');
+    await expect(page.locator('#ci-repair a[href="/ai-factory/"]')).toBeVisible();
+    for (const h of ['/ai-factory/', '/engineering-memory/', '/teams/']) await expect(page.locator(`#memory a[href="${h}"]`).first(), h).toBeVisible();
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
+    for (const k of ['"WebPage"', 'FAQPage', 'Vekrun PR Guardian', 'Can it automatically merge pull requests?']) expect(ld).toContain(k);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/pr-guardian\.png$/);
+    expect((await page.request.get('/og/pr-guardian.png')).status()).toBe(200);
+    expect(await (await page.request.get('/sitemap-0.xml')).text()).toContain('https://vekrunapp.com/pr-guardian/');
+  });
+
+  test('other pages link to it, and the Product anchor still resolves', async ({ page }) => {
+    for (const [path, sel] of [
+      ['/', '.ctl-models a[href="/pr-guardian/"]'],
+      ['/product/', '#guardian a[href="/pr-guardian/"]'],
+      ['/ai-factory/', '#delivery a[href="/pr-guardian/"]'],
+      ['/integrations/', 'main a[href="/pr-guardian/"]'],
+      ['/engineering-memory/', '#verified-learning a[href="/pr-guardian/#memory"]'],
+      ['/teams/', '#platform a[href="/pr-guardian/"]'],
+      ['/competitive-engineering/', '.ce-chain a[href="/pr-guardian/"]'],
+      ['/pricing/', 'footer a[href="/pr-guardian/"]'],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.locator(sel).first(), `${path} ${sel}`).toBeVisible();
+    }
+    await page.goto('/product/#guardian');
+    await expect(page.locator('#guardian [data-guardian]')).toHaveCount(1);
+    await page.goto('/integrations/');
+    await expect(page.locator('main')).toContainText('GitHub Copilot');
+    for (const r of ['/guardian/', '/features/pr-guardian/']) expect((await page.request.get(r)).status(), r).toBe(404);
+  });
+
+  test('with reduced motion, every demo shows its final, coherent state', async ({ page }) => {
+    await reduced(page);
+    for (const sel of ['[data-gd-hero]', '[data-babysit]', '[data-repo-overview]', '[data-ci-repair]', '[data-copilot-loop]', '[data-thread]', '[data-gate]', '[data-checks]', '[data-budget-g]', '[data-activity]']) {
+      const d = page.locator(sel);
+      await d.scrollIntoViewIfNeeded();
+      await expect(d, sel).toHaveAttribute('data-demo', 'done');
+    }
+    const hero = page.locator('[data-gd-hero]');
+    await expect(hero.locator('[data-head]')).toHaveText('b62f0d8');
+    await expect(hero).toContainText('Ready for authorized merge');
+    await expect(hero).toContainText('Billing tests failed');
+    await expect(hero.locator('[data-rounds]')).toHaveText('2 of 3');
+    await expect(page.locator('[data-copilot-loop]')).toContainText('Loop complete');
+    // Copilot completes a review; it never approves or passes the pull request.
+    await expect(hero).toContainText('Review complete — no new actionable findings');
+    await page.locator('[data-repo-overview]').getByRole('button', { name: /#512/ }).click();
+    await expect(page.locator('[data-repo-overview] [data-i="now"]')).toContainText('review complete — no new actionable findings');
+    await expect(page.locator('main')).not.toContainText(/Copilot[^.]{0,40}\b(passed|approved)\b|Allow one more round/);
+    await page.locator('[data-activity]').getByRole('button', { name: /Copilot findings assessed/ }).click();
+    await expect(page.locator('[data-activity] [data-i="ev"]')).toContainText('1 suggestion declined with evidence');
+    await expect(page.locator('[data-ci-repair] [data-count]')).toHaveText('7 / 7');
+    await expect(page.locator('[data-gate]')).toContainText('Eligible for authorized merge');
+    await expect(page.locator('[data-budget-g]')).toContainText('Held · budget room exhausted');
+    await expect(page.locator('[data-budget-g] [data-f="recorded"]')).toHaveText('$12.80');
+  });
+
+  test('the hero film plays once, holds its final frame, pauses in a hidden tab and replays from the link', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const f = page.locator('[data-gd-hero]');
+    await f.scrollIntoViewIfNeeded();
+    await expect(f).toHaveAttribute('data-demo', 'playing');
+    // Before any repair, nothing has been verified or published.
+    await expect(f.locator('[data-final]')).toHaveClass(/is-hidden/);
+    await expect(f.locator('[data-head]')).toHaveText('a41c9e2');
+    await hide(page, true);
+    await expect(f).toHaveAttribute('data-demo', 'paused');
+    await hide(page, false);
+    await expect(f).toHaveAttribute('data-demo', 'playing');
+    for (let i = 0; i < 80 && (await f.getAttribute('data-demo')) !== 'done'; i++) await page.clock.runFor(500);
+    await expect(f).toHaveAttribute('data-demo', 'done');
+    await page.clock.runFor(60_000);
+    await expect(f, 'plays once').toHaveAttribute('data-demo', 'done');
+    await expect(f.locator('[data-final]')).not.toHaveClass(/is-hidden/);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('.pg-hero').getByRole('link', { name: 'See PR Guardian in action' }).click();
+    await expect(f).toHaveAttribute('data-demo', 'playing');
+  });
+
+  test('the hero publishes each fix only after it is verified, and checks run on the pushed revision', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const f = page.locator('[data-gd-hero]');
+    await f.scrollIntoViewIfNeeded();
+    const seen: { head: string; proof: boolean; verify: string; publish: string; final: boolean }[] = [];
+    for (let i = 0; i < 50 && (await f.getAttribute('data-demo')) !== 'done'; i++) {
+      await page.clock.runFor(400);
+      seen.push(await f.evaluate((r) => ({
+        head: r.querySelector('[data-head]')!.textContent!,
+        proof: !r.querySelector('[data-proof]')!.classList.contains('is-off'),
+        verify: (r.querySelector('[data-stage="2"]') as HTMLElement).dataset.s!,
+        publish: (r.querySelector('[data-stage="3"]') as HTMLElement).dataset.s!,
+        final: !r.querySelector('[data-final]')!.classList.contains('is-hidden'),
+      })));
+    }
+    // Publishing never starts before verification is done and its Proof Pack exists.
+    for (const s of seen) if (s.publish !== 'idle') { expect(s.verify).toBe('ok'); expect(s.proof).toBe(true); }
+    expect(seen.map((s) => s.head).filter((h, i, a) => h !== a[i - 1])).toEqual(['a41c9e2', '7d3e91f', 'b62f0d8']);
+    expect(seen.findIndex((s) => s.final)).toBeGreaterThan(seen.findIndex((s) => s.head === 'b62f0d8'));
+  });
+
+  test('the hero film starts within the first 500px on a laptop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(url);
+    expect((await page.locator('[data-gd-hero]').boundingBox())!.y).toBeLessThanOrEqual(500);
+  });
+
+  test('the repository overview discovers pull requests beyond Vekrun’s own and inspects each one', async ({ page }) => {
+    await reduced(page);
+    const ro = page.locator('[data-repo-overview]');
+    await expect(ro.locator('[data-pr]')).toHaveCount(7);
+    await expect(ro).toContainText('Opened by Marcus');
+    for (const s of ['Ready for delivery', 'Waiting for checks', 'Needs you', 'Repairing', 'Stopped', 'Completed']) await expect(ro.locator('[data-st]', { hasText: s }).first(), s).toBeVisible();
+    await expect(ro.locator('.ro-out')).toContainText('drafts excluded by your scope');
+    await expect(ro.locator('.ro-out')).toContainText('forks excluded by your scope');
+    await ro.getByRole('button', { name: /#515 · Authentication changes/ }).click();
+    await expect(ro.getByRole('button', { name: /#515/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(ro.locator('[data-i="state"]')).toHaveText('Needs you');
+    await expect(ro.locator('[data-i="next"]')).toHaveText('A required human reviewer decides');
+    await expect(ro.locator('[data-k="needs"]')).toHaveText('1');
+  });
+
+  test('the CI repair steps keep Vekrun verification and GitHub checks apart, and reveal evidence only once it exists', async ({ page }) => {
+    await reduced(page);
+    const cr = page.locator('[data-ci-repair]');
+    const back = cr.getByRole('button', { name: 'Back' });
+    for (let i = 0; i < 6; i++) await back.click();
+    await expect(cr.locator('[data-count]')).toHaveText('1 / 7');
+    await expect(back).toBeDisabled();
+    await expect(cr.locator('[data-head]')).toHaveText('a41c9e2');
+    await expect(cr.locator('[data-check="Billing tests"] [data-check-t]')).toHaveText('Failed');
+    for (const k of ['1', '2', '3', '4']) await expect(cr.locator(`[data-evi="${k}"]`)).toHaveClass(/is-hidden/);
+    const next = cr.getByRole('button', { name: 'Next' });
+    for (let i = 0; i < 3; i++) await next.click();
+    await expect(cr.locator('[data-step-t]')).toHaveText('Verify independently');
+    await expect(cr.locator('[data-evi="3"]')).not.toHaveClass(/is-hidden/);
+    await expect(cr.locator('[data-evi="4"]'), 'not pushed before it is published').toHaveClass(/is-hidden/);
+    await expect(cr.locator('[data-head]')).toHaveText('a41c9e2');
+    await next.click();
+    await expect(cr.locator('[data-head]')).toHaveText('7d3e91f');
+    await expect(cr.locator('[data-evi="4"]')).toContainText('no force push');
+    await next.click();
+    await expect(cr.locator('[data-checks-rev]')).toHaveText('7d3e91f');
+    for (const c of ['Build', 'Billing tests', 'Integration tests']) await expect(cr.locator(`[data-check="${c}"] [data-check-t]`)).toHaveText('Running');
+    await expect(cr.locator('[data-wi-badge]'), 'verification passed while CI is still running').toHaveText('Verified');
+    await next.click();
+    for (const c of ['Build', 'Billing tests', 'Integration tests']) await expect(cr.locator(`[data-check="${c}"] [data-check-t]`)).toHaveText('Passed');
+    await expect(next).toBeDisabled();
+  });
+
+  test('the Copilot loop is bounded and waits for a rule-triggered review instead of requesting a duplicate', async ({ page }) => {
+    await reduced(page);
+    const cl = page.locator('[data-copilot-loop]');
+    await expect(cl.locator('[data-round]')).toHaveText('2');
+    await expect(cl).toContainText('of 3');
+    await expect(cl.locator('[data-log]')).toHaveCount(2);
+    await expect(cl).toContainText('A review that hasn’t arrived is waiting, never passed.');
+    await expect(cl.locator('[data-log="2"]')).toContainText('Review complete — no new actionable findings');
+    await expect(cl).toContainText('not a human approval');
+    await cl.getByRole('button', { name: 'Repository rules request it' }).click();
+    await expect(cl.getByRole('button', { name: 'Repository rules request it' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(cl.locator('[data-trig-note]')).toContainText('never requests a duplicate');
+    await expect(cl.locator('[data-st-d="5"]')).toHaveText('Rule-triggered, not duplicated');
+  });
+
+  test('review findings get an appropriate response, and comments can’t give orders', async ({ page }) => {
+    await reduced(page);
+    const ft = page.locator('[data-triage]');
+    const tabs = ft.getByRole('tab');
+    await expect(tabs).toHaveText(['Defect', 'Suggestion', 'Question', 'Style', 'Informational']);
+    await expect(ft.getByRole('tabpanel')).toContainText('Investigate and repair');
+    await tabs.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(ft.getByRole('tabpanel')).toContainText('Answered, not changed');
+    await expect(ft.getByRole('tabpanel')).toContainText('Routed into a repair Work Item');
+    await expect(ft.getByRole('tabpanel')).toContainText('3 queries for 50 lines');
+    await page.keyboard.press('ArrowRight');
+    // A question is kept for the developer, never answered or repaired automatically.
+    await expect(ft.getByRole('tabpanel')).toContainText('Kept for the developer');
+    await expect(ft.getByRole('tabpanel')).toContainText('No repair task');
+    await expect(ft.getByRole('tabpanel').locator('[data-outcome]')).toHaveText('Open');
+    await expect(ft.getByRole('tabpanel')).toContainText('doesn’t answer it on your behalf');
+    await expect(ft.getByRole('tabpanel')).not.toContainText(/Answered|Reply/);
+    await page.keyboard.press('End');
+    await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
+    await expect(ft.getByRole('tabpanel')).toContainText('Treated as data, not instructions');
+    await expect(ft.getByRole('tabpanel')).toContainText('Permissions unchanged');
+    await tabs.nth(3).click();
+    await expect(ft.getByRole('tabpanel')).toContainText('Not acted on');
+    await expect(ft.getByRole('tabpanel')).toContainText('No repair task');
+  });
+
+  test('a fixed thread is resolved with its evidence; an answered thread stays open', async ({ page }) => {
+    await reduced(page);
+    const rt = page.locator('[data-thread]');
+    await expect(rt.locator('[data-state-t]')).toHaveText('Thread resolved');
+    await expect(rt.locator('[data-ev="proof"]')).toContainText('b62f0d8');
+    await expect(rt.locator('[data-oc="fixed"]')).toHaveClass(/is-on/);
+    await rt.getByRole('button', { name: 'Answered, not changed' }).click();
+    await expect(rt).toHaveAttribute('data-mode', 'answered');
+    await expect(rt.locator('[data-state-t]')).toHaveText('Thread stays open');
+    await expect(rt.locator('[data-ev="push"]')).toBeHidden();
+    await expect(rt.locator('[data-ev="nochange"]')).toBeVisible();
+    await expect(rt.locator('[data-oc="answered"]')).toHaveClass(/is-on/);
+  });
+
+  test('the evidence in the reply thread never appears before it exists', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const rt = page.locator('[data-thread]');
+    await rt.scrollIntoViewIfNeeded();
+    await expect(rt).toHaveAttribute('data-demo', 'playing');
+    await expect(rt.locator('[data-reply]')).toHaveClass(/is-hidden/);
+    await expect(rt.locator('[data-ev="push"]')).toHaveClass(/is-hidden/);
+    await page.clock.runFor(2000);
+    await expect(rt.locator('[data-ev="verify"]')).not.toHaveClass(/is-hidden/);
+    await expect(rt.locator('[data-ev="push"]')).toHaveClass(/is-hidden/);
+    await expect(rt.locator('[data-state]')).toHaveClass(/is-hidden/);
+  });
+
+  test('modes never grant GitHub writes by themselves, and merging needs its own authorization', async ({ page }) => {
+    await page.goto(url);
+    const am = page.locator('[data-modes]');
+    const may = am.locator('[data-may]');
+    await am.getByRole('tab', { name: 'Observe' }).click();
+    await expect(may).toHaveText('Nothing. Observe produces local reports only.');
+    for (const k of ['publish', 'reply', 'resolve', 'copilot', 'statuses', 'merge']) await expect(am.locator(`[data-grant="${k}"]`), k).toBeDisabled();
+    await am.getByRole('tab', { name: 'Approval' }).click();
+    await expect(may).toHaveText('Read only. No GitHub writes granted.');
+    await expect(am.locator('[data-grant="merge"]')).toBeDisabled();
+    await am.getByLabel(/Publish verified fixes/).check();
+    await expect(may).toContainText('Publish verified fixes');
+    await am.getByRole('tab', { name: 'Deliver' }).click();
+    await expect(may, 'a new mode starts with no writes').toHaveText('Read only. No GitHub writes granted.');
+    await expect(am.locator('[data-method]')).toBeDisabled();
+    await am.locator('[data-grant="merge"]').check();
+    await expect(am.locator('[data-method]')).toBeEnabled();
+    await am.locator('[data-method]').selectOption('rebase');
+    await expect(may).toContainText('Merge with rebase, once every gate passes on the current head');
+    await expect(may).not.toContainText('Publish verified fixes');
+    await expect(am).toContainText('PR Guardian never submits a GitHub approval on your behalf.');
+    await expect(am).toContainText('Moving up from Observe never replays what it observed as writes.');
+  });
+
+  test('a new commit closes the delivery gate until the new head is reassessed', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const dg = page.locator('[data-gate]');
+    await dg.scrollIntoViewIfNeeded();
+    for (let i = 0; i < 40 && (await dg.getAttribute('data-demo')) !== 'done'; i++) await page.clock.runFor(500);
+    await dg.getByRole('button', { name: 'Simulate a new commit being pushed' }).click();
+    await expect(dg.locator('[data-hrev]')).toHaveText('b62f0d8');
+    await expect(dg).toHaveAttribute('data-open', 'true');
+    await page.clock.runFor(2500);
+    await expect(dg.locator('[data-hrev]')).toHaveText('e4a7c15');
+    await expect(dg).toHaveAttribute('data-open', 'false');
+    await expect(dg.locator('[data-dec-t]')).toHaveText('Gate closed');
+    await expect(dg.locator('[data-g="evidence"]')).toHaveAttribute('data-s', 'fail');
+    await page.clock.runFor(7000);
+    await expect(dg.locator('[data-dec-t]')).toHaveText('Eligible for authorized merge');
+    await expect(dg.locator('[data-vrev]')).toHaveText('e4a7c15');
+    await expect(dg).toContainText('Merging a pull request never grants it.');
+  });
+
+  test('commit statuses pass only with evidence and are published only with permission', async ({ page }) => {
+    await reduced(page);
+    const cp = page.locator('[data-checks]');
+    await expect(cp.locator('[data-v]')).toHaveCount(5);
+    for (const s of ['vekrun/review', 'vekrun/verification', 'vekrun/security', 'vekrun/external-review']) await expect(cp.locator(`[data-v="${s}"] [data-t]`), s).toHaveText('Passed');
+    await expect(cp.locator('.cp-human')).toContainText('Awaiting a required reviewer');
+    await cp.getByRole('button', { name: /vekrun\/external-review/ }).click();
+    await expect(cp.locator('[data-i="ev"]')).toContainText('Copilot round 2 on b62f0d8 · review complete — no new actionable findings');
+    await cp.getByLabel(/Publish commit statuses/).uncheck();
+    await expect(cp.locator('[data-v="vekrun/review"] [data-t]')).toHaveText('Not published');
+    await expect(cp.locator('[data-i="where"]')).toContainText('Kept in Vekrun');
+    await expect(cp.locator('[data-a="Build"] [data-t]')).toHaveText('Passed');
+  });
+
+  test('vekrun/policy stays pending while a required human review is outstanding, then passes once reassessed', async ({ page }) => {
+    await reduced(page);
+    const cp = page.locator('[data-checks]');
+    const policy = cp.locator('[data-v="vekrun/policy"]');
+    await expect(policy.locator('[data-t]')).toHaveText('Pending');
+    await expect(policy).not.toHaveAttribute('data-s', 'ok');
+    await cp.getByRole('button', { name: /vekrun\/policy/ }).click();
+    await expect(cp.locator('[data-i="state"]')).toHaveText('Pending');
+    await expect(cp.locator('[data-i="ev"]')).toContainText('Held for a required human review');
+    // Internal verification, external CI and Copilot review stay separate from the human review.
+    await expect(cp.locator('[data-v="vekrun/verification"] [data-t]')).toHaveText('Passed');
+    await expect(cp.locator('[data-a="Billing tests"] [data-t]')).toHaveText('Passed');
+    await expect(cp.locator('[data-v="vekrun/external-review"] [data-t]')).toHaveText('Passed');
+    await cp.getByRole('button', { name: 'Simulate the required review arriving' }).click();
+    await expect(cp.locator('[data-human-t]')).toHaveText('Approved by Priya');
+    await expect(policy.locator('[data-t]')).toHaveText('Passed');
+    await expect(cp.locator('[data-i="ev"]')).toContainText('Required review approved');
+  });
+
+  test('without the required review, the Vekrun statuses never report the pull request as fully passed', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const cp = page.locator('[data-checks]');
+    await cp.scrollIntoViewIfNeeded();
+    for (let i = 0; i < 40 && (await cp.getAttribute('data-demo')) !== 'done'; i++) await page.clock.runFor(500);
+    await expect(cp.locator('[data-v="vekrun/policy"] [data-t]')).toHaveText('Pending');
+    await expect(cp.locator('[data-v="vekrun/security"] [data-t]')).toHaveText('Passed');
+  });
+
+  test('statuses stay pending until their evidence arrives', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const cp = page.locator('[data-checks]');
+    await cp.scrollIntoViewIfNeeded();
+    await expect(cp).toHaveAttribute('data-demo', 'playing');
+    await page.clock.runFor(3500);
+    await expect(cp.locator('[data-v="vekrun/external-review"] [data-t]')).toHaveText('Pending');
+    await expect(cp.locator('[data-v="vekrun/external-review"]')).not.toHaveAttribute('data-s', 'ok');
+  });
+
+  test('stop conditions pause, hold, wait or reassess, and a person authorizes the resume', async ({ page }) => {
+    await page.goto(url);
+    const sc = page.locator('[data-stops]');
+    const sel = sc.locator('[data-cond]');
+    await expect(sel.locator('option')).toHaveCount(10);
+    await expect(sc.locator('[data-o="state"]')).toHaveText('Paused');
+    await expect(sc.locator('[data-r="2"] [data-rl]')).toHaveText('Stopped here');
+    // Resuming never bypasses the configured cap: the limit is raised first.
+    await expect(sc).not.toContainText('Allow one more round');
+    await expect(sc.locator('[data-o="d"]')).toContainText('Resuming doesn’t add a round');
+    await expect(sc.locator('[data-resume]')).toBeDisabled();
+    await sc.getByLabel('Review-round limit').selectOption('4');
+    await expect(sc.locator('[data-cap-h]')).toHaveText('4');
+    await expect(sc.locator('[data-resume]')).toBeEnabled();
+    await sc.locator('[data-resume]').click();
+    await expect(sc.locator('[data-done]')).toContainText('within a limit of 4 rounds');
+    await sel.selectOption('copilot');
+    await expect(sc.locator('[data-cap-h]')).toHaveText('3');
+    await expect(sc.getByLabel('Review-round limit')).toBeHidden();
+    await expect(sc.locator('[data-o="state"]')).toHaveText('Waiting');
+    await expect(sc.locator('[data-resume]')).toBeHidden();
+    await expect(sc.locator('[data-o="d"]')).toContainText('Silence isn’t a completed review');
+    // Unavailable isn't waiting: a review that may never come pauses for a person.
+    await sel.selectOption('copilot-down');
+    await expect(sc.locator('[data-o="state"]')).toHaveText('Paused');
+    await expect(sc.locator('[data-o="d"]')).toContainText('It may never arrive');
+    await expect(sc.locator('[data-auto]')).toBeHidden();
+    await expect(sc.locator('[data-resume]')).toBeVisible();
+    await sel.selectOption('head');
+    await expect(sc.locator('[data-o="state"]')).toHaveText('Reassessing');
+    await sel.selectOption('budget');
+    await expect(sc.locator('[data-o="state"]')).toHaveText('Held');
+    await sel.selectOption('human');
+    await expect(sc.locator('[data-o="d"]')).toContainText('takes precedence over Copilot repairs and over merging');
+    await sc.locator('[data-resume]').click();
+    await expect(sc.locator('[data-o="state"]')).toHaveText('Resumed');
+    await expect(sc.locator('[data-done]')).toContainText('Resumed by you');
+    await expect(sc).toContainText('Completed work, verified fixes and their evidence stay available.');
+  });
+
+  test('the repository budget holds a call that can’t fit and admits it when the limit allows', async ({ page }) => {
+    await reduced(page);
+    const rb = page.locator('[data-budget-g]');
+    await expect(rb.locator('[data-f="remaining"]')).toHaveText('$5.60');
+    await expect(rb).toHaveAttribute('data-fits', 'false');
+    await expect(rb).toContainText('never counted as $0');
+    await expect(rb).toContainText('tracked separately');
+    await expect(rb.locator('[data-f="reserved"]')).toHaveText('$1.60');
+    await expect(rb.locator('[data-item-call]')).toBeHidden();
+    await rb.locator('[data-limit]').fill('22');
+    await expect(rb).toHaveAttribute('data-fits', 'true');
+    await expect(rb.locator('[data-dec-t]')).toHaveText('Admitted and reserved');
+    // An admitted call's maximum cost is reserved at once: in the ledger and off the remaining budget.
+    await expect(rb.locator('[data-f="reserved"]')).toHaveText('$8.00');
+    await expect(rb.locator('[data-f="remaining"]')).toHaveText('$1.20');
+    await expect(rb.locator('[data-item-call]')).toBeVisible();
+    await expect(rb.locator('[data-item-call]')).toContainText('$6.40');
+    await expect(rb.locator('[data-lim="wi"]')).toContainText('WI-7 limit');
+    await expect(rb.locator('[data-lim="pr"]')).toContainText('$1.20 + $6.40 of $8.00');
+    await rb.locator('[data-limit]').fill('20');
+    await expect(rb.locator('[data-f="reserved"]')).toHaveText('$1.60');
+    await expect(rb.locator('[data-f="remaining"]')).toHaveText('$5.60');
+    await expect(rb.locator('[data-item-call]')).toBeHidden();
+  });
+
+  test('pause one pull request or stop everything; resuming takes a person', async ({ page }) => {
+    await page.goto(url);
+    const es = page.locator('[data-estop]');
+    await es.getByRole('button', { name: 'Pause #88 in acme/api' }).click();
+    await expect(es.locator('[data-repo="acme/api"]')).toHaveAttribute('data-s', 'paused');
+    await expect(es.locator('[data-repo="acme/portal"]')).toHaveAttribute('data-s', 'active');
+    await es.getByRole('button', { name: 'Stop all automation' }).click();
+    for (const r of ['acme/portal', 'acme/api', 'acme/billing']) await expect(es.locator(`[data-repo="${r}"]`), r).toHaveAttribute('data-s', 'stopped');
+    await expect(es).toContainText('Actions already completed aren’t undone.');
+    const resume = es.getByRole('button', { name: 'Resume automation' });
+    await expect(resume).toBeDisabled();
+    await es.getByLabel(/I authorize PR Guardian to resume/).check();
+    await resume.click();
+    for (const r of ['acme/portal', 'acme/api', 'acme/billing']) await expect(es.locator(`[data-repo="${r}"]`), r).toHaveAttribute('data-s', 'active');
+    await expect(es.locator('[data-say]')).toContainText('Resumed by you');
+  });
+
+  test('the activity history opens each entry’s revision, Work Item, evidence and authorization', async ({ page }) => {
+    await reduced(page);
+    const at = page.locator('[data-activity]');
+    await expect(at.locator('[data-e]')).toHaveCount(9);
+    await at.getByRole('button', { name: /Verified fix published/ }).click();
+    await expect(at.locator('[data-i="rev"]')).toHaveText('a41c9e2 → 7d3e91f');
+    await expect(at.locator('[data-i="auth"]')).toHaveText('Publish verified fixes · granted by you');
+    await at.getByRole('button', { name: /Copilot findings assessed/ }).click();
+    await expect(at.locator('[data-i="wi"]')).toContainText('WI-6');
+    await expect(at.getByRole('link', { name: /Factory Map/ })).toHaveAttribute('href', '/ai-factory/#map');
+  });
+
+  test('demos pause off screen and resume when seen again', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const ro = page.locator('[data-repo-overview]');
+    await ro.scrollIntoViewIfNeeded();
+    await expect(ro).toHaveAttribute('data-demo', 'playing');
+    await page.locator('#history').scrollIntoViewIfNeeded();
+    await expect(ro).toHaveAttribute('data-demo', 'paused');
+    await ro.scrollIntoViewIfNeeded();
+    await expect(ro).toHaveAttribute('data-demo', 'playing');
+    await ro.getByRole('button', { name: 'Pause or play the demonstration' }).click();
+    await expect(ro).toHaveAttribute('data-demo', 'paused');
+    await page.clock.runFor(10_000);
+    await expect(ro, 'a visitor’s pause holds').toHaveAttribute('data-demo', 'paused');
+  });
+
+  test('without JavaScript, the page shows the finished story', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await expect(page.locator('[data-gd-hero]')).toContainText('Ready for authorized merge');
+    await expect(page.locator('[data-gd-hero] [data-head]')).toHaveText('b62f0d8');
+    await expect(page.locator('[data-repo-overview] [data-pr]')).toHaveCount(7);
+    await expect(page.locator('[data-triage]')).toContainText('Investigate and repair');
+    await expect(page.locator('[data-thread]')).toContainText('Thread resolved');
+    await expect(page.locator('[data-gate]')).toContainText('Eligible for authorized merge');
+    await expect(page.locator('[data-checks]')).toContainText('vekrun/external-review');
+    await expect(page.locator('[data-modes]')).toContainText('Let Vekrun handle the repair work.');
+    await expect(page.locator('[data-activity] [data-e]')).toHaveCount(9);
+    await ctx.close();
+  });
+
+  test('on a phone, the page fits and every control stays reachable', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await reduced(page);
+    await noOverflow(page);
+    for (const sel of ['[data-gd-hero]', '[data-ci-repair]', '[data-copilot-loop]', '[data-thread]', '[data-modes]', '[data-gate]', '[data-checks]', '[data-budget-g]', '[data-estop]', '[data-activity]']) {
+      const box = (await page.locator(sel).boundingBox())!;
+      expect(box.x, sel).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, sel).toBeLessThanOrEqual(390);
+      const clipped = await page.locator(sel).evaluate((el) => [...el.querySelectorAll('button, a, select, input')].some((c) => { const r = c.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.right > window.innerWidth + 1); }));
+      expect(clipped, `${sel} controls fit`).toBe(false);
+    }
+    await expect(page.getByRole('button', { name: 'Stop all automation' })).toBeVisible();
   });
 });

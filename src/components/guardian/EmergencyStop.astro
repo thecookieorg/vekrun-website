@@ -1,0 +1,144 @@
+---
+/**
+ * You can always take back control. Three enrolled repositories with PR
+ * Guardian work in progress. Pause one pull request, or stop everything with
+ * one action: no new autonomous actions start anywhere, while existing work,
+ * verification and activity records stay. Completed actions aren't undone,
+ * and a GitHub request already on its way finishes. Resuming always takes a
+ * person's explicit authorization.
+ */
+import Logo from '@/components/Logo.astro';
+import { CircleStop, Pause, Play, GitBranch, Radio, Archive, Undo2, Send } from '@lucide/astro';
+
+const repos = [
+  { r: 'acme/portal', pr: '#512', t: 'Verifying repair' },
+  { r: 'acme/api', pr: '#88', t: 'Monitoring checks' },
+  { r: 'acme/billing', pr: '#41', t: 'Waiting for review' },
+];
+---
+<div class="es" data-estop data-state="active">
+  <div class="pk-stage es-stage">
+    <header class="es-h">
+      <span class="es-mark"><Logo size={24} wordmark={false} /></span>
+      <p class="es-t"><b>PR Guardian</b><small>Repository automation</small></p>
+      <span class="es-badge" data-badge><Radio class="h-3.5 w-3.5" aria-hidden="true" /><span data-badge-t>Active</span></span>
+    </header>
+    <ul class="es-list" aria-label="Enrolled repositories">
+      {repos.map((x) => (
+        <li class="es-row" data-repo={x.r} data-s="active">
+          <GitBranch class="h-4 w-4 es-ic" aria-hidden="true" />
+          <p class="es-rn"><b>{x.r}</b><small><span>{x.pr}</span> · <span data-row-t data-t={x.t}>{x.t}</span></small></p>
+          <span class="es-live" aria-hidden="true"><i></i></span>
+          <button type="button" class="es-pause" data-pause={x.r} aria-label={`Pause ${x.pr} in ${x.r}`}><Pause class="h-3.5 w-3.5" aria-hidden="true" /><span>Pause {x.pr}</span></button>
+        </li>
+      ))}
+    </ul>
+    <button type="button" class="es-stop" data-stop><CircleStop class="h-5 w-5" aria-hidden="true" />Stop all automation</button>
+    <div class="es-after" data-after hidden>
+      <ul class="es-facts">
+        <li><Archive class="h-3.5 w-3.5" aria-hidden="true" />Work Items, verification and activity records are kept.</li>
+        <li><Send class="h-3.5 w-3.5" aria-hidden="true" />A GitHub request already on its way finishes. Nothing new starts.</li>
+        <li><Undo2 class="h-3.5 w-3.5" aria-hidden="true" />Actions already completed aren’t undone.</li>
+      </ul>
+      <div class="es-resume">
+        <label><input type="checkbox" data-authorize /><span>I authorize PR Guardian to resume, under the current permissions.</span></label>
+        <button type="button" class="es-go" data-resume disabled><Play class="h-4 w-4" aria-hidden="true" />Resume automation</button>
+      </div>
+    </div>
+    <p class="es-say" data-say aria-live="polite">A global emergency stop is always within reach.</p>
+  </div>
+</div>
+
+<script>
+  import { live } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-estop]')) {
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const qa = <T extends HTMLElement = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+    const rows = qa('[data-repo]');
+    const auth = q<HTMLInputElement>('[data-authorize]');
+    const resume = q<HTMLButtonElement>('[data-resume]');
+    const say = (t: string) => { q('[data-say]').textContent = t; };
+    const row = (r: HTMLElement, s: 'active' | 'paused' | 'stopped') => {
+      r.dataset.s = s;
+      const t = r.querySelector<HTMLElement>('[data-row-t]')!;
+      t.textContent = s === 'active' ? t.dataset.t! : s === 'paused' ? 'Paused by you · work kept' : 'Suspended · no new actions';
+      const b = r.querySelector<HTMLButtonElement>('[data-pause]')!;
+      b.disabled = s === 'stopped';
+      const verb = s === 'paused' ? 'Resume' : 'Pause';
+      const n = r.querySelector('.es-rn span')!.textContent;
+      b.querySelector('span')!.textContent = `${verb} ${n}`;
+      b.setAttribute('aria-label', `${verb} ${n} in ${r.dataset.repo}`);
+    };
+    const setAll = (state: 'active' | 'stopped') => {
+      root.dataset.state = state;
+      q('[data-badge-t]').textContent = state === 'active' ? 'Active' : 'Stopped by you';
+      q('[data-after]').hidden = state === 'active';
+      q<HTMLButtonElement>('[data-stop]').hidden = state === 'stopped';
+      auth.checked = false; resume.disabled = true;
+    };
+    q('[data-stop]').addEventListener('click', () => {
+      rows.forEach((r) => row(r, 'stopped')); setAll('stopped');
+      say('Automation stopped across every repository. It stays stopped until a person resumes it.');
+      auth.focus();
+    });
+    auth.addEventListener('change', () => { resume.disabled = !auth.checked; });
+    resume.addEventListener('click', () => {
+      rows.forEach((r) => row(r, 'active')); setAll('active');
+      say('Resumed by you. Each pull request is reassessed from its current state before anything new happens.');
+      q<HTMLButtonElement>('[data-stop]').focus();
+    });
+    for (const b of qa<HTMLButtonElement>('[data-pause]')) b.addEventListener('click', () => {
+      const r = b.closest<HTMLElement>('[data-repo]')!;
+      const paused = r.dataset.s === 'paused';
+      row(r, paused ? 'active' : 'paused');
+      say(paused ? `Resumed by you: ${r.dataset.repo} continues from its current state.` : `Only this pull request in ${r.dataset.repo} is paused. Everything else continues.`);
+    });
+    live(root);
+  }
+</script>
+
+<style>
+  .es-stage { display: grid; gap: 0.75rem; max-width: 52rem; margin: 0 auto; }
+  .es-h { display: flex; align-items: center; gap: 0.7rem; }
+  .es-mark { display: inline-grid; place-items: center; }
+  .es-t { margin: 0; display: grid; flex: 1; }
+  .es-t b { font-size: 1rem; color: var(--foreground); } .es-t small { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .es-badge { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.86rem; font-weight: 650; color: var(--accent-text); }
+  :global([data-estop][data-state='stopped']) .es-badge { color: var(--danger); }
+  .es-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  .es-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, opacity 300ms; }
+  @media (min-width: 40rem) { .es-row { grid-template-columns: auto minmax(0, 1fr) auto auto; } }
+  .es-ic { color: var(--foreground-muted); }
+  .es-rn { margin: 0; display: grid; min-width: 0; }
+  .es-rn b { font-size: 0.92rem; color: var(--foreground); } .es-rn small { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .es-live { display: none; position: relative; width: 1.2rem; height: 1.2rem; }
+  @media (min-width: 40rem) { .es-live { display: inline-block; } }
+  .es-live i { position: absolute; inset: 0.35rem; border-radius: 999px; background: var(--ok); }
+  .es-live i::after { content: ''; position: absolute; inset: -0.3rem; border-radius: 999px; border: 1.5px solid var(--ok); opacity: 0; }
+  :global(.is-live) [data-s='active'] .es-live i::after { animation: es-ping 1.8s var(--ease-out) infinite; }
+  @keyframes es-ping { 0% { opacity: 0.8; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.5); } }
+  .es-row[data-s='paused'] { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); }
+  .es-row[data-s='paused'] .es-live i { background: var(--warning); }
+  .es-row[data-s='paused'] .es-rn small { color: var(--warning); }
+  .es-row[data-s='stopped'] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+  .es-row[data-s='stopped'] .es-live i { background: var(--danger); }
+  .es-row[data-s='stopped'] .es-rn small { color: var(--danger); }
+  .es-pause { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 0.35rem; height: 2rem; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: var(--foreground); background: var(--surface); cursor: pointer; }
+  @media (min-width: 40rem) { .es-pause { grid-column: auto; } }
+  .es-pause:disabled { opacity: 0.4; cursor: default; }
+  .es-pause:focus-visible, .es-stop:focus-visible, .es-go:focus-visible, .es-resume input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .es-stop { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 3rem; border: 0; border-radius: 999px; font-size: 1rem; font-weight: 650; color: var(--background); background: var(--danger); cursor: pointer; transition: filter 200ms; }
+  .es-stop:hover { filter: brightness(1.08); }
+  .es-stop[hidden], .es-after[hidden] { display: none; }
+  .es-after { display: grid; gap: 0.75rem; padding: 0.9rem 1rem; border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--danger) 5%, var(--background)); }
+  .es-facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .es-facts li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--foreground); }
+  .es-facts :global(svg) { flex-shrink: 0; color: var(--foreground-secondary); }
+  .es-resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .es-resume label { display: flex; align-items: center; gap: 0.55rem; font-size: 0.84rem; color: var(--foreground); cursor: pointer; }
+  .es-resume input { width: 1.05rem; height: 1.05rem; flex-shrink: 0; accent-color: var(--accent); }
+  .es-go { display: inline-flex; align-items: center; gap: 0.4rem; height: 2.4rem; padding: 0 1rem; border: 1px solid var(--accent); border-radius: 999px; font-size: 0.86rem; font-weight: 650; color: var(--foreground); background: var(--accent-subtle); cursor: pointer; }
+  .es-go:disabled { opacity: 0.45; cursor: not-allowed; }
+  .es-say { margin: 0; text-align: center; font-size: 0.86rem; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .es-live i::after { animation: none !important; } }
+</style>

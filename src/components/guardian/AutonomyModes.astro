@@ -1,0 +1,162 @@
+---
+/**
+ * Your repositories, your rules: PR Guardian's three operating modes and the
+ * permissions behind them. Observe reads and reviews locally and writes
+ * nothing. Approval prepares isolated repairs, and each GitHub action needs
+ * its own opt-in. Deliver adds automatic merging, which needs a separate
+ * authorization of its own. Choosing a mode never grants a GitHub write by
+ * itself, and nothing grants approval of a pull request.
+ *
+ * The markup is Approval with no writes granted, so the page reads the same
+ * without JavaScript.
+ */
+import { repo } from '@/data/guardian';
+import { Eye, UserCheck, Rocket, Check, Minus, Lock, GitMerge, Clock } from '@lucide/astro';
+
+const modes = [
+  { k: 'observe', i: Eye, t: 'Observe', h: 'Watch and learn, without touching GitHub.', d: 'Reads eligible pull requests and comments, reviews them locally and produces local reports. No repair Work Items, and no GitHub writes.' },
+  { k: 'approval', i: UserCheck, t: 'Approval', h: 'Let Vekrun handle the repair work.', d: 'Prepares isolated repairs. Each GitHub action happens only where you’ve granted its permission. Merging stays with you.' },
+  { k: 'deliver', i: Rocket, t: 'Deliver', h: 'Delivery, within the boundaries you set.', d: 'Prepares repairs and performs the GitHub actions you’ve granted. Automatic merging is possible only with its own explicit authorization, once every required check and policy is satisfied.' },
+];
+const base = [
+  { k: 'read', t: 'Read pull requests and comments' },
+  { k: 'local', t: 'Review locally' },
+  { k: 'prepare', t: 'Prepare isolated fixes' },
+];
+const writes = [
+  { k: 'publish', t: 'Publish verified fixes', s: 'Pushes onto the expected head, never forced' },
+  { k: 'reply', t: 'Reply to review comments', s: 'With the evidence behind each answer' },
+  { k: 'resolve', t: 'Resolve verified fixes', s: 'Only threads whose fix is verified' },
+  { k: 'copilot', t: 'Request Copilot reviews', s: 'Unless your rules already request one' },
+  { k: 'statuses', t: 'Publish commit statuses', s: 'vekrun/* statuses backed by evidence' },
+];
+---
+<div class="am" data-modes data-mode="approval">
+  <div class="pk-stage is-grid am-stage">
+    <div class="pk-tabs am-tabs" role="tablist" aria-label="Operating mode" data-tabs>
+      {modes.map((m) => <button type="button" role="tab" class="pk-tab" aria-selected={m.k === 'approval' ? 'true' : 'false'} tabindex={m.k === 'approval' ? 0 : -1} aria-controls="am-panel" data-key={m.k}><m.i class="h-4 w-4" aria-hidden="true" />{m.t}</button>)}
+    </div>
+    <div class="am-grid" id="am-panel" role="tabpanel" aria-label="Mode and permissions">
+      <div class="am-left">
+        <div class="am-lead">
+          {modes.map((m) => <div data-lead={m.k} hidden={m.k !== 'approval'}><p class="am-h">{m.h}</p><p class="am-d">{m.d}</p></div>)}
+        </div>
+        <ul class="am-perms" aria-label="Permissions">
+          {base.map((b) => (
+            <li class="am-p" data-base={b.k}>
+              <span class="am-pt">{b.t}</span>
+              <span class="am-on" data-yes><Check class="h-4 w-4" aria-hidden="true" />Included</span>
+              <span class="am-off" data-no hidden><Minus class="h-4 w-4" aria-hidden="true" />Not in Observe</span>
+            </li>
+          ))}
+          {writes.map((w) => (
+            <li class="am-p is-write" data-write={w.k}>
+              <label class="am-pl"><input type="checkbox" data-grant={w.k} /><span class="am-pt">{w.t}<small>{w.s}</small></span></label>
+              <span class="am-off" data-no hidden><Minus class="h-4 w-4" aria-hidden="true" />Not in Observe</span>
+              <span class="am-opt" data-opt>Opt-in</span>
+            </li>
+          ))}
+          <li class="am-p is-merge" data-merge>
+            <label class="am-pl"><input type="checkbox" data-grant="merge" disabled /><span class="am-pt">Automatic merge<small data-merge-s>Only in Deliver, with its own authorization</small></span></label>
+            <select class="am-sel" data-method aria-label="Merge method" disabled>
+              <option value="squash">Squash</option>
+              <option value="merge">Merge commit</option>
+              <option value="rebase">Rebase</option>
+            </select>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="am-sum pk-card" aria-live="polite" aria-label="What PR Guardian may do on GitHub">
+        <p class="pk-k">On GitHub, PR Guardian may</p>
+        <ul class="am-may" data-may><li class="is-none">Read only. No GitHub writes granted.</li></ul>
+        <p class="am-scope"><Clock class="h-3.5 w-3.5" aria-hidden="true" /><span>Scoped to <code>{repo}</code> and time-limited. You renew or revoke it whenever you like.</span></p>
+        <ul class="am-rules">
+          <li><Lock class="h-3.5 w-3.5" aria-hidden="true" />PR Guardian never submits a GitHub approval on your behalf.</li>
+          <li><GitMerge class="h-3.5 w-3.5" aria-hidden="true" />Protected paths, required human reviews, branch protection and organization policies still apply.</li>
+          <li><Eye class="h-3.5 w-3.5" aria-hidden="true" />Moving up from Observe never replays what it observed as writes.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-modes]')) {
+    const qa = <T extends HTMLElement = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const grants = qa<HTMLInputElement>('[data-grant]');
+    const merge = q<HTMLInputElement>('[data-grant="merge"]');
+    const method = q<HTMLSelectElement>('[data-method]');
+    const label = (k: string) => q(`[data-write="${k}"] .am-pt`).firstChild!.textContent!;
+    const summary = () => {
+      const mode = root.dataset.mode;
+      const may = q('[data-may]');
+      may.replaceChildren();
+      const add = (t: string, cls = '') => { const li = document.createElement('li'); li.textContent = t; if (cls) li.className = cls; may.append(li); };
+      if (mode === 'observe') { add('Nothing. Observe produces local reports only.', 'is-none'); return; }
+      const on = grants.filter((g) => g.checked && g !== merge);
+      if (!on.length && !merge.checked) add('Read only. No GitHub writes granted.', 'is-none');
+      on.forEach((g) => add(label(g.dataset.grant!)));
+      if (merge.checked) add(`Merge with ${method.selectedOptions[0]!.textContent!.toLowerCase()}, once every gate passes on the current head`, 'is-merge');
+    };
+    const setMode = (mode: string) => {
+      root.dataset.mode = mode;
+      const observe = mode === 'observe';
+      qa('[data-lead]').forEach((l) => { l.hidden = l.dataset.lead !== mode; });
+      // A new mode starts with no GitHub writes: choosing it grants nothing by itself.
+      grants.forEach((g) => { g.checked = false; g.disabled = observe; });
+      merge.disabled = mode !== 'deliver'; method.disabled = true;
+      q('[data-merge-s]').textContent = mode === 'deliver' ? 'Needs its own authorization, separate from the others' : 'Only in Deliver, with its own authorization';
+      q('[data-base="prepare"] [data-yes]').hidden = observe; q('[data-base="prepare"] [data-no]').hidden = !observe;
+      qa('[data-write]').forEach((w) => { w.querySelector<HTMLElement>('[data-no]')!.hidden = !observe; w.querySelector<HTMLElement>('[data-opt]')!.hidden = observe; });
+      summary();
+    };
+    grants.forEach((g) => g.addEventListener('change', () => { if (g === merge) method.disabled = !merge.checked; summary(); }));
+    method.addEventListener('change', summary);
+    tabs(q('[data-tabs]'), (k) => setMode(k));
+    setMode('approval');
+  }
+</script>
+
+<style>
+  .am-stage { display: grid; gap: 1rem; }
+  .am-tabs .pk-tab { font-size: 0.92rem; }
+  .am-grid { display: grid; gap: 1rem; }
+  @media (min-width: 60rem) { .am-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; } }
+  .am-lead { min-height: 6.2rem; padding: 0.9rem 1rem; border-radius: var(--radius-md); background: var(--background); border: 1px solid var(--border); }
+  .am-h { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); }
+  .am-d { margin: 0.35rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .am-perms { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; }
+  .am-p { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; padding: 0.35rem 0.2rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; color: var(--foreground); }
+  .am-pl { display: flex; align-items: center; gap: 0.6rem; min-width: 0; cursor: pointer; }
+  .am-pl input { width: 1.05rem; height: 1.05rem; flex-shrink: 0; accent-color: var(--accent); cursor: pointer; }
+  .am-pl input:disabled { cursor: not-allowed; }
+  .am-pl input:disabled + .am-pt { color: var(--foreground-muted); }
+  .am-pl input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .am-pt { display: grid; }
+  .am-pt small { font-size: 0.74rem; color: var(--foreground-secondary); }
+  .am-on { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; font-size: 0.78rem; font-weight: 600; color: var(--accent-text); }
+  .am-off { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; font-size: 0.78rem; color: var(--foreground-muted); }
+  .am-on[hidden], .am-off[hidden], .am-opt[hidden] { display: none; }
+  .am-opt { flex-shrink: 0; font-size: 0.74rem; font-weight: 600; color: var(--warning); }
+  .is-write:has(input:checked) .am-opt { color: var(--accent-text); }
+  .is-write:has(input:checked) .am-opt::before { content: 'Granted · '; }
+  .am-sel { flex-shrink: 0; height: 2rem; padding: 0 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); color: var(--foreground); font-size: 0.8rem; }
+  .am-sel:disabled { opacity: 0.45; }
+  .am-sel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .am-sum { display: grid; gap: 0.75rem; padding: 1rem 1.05rem; }
+  .am-may { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; align-content: start; }
+  @media (min-width: 60rem) { .am-may { min-height: 9.5rem; } }
+  .am-may li { display: flex; align-items: center; gap: 0.45rem; font-size: 0.86rem; color: var(--foreground); }
+  .am-may li::before { content: ''; flex-shrink: 0; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--ok); }
+  .am-may li.is-none { color: var(--foreground-secondary); } .am-may li.is-none::before { background: var(--foreground-muted); }
+  .am-may li.is-merge::before { background: var(--warning); }
+  .am-scope { margin: 0; display: flex; gap: 0.45rem; font-size: 0.8rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .am-scope :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--warning); }
+  .am-scope code { font-family: var(--font-mono); color: var(--foreground); }
+  .am-rules { margin: 0; padding: 0.75rem 0 0; list-style: none; display: grid; gap: 0.45rem; border-top: 1px solid var(--border); }
+  .am-rules li { display: flex; gap: 0.45rem; font-size: 0.8rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .am-rules :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--accent-text); }
+</style>
