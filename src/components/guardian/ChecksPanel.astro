@@ -5,19 +5,22 @@
  * commit statuses arrive, each pending until its evidence exists. They're
  * published only with the permission to publish commit statuses; without
  * it, the same results stay in Vekrun. The required human review is still
- * waiting: a Vekrun status never stands in for it. Select a status to see
- * the evidence behind it.
+ * waiting: a Vekrun status never stands in for it, and vekrun/policy stays
+ * pending while that review is outstanding. When the review arrives, policy is
+ * reassessed and the status passes. Select a status to see the evidence
+ * behind it.
  *
- * The markup is the settled panel with statuses published.
+ * The markup is the settled panel with statuses published and the human
+ * review still outstanding.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import Logo from '@/components/Logo.astro';
 import { rev, statuses, actionsChecks } from '@/data/guardian';
-import { UserCheck, ArrowRight } from '@lucide/astro';
+import { UserCheck, ArrowRight, Play } from '@lucide/astro';
 const first = statuses[1];
 ---
-<figure class="cp" data-checks data-publish="on" aria-label={`On ${rev.reviewFix}, GitHub Actions' ${actionsChecks.length} checks pass, then five Vekrun commit statuses are published, each backed by evidence. The required human review is still awaited.`}>
+<figure class="cp" data-checks data-publish="on" data-human="waiting" aria-label={`On ${rev.reviewFix}, GitHub Actions' ${actionsChecks.length} checks pass, then Vekrun commit statuses are published, each backed by evidence. vekrun/policy stays pending while the required human review is awaited.`}>
   <div class="pk-stage is-grid cp-stage">
     <section class="cp-panel pk-card" aria-label="Pull request checks">
       <p class="cp-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><span><b>Pull request checks</b><small>Current revision · <code>{rev.reviewFix}</code></small></span></p>
@@ -28,13 +31,14 @@ const first = statuses[1];
       <p class="cp-g"><Logo size={18} wordmark={false} />Vekrun</p>
       <ul class="cp-list" data-vlist>
         {statuses.map((s) => (
-          <li data-v={s.ctx} data-s="ok">
-            <button type="button" class="cp-b" aria-pressed={s.ctx === first.ctx ? 'true' : 'false'} data-pick={s.ctx}><span class="cp-d"></span><span class="cp-n">{s.ctx}</span><em data-t>Passed</em></button>
+          <li data-v={s.ctx} data-s={'held' in s ? 'wait' : 'ok'}>
+            <button type="button" class="cp-b" aria-pressed={s.ctx === first.ctx ? 'true' : 'false'} data-pick={s.ctx}><span class="cp-d"></span><span class="cp-n">{s.ctx}</span><em data-t>{'held' in s ? 'Pending' : 'Passed'}</em></button>
           </li>
         ))}
       </ul>
       <p class="cp-off" data-off hidden>Not published to GitHub without the permission. The same results stay in Vekrun.</p>
-      <p class="cp-human"><UserCheck class="h-4 w-4" aria-hidden="true" /><span><b>Human review</b><small>Awaiting a required reviewer</small></span></p>
+      <p class="cp-human"><UserCheck class="h-4 w-4" aria-hidden="true" /><span><b>Human review</b><small data-human-t>Awaiting a required reviewer</small></span></p>
+      <button type="button" class="cp-sim" data-approve><Play class="h-3.5 w-3.5" aria-hidden="true" />Simulate the required review arriving</button>
     </section>
 
     <div class="cp-side">
@@ -46,7 +50,7 @@ const first = statuses[1];
         <p class="cp-iw" data-i="where">Published to GitHub on {rev.reviewFix}</p>
         <a class="cp-more" href="/ai-factory/#proof">How Proof Packs record evidence<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
       </section>
-      <p class="cp-note">Vekrun’s statuses sit alongside your GitHub Actions and repository rules. They don’t replace them, and they never replace a required human review.</p>
+      <p class="cp-note">Vekrun’s statuses sit alongside your GitHub Actions and repository rules. They don’t replace them, and they never replace a required human review: while one is outstanding, vekrun/policy reports pending.</p>
     </div>
   </div>
   <DemoControls />
@@ -61,19 +65,24 @@ const first = statuses[1];
     const label: Record<string, string> = { ok: 'Passed', run: 'Running', wait: 'Pending', off: 'Not published', idle: 'Queued' };
     const set = (el: HTMLElement, s: string) => { el.dataset.s = s; el.querySelector('[data-t]')!.textContent = label[s]!; };
     const on = () => root.dataset.publish === 'on';
+    const approved = () => root.dataset.human === 'approved';
+    // vekrun/policy is held while a required human review is outstanding.
+    const held = (ctx: string) => statuses.some((x) => x.ctx === ctx && 'held' in x) && !approved();
     let picked: string = statuses[1].ctx;
+    let reassessing = false;
     const inspect = () => {
       const s = statuses.find((x) => x.ctx === picked)!;
       const row = q(`[data-v="${picked}"]`);
       q('[data-i="ctx"]').textContent = s.ctx; q('[data-i="t"]').textContent = s.t;
       const st = row.dataset.s!;
-      const b = q('[data-i="state"]'); b.textContent = st === 'ok' || (st === 'off' && row.dataset.ready) ? 'Passed' : st === 'off' ? 'Pending' : label[st]!;
+      const b = q('[data-i="state"]'); b.textContent = st === 'ok' || (st === 'off' && row.dataset.ready) ? 'Passed' : st === 'off' ? 'Pending' : st === 'run' && reassessing ? 'Reassessing' : label[st]!;
       b.className = `pk-badge is-${b.textContent === 'Passed' ? 'ok' : 'warn'}`;
-      q('[data-i="ev"]').textContent = b.textContent === 'Passed' ? s.ev : 'Being established';
-      q('[data-i="where"]').textContent = !on() ? 'Kept in Vekrun: publishing isn’t granted' : st === 'ok' ? `Published to GitHub on ${rev.reviewFix}` : 'Published once its evidence exists';
+      q('[data-i="ev"]').textContent = b.textContent === 'Passed' ? s.ev : 'held' in s && !approved() && row.dataset.done ? s.held : reassessing && 'held' in s ? 'Reassessing policy with the new review' : 'Being established';
+      q('[data-i="where"]').textContent = !on() ? 'Kept in Vekrun: publishing isn’t granted' : st === 'ok' ? `Published to GitHub on ${rev.reviewFix}` : row.dataset.done || (st === 'run' && reassessing) ? `Reported to GitHub as pending on ${rev.reviewFix}` : 'Published once its evidence exists';
     };
-    const vstate = (ctx: string, s: 'wait' | 'ok') => {
+    const vstate = (ctx: string, s: 'wait' | 'ok' | 'run') => {
       const row = q(`[data-v="${ctx}"]`);
+      if (s === 'ok' && held(ctx)) { row.dataset.done = '1'; s = 'wait'; }
       if (s === 'ok') row.dataset.ready = '1'; else delete row.dataset.ready;
       set(row, on() ? s : 'off');
       if (ctx === picked) inspect();
@@ -84,10 +93,14 @@ const first = statuses[1];
       { t: 3200, run: () => statuses.forEach((s) => vstate(s.ctx, 'wait')) },
       ...statuses.map((s, i) => ({ t: 4000 + i * 800, run: () => vstate(s.ctx, 'ok') })),
     ];
+    let timer = 0;
     const seq = createSequence(root, steps, {
       reset: () => {
         qa('[data-a]').forEach((a) => set(a, 'idle'));
-        statuses.forEach((s) => { const r = q(`[data-v="${s.ctx}"]`); delete r.dataset.ready; set(r, on() ? 'idle' : 'off'); });
+        root.dataset.human = 'waiting'; reassessing = false; clearTimeout(timer);
+        q('[data-human-t]').textContent = 'Awaiting a required reviewer';
+        q<HTMLButtonElement>('[data-approve]').disabled = false;
+        statuses.forEach((s) => { const r = q(`[data-v="${s.ctx}"]`); delete r.dataset.ready; delete r.dataset.done; set(r, on() ? 'idle' : 'off'); });
         inspect();
       },
     });
@@ -95,6 +108,14 @@ const first = statuses[1];
       picked = b.dataset.pick!;
       qa('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       inspect();
+    });
+    const policy = statuses.find((x) => 'held' in x)!.ctx;
+    q<HTMLButtonElement>('[data-approve]').addEventListener('click', (e) => {
+      seq.finish();
+      root.dataset.human = 'approved'; (e.currentTarget as HTMLButtonElement).disabled = true;
+      q('[data-human-t]').textContent = 'Approved by Priya';
+      reassessing = true; vstate(policy, 'run'); q(`[data-v="${policy}"] [data-t]`).textContent = on() ? 'Reassessing' : 'Not published';
+      timer = window.setTimeout(() => { reassessing = false; vstate(policy, 'ok'); }, 1400);
     });
     q<HTMLInputElement>('[data-perm]').addEventListener('change', (e) => {
       root.dataset.publish = (e.target as HTMLInputElement).checked ? 'on' : 'off';
@@ -135,6 +156,10 @@ const first = statuses[1];
   .cp-human { margin: 0.35rem 0 0; display: flex; align-items: center; gap: 0.6rem; padding-top: 0.7rem; border-top: 1px solid var(--border); }
   .cp-human :global(svg) { color: var(--warning); }
   .cp-human > span { display: grid; } .cp-human b { font-size: 0.88rem; color: var(--foreground); } .cp-human small { font-size: 0.76rem; color: var(--warning); }
+  :global([data-checks][data-human='approved']) .cp-human small, :global([data-checks][data-human='approved']) .cp-human :global(svg) { color: var(--accent-text); }
+  .cp-sim { justify-self: start; display: inline-flex; align-items: center; gap: 0.4rem; height: 2.2rem; padding: 0 0.9rem; border: 1px solid var(--warning); border-radius: 999px; background: color-mix(in srgb, var(--warning) 8%, transparent); font-size: 0.8rem; font-weight: 600; color: var(--foreground); cursor: pointer; }
+  .cp-sim:disabled { opacity: 0.5; cursor: default; }
+  .cp-sim:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cp-side { display: grid; gap: 0.9rem; }
   .cp-perm { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); cursor: pointer; }
   .cp-perm input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }

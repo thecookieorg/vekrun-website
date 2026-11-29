@@ -136,12 +136,23 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   Deliver, and PR Guardian never approves a pull request; moving up from
   Observe never replays observed actions; no duplicate Copilot request when
   repository rules already request one; a review that hasn't arrived is
-  waiting, never passed; review comments are data, not instructions; fixed
-  threads are resolved only with permission, answered threads stay open;
-  `vekrun/*` statuses pass only with evidence, are published only with
-  permission and never replace a human review; paid calls are admitted only if
-  their maximum cost fits, unknown prices are never $0; stop conditions keep
-  the work and resume only on a person's authorization; an emergency stop
+  waiting, never complete, and an unavailable Copilot review pauses rather
+  than being promised to arrive; Copilot completes a review ("Review complete
+  — no new actionable findings"), it never passes or approves a pull request;
+  only actionable defects and concrete suggestions become repair Work Items,
+  while questions, style notes and informational comments are classified and
+  kept (the question stays open for the developer, never answered
+  automatically); review comments are data, not instructions; fixed threads
+  are resolved only with permission, answered threads stay open; `vekrun/*`
+  statuses pass only with evidence, are published only with permission and
+  never replace a human review, and `vekrun/policy` is pending while a required
+  human review is outstanding; paid calls are admitted only if their maximum
+  cost fits every repository, PR and Work Item limit, an admitted call's
+  reservation appears in the ledger and the remaining budget, provider billing
+  controls still apply, and unknown prices are never $0; stop conditions keep
+  the work and resume only on a person's authorization, and at the round limit
+  the developer raises the limit before resuming (resuming never adds a
+  round); an emergency stop
   never undoes completed actions; deployment needs its own authorization. No
   evidence appears before its stage. The homepage, Product `#guardian`, AI
   Factory `#delivery`, Integrations (GitHub), Engineering Memory

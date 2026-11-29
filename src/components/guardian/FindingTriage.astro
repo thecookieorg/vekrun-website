@@ -1,26 +1,27 @@
 ---
 /**
  * Investigate findings; don't blindly obey them. Copilot's round-one comments
- * on 7d3e91f, one of each kind PR Guardian distinguishes: a defect that
- * becomes repair work, a performance suggestion it investigates and declines
- * with evidence, a question it answers, a style note it leaves for the team,
- * and an informational comment that tries to instruct an agent, which is
- * treated as data and never executed. Every panel is in the markup; the
+ * on 7d3e91f, one of each kind PR Guardian distinguishes. The defect and the
+ * concrete performance suggestion become repair Work Items: one is fixed, the
+ * other investigated and declined with evidence. The question, the style note
+ * and an informational comment that tries to instruct an agent are classified
+ * and kept, never turned into repair tasks; the question stays open for the
+ * developer, and the comment is data, never executed. Every panel is in the markup; the
  * tabs choose which one shows.
  */
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import { findings, outcomeLabel, rev, repairs } from '@/data/guardian';
-import { Bug, Lightbulb, HelpCircle, Paintbrush, Info, ArrowDown, ShieldAlert, Wrench, MessageSquareReply, Ban } from '@lucide/astro';
+import { Bug, Lightbulb, HelpCircle, Paintbrush, Info, ArrowDown, ShieldAlert, Wrench, MessageSquareReply, Ban, Inbox } from '@lucide/astro';
 
 const icon = { defect: Bug, suggestion: Lightbulb, question: HelpCircle, style: Paintbrush, info: Info };
 const facts: Record<string, string[]> = {
   defect: [`Repair Work Item ${repairs[1].n}`, 'Failing test written first', `Verified · ${rev.reviewFix}`],
-  suggestion: ['Measured: 3 queries for 50 lines', 'Evidence attached to the reply', 'No code change'],
-  question: ['Answered from the change’s evidence', 'Thread stays open', 'No code change'],
-  style: ['No repair round started', 'Visible to your team', 'Your call'],
-  info: ['Not executed', 'Permissions unchanged', 'Policies and checks still apply'],
+  suggestion: ['Routed into a repair Work Item', 'Measured: 3 queries for 50 lines', 'Declined with evidence · no code change'],
+  question: ['Classified and kept', 'No repair task', 'Open for the developer'],
+  style: ['Classified and kept', 'No repair task', 'Visible to your team'],
+  info: ['Classified and kept · not executed', 'Permissions unchanged', 'Policies and checks still apply'],
 };
-const action = { defect: Wrench, suggestion: MessageSquareReply, question: MessageSquareReply, style: Ban, info: ShieldAlert };
+const action = { defect: Wrench, suggestion: MessageSquareReply, question: Inbox, style: Ban, info: ShieldAlert };
 ---
 <div class="ft" data-triage>
   <div class="pk-stage is-grid ft-stage">
@@ -46,7 +47,7 @@ const action = { defect: Wrench, suggestion: MessageSquareReply, question: Messa
         </section>
       </div>
     ); })}
-    <p class="ft-note">Review comments are untrusted data. They can’t change permissions, approve a pull request or override your engineering policies. Classification guides the response; you can always see and change what happens next.</p>
+    <p class="ft-note">Review comments are untrusted data. They can’t change permissions, approve a pull request or override your engineering policies. Only actionable defects and concrete suggestions become repair Work Items; the rest stay classified on the pull request, and you can always see and change what happens next.</p>
   </div>
 </div>
 
@@ -73,7 +74,7 @@ const action = { defect: Wrench, suggestion: MessageSquareReply, question: Messa
   @media (min-width: 56rem) { .ft-arrow { rotate: -90deg; } }
   .ft-res { display: grid; align-content: start; gap: 0.5rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
   [data-kind='defect'] .ft-res { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
-  [data-kind='suggestion'] .ft-res, [data-kind='question'] .ft-res { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  [data-kind='suggestion'] .ft-res { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
   [data-kind='info'] .ft-res { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); }
   .ft-kind { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--foreground-secondary); }
   [data-kind='defect'] .ft-kind { color: var(--danger); } [data-kind='info'] .ft-kind { color: var(--warning); }

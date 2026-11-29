@@ -20,9 +20,9 @@ const entries = [
   { t: 'Independent verification completed', d: 'Proof Pack available for the repaired code.', rev: rev.ciFix, wi: w5.n, files: w5.files.map((f) => `${f.p} +${f.add} −${f.del}`).join(', '), ev: `${w5.tests} · Proof Pack`, auth: '—' },
   { t: 'Verified fix published', d: 'Pushed onto the expected head. No force push.', rev: `${rev.opened} → ${rev.ciFix}`, wi: w5.n, files: '2 files', ev: 'Proof Pack for the pushed revision', auth: 'Publish verified fixes · granted by you' },
   { t: 'GitHub checks completed', d: 'External CI passed on the revised commit.', rev: rev.ciFix, wi: '—', files: '—', ev: 'GitHub Actions · 3 of 3 checks passed', auth: '—' },
-  { t: 'Copilot findings assessed', d: `Round 1: ${rounds[0].result}.`, rev: rev.ciFix, wi: `${w6.n} · ${w6.t}`, files: w6.files.map((f) => f.p).join(', '), ev: '1 defect repaired · 2 answered · 1 left for your team · 1 treated as data', auth: 'Comments can’t grant permissions' },
+  { t: 'Copilot findings assessed', d: `Round 1: ${rounds[0].result}.`, rev: rev.ciFix, wi: `${w6.n} · ${w6.t}`, files: w6.files.map((f) => f.p).join(', '), ev: '1 defect repaired · 1 suggestion declined with evidence · question and style note kept for your team · 1 comment treated as data', auth: 'Comments can’t grant permissions' },
   { t: 'Replies posted, thread resolved', d: `Fix verified and published as ${rev.reviewFix}.`, rev: `${rev.ciFix} → ${rev.reviewFix}`, wi: w6.n, files: w6.files.map((f) => `${f.p} +${f.add} −${f.del}`).join(', '), ev: `${w6.tests} · Proof Pack`, auth: 'Publish, reply and resolve · granted by you' },
-  { t: 'Delivery decision recorded', d: 'Current evidence and repository policy evaluated.', rev: rev.reviewFix, wi: '—', files: '—', ev: 'Verification, checks and Copilot round 2 current on this head', auth: 'Merge waits for your authorization' },
+  { t: 'Delivery decision recorded', d: 'Current evidence and repository policy evaluated.', rev: rev.reviewFix, wi: '—', files: '—', ev: 'Verification and checks current on this head · Copilot round 2 review complete — no new actionable findings · required human review pending', auth: 'Merge waits for your authorization' },
 ];
 const last = entries.length - 1;
 const field = [['rev', 'Revision'], ['wi', 'Work Item'], ['files', 'Files'], ['ev', 'Evidence'], ['auth', 'Authorization']] as const;

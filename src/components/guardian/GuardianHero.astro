@@ -6,7 +6,7 @@
  * implements and verifies the fix, and the verified fix travels back as
  * 7d3e91f. Actions runs again on that revision and passes. Copilot then finds
  * a separate defect, and a second repair produces b62f0d8, which Actions and
- * a second Copilot review both pass. The pull request ends ready for an
+ * a second Copilot review completes with no new actionable findings. The pull request ends ready for an
  * authorized merge.
  *
  * It plays once and holds the final frame, which is the markup, until replayed.
@@ -27,7 +27,7 @@ const feed: { who: Who; tone: 'ok' | 'fail' | 'warn'; t: string; r: string }[] =
   { who: 'copilot', tone: 'warn', t: 'Reviewed: 1 defect found', r: rev.ciFix },
   { who: 'vekrun', tone: 'ok', t: 'Verified fix pushed · replied · thread resolved', r: rev.reviewFix },
   { who: 'actions', tone: 'ok', t: 'All checks passed', r: rev.reviewFix },
-  { who: 'copilot', tone: 'ok', t: 'Reviewed: no new actionable findings', r: rev.reviewFix },
+  { who: 'copilot', tone: 'ok', t: 'Review complete — no new actionable findings', r: rev.reviewFix },
 ];
 const stages = [
   { i: Search, t: 'Investigate' },
@@ -37,7 +37,7 @@ const stages = [
 ];
 const last = repairs[1];
 ---
-<figure id="guardian-film" class="ghf" data-gd-hero data-phase="done" aria-label={`Pull request ${pr} opens at ${rev.opened}. GitHub Actions fails ${ciFailure.check}; PR Guardian repairs it in ${repairs[0].n}, verifies it and pushes ${rev.ciFix}, where the checks pass. GitHub Copilot finds a defect; ${last.n} repairs it, verifies it and pushes ${rev.reviewFix}, replies and resolves the thread. Checks and a second Copilot review pass, and the pull request is ready for an authorized merge.`}>
+<figure id="guardian-film" class="ghf" data-gd-hero data-phase="done" aria-label={`Pull request ${pr} opens at ${rev.opened}. GitHub Actions fails ${ciFailure.check}; PR Guardian repairs it in ${repairs[0].n}, verifies it and pushes ${rev.ciFix}, where the checks pass. GitHub Copilot finds a defect; ${last.n} repairs it, verifies it and pushes ${rev.reviewFix}, replies and resolves the thread. The checks pass, a second Copilot review completes with no new actionable findings, and the pull request is ready for an authorized merge.`}>
   <div class="pk-stage is-grid ghf-stage">
     <section class="ghf-pr pk-card" aria-label="Pull request on GitHub">
       <header class="ghf-ph">
@@ -56,7 +56,7 @@ const last = repairs[1];
           </li>
         ))}
       </ol>
-      <p class="ghf-live" data-live aria-live="off"><span class="pk-dot is-ok" data-live-dot></span><span data-live-t>Copilot and GitHub Actions passed on {rev.reviewFix}</span></p>
+      <p class="ghf-live" data-live aria-live="off"><span class="pk-dot is-ok" data-live-dot></span><span data-live-t>Checks passed · Copilot review complete on {rev.reviewFix}</span></p>
     </section>
 
     <div class="ghf-lanes" aria-hidden="true">
@@ -91,7 +91,7 @@ const last = repairs[1];
 
     <p class="ghf-final pk-in" data-final>
       <span class="ghf-fi"><GitMerge class="h-4 w-4" aria-hidden="true" /></span>
-      <span><b>Ready for authorized merge</b><small>Vekrun verification and GitHub checks passed on <code>{rev.reviewFix}</code>. Merging waits for your authorization.</small></span>
+      <span><b>Ready for authorized merge</b><small>Vekrun verification and GitHub checks passed on <code>{rev.reviewFix}</code>. Merging waits for required reviews and your authorization.</small></span>
     </p>
   </div>
   <DemoControls />
@@ -141,7 +141,7 @@ const last = repairs[1];
       ...repair(1, 10800),
       { t: 15300, run: () => { lane('out', false); ev(5); q('[data-rounds]').textContent = `2 of ${maxRounds}`; live(`GitHub Actions and Copilot reviewing ${rev.reviewFix}…`); badge('[data-prs]', 'Checks running', 'warn'); badge('[data-gs]', 'Waiting for checks', 'warn'); } },
       { t: 16500, run: () => ev(6) },
-      { t: 17400, run: () => { ev(7); live(`Copilot and GitHub Actions passed on ${rev.reviewFix}`, 'ok'); badge('[data-prs]', 'Checks passed', 'ok'); badge('[data-gs]', 'Checking gates', 'warn'); } },
+      { t: 17400, run: () => { ev(7); live(`Checks passed · Copilot review complete on ${rev.reviewFix}`, 'ok'); badge('[data-prs]', 'Checks passed', 'ok'); badge('[data-gs]', 'Checking gates', 'warn'); } },
       { t: 18200, run: () => { root.dataset.phase = 'ready'; q('[data-final]').classList.remove('is-hidden'); badge('[data-gs]', 'Ready', 'ok'); } },
       { t: 18800, run: () => { root.dataset.phase = 'done'; } },
     ];

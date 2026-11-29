@@ -63,8 +63,8 @@ const pos = stations.map((_, i) => {
         <p class="cl-tn" data-trig-note>With your permission, PR Guardian requests a Copilot review of each verified push.</p>
       </div>
       <ol class="cl-log" aria-label="Review rounds">
-        <li class="pk-in" data-log="1"><span class="cl-ln">1</span><span><b>Copilot reviewed <code>{rounds[0].on}</code></b><small>1 defect repaired in {repairs[1].n} · verified · <code>{rev.reviewFix}</code> pushed · thread resolved</small></span></li>
-        <li class="pk-in" data-log="2"><span class="cl-ln">2</span><span><b>Copilot reviewed <code>{rounds[1].on}</code></b><small>{rounds[1].result} · loop complete</small></span></li>
+        <li class="pk-in" data-log="1"><span class="cl-ln">1</span><span><b>Copilot reviewed <code>{rounds[0].on}</code></b><small>1 defect repaired in {repairs[1].n} · 1 suggestion declined with evidence · verified · <code>{rev.reviewFix}</code> pushed · thread resolved</small></span></li>
+        <li class="pk-in" data-log="2"><span class="cl-ln">2</span><span><b>Copilot reviewed <code>{rounds[1].on}</code></b><small>{rounds[1].result}</small></span></li>
       </ol>
       <p class="cl-say" data-say aria-live="polite">The loop stops when the evidence and your policies allow, or at the configured limit of {maxRounds} rounds.</p>
       <ul class="cl-rules">
@@ -91,15 +91,15 @@ const pos = stations.map((_, i) => {
     const say = (t: string) => { q('[data-say]').textContent = t; };
     const rules = () => root.dataset.trigger === 'rules';
     const steps: Step[] = [
-      { t: 300, run: () => { station(0); q('[data-round]').textContent = '1'; q('[data-on]').textContent = rev.ciFix; state('Waiting for review', 'warn'); say(`Copilot is reviewing ${rev.ciFix}. Until its review arrives, nothing is treated as passed.`); } },
+      { t: 300, run: () => { station(0); q('[data-round]').textContent = '1'; q('[data-on]').textContent = rev.ciFix; state('Waiting for review', 'warn'); say(`Copilot is reviewing ${rev.ciFix}. Until its review arrives, nothing is treated as complete.`); } },
       { t: 1900, run: () => { state('Review received', 'ok'); say('Review received: 1 defect, 1 suggestion, 1 question, 1 style note and 1 informational comment.'); } },
       { t: 2700, run: () => { station(1); state('Assessing findings', 'run'); say('Each finding is classified and investigated. Comments are data, not instructions.'); } },
-      { t: 4200, run: () => { station(2); state('Repairing', 'run'); say(`The defect becomes ${repairs[1].n}, a bounded repair Work Item. The others get answers, not code changes.`); } },
+      { t: 4200, run: () => { station(2); state('Repairing', 'run'); say(`The defect becomes ${repairs[1].n}, a bounded repair Work Item. The concrete suggestion is investigated and declined with evidence. The question, style note and informational comment are classified and kept, not turned into repairs.`); } },
       { t: 5700, run: () => { station(3); state('Verifying', 'run'); say(`${repairs[1].tests}, verified apart from the agent that wrote the fix.`); } },
       { t: 7100, run: () => { station(4); state('Publishing', 'run'); say(`${rev.reviewFix} pushed onto ${rev.ciFix}, the reply posted with its evidence and the fixed thread resolved.`); q('[data-log="1"]').classList.remove('is-hidden'); } },
       { t: 8600, run: () => { station(5); state(rules() ? 'Waiting for review' : 'Review requested', 'warn'); q('[data-st-d="5"]').textContent = rules() ? 'Rule-triggered, not duplicated' : 'Requested with permission'; say(rules() ? 'Your repository already requests a Copilot review on every push, so PR Guardian waits for it rather than asking twice.' : `PR Guardian requests a Copilot review of ${rev.reviewFix}.`); } },
       { t: 10200, run: () => { station(0); q('[data-round]').textContent = '2'; q('[data-on]').textContent = rev.reviewFix; state('Waiting for review', 'warn'); say(`Round 2: Copilot is reviewing ${rev.reviewFix}.`); } },
-      { t: 11800, run: () => { station(6); state('Loop complete', 'ok'); q('[data-log="2"]').classList.remove('is-hidden'); say(`No new actionable findings on ${rev.reviewFix}. The loop ends at round 2 of ${maxRounds}, and the pull request moves on.`); } },
+      { t: 11800, run: () => { station(6); state('Loop complete', 'ok'); q('[data-log="2"]').classList.remove('is-hidden'); say(`Review complete — no new actionable findings on ${rev.reviewFix}. The loop ends at round 2 of ${maxRounds}, and the pull request moves on.`); } },
     ];
     const seq = createSequence(root, steps, {
       reset: () => {

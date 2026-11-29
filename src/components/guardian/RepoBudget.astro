@@ -3,9 +3,11 @@
  * Autonomous engineering, predictable boundaries. acme/portal's weekly
  * budget fills as review and repair work is recorded in the Factory's usage
  * ledger, with a reservation held for a call still running. A proposed paid
- * call is admitted only if its maximum cost fits every applicable limit, the
- * repository's and its pull request's; otherwise it's held and nothing is
- * charged. Move the weekly limit to see the decision change.
+ * call is admitted only if its maximum cost fits every applicable limit: the
+ * repository's, its pull request's and its Work Item's. Otherwise it's held
+ * and nothing is charged. Once admitted, its maximum cost is reserved, so it
+ * appears in the ledger and comes off the remaining budget. Move the weekly
+ * limit to see the decision change.
  *
  * The markup is the settled week at a $20 limit, where the call is held.
  */
@@ -34,6 +36,7 @@ const fits = b.proposed.max <= remaining;
       <ol class="rb-ledger" aria-label="Recorded this week">
         {b.items.map((it, i) => <li class="pk-in" data-item={i}><span>{it.t}</span><b>{usd(it.usd)}</b></li>)}
         <li class="pk-in is-res" data-item-res><span>Running call · reserved until it settles</span><b>{usd(b.reserved)}</b></li>
+        <li class="is-res" data-item-call hidden><span>#{b.proposed.pr} · {b.proposed.t} · reserved before it starts</span><b>{usd(b.proposed.max)}</b></li>
       </ol>
     </div>
 
@@ -42,7 +45,8 @@ const fits = b.proposed.max <= remaining;
         <p class="pk-k">Proposed paid model call</p>
         <p class="rb-ct"><b>#{b.proposed.pr} · {b.proposed.t}</b><span>Up to {usd(b.proposed.max)}</span></p>
         <ul class="rb-lim">
-          <li data-lim="pr" data-s="ok"><span>PR #{b.proposed.pr} limit</span><b>{usd(b.proposed.prSpent)} of {usd(b.prLimit)} · fits</b></li>
+          <li data-lim="pr" data-s="ok"><span>PR #{b.proposed.pr} limit</span><b>{usd(b.proposed.prSpent)} + {usd(b.proposed.max)} of {usd(b.prLimit)} · fits</b></li>
+          <li data-lim="wi" data-s="ok"><span>{b.proposed.wi} limit</span><b>{usd(b.proposed.max)} of {usd(b.proposed.wiLimit)} · fits</b></li>
           <li data-lim="repo" data-s={fits ? 'ok' : 'fail'}><span>Repository weekly limit</span><b data-lim-t>{usd(remaining)} left · {fits ? 'fits' : 'doesn’t fit'}</b></li>
         </ul>
         <p class="rb-dec" data-dec>
@@ -53,7 +57,7 @@ const fits = b.proposed.max <= remaining;
       <ul class="rb-notes">
         <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span><b>Subscription-included usage</b> is tracked separately: {b.included}.</span></li>
         <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span><b>{b.unknown} calls with unknown prices</b> are listed, never counted as $0.</span></li>
-        <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span>Repository and pull request limits use the Factory’s usage ledger and take part in admitting each paid call. Provider subscriptions and infrastructure are billed by your providers.</span></li>
+        <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span>Repository, pull request and Work Item limits use the Factory’s usage ledger and all take part in admitting each paid call. Your providers’ own billing controls still apply, and provider subscriptions and infrastructure are billed by your providers.</span></li>
       </ul>
     </div>
   </div>
@@ -69,36 +73,41 @@ const fits = b.proposed.max <= remaining;
     const b = JSON.parse(root.dataset.b!) as B;
     const usd = (n: number) => `$${n.toFixed(2)}`;
     const slider = q<HTMLInputElement>('[data-limit]');
-    let recorded = b.recorded; let reserved = b.reserved; let asked = true;
+    let recorded = b.recorded; let running = b.reserved; let asked = true;
     const draw = () => {
       const limit = Number(slider.value);
+      // Room before this call; an admitted call reserves its maximum cost at once.
+      const room = Math.max(0, limit - recorded - running);
+      const fits = b.proposed.max <= room;
+      const admitted = asked && fits;
+      const reserved = running + (admitted ? b.proposed.max : 0);
       const remaining = Math.max(0, limit - recorded - reserved);
-      const fits = b.proposed.max <= remaining;
       q('[data-f="recorded"]').textContent = usd(recorded);
       q('[data-f="reserved"]').textContent = usd(reserved);
       q('[data-f="remaining"]').textContent = usd(remaining);
+      q('[data-item-call]').hidden = !admitted;
       q('[data-f="limit"]').textContent = usd(limit);
       q('[data-limit-t]').textContent = usd(limit); slider.setAttribute('aria-valuetext', usd(limit));
       const pct = (n: number) => `${Math.min(100, (n / limit) * 100)}%`;
       q('[data-m="rec"]').style.width = pct(recorded);
-      q('[data-m="res"]').style.width = pct(reserved);
-      q('[data-m="ask"]').style.width = asked ? pct(Math.min(b.proposed.max, remaining)) : '0%';
+      q('[data-m="res"]').style.width = pct(running);
+      q('[data-m="ask"]').style.width = asked ? pct(Math.min(b.proposed.max, room)) : '0%';
       root.dataset.fits = String(fits);
       const lim = q('[data-lim="repo"]'); lim.dataset.s = fits ? 'ok' : 'fail';
-      q('[data-lim-t]').textContent = `${usd(remaining)} left · ${fits ? 'fits' : 'doesn’t fit'}`;
+      q('[data-lim-t]').textContent = fits ? `${usd(room)} left · fits · ${usd(remaining)} after reserving` : `${usd(room)} left · doesn’t fit`;
       q('[data-dec-t]').textContent = fits ? 'Admitted and reserved' : 'Held · budget room exhausted';
-      q('[data-dec-d]').textContent = fits ? 'Its maximum cost is reserved before the call starts.' : 'Its maximum cost can’t fit, so it waits. Nothing is charged.';
+      q('[data-dec-d]').textContent = fits ? `Its maximum cost of ${usd(b.proposed.max)} is reserved before the call starts, and it’s released or settled when the call finishes.` : 'Its maximum cost can’t fit, so it waits. Nothing is charged.';
     };
     const items = qa('[data-item]');
     let sum = 0;
     const steps: Step[] = [
       ...items.map((it, i) => ({ t: 400 + i * 900, run: () => { it.classList.remove('is-hidden'); sum += b.items[i]!.usd; recorded = sum; draw(); } })),
-      { t: 4300, run: () => { q('[data-item-res]').classList.remove('is-hidden'); reserved = b.reserved; draw(); } },
+      { t: 4300, run: () => { q('[data-item-res]').classList.remove('is-hidden'); running = b.reserved; draw(); } },
       { t: 5400, run: () => { q('[data-call]').classList.remove('is-hidden'); asked = true; draw(); } },
     ];
     createSequence(root, steps, {
       reset: () => {
-        sum = 0; recorded = 0; reserved = 0; asked = false;
+        sum = 0; recorded = 0; running = 0; asked = false;
         qa('[data-item], [data-item-res], [data-call]').forEach((e) => e.classList.add('is-hidden'));
         draw();
       },
@@ -126,7 +135,7 @@ const fits = b.proposed.max <= remaining;
   .rb-rec { background: var(--ok); }
   .rb-res { background: repeating-linear-gradient(45deg, var(--warning) 0 4px, color-mix(in srgb, var(--warning) 55%, transparent) 4px 8px); }
   .rb-ask { background: color-mix(in srgb, var(--danger) 35%, transparent); outline: 1.5px dashed var(--danger); outline-offset: -1.5px; }
-  :global([data-budget-g][data-fits='true']) .rb-ask { background: color-mix(in srgb, var(--accent) 35%, transparent); outline-color: var(--accent-text); }
+  :global([data-budget-g][data-fits='true']) .rb-ask { background: repeating-linear-gradient(45deg, var(--warning) 0 4px, color-mix(in srgb, var(--warning) 55%, transparent) 4px 8px); outline: none; }
   .rb-slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; font-size: 0.82rem; color: var(--foreground-secondary); }
   .rb-slider input { width: 100%; accent-color: var(--accent); }
   .rb-slider input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
@@ -135,6 +144,7 @@ const fits = b.proposed.max <= remaining;
   .rb-ledger li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0.1rem; border-bottom: 1px solid var(--border); font-size: 0.84rem; color: var(--foreground); }
   .rb-ledger b { font-variant-numeric: tabular-nums; }
   .rb-ledger .is-res { color: var(--warning); }
+  .rb-ledger [hidden] { display: none; }
   .rb-call { display: grid; gap: 0.6rem; padding: 0.95rem 1rem; }
   .rb-ct { margin: 0; display: grid; gap: 0.1rem; }
   .rb-ct b { font-size: 0.92rem; color: var(--foreground); } .rb-ct span { font-size: 0.82rem; color: var(--foreground-secondary); }

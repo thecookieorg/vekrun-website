@@ -28,11 +28,20 @@ describe('the PR Guardian scenario', () => {
     expect(findings.map((f) => f.kind).sort()).toEqual(['defect', 'info', 'question', 'style', 'suggestion']);
     expect(findings.filter((f) => f.outcome === 'fixed').map((f) => f.kind)).toEqual(['defect']);
     expect(findings.find((f) => f.kind === 'info')!.outcome).toBe('open');
+    // Only actionable defects and concrete suggestions become repair Work Items.
+    expect(findings.filter((f) => f.repair).map((f) => f.kind)).toEqual(['defect', 'suggestion']);
+    const q = findings.find((f) => f.kind === 'question')!;
+    expect(q.outcome).toBe('open');
+    expect(q.reply).toBeUndefined();
+    expect(findings.find((f) => f.kind === 'suggestion')!.reply).toContain('No change made');
   });
 
   it('publishes the five vekrun statuses, each with evidence for the final head', () => {
     expect(statuses.map((s) => s.ctx)).toEqual(['vekrun/review', 'vekrun/verification', 'vekrun/policy', 'vekrun/security', 'vekrun/external-review']);
     for (const s of statuses.filter((x) => /b62f0d8/.test(x.ev))) expect(s.ev).toContain(head);
+    // Policy is held while a required human review is outstanding.
+    expect(statuses.filter((s) => 'held' in s).map((s) => s.ctx)).toEqual(['vekrun/policy']);
+    expect(statuses.map((s) => s.ev).join(' ')).not.toMatch(/Copilot[^·]*\b(passed|approved)\b/);
   });
 
   it('shows every pull request state the overview supports', () => {
@@ -49,6 +58,7 @@ describe('the PR Guardian scenario', () => {
     expect(remaining).toBeCloseTo(5.6, 5);
     expect(budget.proposed.max).toBeGreaterThan(remaining);
     expect(budget.proposed.prSpent + budget.proposed.max).toBeLessThanOrEqual(budget.prLimit);
+    expect(budget.proposed.max).toBeLessThanOrEqual(budget.proposed.wiLimit);
     expect(repairs[0].spend + repairs[1].spend + budget.items[0]!.usd).toBeCloseTo(budget.items.slice(0, 3).reduce((s, i) => s + i.usd, 0), 5);
   });
 });

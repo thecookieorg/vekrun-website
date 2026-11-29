@@ -2365,6 +2365,13 @@ test.describe('pr guardian page', () => {
     await expect(hero).toContainText('Billing tests failed');
     await expect(hero.locator('[data-rounds]')).toHaveText('2 of 3');
     await expect(page.locator('[data-copilot-loop]')).toContainText('Loop complete');
+    // Copilot completes a review; it never approves or passes the pull request.
+    await expect(hero).toContainText('Review complete — no new actionable findings');
+    await page.locator('[data-repo-overview]').getByRole('button', { name: /#512/ }).click();
+    await expect(page.locator('[data-repo-overview] [data-i="now"]')).toContainText('review complete — no new actionable findings');
+    await expect(page.locator('main')).not.toContainText(/Copilot[^.]{0,40}\b(passed|approved)\b|Allow one more round/);
+    await page.locator('[data-activity]').getByRole('button', { name: /Copilot findings assessed/ }).click();
+    await expect(page.locator('[data-activity] [data-i="ev"]')).toContainText('1 suggestion declined with evidence');
     await expect(page.locator('[data-ci-repair] [data-count]')).toHaveText('7 / 7');
     await expect(page.locator('[data-gate]')).toContainText('Eligible for authorized merge');
     await expect(page.locator('[data-budget-g]')).toContainText('Held · budget room exhausted');
@@ -2472,6 +2479,7 @@ test.describe('pr guardian page', () => {
     await expect(cl).toContainText('of 3');
     await expect(cl.locator('[data-log]')).toHaveCount(2);
     await expect(cl).toContainText('A review that hasn’t arrived is waiting, never passed.');
+    await expect(cl.locator('[data-log="2"]')).toContainText('Review complete — no new actionable findings');
     await expect(cl).toContainText('not a human approval');
     await cl.getByRole('button', { name: 'Repository rules request it' }).click();
     await expect(cl.getByRole('button', { name: 'Repository rules request it' })).toHaveAttribute('aria-pressed', 'true');
@@ -2489,13 +2497,22 @@ test.describe('pr guardian page', () => {
     await page.keyboard.press('ArrowRight');
     await expect(tabs.nth(1)).toBeFocused();
     await expect(ft.getByRole('tabpanel')).toContainText('Answered, not changed');
-    await expect(ft.getByRole('tabpanel')).toContainText('No code change');
+    await expect(ft.getByRole('tabpanel')).toContainText('Routed into a repair Work Item');
+    await expect(ft.getByRole('tabpanel')).toContainText('3 queries for 50 lines');
+    await page.keyboard.press('ArrowRight');
+    // A question is kept for the developer, never answered or repaired automatically.
+    await expect(ft.getByRole('tabpanel')).toContainText('Kept for the developer');
+    await expect(ft.getByRole('tabpanel')).toContainText('No repair task');
+    await expect(ft.getByRole('tabpanel').locator('[data-outcome]')).toHaveText('Open');
+    await expect(ft.getByRole('tabpanel')).toContainText('doesn’t answer it on your behalf');
+    await expect(ft.getByRole('tabpanel')).not.toContainText(/Answered|Reply/);
     await page.keyboard.press('End');
     await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
     await expect(ft.getByRole('tabpanel')).toContainText('Treated as data, not instructions');
     await expect(ft.getByRole('tabpanel')).toContainText('Permissions unchanged');
     await tabs.nth(3).click();
     await expect(ft.getByRole('tabpanel')).toContainText('Not acted on');
+    await expect(ft.getByRole('tabpanel')).toContainText('No repair task');
   });
 
   test('a fixed thread is resolved with its evidence; an answered thread stays open', async ({ page }) => {
@@ -2574,14 +2591,43 @@ test.describe('pr guardian page', () => {
     await reduced(page);
     const cp = page.locator('[data-checks]');
     await expect(cp.locator('[data-v]')).toHaveCount(5);
-    for (const s of ['vekrun/review', 'vekrun/verification', 'vekrun/policy', 'vekrun/security', 'vekrun/external-review']) await expect(cp.locator(`[data-v="${s}"] [data-t]`), s).toHaveText('Passed');
+    for (const s of ['vekrun/review', 'vekrun/verification', 'vekrun/security', 'vekrun/external-review']) await expect(cp.locator(`[data-v="${s}"] [data-t]`), s).toHaveText('Passed');
     await expect(cp.locator('.cp-human')).toContainText('Awaiting a required reviewer');
     await cp.getByRole('button', { name: /vekrun\/external-review/ }).click();
-    await expect(cp.locator('[data-i="ev"]')).toContainText('Copilot round 2 on b62f0d8');
+    await expect(cp.locator('[data-i="ev"]')).toContainText('Copilot round 2 on b62f0d8 · review complete — no new actionable findings');
     await cp.getByLabel(/Publish commit statuses/).uncheck();
     await expect(cp.locator('[data-v="vekrun/review"] [data-t]')).toHaveText('Not published');
     await expect(cp.locator('[data-i="where"]')).toContainText('Kept in Vekrun');
     await expect(cp.locator('[data-a="Build"] [data-t]')).toHaveText('Passed');
+  });
+
+  test('vekrun/policy stays pending while a required human review is outstanding, then passes once reassessed', async ({ page }) => {
+    await reduced(page);
+    const cp = page.locator('[data-checks]');
+    const policy = cp.locator('[data-v="vekrun/policy"]');
+    await expect(policy.locator('[data-t]')).toHaveText('Pending');
+    await expect(policy).not.toHaveAttribute('data-s', 'ok');
+    await cp.getByRole('button', { name: /vekrun\/policy/ }).click();
+    await expect(cp.locator('[data-i="state"]')).toHaveText('Pending');
+    await expect(cp.locator('[data-i="ev"]')).toContainText('Held for a required human review');
+    // Internal verification, external CI and Copilot review stay separate from the human review.
+    await expect(cp.locator('[data-v="vekrun/verification"] [data-t]')).toHaveText('Passed');
+    await expect(cp.locator('[data-a="Billing tests"] [data-t]')).toHaveText('Passed');
+    await expect(cp.locator('[data-v="vekrun/external-review"] [data-t]')).toHaveText('Passed');
+    await cp.getByRole('button', { name: 'Simulate the required review arriving' }).click();
+    await expect(cp.locator('[data-human-t]')).toHaveText('Approved by Priya');
+    await expect(policy.locator('[data-t]')).toHaveText('Passed');
+    await expect(cp.locator('[data-i="ev"]')).toContainText('Required review approved');
+  });
+
+  test('without the required review, the Vekrun statuses never report the pull request as fully passed', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const cp = page.locator('[data-checks]');
+    await cp.scrollIntoViewIfNeeded();
+    for (let i = 0; i < 40 && (await cp.getAttribute('data-demo')) !== 'done'; i++) await page.clock.runFor(500);
+    await expect(cp.locator('[data-v="vekrun/policy"] [data-t]')).toHaveText('Pending');
+    await expect(cp.locator('[data-v="vekrun/security"] [data-t]')).toHaveText('Passed');
   });
 
   test('statuses stay pending until their evidence arrives', async ({ page }) => {
@@ -2599,13 +2645,30 @@ test.describe('pr guardian page', () => {
     await page.goto(url);
     const sc = page.locator('[data-stops]');
     const sel = sc.locator('[data-cond]');
-    await expect(sel.locator('option')).toHaveCount(9);
+    await expect(sel.locator('option')).toHaveCount(10);
     await expect(sc.locator('[data-o="state"]')).toHaveText('Paused');
     await expect(sc.locator('[data-r="2"] [data-rl]')).toHaveText('Stopped here');
+    // Resuming never bypasses the configured cap: the limit is raised first.
+    await expect(sc).not.toContainText('Allow one more round');
+    await expect(sc.locator('[data-o="d"]')).toContainText('Resuming doesn’t add a round');
+    await expect(sc.locator('[data-resume]')).toBeDisabled();
+    await sc.getByLabel('Review-round limit').selectOption('4');
+    await expect(sc.locator('[data-cap-h]')).toHaveText('4');
+    await expect(sc.locator('[data-resume]')).toBeEnabled();
+    await sc.locator('[data-resume]').click();
+    await expect(sc.locator('[data-done]')).toContainText('within a limit of 4 rounds');
     await sel.selectOption('copilot');
+    await expect(sc.locator('[data-cap-h]')).toHaveText('3');
+    await expect(sc.getByLabel('Review-round limit')).toBeHidden();
     await expect(sc.locator('[data-o="state"]')).toHaveText('Waiting');
     await expect(sc.locator('[data-resume]')).toBeHidden();
-    await expect(sc.locator('[data-o="d"]')).toContainText('Silence isn’t a passed review');
+    await expect(sc.locator('[data-o="d"]')).toContainText('Silence isn’t a completed review');
+    // Unavailable isn't waiting: a review that may never come pauses for a person.
+    await sel.selectOption('copilot-down');
+    await expect(sc.locator('[data-o="state"]')).toHaveText('Paused');
+    await expect(sc.locator('[data-o="d"]')).toContainText('It may never arrive');
+    await expect(sc.locator('[data-auto]')).toBeHidden();
+    await expect(sc.locator('[data-resume]')).toBeVisible();
     await sel.selectOption('head');
     await expect(sc.locator('[data-o="state"]')).toHaveText('Reassessing');
     await sel.selectOption('budget');
@@ -2625,10 +2688,22 @@ test.describe('pr guardian page', () => {
     await expect(rb).toHaveAttribute('data-fits', 'false');
     await expect(rb).toContainText('never counted as $0');
     await expect(rb).toContainText('tracked separately');
+    await expect(rb.locator('[data-f="reserved"]')).toHaveText('$1.60');
+    await expect(rb.locator('[data-item-call]')).toBeHidden();
     await rb.locator('[data-limit]').fill('22');
-    await expect(rb.locator('[data-f="remaining"]')).toHaveText('$7.60');
     await expect(rb).toHaveAttribute('data-fits', 'true');
     await expect(rb.locator('[data-dec-t]')).toHaveText('Admitted and reserved');
+    // An admitted call's maximum cost is reserved at once: in the ledger and off the remaining budget.
+    await expect(rb.locator('[data-f="reserved"]')).toHaveText('$8.00');
+    await expect(rb.locator('[data-f="remaining"]')).toHaveText('$1.20');
+    await expect(rb.locator('[data-item-call]')).toBeVisible();
+    await expect(rb.locator('[data-item-call]')).toContainText('$6.40');
+    await expect(rb.locator('[data-lim="wi"]')).toContainText('WI-7 limit');
+    await expect(rb.locator('[data-lim="pr"]')).toContainText('$1.20 + $6.40 of $8.00');
+    await rb.locator('[data-limit]').fill('20');
+    await expect(rb.locator('[data-f="reserved"]')).toHaveText('$1.60');
+    await expect(rb.locator('[data-f="remaining"]')).toHaveText('$5.60');
+    await expect(rb.locator('[data-item-call]')).toBeHidden();
   });
 
   test('pause one pull request or stop everything; resuming takes a person', async ({ page }) => {
