@@ -45,6 +45,10 @@ const links: [string, string][] = [['payments', 'subs'], ['invoices', 'subs'], [
 const byId = (id: string) => parts.find((p) => p.id === id)!;
 const centre = (p: Part) => [p.x + p.w / 2, p.y + p.h / 2] as const;
 const fs = [26, 22, 11, 2.4, 0.75];
+// Chrome rounds glyph advances at sub-pixel font sizes, so text deeper than a
+// module is drawn at 100× its size and scaled down; the glyphs keep their spacing.
+const k = 100;
+const tiny = (x: number, y: number) => `translate(${x} ${y}) scale(${1 / k})`;
 const levels = [
   { i: FolderGit2, k: 'Repository', t: 'acme-portal', vb: [0, 0, 1000, 600], focus: 'billing', rows: [['Domains', 'Billing, Accounts, Platform, Data'], ['Languages', 'Ruby, TypeScript'], ['Understanding', 'Current at a41c9e2']] },
   { i: Boxes, k: 'Domain', t: 'Billing', vb: [0, 42, 660, 396], focus: 'payments', rows: [['Path', 'billing/'], ['Modules', 'Subscriptions, Payments, Invoices, Proration'], ['Depends on', 'Accounts, PostgreSQL'], ['Decision', 'ADR-012 Billing owns its data']] },
@@ -70,10 +74,12 @@ const code = ['def claim!(event_id)', '  key = key_for(event_id)', '  insert_uni
         {parts.map((p) => (
           <g class={`az-p is-${p.k} lv-${p.lv}`} data-p={p.id}>
             <rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.w * 0.045} stroke-width={[0, 2, 1.2, 0.3, 0.08][p.lv]} />
-            <text class={`az-l lv-${p.lv}`} x={p.x + p.w * 0.05} y={p.y + fs[p.lv]! * 1.35} font-size={fs[p.lv]}>{p.t}</text>
+            {p.lv < 3
+              ? <text class={`az-l lv-${p.lv}`} x={p.x + p.w * 0.05} y={p.y + fs[p.lv]! * 1.35} font-size={fs[p.lv]}>{p.t}</text>
+              : <text class={`az-l lv-${p.lv}`} transform={tiny(p.x + p.w * 0.05, p.y + fs[p.lv]! * 1.35)} font-size={fs[p.lv]! * k}>{p.t}</text>}
           </g>
         ))}
-        <g class="az-code lv-4">{code.map((c, i) => <text x="357.7" y={143.1 + i * 0.68} font-size="0.42" xml:space="preserve">{c}</text>)}</g>
+        <g class="az-code lv-4">{code.map((c, i) => <text transform={tiny(357.7, 143.1 + i * 0.68)} font-size={0.42 * k} xml:space="preserve">{c}</text>)}</g>
       </svg>
       <p class="az-hint" aria-hidden="true">Click the highlighted part to zoom in</p>
     </div>
@@ -159,9 +165,11 @@ const code = ['def claim!(event_id)', '  key = key_for(event_id)', '  insert_uni
   /* Labels are readable at their own level and the levels either side; deeper detail fades in as you zoom. */
   .az-l.lv-3, .az-l.lv-4, .az-code, .az-e.lv-3 { opacity: 0; }
   .az[data-l='0'] .az-l.lv-2 { opacity: 0.85; }
-  .az[data-l='2'] .az-l.lv-3, .az[data-l='3'] .az-l.lv-3, .az[data-l='3'] .az-e.lv-3, .az[data-l='4'] .az-l.lv-3 { opacity: 1; }
+  .az[data-l='2'] .az-l.lv-3, .az[data-l='3'] .az-l.lv-3, .az[data-l='3'] .az-e.lv-3 { opacity: 1; }
   .az[data-l='3'] .az-l.lv-4, .az[data-l='4'] .az-l.lv-4, .az[data-l='4'] .az-code { opacity: 1; }
-  .az[data-l='3'] .az-l.lv-0, .az[data-l='4'] .az-l.lv-0, .az[data-l='3'] .az-l.lv-1, .az[data-l='4'] .az-l.lv-1, .az[data-l='4'] .az-l.lv-2 { opacity: 0; }
+  .az[data-l='3'] .az-l.lv-0, .az[data-l='4'] .az-l.lv-0, .az[data-l='3'] .az-l.lv-1, .az[data-l='4'] .az-l.lv-1, .az[data-l='4'] .az-l.lv-2, .az[data-l='4'] .az-l.lv-3 { opacity: 0; }
+  /* At the symbol level the file outlines are context, not the subject. */
+  .az[data-l='4'] .az-p.lv-3 rect { stroke-width: 0.08; transition: stroke-width 300ms; }
   .az-hint { position: absolute; right: 0.9rem; bottom: 0.7rem; margin: 0; font-size: 0.78rem; color: var(--foreground-secondary); }
   .az[data-l='4'] .az-hint { visibility: hidden; }
   .az-side { padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
