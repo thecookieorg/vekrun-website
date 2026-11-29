@@ -1,0 +1,199 @@
+---
+/**
+ * Future Simulation: one repeatable synthetic workload, repeated against the
+ * original revision and each candidate. Each repetition processes one burst
+ * of deliveries and records one timing, so every dot is one repetition;
+ * p50 and p95 are the nearest-rank quantiles of exactly those dots. The
+ * behaviour invariant holds at the original and is checked on every lane,
+ * and a rollback is rehearsed on a disposable copy, where the invariant is
+ * rerun before the rollback counts as demonstrated. Visitors
+ * inspect the workload's setup, fixture, assumptions, repetitions, command,
+ * invariant and rollback, choose whether Vekrun drafts it or they bring
+ * their own, and include C or not. The markup is the final frame.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { candidates, workload, base, secs } from '@/data/competition';
+import { FlaskConical, ShieldCheck, ShieldX, RotateCcw, Check } from '@lucide/astro';
+
+const lanes = [
+  { id: 'O', t: `Original · ${base}`, ...workload.original, inv: true },
+  ...candidates.map((c) => ({ id: c.id, t: `${c.id} · ${c.name}`, samples: c.samples, p50: c.p50, p95: c.p95, inv: c.invariant.ok })),
+];
+// The shared axis, in ms per repetition.
+const MIN = 3500, MAX = 9500;
+const pct = (ms: number) => `${((Math.min(Math.max(ms, MIN), MAX) - MIN) / (MAX - MIN)) * 100}%`;
+/** A steady vertical spread, so dots at similar times don't sit on top of each other. */
+const lift = (i: number, seed: number) => { const h = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453; return 20 + (h - Math.floor(h)) * 60; };
+const tabs = [
+  { k: 'setup', t: 'Setup', v: workload.setup },
+  { k: 'fixture', t: 'Fixture', v: workload.fixture },
+  { k: 'assumptions', t: 'Assumptions', v: workload.assumptions },
+  { k: 'repetitions', t: 'Repetitions', v: workload.repetitions },
+  { k: 'command', t: 'Command', v: workload.command, mono: true },
+  { k: 'invariant', t: 'Invariant', v: workload.invariant },
+  { k: 'rollback', t: 'Rollback', v: workload.rollback },
+];
+const yours = `script/benchmarks/webhook_burst.sh --runs ${workload.runs}`;
+---
+<figure class="wl" data-workload data-c="on" data-source="vekrun" data-phase="done" aria-label={`The same synthetic workload is repeated ${workload.runs} times against the original code and each candidate, every repetition processing ${workload.deliveries.toLocaleString('en-US')} deliveries and recording one timing. p95 per repetition: original ${secs(workload.original.p95)}, A ${secs(candidates[0]!.p95)}, B ${secs(candidates[1]!.p95)}, C ${secs(candidates[2]!.p95)}. The invariant holds on every revision, and a rollback is demonstrated on a disposable copy.`}>
+  <div class="wl-grid">
+    <section class="wl-def pk-stage" aria-labelledby="wl-def-h">
+      <p class="wl-dh" id="wl-def-h"><FlaskConical class="h-5 w-5" aria-hidden="true" /><b>{workload.title}</b></p>
+      <p class="wl-dl">Same fixture · same measurement · repeated runs</p>
+      <div class="wl-src" role="group" aria-label="Who prepares the workload">
+        <button type="button" class="wl-tg" data-src="vekrun" aria-pressed="true">Drafted by Vekrun</button>
+        <button type="button" class="wl-tg" data-src="yours" aria-pressed="false">Your own benchmark</button>
+      </div>
+      <div class="wl-tabs" role="tablist" aria-label="Inspect the workload">
+        {tabs.map((t, i) => <button type="button" role="tab" class="wl-tab" id={`wl-t-${t.k}`} aria-controls="wl-tp" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-wtab={t.k}>{t.t}</button>)}
+      </div>
+      <div class="wl-tp" id="wl-tp" role="tabpanel" aria-labelledby="wl-t-setup">
+        {tabs.map((t, i) => (
+          <p class:list={['wl-tv', i !== 0 && 'is-off', t.mono && 'is-mono']} data-wview={t.k}>
+            {t.k === 'command' ? <><span class="wl-cmd-v">{t.v}</span><span class="wl-cmd-y">{yours}</span></> : t.v}
+          </p>
+        ))}
+      </div>
+      <p class="wl-who"><span class="wl-who-v">Vekrun drafted this workload from the goal. Edit any part before it runs.</span><span class="wl-who-y">Your commands, fixtures and assumptions, run exactly as you wrote them.</span></p>
+    </section>
+
+    <section class="wl-runs pk-stage is-grid" aria-label="Measurements">
+      <div class="wl-rh">
+        <p class="pk-k">Time per repetition · one dot per run</p>
+        <label class="wl-cx"><input type="checkbox" data-include-c checked /> Include C</label>
+      </div>
+      <ol class="wl-lanes">
+        {lanes.map((l, li) => (
+          <li class="wl-l" data-lane={l.id}>
+            <p class="wl-lt"><b>{l.t}</b><span class="wl-n"><b data-n>{l.samples.length}</b> of {workload.runs} runs</span></p>
+            <div class="wl-axis" aria-hidden="true">
+              {l.samples.map((ms, i) => <i class="wl-s is-on" data-run={i} data-ms={ms} style={`left: ${pct(ms)}; top: ${lift(i, li)}%`}></i>)}
+              <i class="wl-m is-50" style={`left: ${pct(l.p50)}`}></i>
+              <i class="wl-m is-95" style={`left: ${pct(l.p95)}`}></i>
+            </div>
+            <p class="wl-v" data-v><span>p50 <b data-p50>{secs(l.p50)}</b></span><span>p95 <b data-p95>{secs(l.p95)}</b></span><span class:list={['wl-inv', l.inv ? 'is-ok' : 'is-fail']}>{l.inv ? <ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" /> : <ShieldX class="h-3.5 w-3.5" aria-hidden="true" />}Invariant {l.inv ? 'held' : 'broken'}</span></p>
+          </li>
+        ))}
+      </ol>
+      <p class="wl-scale" aria-hidden="true"><span>{secs(MIN)}</span><span>{secs((MIN + MAX) / 2)}</span><span>{secs(MAX)}</span></p>
+
+      <div class="wl-rb" data-rb>
+        <p class="wl-rbh"><RotateCcw class="h-4 w-4" aria-hidden="true" /><b>Rollback rehearsal</b><span>on a disposable copy</span></p>
+        <ol class="wl-rs">
+          {['Apply the change', 'Undo it', 'Rerun the suite and invariant', 'Rollback demonstrated'].map((s, i) => <li class="is-on" data-rs={i}><Check class="h-3.5 w-3.5" aria-hidden="true" />{s}</li>)}
+        </ol>
+      </div>
+      <p class="wl-fine">Results hold for this workload and these conditions. A rehearsal shows the change can be undone as tested, not that every production rollback is safe.</p>
+    </section>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-workload]')) {
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const runs = (n: number) => {
+      qa('.wl-s').forEach((s) => s.classList.toggle('is-on', Number(s.dataset.run) < n));
+      qa('[data-n]').forEach((c) => { c.textContent = String(n); });
+    };
+    const rb = (n: number) => qa('[data-rs]').forEach((s) => s.classList.toggle('is-on', Number(s.dataset.rs) < n));
+    const steps: Step[] = [
+      { t: 300, run: () => { root.dataset.phase = 'run'; } },
+      ...Array.from({ length: 20 }, (_, i) => ({ t: 500 + i * 220, run: () => runs(i + 1) })),
+      { t: 5000, run: () => { root.dataset.phase = 'measured'; } },
+      { t: 5900, run: () => { root.dataset.phase = 'invariant'; } },
+      ...[1, 2, 3, 4].map((n) => ({ t: 6600 + n * 650, run: () => rb(n) })),
+      { t: 9600, run: () => { root.dataset.phase = 'done'; } },
+    ];
+    createSequence(root, steps, { reset: () => { root.dataset.phase = 'idle'; runs(0); rb(0); } });
+
+    const tabs = qa('[data-wtab]');
+    const panel = root.querySelector<HTMLElement>('#wl-tp')!;
+    const pick = (i: number, focus = false) => {
+      tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
+      if (focus) tabs[i]!.focus();
+      panel.setAttribute('aria-labelledby', tabs[i]!.id);
+      qa('[data-wview]').forEach((v) => v.classList.toggle('is-off', v.dataset.wview !== tabs[i]!.dataset.wtab));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault(); pick((i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length, true);
+      });
+    });
+    const srcs = qa('[data-src]');
+    srcs.forEach((b) => b.addEventListener('click', () => {
+      root.dataset.source = b.dataset.src!;
+      srcs.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    root.querySelector<HTMLInputElement>('[data-include-c]')!.addEventListener('change', (e) => {
+      root.dataset.c = (e.target as HTMLInputElement).checked ? 'on' : 'off';
+    });
+  }
+</script>
+
+<style>
+  .wl { margin: 0; }
+  .wl-grid { display: grid; gap: 1rem; }
+  @media (min-width: 62rem) { .wl-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr); align-items: start; } }
+  .wl-def { display: grid; gap: 0.75rem; align-content: start; }
+  .wl-dh { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; color: var(--foreground); }
+  .wl-dh :global(svg) { color: var(--accent-text); }
+  .wl-dl { margin: -0.4rem 0 0; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .wl-src { display: inline-flex; justify-self: start; gap: 0.25rem; padding: 0.2rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .wl-tg { padding: 0.3rem 0.7rem; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 560; color: var(--foreground-secondary); }
+  .wl-tg[aria-pressed='true'] { background: var(--surface-elevated); color: var(--foreground); box-shadow: var(--shadow-sm); }
+  .wl-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .wl-tab { padding: 0.25rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem; font-weight: 560; color: var(--foreground-secondary); }
+  .wl-tab[aria-selected='true'] { border-color: var(--accent); background: var(--accent-subtle); color: var(--foreground); }
+  .wl-tg:focus-visible, .wl-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .wl-tp { display: grid; min-height: 5.6rem; padding: 0.8rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .wl-tv { grid-area: 1 / 1; margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--foreground); }
+  .wl-tv.is-off { visibility: hidden; }
+  .wl-tv.is-mono { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+  .wl-cmd-y, .wl-who-y, :global(.wl[data-source='yours']) .wl-cmd-v, :global(.wl[data-source='yours']) .wl-who-v { display: none; }
+  :global(.wl[data-source='yours']) .wl-cmd-y, :global(.wl[data-source='yours']) .wl-who-y { display: inline; }
+  .wl-who { margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--foreground-secondary); }
+
+  .wl-runs { display: grid; gap: 0.6rem; }
+  .wl-rh { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .wl-cx { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 560; color: var(--foreground); cursor: pointer; white-space: nowrap; }
+  .wl-cx input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  .wl-lanes { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
+  .wl-l { padding: 0.55rem 0.7rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: opacity 300ms; }
+  .wl-l[data-lane='O'] { border-style: dashed; }
+  :global(.wl[data-c='off']) .wl-l[data-lane='C'] { display: none; }
+  .wl-lt { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; color: var(--foreground); }
+  .wl-n { font-size: 0.74rem; color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+  .wl-n b { display: inline-block; min-width: 1.2em; text-align: right; color: var(--foreground); }
+  .wl-axis { position: relative; height: 2.4rem; margin-top: 0.3rem; border-bottom: 1px solid var(--border); }
+  .wl-s { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 999px; background: var(--accent-text); opacity: 0; transform: scale(0.4); transition: opacity 300ms, transform 300ms var(--ease-out); }
+  .wl-l[data-lane='O'] .wl-s { background: var(--foreground-secondary); }
+  .wl-l[data-lane='B'] .wl-s { background: var(--warning); }
+  .wl-s.is-on { opacity: 0.8; transform: none; }
+  .wl-m { position: absolute; top: -0.1rem; bottom: -0.25rem; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--foreground); transition: opacity 400ms; }
+  .wl-m.is-95 { background: var(--foreground-secondary); }
+  :global(.wl[data-phase='idle']) .wl-m, :global(.wl[data-phase='run']) .wl-m { opacity: 0; }
+  .wl-v { margin: 0.4rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.78rem; color: var(--foreground-secondary); transition: opacity 400ms; }
+  .wl-v b { color: var(--foreground); font-variant-numeric: tabular-nums; }
+  :global(.wl[data-phase='idle']) .wl-v, :global(.wl[data-phase='run']) .wl-v { opacity: 0; }
+  .wl-inv { display: inline-flex; align-items: center; gap: 0.3rem; margin-left: auto; font-weight: 600; transition: opacity 400ms; }
+  .wl-inv.is-ok { color: var(--accent-text); } .wl-inv.is-fail { color: var(--danger); }
+  :global(.wl[data-phase='measured']) .wl-inv { opacity: 0; }
+  .wl-scale { margin: -0.2rem 0 0; display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--foreground-secondary); }
+
+  .wl-rb { margin-top: 0.3rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .wl-rbh { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.86rem; color: var(--foreground); }
+  .wl-rbh span { font-size: 0.78rem; color: var(--foreground-secondary); }
+  .wl-rbh :global(svg) { color: var(--accent-text); }
+  .wl-rs { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 0.75rem; }
+  @media (min-width: 40rem) { .wl-rs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .wl-rs li { display: flex; align-items: flex-start; gap: 0.35rem; font-size: 0.76rem; line-height: 1.35; color: var(--foreground-secondary); transition: color 300ms; }
+  .wl-rs li :global(svg) { flex-shrink: 0; margin-top: 0.05rem; color: var(--border-strong); transition: color 300ms; }
+  .wl-rs li.is-on { color: var(--foreground); }
+  .wl-rs li.is-on :global(svg) { color: var(--accent-text); }
+  .wl-fine { margin: 0; font-size: 0.78rem; line-height: 1.5; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .wl-s, .wl-m, .wl-v, .wl-inv, .wl-rs li { transition: none; } }
+</style>

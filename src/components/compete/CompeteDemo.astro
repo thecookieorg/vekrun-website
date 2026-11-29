@@ -1,14 +1,19 @@
 ---
 /**
- * Competitive Engineering, as an example on a fictional Rails checkout: two
- * approaches built by different agents from the same commit, checked against
- * the same criteria, then compared. Every check is passed, failed or not
- * checked, and says so. A second scenario shows that when nothing qualifies,
- * Vekrun doesn't pick one. All data is illustrative. The markup holds the
- * final state; the script replays building, checking and the verdict,
- * switches scenarios and records the visitor's choice.
+ * Competitive Engineering on the customer portal: two approaches built by
+ * different agents from the same commit, checked against the same required
+ * criteria, then compared. The first scenario is the comparison the
+ * Competitive Engineering page tells (src/data/competition.ts). Every
+ * required criterion is passed or failed; a measurement nobody asked for sits
+ * apart, marked additional and not measured, and never counts towards
+ * qualifying. A second scenario shows that when nothing qualifies, Vekrun
+ * doesn't pick one. The markup holds the final state; the script replays
+ * building, checking and the verdict, switches scenarios and records the
+ * visitor's choice.
  */
 import { Check, X, GitBranch, CircleDashed, GitCommitHorizontal } from '@lucide/astro';
+import { agents } from '@/data/factoryRun';
+import { byId, criteria, base, repo, goal } from '@/data/competition';
 
 interface Props {
   /** Show the Example data label beside the tabs. */
@@ -17,31 +22,28 @@ interface Props {
 const { tag = true } = Astro.props;
 
 type State = 'pass' | 'fail' | 'none';
-type Approach = { id: string; name: string; agent: string; ok: boolean; checks: { k: string; s: State; v: string }[]; meta: { k: string; v: string }[]; note?: string };
-type Scenario = { id: string; tab: string; goal: string; criteria: string; approaches: Approach[]; verdict: { title: string; text: string }; choose: boolean };
+type Approach = { id: string; name: string; agent: string; ok: boolean; checks: { k: string; s: State; v: string }[]; extra?: { k: string; v: string }[]; meta: { k: string; v: string }[]; note?: string };
+type Scenario = { id: string; tab: string; goal: string; repo: string; rev: string; criteria: string; approaches: Approach[]; verdict: { title: string; text: string }; choose: boolean };
 
+const fromRun = (id: 'A' | 'B', infra: string, note?: string): Approach => {
+  const c = byId(id);
+  return {
+    id, name: c.name, agent: agents[c.agent].name, ok: c.eligible,
+    checks: criteria.map((k) => ({ k: k.short, s: c.results[k.key].ok ? 'pass' : 'fail', v: c.results[k.key].ev.split(' · ').pop()! })),
+    extra: [{ k: 'Peak-traffic load', v: 'Not measured' }],
+    meta: [{ k: 'Change', v: `+${c.added} −${c.removed}, ${c.files} files` }, { k: 'New infrastructure', v: infra }],
+    note,
+  };
+};
 const scenarios: Scenario[] = [
   {
-    id: 'retries', tab: 'One approach qualifies', goal: 'Make payment retries idempotent', criteria: '4 acceptance criteria',
-    approaches: [
-      { id: 'A', name: 'Idempotency key in the database', agent: 'Codex', ok: true, checks: [
-        { k: 'Request and unit tests', s: 'pass', v: '52 of 52' },
-        { k: '200 duplicate webhooks at once', s: 'pass', v: 'No double charges' },
-        { k: 'Retry after a worker crash', s: 'pass', v: 'Charged once' },
-        { k: 'Peak-traffic load', s: 'none', v: 'No load profile' },
-      ], meta: [{ k: 'Change', v: '+180 −30, 5 files' }, { k: 'New infrastructure', v: 'None' }] },
-      { id: 'B', name: 'Lock in Redis', agent: 'Grok Build', ok: false, checks: [
-        { k: 'Request and unit tests', s: 'pass', v: '52 of 52' },
-        { k: '200 duplicate webhooks at once', s: 'fail', v: '3 double charges' },
-        { k: 'Retry after a worker crash', s: 'fail', v: 'Lock lost on restart' },
-        { k: 'Peak-traffic load', s: 'none', v: 'No load profile' },
-      ], meta: [{ k: 'Change', v: '+240 −20, 7 files' }, { k: 'New infrastructure', v: 'A Redis lock' }], note: 'A race between two webhook deliveries slips past the lock.' },
-    ],
-    verdict: { title: 'Recommended: A', text: 'A meets every criterion that was checked, with nothing new to run. B passes its tests but double-charges under concurrency. Load wasn’t checked for either, and the Proof Pack says so.' },
+    id: 'payments', tab: 'One approach qualifies', goal, repo, rev: base, criteria: `${criteria.length} required criteria`,
+    approaches: [fromRun('A', 'None'), fromRun('B', 'A shared lock service', 'Its own tests pass, but the lock can expire while a worker stalls, so a second delivery charges again.')],
+    verdict: { title: 'Recommended: A', text: 'A meets all four required criteria with nothing new to run. B passes its own tests but double-charges under concurrency and after an interrupted retry. Peak-traffic load was an additional measurement nobody asked for, so it isn’t measured and doesn’t count towards qualifying.' },
     choose: true,
   },
   {
-    id: 'uploads', tab: 'Neither qualifies', goal: 'Speed up photo uploads on mobile', criteria: '3 acceptance criteria',
+    id: 'uploads', tab: 'Neither qualifies', goal: 'Speed up photo uploads on mobile', repo, rev: '5b8e3a0', criteria: '3 required criteria',
     approaches: [
       { id: 'A', name: 'Resize in the browser', agent: 'Claude Code', ok: false, checks: [
         { k: 'Upload tests', s: 'fail', v: '31 of 32' },
@@ -73,7 +75,7 @@ const stateLabel = { pass: 'Passed', fail: 'Failed', none: 'Not checked' } as co
     <div class="cx-panel" role="tabpanel" id={`cx-p-${s.id}`} aria-labelledby={`cx-t-${s.id}`} hidden={i !== 0} data-panel={s.id}>
       <div class="cx-goal">
         <p class="cx-goal-t">{s.goal}</p>
-        <p class="cx-goal-m"><span><GitBranch class="h-3.5 w-3.5" aria-hidden="true" />shop-rails</span><span><GitCommitHorizontal class="h-3.5 w-3.5" aria-hidden="true" />Both start from a41c9e2</span><span>{s.criteria}, the same for each</span></p>
+        <p class="cx-goal-m"><span><GitBranch class="h-3.5 w-3.5" aria-hidden="true" />{s.repo}</span><span><GitCommitHorizontal class="h-3.5 w-3.5" aria-hidden="true" />Both start from {s.rev}</span><span>{s.criteria}, the same for each</span></p>
       </div>
       <ol class="cx-grid" aria-label="Approaches">
         {s.approaches.map((a) => (
@@ -93,6 +95,12 @@ const stateLabel = { pass: 'Passed', fail: 'Failed', none: 'Not checked' } as co
                 <li class={`is-${c.s}`}><I class="h-3.5 w-3.5" aria-hidden="true" /><span class="cx-ck">{c.k}</span><span class="cx-cv"><span class="sr-only">{stateLabel[c.s]}: </span>{c.v}</span></li>
               ); })}
             </ul>
+            {a.extra && (
+              <div class="cx-extra">
+                <p>Additional measurement · not required</p>
+                <ul aria-label={`Additional measurements for approach ${a.id}`}>{a.extra.map((x) => <li class="is-none"><CircleDashed class="h-3.5 w-3.5" aria-hidden="true" /><span class="cx-ck">{x.k}</span><span class="cx-cv"><span class="sr-only">Not checked: </span>{x.v}</span></li>)}</ul>
+              </div>
+            )}
             <dl class="cx-rows">
               {a.meta.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
             </dl>
@@ -109,7 +117,7 @@ const stateLabel = { pass: 'Passed', fail: 'Failed', none: 'Not checked' } as co
         {s.choose && (
           <div class="cx-choose" role="group" aria-label="Decide what happens next">
             {s.approaches.filter((a) => a.ok).map((a) => <button type="button" class="cx-btn" data-choose={a.id} aria-pressed="false">Choose {a.id}</button>)}
-            <button type="button" class="cx-btn" data-choose="retry" aria-pressed="false">Try a third approach</button>
+            <button type="button" class="cx-btn" data-choose="retry" aria-pressed="false">Revise B once</button>
           </div>
         )}
         {s.choose && <p class="cx-chosen" data-chosen aria-live="polite">You decide. The approach you don’t choose is kept, with its evidence and reasoning.</p>}
@@ -162,6 +170,13 @@ const stateLabel = { pass: 'Passed', fail: 'Failed', none: 'Not checked' } as co
   .cx-rows dt { color: var(--foreground-secondary); }
   .cx-rows dd { margin: 0; text-align: right; font-weight: 560; font-variant-numeric: tabular-nums; color: var(--foreground); }
   .cx-rows .is-bad dd { color: var(--danger, #e5484d); }
+  .cx-extra { padding-top: 0.5rem; border-top: 1px dashed var(--border-strong); transition: opacity var(--dur) var(--ease-out); }
+  .cx-extra p { margin: 0 0 0.2rem; font-size: 0.72rem; font-weight: 600; color: var(--foreground-secondary); }
+  .cx-extra ul { margin: 0; padding: 0; list-style: none; }
+  .cx-extra li { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; padding: 0.3rem 0.5rem; font-size: 0.84rem; }
+  .cx-extra li > :global(svg) { color: var(--foreground-muted); }
+  .cx-extra .cx-cv { font-style: italic; }
+  [data-phase='build'] .cx-extra, [data-phase='test'] .cx-extra { opacity: 0.15; }
   .cx-note { margin: 0; padding-top: 0.45rem; border-top: 1px solid var(--border); font-size: 0.76rem; line-height: 1.45; color: var(--foreground-secondary); }
   [data-phase='done'] .cx-a.is-ok { border-color: var(--border-interactive); }
   [data-phase='done'] .cx-a.is-no { border-style: dashed; }
@@ -217,7 +232,7 @@ const stateLabel = { pass: 'Passed', fail: 'Failed', none: 'Not checked' } as co
         btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         panel.querySelectorAll<HTMLElement>('[data-a]').forEach((a) => a.classList.toggle('is-chosen', a.dataset.a === id));
         if (out) out.textContent = id === 'retry'
-          ? 'Vekrun will design a third approach from the same commit. A and B stay on record with their evidence.'
+          ? 'B will be rebuilt once from the same commit with what this comparison found, then verified again. A stays on record with its evidence.'
           : `You chose ${id}. The other approach is kept with its evidence and reasoning, in case you revisit the decision.`;
       }));
     }

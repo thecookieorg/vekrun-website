@@ -1,0 +1,140 @@
+---
+/**
+ * Each candidate as its own Factory Work Item: its own branch, its own
+ * environment, its own changes and its own verification, running at the
+ * same time from the pinned commit while your working copy stays exactly as
+ * it was. The agent toggle shows candidates don't need different providers:
+ * one agent can build all three. The markup is the final frame.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { agents } from '@/data/factoryRun';
+import { base, repo, candidates, passed } from '@/data/competition';
+import { Laptop, Lock, Box, FileCode2, ShieldCheck, GitBranch } from '@lucide/astro';
+const stages = ['Prepare', 'Implement', 'Verify'];
+---
+<figure class="ir" data-isolated data-agents="mixed" aria-label={`Your working copy of ${repo} stays unchanged at ${base}. Three candidates run at the same time, each in its own environment on its own branch, each changing only its own files and verified on its own.`}>
+  <div class="pk-stage is-grid ir-stage">
+    <div class="ir-top">
+      <section class="ir-wc pk-card" aria-label="Your working copy">
+        <span class="ir-ic" aria-hidden="true"><Laptop class="h-4 w-4" /></span>
+        <p><b>Your working copy</b><span><code>{base}</code> · {repo}</span></p>
+        <span class="pk-badge is-ok" data-wc>Unchanged</span>
+      </section>
+      <div class="ir-agents" role="group" aria-label="Which agents build the candidates">
+        <button type="button" class="ir-tg" data-agents-set="mixed" aria-pressed="true">Different agents</button>
+        <button type="button" class="ir-tg" data-agents-set="one" aria-pressed="false">One agent for all</button>
+      </div>
+    </div>
+
+    <ol class="ir-lanes" aria-label="Candidates">
+      {candidates.map((c) => (
+        <li class="ir-l" data-lane={c.id} data-st="3" data-ok={c.eligible ? 'true' : 'false'}>
+          <p class="ir-lh"><span class="ir-id" aria-hidden="true">{c.id}</span><b>{c.name}</b></p>
+          <p class="ir-meta">
+            <span class="ir-agent is-mixed"><AgentMark id={c.agent} />{agents[c.agent].name}</span>
+            <span class="ir-agent is-one"><AgentMark id="vekrun" />{agents.vekrun.name}</span>
+          </p>
+          <p class="ir-meta"><GitBranch class="h-3.5 w-3.5" aria-hidden="true" /><code>{c.branch}</code></p>
+          <p class="ir-meta"><Box class="h-3.5 w-3.5" aria-hidden="true" />Own environment from <code>{base}</code></p>
+          <ol class="ir-stages" aria-label="Stages">
+            {stages.map((s, i) => <li data-i={i}>{s}</li>)}
+          </ol>
+          <ul class="ir-files" aria-label={`Files changed by candidate ${c.id}`}>
+            {c.changes.map((f) => <li class="pk-in" data-file><FileCode2 class="h-3.5 w-3.5" aria-hidden="true" /><span>{f}</span></li>)}
+          </ul>
+          <p class:list={['ir-res pk-badge pk-in', c.eligible ? 'is-ok' : 'is-fail']} data-res><ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" />{c.eligible ? `Verified · ${passed(c)} of 4` : `${passed(c)} of 4 · evidence kept`}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="ir-wall"><Lock class="h-3.5 w-3.5" aria-hidden="true" />No candidate can see or change another candidate’s work.</p>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { candidates } from '@/data/competition';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-isolated]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const stage = (id: string, n: number) => { q(`[data-lane="${id}"]`).dataset.st = String(n); };
+    // The candidates overlap: each moves at its own pace.
+    const pace: Record<string, number[]> = { A: [400, 1700, 4400, 5800], B: [600, 1500, 3700, 5100], C: [500, 2100, 5300, 6900] };
+    const steps: Step[] = candidates.flatMap((c) => {
+      const [p, i, v, done] = pace[c.id]!;
+      const files = qa(`[data-lane="${c.id}"] [data-file]`);
+      return [
+        { t: p!, run: () => stage(c.id, 0) },
+        { t: i!, run: () => stage(c.id, 1) },
+        ...files.map((f, n) => ({ t: i! + 500 + n * 550, run: () => f.classList.remove('is-hidden') })),
+        { t: v!, run: () => stage(c.id, 2) },
+        { t: done!, run: () => { stage(c.id, 3); q(`[data-lane="${c.id}"] [data-res]`).classList.remove('is-hidden'); } },
+      ];
+    });
+    createSequence(root, steps, {
+      reset: () => {
+        for (const c of candidates) stage(c.id, -1);
+        qa('[data-file], [data-res]').forEach((e) => e.classList.add('is-hidden'));
+      },
+    });
+    const sets = qa('[data-agents-set]');
+    sets.forEach((b) => b.addEventListener('click', () => {
+      root.dataset.agents = b.dataset.agentsSet!;
+      sets.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  }
+</script>
+
+<style>
+  .ir { margin: 0; }
+  .ir-stage { display: grid; gap: 1rem; }
+  .ir-top { display: grid; gap: 0.75rem; align-items: center; }
+  @media (min-width: 52rem) { .ir-top { grid-template-columns: minmax(0, 1fr) auto; } }
+  .ir-wc { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; }
+  .ir-wc p { margin: 0; display: grid; min-width: 0; }
+  .ir-wc b { font-size: 0.92rem; color: var(--foreground); }
+  .ir-wc span { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .ir-wc code { font-family: var(--font-mono); color: var(--foreground); }
+  .ir-wc .pk-badge { margin-left: auto; }
+  .ir-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.2rem; height: 2.2rem; border-radius: var(--radius-md); background: var(--surface-elevated); color: var(--foreground-secondary); }
+  .ir-agents { display: inline-flex; gap: 0.25rem; padding: 0.2rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); justify-self: start; }
+  .ir-tg { padding: 0.35rem 0.75rem; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 560; color: var(--foreground-secondary); }
+  .ir-tg[aria-pressed='true'] { background: var(--surface-elevated); color: var(--foreground); box-shadow: var(--shadow-sm); }
+  .ir-tg:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  .ir-lanes { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+  @media (min-width: 56rem) { .ir-lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .ir-l { position: relative; display: grid; align-content: start; gap: 0.5rem; padding: 0.95rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, box-shadow 300ms; }
+  .ir-l::before { content: ''; position: absolute; inset: 0.4rem; border: 1px dashed color-mix(in srgb, var(--foreground) 12%, transparent); border-radius: calc(var(--radius-md) - 3px); pointer-events: none; }
+  .ir-lh { margin: 0 0 0.15rem; display: flex; align-items: center; gap: 0.55rem; }
+  .ir-lh b { font-size: 0.95rem; color: var(--foreground); }
+  .ir-id { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: var(--radius-sm); background: var(--accent-subtle); font-weight: 700; font-size: 0.85rem; color: var(--accent-text); }
+  .ir-meta { margin: 0; display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .ir-meta :global(svg) { flex-shrink: 0; color: var(--foreground-muted); }
+  .ir-meta code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ir-agent { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--foreground); }
+  .ir-agent :global(.h-6), .ir-agent :global(.am svg) { width: 1.25rem; height: 1.25rem; }
+  .ir-agent.is-one, :global(.ir[data-agents='one']) .ir-agent.is-mixed { display: none; }
+  :global(.ir[data-agents='one']) .ir-agent.is-one { display: inline-flex; }
+
+  .ir-stages { margin: 0.25rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+  .ir-stages li { position: relative; padding-top: 0.55rem; font-size: 0.72rem; font-weight: 560; color: var(--foreground-muted); transition: color 300ms; }
+  .ir-stages li::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 999px; background: var(--border); transition: background-color 300ms; }
+  /* data-st is the stage reached: -1 not started, 0..2 running that stage, 3 finished. */
+  .ir-l[data-st='0'] [data-i='0'], .ir-l[data-st='1'] [data-i='1'], .ir-l[data-st='2'] [data-i='2'] { color: var(--foreground); }
+  .ir-l[data-st='0'] [data-i='0']::before, .ir-l[data-st='1'] [data-i='1']::before, .ir-l[data-st='2'] [data-i='2']::before { background: var(--warning); }
+  .ir-l[data-st='1'] [data-i='0']::before, .ir-l[data-st='2'] [data-i='0']::before, .ir-l[data-st='2'] [data-i='1']::before, .ir-l[data-st='3'] li::before { background: var(--ok); }
+  .ir-l[data-st='3'] li { color: var(--foreground-secondary); }
+  .ir-l[data-st='3'][data-ok='false'] [data-i='2']::before { background: var(--danger); }
+  .ir-l[data-st='0'], .ir-l[data-st='1'], .ir-l[data-st='2'] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent); }
+  .ir-l[data-st='3'][data-ok='false'] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+
+  .ir-files { margin: 0.2rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; min-height: 5.4rem; align-content: start; }
+  .ir-files li { display: flex; align-items: center; gap: 0.35rem; min-width: 0; font-family: var(--font-mono); font-size: 0.7rem; color: var(--foreground-secondary); }
+  .ir-files li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ir-files :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  .ir-res { justify-self: start; }
+  .ir-wall { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.84rem; font-weight: 560; color: var(--foreground-secondary); }
+  .ir-wall :global(svg) { color: var(--accent-text); }
+</style>

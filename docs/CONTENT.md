@@ -93,6 +93,36 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   `#factory-map`, Engineering Memory `#factory`, Live Share `#feedback-loop`,
   Teams `#platform` and the footer link to it; `/features/factory/` redirects
   there.
+- `/competitive-engineering/` is Competitive Engineering's own landing page
+  (components in `src/components/competitive/`). One comparison in
+  `src/data/competition.ts` (prevent duplicate payment processing in
+  `acme/portal`, pinned at e93d1c7, four required criteria, candidates A
+  Database uniqueness, B Distributed locking, C Durable event ledger) runs
+  through every section, and Product's CompeteDemo reads the same candidates.
+  Keep the rules: correctness is a hard gate (B fails two criteria and is never
+  recommended); differences within 10% are ties; Balanced recommends only a
+  candidate at least as good on everything, Cost the clearly cheaper and
+  Smallest the clearly smaller; duration is shown for information and never
+  decides; calls with unknown prices are listed, never counted as $0; optional
+  measurements never stand in for a required criterion. The workload records
+  one timing per successful repetition (20 per revision, at most 30), and p50
+  and p95 are nearest-rank quantiles of those timings; deliveries per
+  repetition are volume, not samples. The behaviour invariant (valid payment
+  amounts and invoice totals unchanged) holds at the original and in every
+  candidate and is rerun after rollback; duplicate prevention stays a required
+  criterion. Change size is lines added plus removed; files changed is
+  evidence only. Unpriced calls are shown beside every known total, including
+  the revision round. Keep all and Choose none complete the comparison without
+  a selected implementation or delivery. A vs C is a real
+  trade-off (A smaller, C faster and cheaper), so Balanced gives no clear
+  winner. One revision round only, from the same commit, and it can fail.
+  Choosing records a decision in Engineering Memory and never merges or
+  deploys. The spending limit stops candidates still running and keeps
+  finished evidence (`src/scripts/compareBudget.ts`); no billing guarantee.
+  Numbers are representative customer-app data, never Vekrun benchmarks. The
+  homepage `#competitive`, Product `#competitive`, AI Factory `#council`,
+  Engineering Memory `#sources`, How it works and the footer link to it;
+  `/product/#competitive` stays. No link to a PR Guardian page.
 
 `src/data/capabilities.ts` holds content shared between pages: project
 examples and the eight Before & After comparisons.

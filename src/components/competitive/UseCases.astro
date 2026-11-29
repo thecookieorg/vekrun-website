@@ -1,0 +1,100 @@
+---
+/**
+ * When building alternatives pays off, each with a small application-centric
+ * picture: latency compared under one workload, an architecture rearranged,
+ * a concurrency race at the gate, a dependency graph simplified, two
+ * versions of a feature, and a solution that brings new infrastructure. The
+ * pictures move gently only while on screen, never in a hidden tab or under
+ * reduced motion, and read complete when still.
+ */
+import { Gauge, Network, ShieldCheck, GitFork, LayoutTemplate, Server } from '@lucide/astro';
+const cases = [
+  { k: 'perf', i: Gauge, t: 'Performance optimization', d: 'Compare query strategies, caching and alternative algorithms under the same workload.' },
+  { k: 'arch', i: Network, t: 'Architecture decisions', d: 'Evaluate service boundaries, design patterns and implementation strategies with working code.' },
+  { k: 'rel', i: ShieldCheck, t: 'Reliability improvements', d: 'Compare concurrency controls, retry strategies and failure handling under the same checks.' },
+  { k: 'refactor', i: GitFork, t: 'Complex refactoring', d: 'Find the approach that preserves existing behaviour with the fewest unnecessary changes.' },
+  { k: 'feature', i: LayoutTemplate, t: 'New features', d: 'Evaluate competing implementations before one becomes part of a mature codebase.' },
+  { k: 'infra', i: Server, t: 'Infrastructure trade-offs', d: 'See when a solution brings new dependencies or more to operate, before you commit to it.' },
+];
+---
+<ul class="uc" data-usecases>
+  {cases.map((c) => (
+    <li class="uc-c" data-case={c.k}>
+      <div class="uc-v" aria-hidden="true">
+        {c.k === 'perf' && <div class="v-perf"><i style="--h:.9"></i><i style="--h:.55"></i><i style="--h:.38"></i><span>Original</span><span>A</span><span>B</span></div>}
+        {c.k === 'arch' && <div class="v-arch"><i></i><i></i><i></i><i></i></div>}
+        {c.k === 'rel' && <div class="v-rel"><b></b><i></i><i class="is-2"></i></div>}
+        {c.k === 'refactor' && (
+          <svg class="v-ref" viewBox="0 0 160 70"><g class="v-ref-old"><line x1="20" y1="15" x2="80" y2="55" /><line x1="20" y1="55" x2="80" y2="15" /><line x1="80" y1="15" x2="140" y2="55" /><line x1="80" y1="55" x2="140" y2="15" /></g><g class="v-ref-new"><line x1="20" y1="15" x2="80" y2="15" /><line x1="80" y1="15" x2="140" y2="15" /><line x1="20" y1="55" x2="80" y2="55" /><line x1="80" y1="55" x2="140" y2="55" /></g>{[[20, 15], [80, 15], [140, 15], [20, 55], [80, 55], [140, 55]].map(([x, y]) => <circle cx={x} cy={y} r="6" />)}</svg>
+        )}
+        {c.k === 'feature' && <div class="v-feat"><div><i></i><i></i><i class="is-btn"></i></div><div><i></i><i class="is-btn"></i><i></i></div></div>}
+        {c.k === 'infra' && <div class="v-infra"><i></i><i></i><i class="is-new"></i></div>}
+      </div>
+      <p class="uc-t"><c.i class="h-4 w-4" aria-hidden="true" />{c.t}</p>
+      <p class="uc-d">{c.d}</p>
+    </li>
+  ))}
+</ul>
+
+<script>
+  import { whileSeen } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-usecases]')) whileSeen(root, (live) => root.classList.toggle('is-live', live));
+</script>
+
+<style>
+  .uc { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.9rem; }
+  @media (min-width: 40rem) { .uc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .uc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .uc-c { display: grid; align-content: start; gap: 0.5rem; padding: 1rem 1.05rem 1.15rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .uc-v { display: grid; place-items: center; height: 6.5rem; margin-bottom: 0.35rem; border-radius: var(--radius-md); background: radial-gradient(ellipse 80% 70% at 50% 40%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%), var(--background); border: 1px solid var(--border); overflow: hidden; }
+  .uc-t { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 650; color: var(--foreground); }
+  .uc-t :global(svg) { color: var(--accent-text); }
+  .uc-d { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--foreground-secondary); }
+  /* Still, each picture shows its outcome; it only moves while on screen. */
+  .uc:not(.is-live) .uc-c * { animation: none !important; }
+
+  /* Latency bars settle into their measured heights. */
+  .v-perf { display: grid; grid-template-columns: repeat(3, 1.6rem); grid-template-rows: 3.6rem auto; column-gap: 1rem; row-gap: 0.25rem; align-items: end; justify-items: center; }
+  .v-perf i { width: 100%; height: calc(var(--h) * 100%); border-radius: 4px 4px 0 0; background: var(--accent); transform-origin: bottom; animation: v-grow 3.2s var(--ease-out) infinite; }
+  .v-perf i:first-child { background: var(--border-strong); }
+  .v-perf span { font-size: 0.66rem; font-weight: 600; color: var(--foreground-secondary); }
+  @keyframes v-grow { 0%, 12% { transform: scaleY(0.15); } 45%, 100% { transform: scaleY(1); } }
+  /* Boxes rearrange from one boundary into another. */
+  .v-arch { position: relative; width: 9rem; height: 4.6rem; }
+  .v-arch i { position: absolute; width: 3.6rem; height: 1.5rem; border-radius: 6px; border: 1px solid var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, var(--background)); animation: v-arch 5s var(--ease-out) infinite alternate; }
+  .v-arch i:nth-child(1) { --a: 0, 0; --b: 2.7rem, 0; }
+  .v-arch i:nth-child(2) { --a: 5.4rem, 0; --b: 0, 3.1rem; }
+  .v-arch i:nth-child(3) { --a: 0, 3.1rem; --b: 5.4rem, 3.1rem; border-color: var(--border-strong); background: var(--surface); }
+  .v-arch i:nth-child(4) { --a: 5.4rem, 3.1rem; --b: 2.7rem, 1.55rem; border-color: var(--border-strong); background: var(--surface); }
+  .v-arch i { transform: translate(var(--a)); }
+  @keyframes v-arch { 0%, 30% { transform: translate(var(--a)); } 70%, 100% { transform: translate(var(--b)); } }
+  /* Two deliveries race to the gate; only one passes. */
+  .v-rel { position: relative; width: 10rem; height: 4rem; }
+  .v-rel b { position: absolute; left: 6.2rem; top: 0.3rem; bottom: 0.3rem; width: 3px; border-radius: 2px; background: var(--accent-text); }
+  .v-rel i { position: absolute; left: 0.2rem; top: 0.9rem; width: 0.8rem; height: 0.8rem; border-radius: 999px; background: var(--accent); transform: translateX(8.4rem); animation: v-pass 2.8s var(--ease-out) infinite; }
+  .v-rel i.is-2 { top: 2.3rem; background: var(--danger); transform: translateX(5.2rem); animation-name: v-stop; }
+  @keyframes v-pass { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 70%, 100% { transform: translateX(8.4rem); opacity: 1; } }
+  @keyframes v-stop { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 55%, 100% { transform: translateX(5.2rem); opacity: 1; } }
+  /* A tangled dependency graph straightens out. */
+  .v-ref { width: 10rem; height: 4.4rem; }
+  .v-ref line { stroke-width: 1.5; }
+  .v-ref-old line { stroke: var(--border-strong); stroke-dasharray: 3 3; opacity: 0.15; animation: v-fade-out 4s ease infinite alternate; }
+  .v-ref-new line { stroke: var(--accent-text); animation: v-fade-in 4s ease infinite alternate; }
+  .v-ref circle { fill: var(--surface); stroke: var(--accent-text); stroke-width: 1.5; }
+  @keyframes v-fade-out { 0%, 35% { opacity: 1; } 65%, 100% { opacity: 0.15; } }
+  @keyframes v-fade-in { 0%, 35% { opacity: 0.15; } 65%, 100% { opacity: 1; } }
+  /* Two versions of the same feature, one highlighted at a time. */
+  .v-feat { display: flex; gap: 0.8rem; }
+  .v-feat > div { display: grid; gap: 0.3rem; width: 4.2rem; padding: 0.5rem; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); animation: v-pick 4s ease infinite; }
+  .v-feat > div:first-child { border-color: var(--accent-text); }
+  .v-feat > div:last-child { animation-delay: -2s; }
+  .v-feat i { height: 0.35rem; border-radius: 3px; background: var(--border-strong); }
+  .v-feat i.is-btn { width: 60%; height: 0.55rem; background: var(--accent); }
+  @keyframes v-pick { 0%, 45% { border-color: var(--accent-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); } 50%, 100% { border-color: var(--border-strong); box-shadow: none; } }
+  /* A new dependency joins the stack. */
+  .v-infra { display: flex; gap: 0.6rem; align-items: center; }
+  .v-infra i { width: 2.4rem; height: 2.9rem; border-radius: 50% / 18%; border: 1.5px solid var(--border-strong); background: var(--surface); }
+  .v-infra i.is-new { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, var(--surface)); animation: v-join 3.6s var(--ease-out) infinite; }
+  @keyframes v-join { 0%, 15% { transform: translateY(-1rem); opacity: 0; } 45%, 100% { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .uc-c * { animation: none !important; } }
+</style>

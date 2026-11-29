@@ -1,0 +1,126 @@
+---
+/**
+ * The one revision round: after the first candidates finish and before the
+ * comparison is decided, the developer revises Distributed locking once. B2
+ * is a fresh implementation from the same pinned commit, given what round
+ * one established, and it's verified independently like any candidate. The
+ * originals stay with their evidence, and the round is paid for from the
+ * comparison's remaining budget. The markup is the final frame.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { candidates, revisionRound as r, base, spendLimit, usd, criteria } from '@/data/competition';
+import { RefreshCw, ShieldCheck, ShieldX, Lightbulb, Lock } from '@lucide/astro';
+const spent = candidates.reduce((s, c) => s + c.spend, 0);
+const unpriced = candidates.reduce((s, c) => s + c.unpriced, 0);
+---
+<figure class="rr" data-revision data-phase="done" aria-label={`Round one: A and C verified, B failed concurrent duplicates. The developer revises B once. B2 is built fresh from ${base} with round one’s findings, verified against the same four criteria, and passes. The originals stay on record.`}>
+  <div class="pk-stage is-grid rr-stage">
+    <div class="rr-round">
+      <p class="pk-k">Round one</p>
+      <ol class="rr-cands">
+        {candidates.map((c) => (
+          <li class:list={['rr-c', c.eligible ? 'is-ok' : 'is-fail']} data-c={c.id}>
+            <p class="rr-ch"><span class="rr-id">{c.id}</span><b>{c.name}</b></p>
+            <p class="rr-st">{c.eligible ? <><ShieldCheck class="h-4 w-4" aria-hidden="true" />Verified</> : <><ShieldX class="h-4 w-4" aria-hidden="true" />Failed concurrency checks</>}</p>
+            {!c.eligible && <p class="rr-kept">Kept, with useful findings</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="rr-mid pk-in" data-mid>
+      <span class="rr-ic" aria-hidden="true"><RefreshCw class="h-5 w-5" /></span>
+      <div>
+        <p class="rr-mh"><b>Revise one approach, once</b><span class="pk-badge is-warn" data-used>Revision round 1 of 1</span></p>
+        <p class="rr-find"><Lightbulb class="h-4 w-4" aria-hidden="true" /><span><b>What round one established:</b> {r.finding}</span></p>
+      </div>
+    </div>
+
+    <section class="rr-b2 pk-in" data-b2 data-s="ok" aria-label="Revised candidate">
+      <p class="rr-ch"><span class="rr-id is-b2">{r.id}</span><b>{r.name}</b></p>
+      <p class="rr-how">{r.how}</p>
+      <p class="rr-from"><Lock class="h-3.5 w-3.5" aria-hidden="true" /><span>A fresh implementation from <code>{base}</code>, not a patch on B</span></p>
+      <ol class="rr-dots" aria-hidden="true">{criteria.map((k) => <li data-dot>{k.short}</li>)}</ol>
+      <p class="rr-res"><span class="pk-badge is-ok" data-res>Independently verified · 4 of 4</span></p>
+    </section>
+
+    <div class="rr-foot">
+      <p class="rr-budget"><span>Known spending</span><b data-spent>{usd(spent + r.spend)}</b><span>of {usd(spendLimit)}</span>{unpriced > 0 && <span class="rr-unp">+ {unpriced} calls with unknown prices</span>}</p>
+      <p class="rr-note">B2 joins the comparison. B, A and C stay on record with their evidence. A revision can fail too; it’s checked exactly like the first round. B’s unpriced calls stay listed, never counted as $0.</p>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { candidates, revisionRound as r, usd } from '@/data/competition';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-revision]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const spent = candidates.reduce((s, c) => s + c.spend, 0);
+    const b2 = q('[data-b2]');
+    const steps: Step[] = [
+      { t: 700, run: () => { root.dataset.phase = 'pick'; q('[data-c="B"]').classList.add('is-pick'); } },
+      { t: 1700, run: () => q('[data-mid]').classList.remove('is-hidden') },
+      { t: 3300, run: () => { root.dataset.phase = 'build'; b2.classList.remove('is-hidden'); b2.dataset.s = 'build'; q('[data-res]').textContent = 'Building from the pinned commit…'; q('[data-res]').className = 'pk-badge'; } },
+      { t: 5200, run: () => { b2.dataset.s = 'check'; q('[data-res]').textContent = 'Checking the same 4 criteria…'; } },
+      ...qa('[data-dot]').map((d, i) => ({ t: 5600 + i * 450, run: () => d.classList.add('is-ok') })),
+      { t: 7600, run: () => { b2.dataset.s = 'ok'; q('[data-res]').textContent = 'Independently verified · 4 of 4'; q('[data-res]').className = 'pk-badge is-ok'; q('[data-spent]').textContent = usd(spent + r.spend); } },
+      { t: 8400, run: () => { root.dataset.phase = 'done'; q('[data-c="B"]').classList.remove('is-pick'); } },
+    ];
+    createSequence(root, steps, {
+      reset: () => {
+        root.dataset.phase = 'round'; q('[data-c="B"]').classList.remove('is-pick');
+        q('[data-mid]').classList.add('is-hidden'); b2.classList.add('is-hidden'); b2.dataset.s = 'idle';
+        qa('[data-dot]').forEach((d) => d.classList.remove('is-ok'));
+        q('[data-spent]').textContent = usd(spent);
+      },
+    });
+  }
+</script>
+
+<style>
+  .rr { margin: 0; }
+  .rr-stage { display: grid; gap: 1rem; }
+  .rr-cands { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  @media (min-width: 48rem) { .rr-cands { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; } }
+  .rr-c { display: grid; gap: 0.3rem; padding: 0.8rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, box-shadow 300ms; }
+  .rr-c.is-ok { border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
+  .rr-c.is-fail { border-style: dashed; border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); }
+  .rr-c.is-pick { border-style: solid; border-color: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 20%, transparent); }
+  .rr-ch { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; color: var(--foreground); }
+  .rr-id { display: inline-grid; place-items: center; flex-shrink: 0; min-width: 1.6rem; height: 1.6rem; padding: 0 0.3rem; border-radius: var(--radius-sm); background: var(--surface-elevated); font-weight: 700; font-size: 0.85rem; }
+  .rr-id.is-b2 { background: var(--accent-subtle); color: var(--accent-text); }
+  .rr-st { margin: 0; display: flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 600; }
+  .is-ok > .rr-st { color: var(--accent-text); } .is-fail > .rr-st { color: var(--danger); }
+  .rr-kept { margin: 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+
+  .rr-mid { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.9rem 1rem; border: 1px solid color-mix(in srgb, var(--warning) 50%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--warning) 6%, var(--background)); }
+  .rr-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.3rem; height: 2.3rem; border-radius: var(--radius-md); background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+  .rr-mh { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; font-size: 0.98rem; color: var(--foreground); }
+  .rr-find { margin: 0.45rem 0 0; display: flex; gap: 0.45rem; font-size: 0.86rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .rr-find :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--warning); }
+  .rr-find b { color: var(--foreground); font-weight: 600; }
+
+  .rr-b2 { display: grid; gap: 0.5rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, box-shadow 300ms, opacity 450ms, transform 450ms; }
+  .rr-b2[data-s='build'] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .rr-b2[data-s='check'] { border-color: var(--warning); }
+  .rr-b2[data-s='ok'] { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+  .rr-how { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--foreground); }
+  .rr-from { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .rr-from :global(svg) { color: var(--accent-text); }
+  .rr-from code { font-family: var(--font-mono); color: var(--foreground); }
+  .rr-dots { margin: 0.2rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+  @media (min-width: 48rem) { .rr-dots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .rr-dots li { padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.74rem; font-weight: 560; color: var(--foreground-secondary); transition: border-color 300ms, color 300ms, background-color 300ms; }
+  .rr-dots li.is-ok, :global(.rr[data-phase='done']) .rr-dots li { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); background: color-mix(in srgb, var(--ok) 9%, transparent); color: var(--accent-text); }
+  .rr-res { margin: 0; }
+  .rr-foot { display: grid; gap: 0.5rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
+  @media (min-width: 52rem) { .rr-foot { grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: center; } }
+  .rr-budget { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.45rem; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .rr-budget > span { white-space: nowrap; }
+  .rr-unp { flex-basis: 100%; color: var(--warning); font-weight: 560; }
+  .rr-budget b { font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .rr-note { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--foreground-secondary); }
+</style>

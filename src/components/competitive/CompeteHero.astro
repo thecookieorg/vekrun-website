@@ -1,0 +1,244 @@
+---
+/**
+ * The Competitive Engineering page's hero film: a hard engineering goal is
+ * pinned to one revision and one acceptance contract; the Coordinator
+ * proposes three materially different approaches; each is built in its own
+ * environment and checked independently against the same four criteria.
+ * Distributed locking fails two of them and drops out of eligibility; the
+ * other two converge into an evidence comparison that trades off, so the
+ * decision is the developer's.
+ *
+ * It plays once and stays on the comparison and decision until replayed.
+ * The markup is that final frame.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import AgentMark from '@/components/ai-factory/AgentMark.astro';
+import { agents } from '@/data/factoryRun';
+import { secs, goal, base, repo, criteria, candidates, passed, lines, usd } from '@/data/competition';
+import { Lock, Sparkles, Check, Scale, FolderGit2 } from '@lucide/astro';
+---
+<figure id="compete-film" class="chf" data-ce-hero data-phase="done" aria-label={`The goal “${goal}” is pinned to revision ${base} with four acceptance criteria. The Coordinator proposes three approaches: database uniqueness, distributed locking and a durable event ledger, each built in its own environment. Distributed locking fails two required criteria and can’t be recommended. Database uniqueness and the event ledger both pass all four, and their evidence is compared: one is the smaller change, the other faster and cheaper, so the developer decides.`}>
+  <div class="pk-stage is-grid chf-stage">
+    <section class="chf-goal pk-card" aria-label="Engineering outcome">
+      <div class="chf-gl">
+        <p class="pk-k">Engineering outcome</p>
+        <p class="chf-gt"><span data-goal>{goal}</span><i class="chf-caret" aria-hidden="true"></i></p>
+      </div>
+      <ul class="chf-pins" aria-label="Shared starting conditions">
+        <li class="chf-pin pk-in" data-pin><FolderGit2 class="h-3.5 w-3.5" aria-hidden="true" />{repo}</li>
+        <li class="chf-pin is-rev pk-in" data-pin><Lock class="h-3.5 w-3.5" aria-hidden="true" />Pinned at <code>{base}</code></li>
+        {criteria.map((c) => <li class="chf-pin is-crit pk-in" data-crit title={c.t}><Check class="h-3.5 w-3.5" aria-hidden="true" />{c.short}</li>)}
+      </ul>
+    </section>
+
+    <p class="chf-coord pk-in" data-coord><span><Sparkles class="h-3.5 w-3.5" aria-hidden="true" />The Coordinator proposed three materially different approaches</span></p>
+    <div class="chf-branch is-out" data-branch="out" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <ol class="chf-cands" aria-label="Candidates">
+      {candidates.map((c) => (
+        <li class="chf-c pk-in" data-cand={c.id} data-s={c.eligible ? 'ok' : 'fail'}>
+          <div class="chf-ch">
+            <span class="chf-id" aria-hidden="true">{c.id}</span>
+            <span class="chf-cn"><b>{c.name}</b><small>{c.how}</small></span>
+          </div>
+          <p class="chf-env"><AgentMark id={c.agent} /><span>{agents[c.agent].name}</span><span class="chf-own">Own environment · own branch</span></p>
+          <span class="chf-bar" aria-hidden="true"><i></i></span>
+          <div class="chf-ver">
+            <ol class="chf-dots" aria-hidden="true">{criteria.map((k) => <li data-dot={`${c.id}-${k.key}`} data-s={c.results[k.key].ok ? 'ok' : 'fail'}></li>)}</ol>
+            <span class:list={['pk-badge', c.eligible ? 'is-ok' : 'is-fail']} data-st>{c.eligible ? `Verified · ${passed(c)} of 4` : `${passed(c)} of 4 · not eligible`}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="chf-branch is-in" data-branch="in" aria-hidden="true"><i></i><i class="is-cut"></i><i></i></div>
+
+    <div class="chf-out">
+      <section class="chf-cmp pk-card pk-in" data-cmp aria-label="Evidence comparison">
+        <p class="chf-ck"><Scale class="h-3.5 w-3.5" aria-hidden="true" />Evidence comparison</p>
+        <table class="chf-t">
+          <caption class="sr-only">Evidence for each candidate</caption>
+          <thead><tr><th scope="col"><span class="sr-only">Evidence</span></th>{candidates.map((c) => <th scope="col" class:list={[!c.eligible && 'is-out']}>{c.id}</th>)}</tr></thead>
+          <tbody>
+            <tr class="pk-in" data-row><th scope="row">Required criteria</th>{candidates.map((c) => <td class:list={[c.eligible ? 'is-ok' : 'is-fail']}>{passed(c)} of 4</td>)}</tr>
+            <tr class="pk-in" data-row><th scope="row">Change size</th>{candidates.map((c) => <td class:list={[!c.eligible && 'is-out']}>{lines(c)} lines</td>)}</tr>
+            <tr class="pk-in" data-row><th scope="row">p95 per workload run</th>{candidates.map((c) => <td class:list={[!c.eligible && 'is-out']}>{secs(c.p95)}</td>)}</tr>
+            <tr class="pk-in" data-row><th scope="row">Model spending</th>{candidates.map((c) => <td class:list={[!c.eligible && 'is-out']}>{usd(c.spend)}{c.unpriced > 0 && <small> + {c.unpriced} unpriced</small>}</td>)}</tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="chf-dec pk-in" data-dec aria-label="Decision">
+        <p class="chf-ck">What the evidence supports</p>
+        <p class="chf-dt">No clear winner</p>
+        <p class="chf-dp">A is the smaller change. C is faster and cheaper to build. B failed two required criteria, so it can’t be recommended.</p>
+        <div class="chf-choose" role="group" aria-label="Your decision">
+          {candidates.filter((c) => c.eligible).map((c) => <button type="button" class="chf-btn" data-choose={c.id} aria-pressed="false">Choose {c.id}</button>)}
+        </div>
+        <p class="chf-said" data-said aria-live="polite">Your decision. Every candidate stays on record with its evidence.</p>
+      </section>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, typeSteps, reducedMotion, type Step } from '@/scripts/sequence';
+  import { goal, candidates, criteria } from '@/data/competition';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ce-hero]')) {
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const show = (sel: string, on = true) => qa(sel).forEach((e) => e.classList.toggle('is-hidden', !on));
+    const cand = (id: string, s: string, label?: string) => {
+      const c = q(`[data-cand="${id}"]`); c.dataset.s = s;
+      if (label !== undefined) q(`[data-cand="${id}"] [data-st]`).textContent = label;
+    };
+    const badge = (id: string, tone: string) => { q(`[data-cand="${id}"] [data-st]`).className = `pk-badge is-${tone}`; };
+    const dot = (k: string, s: string) => { q(`[data-dot="${k}"]`).dataset.s = s; };
+    const typed = typeSteps(() => q('[data-goal]'), goal, 300, 30);
+    const e = typed.end;
+    // Each candidate builds at its own pace; B finishes first, C last.
+    const pace = { A: { built: 5200, checked: 7600 }, B: { built: 4500, checked: 6800 }, C: { built: 6200, checked: 8600 } } as const;
+
+    const steps: Step[] = [
+      ...typed.steps,
+      { t: e + 300, run: () => { root.dataset.phase = 'pin'; show('[data-pin]'); } },
+      ...qa('[data-crit]').map((c, i) => ({ t: e + 650 + i * 170, run: () => c.classList.remove('is-hidden') })),
+      { t: e + 1700, run: () => { root.dataset.phase = 'propose'; show('[data-coord]'); q('[data-branch="out"]').classList.add('is-on'); } },
+      ...candidates.map((c, i) => ({ t: e + 1900 + i * 260, run: () => { q(`[data-cand="${c.id}"]`).classList.remove('is-hidden'); } })),
+      { t: e + 2900, run: () => { root.dataset.phase = 'build'; for (const c of candidates) cand(c.id, 'build', 'Preparing its environment…'); } },
+      { t: e + 3600, run: () => { for (const c of candidates) cand(c.id, 'build', 'Implementing…'); } },
+      ...candidates.flatMap((c) => {
+        const p = pace[c.id];
+        const n = criteria.length;
+        return [
+          { t: e + p.built, run: () => { cand(c.id, 'check', `Checking ${n} criteria…`); } },
+          ...criteria.map((k, i) => ({ t: e + p.built + 400 + i * 380, run: () => dot(`${c.id}-${k.key}`, c.results[k.key].ok ? 'ok' : 'fail') })),
+          { t: e + p.checked, run: () => {
+            const ok = criteria.filter((k) => c.results[k.key].ok).length;
+            cand(c.id, c.eligible ? 'ok' : 'fail', c.eligible ? `Verified · ${ok} of ${n}` : `${ok} of ${n} · not eligible`);
+            badge(c.id, c.eligible ? 'ok' : 'fail');
+          } },
+        ];
+      }),
+      { t: e + 9300, run: () => { root.dataset.phase = 'compare'; q('[data-branch="in"]').classList.add('is-on'); show('[data-cmp]'); } },
+      ...qa('[data-row]').map((r, i) => ({ t: e + 9600 + i * 320, run: () => r.classList.remove('is-hidden') })),
+      { t: e + 11200, run: () => { root.dataset.phase = 'decide'; show('[data-dec]'); } },
+      { t: e + 12200, run: () => { root.dataset.phase = 'done'; } },
+    ];
+    const choose = qa('[data-choose]');
+    const said = q('[data-said]');
+    const pick = (id: string | null) => {
+      choose.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.choose === id)));
+      qa('[data-cand]').forEach((c) => c.classList.toggle('is-chosen', c.dataset.cand === id));
+      said.textContent = id
+        ? `You chose ${id}. The other candidates stay on record with their evidence.`
+        : 'Your decision. Every candidate stays on record with its evidence.';
+    };
+    const seq = createSequence(root, steps, {
+      reset: () => {
+        root.dataset.phase = 'ask'; q('[data-goal]').textContent = ''; pick(null);
+        show('[data-pin], [data-crit], [data-coord], [data-cand], [data-cmp], [data-row], [data-dec]', false);
+        qa('[data-branch]').forEach((b) => b.classList.remove('is-on'));
+        for (const c of candidates) { cand(c.id, 'idle', 'Waiting'); badge(c.id, 'idle'); for (const k of criteria) dot(`${c.id}-${k.key}`, 'idle'); }
+      },
+    });
+    choose.forEach((b) => b.addEventListener('click', () => { seq.finish(); pick(b.dataset.choose!); }));
+    // "See approaches compete" replays the film from the goal.
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#compete-film"]')) {
+      a.addEventListener('click', () => { if (!reducedMotion()) seq.replay(); });
+    }
+  }
+</script>
+
+<style>
+  .chf { margin: 0; scroll-margin-top: 6rem; }
+  .chf-stage { display: grid; gap: 0; }
+
+  .chf-goal { display: grid; gap: 0.7rem; padding: 0.85rem 1rem; }
+  @media (min-width: 60rem) { .chf-goal { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; } }
+  .chf-gt { margin: 0.3rem 0 0; min-height: 1.4em; font-size: clamp(1.02rem, 0.95rem + 0.4vw, 1.2rem); font-weight: 650; letter-spacing: -0.015em; color: var(--foreground); }
+  .chf-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: var(--accent); opacity: 0; }
+  :global(.chf[data-phase='ask'][data-demo='playing']) .chf-caret { opacity: 1; animation: chf-blink 1s steps(1) infinite; }
+  @keyframes chf-blink { 50% { opacity: 0; } }
+  .chf-pins { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  @media (min-width: 60rem) { .chf-pins { max-width: 34rem; justify-content: flex-end; } }
+  .chf-pin { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.18rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.74rem; font-weight: 560; color: var(--foreground-secondary); background: var(--surface); }
+  .chf-pin :global(svg) { flex-shrink: 0; color: var(--foreground-muted); }
+  .chf-pin code { font-family: var(--font-mono); font-size: 0.72rem; color: var(--foreground); }
+  .chf-pin.is-rev { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); color: var(--foreground); }
+  .chf-pin.is-rev :global(svg), .chf-pin.is-crit :global(svg) { color: var(--accent-text); }
+
+  .chf-coord :global(svg) { display: inline-block; vertical-align: -0.15em; margin-right: 0.35rem; }
+  .chf-coord { margin: 0.8rem 0 0; display: flex; justify-content: center; font-size: 0.78rem; font-weight: 600; color: var(--accent-text); text-align: center; }
+
+  /* Branches: one stem fanning out to the three candidates, and back in. */
+  .chf-branch { position: relative; height: 1.5rem; display: none; }
+  @media (min-width: 48rem) { .chf-branch { display: block; } }
+  .chf-branch::before, .chf-branch::after, .chf-branch i { content: ''; position: absolute; border-color: var(--border-strong); border-style: dashed; transition: border-color 400ms; }
+  .chf-branch::before { left: 50%; width: 0; height: 50%; border-left-width: 1.5px; }
+  .chf-branch::after { left: calc(100% / 6); right: calc(100% / 6); top: 50%; height: 0; border-top-width: 1.5px; }
+  .chf-branch i { height: 50%; width: 0; border-left-width: 1.5px; }
+  .chf-branch i:nth-child(1) { left: calc(100% / 6); } .chf-branch i:nth-child(2) { left: 50%; } .chf-branch i:nth-child(3) { left: calc(500% / 6); }
+  .chf-branch.is-out::before { top: 0; } .chf-branch.is-out i { bottom: 0; }
+  .chf-branch.is-in::before { bottom: 0; } .chf-branch.is-in i { top: 0; }
+  .chf-branch.is-on::before, .chf-branch.is-on::after, .chf-branch.is-on i { border-color: var(--accent-text); }
+  .chf-branch.is-on i.is-cut { border-color: var(--danger); opacity: 0.6; }
+
+  .chf-cands { margin: 0.75rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  @media (min-width: 48rem) { .chf-cands { margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; } }
+  .chf-c { display: grid; gap: 0.55rem; align-content: start; min-width: 0; padding: 0.8rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, box-shadow 300ms, opacity 400ms, transform 450ms var(--ease-out); }
+  .chf-ch { display: flex; align-items: flex-start; gap: 0.55rem; min-width: 0; }
+  .chf-id { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: var(--radius-sm); background: var(--surface-elevated); font-size: 0.82rem; font-weight: 700; color: var(--foreground); }
+  .chf-cn { display: grid; gap: 0.1rem; min-width: 0; }
+  .chf-cn b { font-size: 0.9rem; font-weight: 640; color: var(--foreground); }
+  .chf-cn small { font-size: 0.74rem; line-height: 1.35; color: var(--foreground-secondary); }
+  .chf-env { margin: 0; display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: 0.74rem; font-weight: 560; color: var(--foreground); }
+  .chf-env :global(.h-6), .chf-env :global(.am svg) { width: 1.25rem; height: 1.25rem; }
+  .chf-own { margin-left: auto; font-weight: 500; color: var(--foreground-secondary); white-space: nowrap; }
+  @media (min-width: 48rem) and (max-width: 71.99rem) { .chf-own { display: none; } }
+  .chf-bar { height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .chf-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transform: scaleX(1); transition: transform 400ms var(--ease-out), background-color 300ms; }
+  .chf-c[data-s='idle'] .chf-bar i { transform: scaleX(0); }
+  .chf-c[data-s='build'] .chf-bar i { animation: chf-fill var(--d, 2.6s) var(--ease-out) forwards paused; }
+  .chf-c[data-cand='A'] { --d: 2.2s; } .chf-c[data-cand='B'] { --d: 1.6s; } .chf-c[data-cand='C'] { --d: 3.2s; }
+  :global(.chf[data-demo='playing']) .chf-c[data-s='build'] .chf-bar i { animation-play-state: running; }
+  @keyframes chf-fill { from { transform: scaleX(0.04); } to { transform: scaleX(0.92); } }
+  .chf-c[data-s='build'] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .chf-c[data-s='check'] { border-color: var(--warning); }
+  .chf-c[data-s='ok'] { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .chf-c[data-s='fail'] { border-style: dashed; border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
+  .chf-c[data-s='fail'] .chf-bar i { background: var(--danger); }
+  .chf-c[data-s='fail'] .chf-cn, .chf-c[data-s='fail'] .chf-env { opacity: 0.6; }
+  .chf-c.is-chosen { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .chf-ver { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .chf-dots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1.1rem); gap: 0.3rem; }
+  .chf-dots li { height: 0.55rem; border-radius: 999px; background: var(--border); transition: background-color 300ms, box-shadow 300ms; }
+  .chf-dots li[data-s='ok'] { background: var(--ok); }
+  .chf-dots li[data-s='fail'] { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+  .chf-ver .pk-badge { font-size: 0.7rem; }
+
+  .chf-out { margin-top: 0.75rem; display: grid; gap: 0.75rem; }
+  @media (min-width: 48rem) { .chf-out { margin-top: 0; } }
+  @media (min-width: 60rem) { .chf-out { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; } }
+  .chf-ck { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.74rem; font-weight: 620; letter-spacing: 0.05em; text-transform: uppercase; color: var(--foreground-muted); }
+  .chf-ck :global(svg) { color: var(--accent-text); }
+  .chf-cmp { padding: 0.8rem 0.9rem; }
+  .chf-t { margin-top: 0.45rem; width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .chf-t th, .chf-t td { padding: 0.34rem 0.4rem; text-align: right; border-top: 1px solid var(--border); }
+  .chf-t thead th { border-top: 0; font-size: 0.78rem; font-weight: 700; color: var(--foreground); }
+  .chf-t tbody th { text-align: left; font-weight: 500; color: var(--foreground-secondary); }
+  .chf-t td { font-weight: 600; color: var(--foreground); }
+  .chf-t td small { font-weight: 500; color: var(--warning); }
+  .chf-t .is-out { color: var(--foreground-muted); font-weight: 500; }
+  .chf-t td.is-ok { color: var(--accent-text); } .chf-t td.is-fail { color: var(--danger); }
+  @media (max-width: 29.99rem) { .chf-t { font-size: 0.72rem; } .chf-t th, .chf-t td { padding-inline: 0.2rem; } .chf-t td small { display: block; } }
+  .chf-dec { display: grid; align-content: start; gap: 0.45rem; padding: 0.85rem 0.95rem; border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--warning) 7%, var(--background)); }
+  .chf-dt { margin: 0; font-size: 1.05rem; font-weight: 680; letter-spacing: -0.015em; color: var(--foreground); }
+  .chf-dp { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .chf-choose { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chf-btn { padding: 0.35rem 0.8rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); font-size: 0.8rem; font-weight: 600; color: var(--foreground); transition: background-color 200ms, border-color 200ms; }
+  .chf-btn:hover { background: var(--surface-hover); }
+  .chf-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .chf-btn[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); }
+  .chf-said { margin: 0; min-height: 2.6em; font-size: 0.74rem; line-height: 1.45; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .chf-bar i { animation: none !important; } .chf-caret { display: none; } .chf-c { transition: none; } }
+</style>

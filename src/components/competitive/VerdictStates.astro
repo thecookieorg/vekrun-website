@@ -1,0 +1,117 @@
+---
+/**
+ * Every outcome a comparison can have, with the evidence that leads to it:
+ * one candidate qualifies; both qualify and one is clearly better; both
+ * qualify with real trade-offs; neither qualifies. Vekrun never manufactures
+ * a winner: with trade-offs the choice is the developer's, and with no
+ * qualifying candidate there's no recommendation at all. The payment
+ * comparison supplies the first and third; search and order processing the
+ * others. The markup shows the first state.
+ */
+import { secs, byId, lines, usd } from '@/data/competition';
+import { Check, X, ShieldCheck, ShieldX } from '@lucide/astro';
+
+type Cand = { id: string; name: string; ok: boolean; facts: string[] };
+type State = { k: string; tab: string; goal: string; cands: Cand[]; tone: 'ok' | 'warn' | 'none'; t: string; p: string };
+const A = byId('A'), B = byId('B'), C = byId('C');
+const states: State[] = [
+  { k: 'one', tab: 'One qualifies', goal: 'Prevent duplicate payment processing', tone: 'ok',
+    cands: [
+      { id: 'A', name: A.name, ok: true, facts: ['4 of 4 criteria', `${lines(A)} lines`] },
+      { id: 'B', name: B.name, ok: false, facts: ['2 of 4 criteria', 'Concurrent duplicates failed'] },
+    ],
+    t: 'Recommended: A', p: 'The only candidate verified against every required criterion. B’s evidence stays available for review.' },
+  { k: 'clear', tab: 'One is clearly better', goal: 'Reduce product search latency', tone: 'ok',
+    cands: [
+      { id: 'A', name: 'Query optimization', ok: true, facts: ['4 of 4 criteria', '96 lines · p95 1.20 s · $1.80'] },
+      { id: 'C', name: 'Search index', ok: true, facts: ['4 of 4 criteria', '410 lines · p95 1.12 s · $1.90'] },
+    ],
+    t: 'Recommended: A', p: 'A is clearly the smaller change. Time per run and spending are within 10% of each other, so they count as equal. A is at least as good on everything and better on one.' },
+  { k: 'trade', tab: 'Both qualify, with trade-offs', goal: 'Prevent duplicate payment processing', tone: 'warn',
+    cands: [
+      { id: 'A', name: A.name, ok: true, facts: ['4 of 4 criteria', `${lines(A)} lines · p95 ${secs(A.p95)} · ${usd(A.spend)}`] },
+      { id: 'C', name: C.name, ok: true, facts: ['4 of 4 criteria', `${lines(C)} lines · p95 ${secs(C.p95)} · ${usd(C.spend)}`] },
+    ],
+    t: 'No clear winner', p: 'A is the smaller change; C is faster and cheaper. Each is clearly better somewhere, so Vekrun leaves the decision to you, or to the priority you set.' },
+  { k: 'none', tab: 'Neither qualifies', goal: 'Simplify order processing', tone: 'none',
+    cands: [
+      { id: 'A', name: 'Service extraction', ok: false, facts: ['3 of 4 criteria', 'Refunds changed behaviour'] },
+      { id: 'C', name: 'Event-driven workflow', ok: false, facts: ['3 of 4 criteria', 'An order lost after interruption'] },
+    ],
+    t: 'No recommendation', p: 'Neither implementation meets every required criterion, so Vekrun doesn’t pick one. Both stay available with their evidence for further investigation.' },
+];
+---
+<figure class="vs" data-verdicts data-state="one" aria-label="The four possible outcomes of a comparison and what Vekrun recommends for each">
+  <div class="pk-tabs vs-tabs" role="tablist" aria-label="Comparison outcomes">
+    {states.map((s, i) => <button type="button" class="pk-tab" role="tab" id={`vs-t-${s.k}`} aria-controls={`vs-p-${s.k}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={s.k}>{s.tab}</button>)}
+  </div>
+  <div class="pk-stage vs-stage">
+    {states.map((s, i) => (
+      <div class:list={['vs-p', i !== 0 && 'is-off']} role="tabpanel" id={`vs-p-${s.k}`} aria-labelledby={`vs-t-${s.k}`} data-panel={s.k}>
+        <p class="pk-k">{s.goal}</p>
+        <div class="vs-cands">
+          {s.cands.map((c) => (
+            <section class:list={['vs-c', c.ok ? 'is-ok' : 'is-fail']} aria-label={`Approach ${c.id}`}>
+              <p class="vs-ch"><span class="vs-id">{c.id}</span><b>{c.name}</b></p>
+              <p class="vs-st">{c.ok ? <ShieldCheck class="h-4 w-4" aria-hidden="true" /> : <ShieldX class="h-4 w-4" aria-hidden="true" />}{c.ok ? 'Verified' : 'Required check failed'}</p>
+              <ul>{c.facts.map((f, fi) => <li>{fi === 0 ? (c.ok ? <Check class="h-3.5 w-3.5" aria-hidden="true" /> : <X class="h-3.5 w-3.5" aria-hidden="true" />) : null}{f}</li>)}</ul>
+            </section>
+          ))}
+        </div>
+        <section class:list={['vs-v', `is-${s.tone}`]} aria-label="What Vekrun recommends">
+          <p class="vs-vt">{s.t}</p>
+          <p class="vs-vp">{s.p}</p>
+        </section>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-verdicts]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const select = (i: number, focus = false) => {
+      root.dataset.state = tabs[i]!.dataset.tab!;
+      tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
+      panels.forEach((p, n) => p.classList.toggle('is-off', n !== i));
+      if (focus) tabs[i]!.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault(); select((i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length, true);
+      });
+    });
+  }
+</script>
+
+<style>
+  .vs { margin: 0; }
+  .vs-tabs { margin-bottom: 1rem; }
+  /* Every outcome sits in the same cell, so switching never changes the height. */
+  .vs-stage { display: grid; }
+  .vs-p { grid-area: 1 / 1; display: grid; align-content: start; gap: 0.85rem; transition: opacity 300ms; }
+  .vs-p.is-off { visibility: hidden; opacity: 0; }
+  .vs-cands { display: grid; gap: 0.75rem; }
+  @media (min-width: 40rem) { .vs-cands { grid-template-columns: 1fr 1fr; } }
+  .vs-c { display: grid; gap: 0.45rem; padding: 0.95rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .vs-c.is-ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .vs-c.is-fail { border-style: dashed; border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); }
+  .vs-ch { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.98rem; color: var(--foreground); }
+  .vs-id { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: var(--radius-sm); background: var(--surface-elevated); font-weight: 700; font-size: 0.85rem; }
+  .vs-st { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.86rem; font-weight: 600; }
+  .is-ok > .vs-st { color: var(--accent-text); } .is-fail > .vs-st { color: var(--danger); }
+  .vs-c ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .vs-c li { display: flex; align-items: center; gap: 0.35rem; font-variant-numeric: tabular-nums; }
+  .vs-c li:not(:first-child) { padding-left: 1.2rem; }
+  .is-ok li :global(svg) { color: var(--accent-text); } .is-fail li :global(svg) { color: var(--danger); }
+  .vs-v { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .vs-v.is-ok { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--background)); }
+  .vs-v.is-warn { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); background: color-mix(in srgb, var(--warning) 7%, var(--background)); }
+  .vs-v.is-none { border-color: var(--border-strong); background: var(--surface-elevated); }
+  .vs-vt { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); }
+  .vs-vp { margin: 0.3rem 0 0; max-width: 50rem; font-size: 0.92rem; line-height: 1.55; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .vs-p { transition: none; } }
+</style>

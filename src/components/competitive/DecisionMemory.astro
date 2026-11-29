@@ -1,0 +1,164 @@
+---
+/**
+ * Choosing a candidate becomes an approved engineering decision in
+ * Engineering Memory: the selected approach with its Proof Pack, the
+ * comparison reference, the alternatives that were considered with their
+ * evidence, and the developer's optional reasoning, linked to the code it
+ * concerns. Choosing doesn't merge or deploy anything; the implementation
+ * continues through the usual delivery workflow. Visitors can choose A or
+ * C, retain every approach, or take no recommendation. Those last two
+ * complete the comparison without selecting anything: no approved decision,
+ * no selected implementation, nothing sent to delivery. The markup is A
+ * chosen.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { candidates, comparisonRef, byId, passed } from '@/data/competition';
+import { Scale, BrainCircuit, FileCode2, ShieldCheck, GitPullRequest, Check } from '@lucide/astro';
+const why = { A: 'Smallest verified change, with no new component to run.', C: 'Fastest under the workload and cheapest to build; the ledger is worth its size.' };
+type Kind = 'select' | 'keep' | 'none';
+const evidence = (c: (typeof candidates)[number]) => `${c.id} · ${c.name} · ${c.eligible ? 'verified' : `${passed(c)} of 4`}`;
+const done = (kind: Exclude<Kind, 'select'>) => ({
+  kind,
+  k: 'Comparison outcome',
+  t: kind === 'keep' ? 'Comparison completed: every approach retained' : 'Comparison completed: no recommendation taken',
+  d: 'No implementation selected · nothing sent to delivery',
+  sel: 'None selected',
+  alts: candidates.map(evidence),
+  why: kind === 'keep' ? 'None given' : 'No recommendation taken.',
+  mem: kind === 'keep' ? 'Comparison: every approach retained' : 'Comparison: no recommendation taken',
+  files: candidates.map((c) => c.branch),
+});
+const record = (id: 'A' | 'C') => {
+  const c = byId(id);
+  return {
+    kind: 'select' as Kind,
+    k: 'Engineering decision',
+    t: `Approach ${c.id} selected: ${c.name.toLowerCase()} for payment idempotency`,
+    d: 'Approved decision · chosen by the developer',
+    sel: `Implementation and its Proof Pack · ${passed(c)} of 4`,
+    alts: candidates.filter((o) => o.id !== id).map((o) => `${o.id} · ${o.name} · ${o.eligible ? 'verified, not chosen' : `failed ${4 - passed(o)} required criteria`}`),
+    why: why[id],
+    mem: `Decision: ${c.name.toLowerCase()}`,
+    files: c.changes.slice(0, 3).map((f) => f.split('/').pop()!),
+  };
+};
+const records = { A: record('A'), C: record('C'), keep: done('keep'), none: done('none') };
+const first = records.A;
+---
+<figure class="dm" data-decision data-pick="A" data-kind="select" data-phase="done" data-records={JSON.stringify(records)} aria-label="The developer chooses approach A. An approved decision with the comparison reference, the alternatives and the reasoning is recorded in Engineering Memory, linked to the payment code. Nothing is merged or deployed by choosing.">
+  <div class="dm-grid">
+    <section class="dm-pick pk-stage" aria-label="Your choice">
+      <p class="pk-k">{comparisonRef} · your choice</p>
+      <div class="dm-btns" role="group" aria-label="Choose what to keep">
+        {candidates.filter((c) => c.eligible).map((c) => <button type="button" class="dm-btn" data-choose={c.id} aria-pressed={c.id === 'A' ? 'true' : 'false'}><b>Choose {c.id}</b><span>{c.name}</span></button>)}
+        <button type="button" class="dm-btn" data-choose="keep" aria-pressed="false"><b>Keep all</b><span>Retain every approach</span></button>
+        <button type="button" class="dm-btn" data-choose="none" aria-pressed="false"><b>Choose none</b><span>Take no recommendation</span></button>
+      </div>
+      <p class="dm-next"><GitPullRequest class="h-4 w-4" aria-hidden="true" /><span>Choosing doesn’t merge or deploy anything. A selected implementation continues through your usual review, delivery and permissions; keeping all or choosing none sends nothing to delivery.</span></p>
+    </section>
+
+    <section class="dm-rec pk-card pk-in" data-rec aria-live="polite" aria-label="Engineering decision">
+      <p class="dm-rk"><Scale class="h-4 w-4" aria-hidden="true" /><span data-r-k>{first.k}</span></p>
+      <p class="dm-rt" data-r-t>{first.t}</p>
+      <p class="dm-rd" data-r-d>{first.d}</p>
+      <dl class="dm-f">
+        <div class="pk-in" data-f><dt>Selected</dt><dd data-r-sel><ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" /><span data-r-seltext>{first.sel}</span></dd></div>
+        <div class="pk-in" data-f><dt>Alternatives considered</dt><dd><ul data-r-alts>{first.alts.map((a) => <li>{a}</li>)}</ul></dd></div>
+        <div class="pk-in" data-f><dt>Reasoning</dt><dd data-r-why>{first.why}</dd></div>
+        <div class="pk-in" data-f><dt>Comparison</dt><dd>{comparisonRef} · evidence for every candidate</dd></div>
+      </dl>
+    </section>
+
+    <section class="dm-mem pk-stage is-grid pk-in" data-mem aria-label="Engineering Memory">
+      <p class="dm-mh"><BrainCircuit class="h-4 w-4" aria-hidden="true" /><b>Engineering Memory</b></p>
+      <ul class="dm-links">
+        <li class="is-dec"><Check class="h-3.5 w-3.5" aria-hidden="true" /><span data-m-dec>{first.mem}</span></li>
+        {first.files.map((f) => <li><FileCode2 class="h-3.5 w-3.5" aria-hidden="true" /><code data-m-file>{f}</code></li>)}
+        <li><Scale class="h-3.5 w-3.5" aria-hidden="true" />Alternatives and their evidence</li>
+      </ul>
+      <p class="dm-mp">The next time someone asks how payments avoid duplicates, Vekrun and every agent start from this comparison: what was decided, and the approaches already tried.</p>
+    </section>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  type Rec = { kind: string; k: string; t: string; d: string; sel: string; alts: string[]; why: string; mem: string; files: string[] };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-decision]')) {
+    const records = JSON.parse(root.dataset.records!) as Record<string, Rec>;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const btns = qa('[data-choose]');
+    const fill = (id: string) => {
+      const r = records[id]!;
+      root.dataset.pick = id;
+      root.dataset.kind = r.kind;
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.choose === id)));
+      q('[data-r-k]').textContent = r.k; q('[data-r-t]').textContent = r.t; q('[data-r-d]').textContent = r.d;
+      q('[data-r-seltext]').textContent = r.sel; q('[data-r-why]').textContent = r.why;
+      const alts = q('[data-r-alts]'); alts.replaceChildren(...r.alts.map((a) => { const li = document.createElement('li'); li.textContent = a; return li; }));
+      qa('[data-m-file]').forEach((f, i) => { f.textContent = r.files[i] ?? ''; });
+      q('[data-m-dec]').textContent = r.mem;
+    };
+    const steps: Step[] = [
+      { t: 600, run: () => fill('A') },
+      { t: 1300, run: () => q('[data-rec]').classList.remove('is-hidden') },
+      ...qa('[data-f]').map((f, i) => ({ t: 1800 + i * 450, run: () => f.classList.remove('is-hidden') })),
+      { t: 4000, run: () => { q('[data-mem]').classList.remove('is-hidden'); root.dataset.phase = 'done'; } },
+    ];
+    const seq = createSequence(root, steps, {
+      reset: () => {
+        root.dataset.phase = 'pick';
+        btns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        qa('[data-rec], [data-f], [data-mem]').forEach((e) => e.classList.add('is-hidden'));
+      },
+    });
+    btns.forEach((b) => b.addEventListener('click', () => { seq.finish(); fill(b.dataset.choose!); }));
+  }
+</script>
+
+<style>
+  .dm { margin: 0; }
+  .dm-grid { display: grid; gap: 1rem; }
+  @media (min-width: 64rem) { .dm-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr) minmax(0, 0.95fr); align-items: start; } }
+  .dm-pick { display: grid; gap: 0.85rem; }
+  .dm-btns { display: grid; gap: 0.45rem; }
+  .dm-btn { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); text-align: left; transition: border-color 200ms, background-color 200ms, box-shadow 200ms; }
+  .dm-btn:hover { border-color: var(--border-strong); }
+  .dm-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .dm-btn b { font-size: 0.9rem; color: var(--foreground); }
+  .dm-btn span { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .dm-btn[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-subtle); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .dm-next { margin: 0; display: flex; gap: 0.5rem; font-size: 0.82rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .dm-next :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--foreground-muted); }
+
+  .dm-rec { display: grid; gap: 0.5rem; padding: 1.05rem 1.15rem; border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+  .dm-rk { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.74rem; font-weight: 640; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+  .dm-rt { margin: 0; min-height: 2.7em; font-size: 1.02rem; font-weight: 650; line-height: 1.35; color: var(--foreground); }
+  .dm-rd { margin: 0; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .dm-f { margin: 0.25rem 0 0; display: grid; gap: 0.55rem; }
+  .dm-f div { display: grid; gap: 0.15rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+  .dm-f dt { font-size: 0.74rem; font-weight: 600; color: var(--foreground-muted); }
+  .dm-f dd { margin: 0; display: flex; gap: 0.35rem; font-size: 0.84rem; line-height: 1.45; color: var(--foreground); }
+  .dm-f dd :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--accent-text); }
+  .dm-f ul { margin: 0; padding: 0; list-style: none; display: grid; align-content: start; gap: 0.15rem; min-height: calc(3 * 1.45em + 0.3rem); }
+  /* Keeping all or choosing none completes the comparison; nothing reads as selected. */
+  :global(.dm[data-kind='keep']) .dm-rec, :global(.dm[data-kind='none']) .dm-rec { border-color: var(--border-strong); }
+  :global(.dm[data-kind='keep']) .dm-rk, :global(.dm[data-kind='none']) .dm-rk { color: var(--foreground-secondary); }
+  :global(.dm[data-kind='keep']) [data-r-sel], :global(.dm[data-kind='none']) [data-r-sel] { color: var(--foreground-secondary); }
+  :global(.dm[data-kind='keep']) [data-r-sel] :global(svg), :global(.dm[data-kind='none']) [data-r-sel] :global(svg) { display: none; }
+  :global(.dm[data-kind='keep']) .dm-links li.is-dec, :global(.dm[data-kind='none']) .dm-links li.is-dec { border-color: var(--border-strong); font-weight: 560; }
+  :global(.dm[data-kind='keep']) .dm-links li.is-dec :global(svg), :global(.dm[data-kind='none']) .dm-links li.is-dec :global(svg) { color: var(--foreground-muted); }
+
+  .dm-mem { display: grid; gap: 0.7rem; }
+  .dm-mh { margin: 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.95rem; color: var(--foreground); }
+  .dm-mh :global(svg) { color: var(--accent-text); }
+  .dm-links { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+  .dm-links li { display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); font-size: 0.8rem; color: var(--foreground-secondary); }
+  .dm-links li :global(svg) { flex-shrink: 0; color: var(--foreground-muted); }
+  .dm-links li.is-dec { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); color: var(--foreground); font-weight: 600; }
+  .dm-links li.is-dec :global(svg) { color: var(--accent-text); }
+  .dm-links code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--foreground); }
+  .dm-mp { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--foreground-secondary); }
+</style>

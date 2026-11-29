@@ -1,0 +1,178 @@
+---
+/**
+ * Configure a comparison and watch it run against its spending limit: two
+ * or three approaches, optional performance measurement, the decision
+ * priority and a comparison-wide limit. Each candidate is a complete Factory
+ * run that records its spending; when the recorded total reaches the limit,
+ * candidates still running are stopped and finished ones keep their
+ * evidence. When the run is over, the decision priority picks from the
+ * candidates that finished and qualified. Changing the configuration runs
+ * it again. The markup is the
+ * finished default configuration.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { candidates, spendLimit, usd } from '@/data/competition';
+import { at, summary, recommend, SPAN, type Config } from '@/scripts/compareBudget';
+import { Gauge, CircleDollarSign, Scale } from '@lucide/astro';
+const cfg: Config = { count: 3, measure: true, limit: spendLimit, priority: 'balanced' };
+const end = at(cfg, SPAN);
+const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 'Stopped at the limit', idle: 'Waiting' } as const;
+---
+<figure class="bc" data-budget data-count="3" data-measure="on" aria-label="A comparison configured with three approaches, performance measurement and a spending limit. Each candidate records its spending as it runs; reaching the limit stops candidates still running and keeps finished evidence.">
+  <div class="bc-grid">
+    <div class="bc-cfg pk-stage" role="group" aria-label="Configure your comparison">
+      <p class="bc-h">Configure your comparison</p>
+      <fieldset class="bc-seg">
+        <legend>Number of approaches</legend>
+        <label><input type="radio" name="bc-count" value="2" data-count-in /><span>2 approaches</span></label>
+        <label><input type="radio" name="bc-count" value="3" checked data-count-in /><span>3 approaches</span></label>
+      </fieldset>
+      <label class="bc-chk"><input type="checkbox" checked data-measure-in /><span><b>Measure performance before and after</b><small>Each candidate also runs the workload.</small></span></label>
+      <label class="bc-sel"><span>Decision priority</span>
+        <select data-priority-in><option value="balanced" selected>Balanced</option><option value="cost">Lower implementation cost</option><option value="smallest">Smaller code changes</option></select>
+      </label>
+      <label class="bc-range"><span>Comparison spending limit <output data-limit-out>{usd(spendLimit)}</output></span>
+        <input type="range" min="4" max="16" step="0.5" value={spendLimit} data-limit-in aria-valuetext={usd(spendLimit)} />
+      </label>
+    </div>
+
+    <section class="bc-run pk-stage is-grid" aria-label="The comparison running">
+      <div class="bc-meter">
+        <p class="bc-mt"><CircleDollarSign class="h-4 w-4" aria-hidden="true" />Known spending <b data-total>{usd(end.total)}</b><span>of <span data-limit>{usd(spendLimit)}</span></span></p>
+        <p class="bc-bar" aria-hidden="true"><i data-fill style={`--k:${Math.min(1, end.total / spendLimit)}`}></i></p>
+      </div>
+      <ol class="bc-lanes">
+        {candidates.map((c) => { const l = end.lanes.find((x) => x.id === c.id); return (
+          <li class="bc-l" data-lane={c.id} data-s={l?.state ?? 'idle'}>
+            <p class="bc-lh"><span class="bc-id">{c.id}</span><b>{c.name}</b><span class="bc-ls" data-ls>{label[l?.state ?? 'idle']}</span></p>
+            <p class="bc-track" aria-hidden="true">
+              <i class="bc-build" data-build style={`--w:${c.minutes / SPAN}; --k:${l ? Math.min(l.at, c.minutes) / c.minutes : 0}`}></i>
+              <i class="bc-work" data-work style={`--x:${c.minutes / SPAN}; --w:${3 / SPAN}; --k:${l && l.at > c.minutes ? (l.at - c.minutes) / 3 : 0}`}></i>
+            </p>
+            <p class="bc-lf"><span>Factory run</span><span class="bc-plus">+ Workload</span><span class="bc-sp" data-sp>{usd(l?.spent ?? 0)}{c.unpriced > 0 && ` + ${c.unpriced} calls unpriced`}</span></p>
+          </li>
+        ); })}
+      </ol>
+      <p class="bc-axis" aria-hidden="true"><span>0 min</span><span>15 min</span><span>{SPAN} min</span></p>
+      <div class="bc-res" aria-live="polite">
+        <p class="bc-out" data-out>{summary(cfg)}</p>
+        <p class="bc-rec" data-rec><Scale class="h-4 w-4" aria-hidden="true" /><span data-rec-t>{recommend(cfg)}</span></p>
+      </div>
+    </section>
+  </div>
+  <p class="bc-fine"><Gauge class="h-4 w-4" aria-hidden="true" />Each candidate is a complete Factory run, so more alternatives mean more execution and potentially more model spending. The limit acts on recorded spending: calls with unknown prices are listed, never counted as $0, and each Work Item’s own spending controls still apply.</p>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { at, summary, recommend, SPAN, type Config, type Priority } from '@/scripts/compareBudget';
+  import { candidates } from '@/data/competition';
+  const usd = (n: number) => `$${n.toFixed(2)}`;
+  const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 'Stopped at the limit', idle: 'Waiting' } as const;
+  for (const root of document.querySelectorAll<HTMLElement>('[data-budget]')) {
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const cfg: Config = { count: 3, measure: true, limit: Number(q<HTMLInputElement>('[data-limit-in]').value), priority: q<HTMLSelectElement>('[data-priority-in]').value as Priority };
+    const render = (t: number) => {
+      const s = at(cfg, t);
+      q('[data-total]').textContent = usd(s.total);
+      q('[data-fill]').style.setProperty('--k', String(Math.min(1, s.total / cfg.limit)));
+      for (const c of candidates) {
+        const lane = q(`[data-lane="${c.id}"]`);
+        const l = s.lanes.find((x) => x.id === c.id);
+        lane.dataset.s = l?.state ?? 'idle';
+        lane.querySelector<HTMLElement>('[data-ls]')!.textContent = label[l?.state ?? 'idle'];
+        lane.querySelector<HTMLElement>('[data-build]')!.style.setProperty('--k', String(l ? Math.min(l.at, c.minutes) / c.minutes : 0));
+        lane.querySelector<HTMLElement>('[data-work]')!.style.setProperty('--k', String(l && cfg.measure && l.at > c.minutes ? (l.at - c.minutes) / 3 : 0));
+        lane.querySelector<HTMLElement>('[data-sp]')!.textContent = `${usd(l?.spent ?? 0)}${c.unpriced > 0 ? ` + ${c.unpriced} calls unpriced` : ''}`;
+      }
+      q('[data-out]').textContent = t >= SPAN ? summary(cfg) : 'Running…';
+      q('[data-rec-t]').textContent = recommend(cfg);
+      q('[data-rec]').classList.toggle('is-wait', t < SPAN);
+    };
+    // One step per simulated minute.
+    const steps: Step[] = Array.from({ length: SPAN + 1 }, (_, m) => ({ t: 300 + m * 170, run: () => render(m) }));
+    const seq = createSequence(root, steps, { reset: () => render(0) });
+    const apply = () => {
+      root.dataset.count = String(cfg.count); root.dataset.measure = cfg.measure ? 'on' : 'off';
+      q('[data-limit]').textContent = usd(cfg.limit); q('[data-limit-out]').textContent = usd(cfg.limit);
+      q<HTMLInputElement>('[data-limit-in]').setAttribute('aria-valuetext', usd(cfg.limit));
+      seq.replay();
+    };
+    root.querySelectorAll<HTMLInputElement>('[data-count-in]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { cfg.count = Number(r.value) as 2 | 3; apply(); } }));
+    q<HTMLInputElement>('[data-measure-in]').addEventListener('change', (e) => { cfg.measure = (e.target as HTMLInputElement).checked; apply(); });
+    const range = q<HTMLInputElement>('[data-limit-in]');
+    // The label follows the slider at once; the run restarts when the value settles.
+    range.addEventListener('input', () => { q('[data-limit-out]').textContent = usd(Number(range.value)); });
+    range.addEventListener('change', () => { cfg.limit = Number(range.value); apply(); });
+    // The priority only changes the reading of a finished run, so it doesn't run it again.
+    q<HTMLSelectElement>('[data-priority-in]').addEventListener('change', (e) => {
+      cfg.priority = (e.target as HTMLSelectElement).value as Priority;
+      seq.finish();
+      q('[data-rec-t]').textContent = recommend(cfg);
+    });
+  }
+</script>
+
+<style>
+  .bc { margin: 0; }
+  .bc-grid { display: grid; gap: 1rem; }
+  @media (min-width: 62rem) { .bc-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); align-items: start; } }
+  .bc-cfg { display: grid; gap: 1rem; }
+  .bc-h { margin: 0; font-size: 1.05rem; font-weight: 660; color: var(--foreground); }
+  .bc-seg { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .bc-seg legend { margin-bottom: 0.45rem; padding: 0; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .bc-seg label { position: relative; cursor: pointer; }
+  .bc-seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .bc-seg span { display: inline-block; padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.86rem; font-weight: 560; color: var(--foreground-secondary); transition: border-color 200ms, background-color 200ms, color 200ms; }
+  .bc-seg input:checked + span { border-color: var(--accent); background: var(--accent-subtle); color: var(--foreground); }
+  .bc-seg input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .bc-chk { display: flex; gap: 0.6rem; align-items: flex-start; cursor: pointer; }
+  .bc-chk input { margin-top: 0.2rem; width: 1rem; height: 1rem; accent-color: var(--accent-text); flex-shrink: 0; }
+  .bc-chk b { display: block; font-size: 0.9rem; font-weight: 600; color: var(--foreground); }
+  .bc-chk small { display: block; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .bc-sel { display: grid; gap: 0.35rem; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .bc-sel select { padding: 0.45rem 0.6rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--background); font-size: 0.88rem; color: var(--foreground); }
+  .bc-range { display: grid; gap: 0.45rem; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .bc-range > span { display: flex; justify-content: space-between; align-items: baseline; }
+  .bc-range output { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .bc-range input { width: 100%; accent-color: var(--accent-text); }
+  .bc-sel select:focus-visible, .bc-range input:focus-visible, .bc-chk input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  .bc-run { display: grid; gap: 0.75rem; }
+  .bc-res { display: grid; gap: 0.5rem; }
+  .bc-rec { margin: 0; display: flex; gap: 0.45rem; min-height: 2.9em; padding: 0.6rem 0.75rem; border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--warning) 6%, var(--background)); font-size: 0.86rem; line-height: 1.45; color: var(--foreground); transition: opacity 300ms; }
+  .bc-rec :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--warning); }
+  .bc-rec.is-wait { opacity: 0; }
+  .bc-mt { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; font-size: 0.86rem; color: var(--foreground-secondary); }
+  .bc-mt :global(svg) { align-self: center; color: var(--accent-text); }
+  .bc-mt b { font-size: 1.35rem; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .bc-bar { position: relative; margin: 0.45rem 0 0; height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .bc-bar i { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform-origin: left; transform: scaleX(var(--k, 0)); transition: transform 170ms linear; }
+  .bc-lanes { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
+  .bc-l { padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms; }
+  :global(.bc[data-count='2']) .bc-l[data-lane='C'] { display: none; }
+  .bc-l[data-s='running'] { border-color: var(--accent); }
+  .bc-l[data-s='stopped'] { border-color: var(--warning); border-style: dashed; }
+  .bc-lh { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; color: var(--foreground); }
+  .bc-id { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: var(--radius-sm); background: var(--accent-subtle); font-weight: 700; font-size: 0.78rem; color: var(--accent-text); }
+  .bc-ls { margin-left: auto; font-size: 0.76rem; font-weight: 600; color: var(--foreground-secondary); }
+  .bc-l[data-s='running'] .bc-ls { color: var(--accent-text); }
+  .bc-l[data-s='stopped'] .bc-ls { color: var(--warning); }
+  .bc-track { position: relative; margin: 0.45rem 0 0; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--border) 70%, transparent); }
+  .bc-track i { position: absolute; top: 0; bottom: 0; border-radius: 999px; overflow: hidden; }
+  .bc-track i::after { content: ''; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--k, 0)); transition: transform 170ms linear; }
+  .bc-build { left: 0; width: calc(var(--w) * 100%); background: color-mix(in srgb, var(--accent) 20%, transparent); }
+  .bc-build::after { background: var(--accent); }
+  .bc-work { left: calc(var(--x) * 100%); width: calc(var(--w) * 100%); background: color-mix(in srgb, var(--foreground) 10%, transparent); }
+  .bc-work::after { background: var(--foreground-secondary); }
+  :global(.bc[data-measure='off']) .bc-work, :global(.bc[data-measure='off']) .bc-plus { display: none; }
+  .bc-l[data-s='stopped'] .bc-build::after { background: var(--warning); }
+  .bc-lf { margin: 0.4rem 0 0; display: flex; gap: 0.6rem; font-size: 0.74rem; color: var(--foreground-secondary); }
+  .bc-sp { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .bc-axis { margin: -0.3rem 0 0; display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--foreground-secondary); }
+  .bc-out { margin: 0; min-height: 3em; font-size: 0.9rem; line-height: 1.5; font-weight: 560; color: var(--foreground); }
+  .bc-fine { margin: 1rem 0 0; display: flex; gap: 0.5rem; align-items: flex-start; max-width: 60rem; font-size: 0.84rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .bc-fine :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--foreground-muted); }
+  @media (prefers-reduced-motion: reduce) { .bc-bar i, .bc-track i::after { transition: none; } }
+</style>

@@ -1,0 +1,146 @@
+---
+/**
+ * The three decision priorities applied to the two verified candidates.
+ * Every measure the recommendation compares is shown with its result, using
+ * the same rule as the app: a difference within 10% is a tie. Balanced
+ * recommends only a candidate that's no worse on every measure and better on
+ * at least one; A is smaller, C faster and cheaper, so there's no clear
+ * winner. Cost and smallest change resolve that trade-off their own way.
+ * Execution duration is shown and never used. The markup is Balanced.
+ */
+import { secs, byId, clearlyLess, lines, usd } from '@/data/competition';
+import { ShieldCheck, Check, Minus, Award } from '@lucide/astro';
+
+const A = byId('A'), C = byId('C');
+type M = { k: string; t: string; a: number; c: number; fmt: (n: number) => string; win: 'A' | 'C' | null; uses: string[] };
+const cmp = (a: number, c: number) => (clearlyLess(a, c) ? 'A' : clearlyLess(c, a) ? 'C' : null);
+const measures: M[] = [
+  { k: 'size', t: 'Change size', a: lines(A), c: lines(C), fmt: (n) => `${n} lines`, win: cmp(lines(A), lines(C)), uses: ['balanced', 'smallest'] },
+  { k: 'callers', t: 'Possible unresolved callers', a: A.unresolvedCallers, c: C.unresolvedCallers, fmt: String, win: cmp(A.unresolvedCallers, C.unresolvedCallers), uses: ['balanced'] },
+  { k: 'p95', t: 'p95 per workload run', a: A.p95, c: C.p95, fmt: secs, win: cmp(A.p95, C.p95), uses: ['balanced'] },
+  { k: 'spend', t: 'Known model spending', a: A.spend, c: C.spend, fmt: usd, win: cmp(A.spend, C.spend), uses: ['balanced', 'cost'] },
+];
+const verdicts = {
+  balanced: { rec: null, t: 'No clear winner', p: `Both qualify, and each is clearly better somewhere: A is the smaller change, C is faster and cheaper. Neither is at least as good on everything, so the decision is yours.` },
+  cost: { rec: 'C', t: 'Recommended: C', p: `C is clearly cheaper to build: ${usd(C.spend)} against ${usd(A.spend)}. That resolves the trade-off. A stays available.` },
+  smallest: { rec: 'A', t: 'Recommended: A', p: `A is clearly the smaller change: ${lines(A)} lines against ${lines(C)}. That resolves the trade-off. C stays available.` },
+} as const;
+const options = [
+  { k: 'balanced', t: 'Balanced', d: 'Recommend only a clear winner.' },
+  { k: 'cost', t: 'Lower implementation cost', d: 'Prefer the clearly cheaper eligible candidate.' },
+  { k: 'smallest', t: 'Smaller code changes', d: 'Prefer the clearly smaller eligible candidate.' },
+];
+---
+<figure class="px" data-priority="balanced" aria-label="Two verified candidates compared under three decision priorities">
+  <div class="pk-stage px-stage">
+    <fieldset class="px-opts">
+      <legend>What matters most?</legend>
+      {options.map((o, i) => (
+        <label class="px-o"><input type="radio" name="px-priority" value={o.k} checked={i === 0} data-prio /><span><b>{o.t}</b><small>{o.d}</small></span></label>
+      ))}
+    </fieldset>
+
+    <div class="px-main">
+      <div class="px-cards">
+        {[A, C].map((c) => (
+          <section class="px-c" data-card={c.id} aria-label={`Approach ${c.id}`}>
+            <p class="px-ch"><span class="px-id">{c.id}</span><b>{c.name}</b></p>
+            <p class="px-ok"><ShieldCheck class="h-4 w-4" aria-hidden="true" />Verified · 4 of 4</p>
+            <p class="px-rec pk-badge is-ok"><Award class="h-3.5 w-3.5" aria-hidden="true" />Recommended</p>
+          </section>
+        ))}
+      </div>
+
+      <table class="px-t">
+        <caption class="sr-only">What the recommendation compares, and which candidate is clearly better on each measure</caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">A</th><th scope="col">C</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          {measures.map((m) => (
+            <tr data-m={m.k} data-uses={m.uses.join(' ')}>
+              <th scope="row">{m.t}</th>
+              <td class:list={[m.win === 'A' && 'is-win']}>{m.fmt(m.a)}</td>
+              <td class:list={[m.win === 'C' && 'is-win']}>{m.fmt(m.c)}</td>
+              <td class="px-r">{m.win ? <><Check class="h-3.5 w-3.5" aria-hidden="true" />{m.win} clearly {m.k === 'size' ? 'smaller' : m.k === 'p95' ? 'faster' : m.k === 'spend' ? 'cheaper' : 'better'}</> : <><Minus class="h-3.5 w-3.5" aria-hidden="true" />Equal</>}</td>
+            </tr>
+          ))}
+          <tr class="is-info">
+            <th scope="row">Execution duration</th><td>{A.minutes} min</td><td>{C.minutes} min</td><td class="px-r">For information only</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="px-tie">Differences within 10% count as equal, so a tiny gap never decides a winner.</p>
+
+      <section class="px-v" aria-live="polite" aria-label="What the evidence supports">
+        <p class="pk-k">What the evidence supports</p>
+        {Object.entries(verdicts).map(([k, v]) => (
+          <div class:list={['px-vv', k !== 'balanced' && 'is-off']} data-verdict={k}><p class="px-vt">{v.t}</p><p class="px-vp">{v.p}</p></div>
+        ))}
+        <p class="px-you">Whatever the priority, you make the final choice.</p>
+      </section>
+    </div>
+  </div>
+</figure>
+
+<script define:vars={{ recs: { balanced: null, cost: 'C', smallest: 'A' } }}>
+  for (const root of document.querySelectorAll('[data-priority]')) {
+    const set = (k) => {
+      root.dataset.priority = k;
+      root.querySelectorAll('[data-verdict]').forEach((v) => v.classList.toggle('is-off', v.dataset.verdict !== k));
+      root.querySelectorAll('[data-card]').forEach((c) => c.classList.toggle('is-rec', c.dataset.card === recs[k]));
+      root.querySelectorAll('[data-m]').forEach((r) => r.classList.toggle('is-used', r.dataset.uses.split(' ').includes(k)));
+    };
+    root.querySelectorAll('[data-prio]').forEach((r) => r.addEventListener('change', () => { if (r.checked) set(r.value); }));
+    set(root.querySelector('[data-prio]:checked')?.value ?? 'balanced');
+  }
+</script>
+
+<style>
+  .px { margin: 0; }
+  .px-stage { display: grid; gap: 1.25rem; }
+  @media (min-width: 60rem) { .px-stage { grid-template-columns: minmax(0, 0.75fr) minmax(0, 2fr); gap: 1.75rem; align-items: start; } }
+  .px-opts { margin: 0; padding: 0; border: 0; display: grid; gap: 0.5rem; }
+  .px-opts legend { margin-bottom: 0.6rem; padding: 0; font-size: 1rem; font-weight: 650; color: var(--foreground); }
+  .px-o { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); cursor: pointer; transition: border-color 200ms, background-color 200ms, box-shadow 200ms; }
+  .px-o:hover { border-color: var(--border-strong); }
+  .px-o:has(input:checked) { border-color: var(--accent); background: var(--accent-subtle); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .px-o:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .px-o input { margin-top: 0.2rem; accent-color: var(--accent-text); width: 1rem; height: 1rem; flex-shrink: 0; }
+  .px-o b { display: block; font-size: 0.92rem; color: var(--foreground); }
+  .px-o small { display: block; margin-top: 0.1rem; font-size: 0.8rem; line-height: 1.4; color: var(--foreground-secondary); }
+
+  .px-main { display: grid; gap: 0.9rem; min-width: 0; }
+  .px-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .px-c { position: relative; display: grid; gap: 0.35rem; padding: 0.85rem 0.95rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, box-shadow 300ms; }
+  .px-c.is-rec { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .px-ch { margin: 0; display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.95rem; color: var(--foreground); }
+  .px-id { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: var(--radius-sm); background: var(--accent-subtle); font-weight: 700; font-size: 0.85rem; color: var(--accent-text); }
+  .px-ok { margin: 0; display: flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 560; color: var(--accent-text); }
+  .px-rec { justify-self: start; opacity: 0; transform: translateY(4px); transition: opacity 300ms, transform 300ms; }
+  .px-c.is-rec .px-rec { opacity: 1; transform: none; }
+
+  .px-t { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+  .px-t th, .px-t td { padding: 0.45rem 0.5rem; border-top: 1px solid var(--border); text-align: right; transition: background-color 250ms, color 250ms; }
+  .px-t thead th { border-top: 0; font-size: 0.76rem; font-weight: 600; color: var(--foreground-secondary); }
+  .px-t th:first-child { text-align: left; }
+  .px-t tbody th { font-weight: 500; color: var(--foreground); }
+  .px-t td { font-weight: 600; color: var(--foreground); }
+  .px-t td.is-win { color: var(--accent-text); }
+  .px-r { display: table-cell; white-space: nowrap; font-weight: 560 !important; color: var(--foreground-secondary) !important; }
+  .px-r :global(svg) { display: inline; vertical-align: -0.15em; margin-right: 0.25rem; }
+  .px-t tr.is-used th, .px-t tr.is-used td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .px-t tr.is-info th, .px-t tr.is-info td { color: var(--foreground-secondary); font-weight: 500; }
+  @media (max-width: 39.99rem) { .px-t { font-size: 0.78rem; } .px-t th, .px-t td { padding: 0.4rem 0.25rem; } .px-r { white-space: normal; } }
+  .px-tie { margin: -0.35rem 0 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+
+  .px-v { display: grid; gap: 0.35rem; padding: 0.95rem 1.05rem; border: 1px solid color-mix(in srgb, var(--warning) 50%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--warning) 6%, var(--background)); transition: border-color 300ms, background-color 300ms; }
+  :global(.px:not([data-priority='balanced'])) .px-v { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--accent) 6%, var(--background)); }
+  .px-v > div { display: grid; }
+  .px-v { grid-template-areas: 'k' 'v' 'y'; }
+  .px-v .pk-k { grid-area: k; }
+  .px-vv { grid-area: v; transition: opacity 300ms; }
+  .px-vv.is-off { visibility: hidden; opacity: 0; }
+  .px-you { grid-area: y; margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .px-vt { margin: 0; font-size: 1.15rem; font-weight: 680; letter-spacing: -0.015em; color: var(--foreground); }
+  .px-vp { margin: 0.2rem 0 0; font-size: 0.88rem; line-height: 1.55; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .px-rec, .px-vv, .px-c, .px-t th, .px-t td { transition: none; } }
+</style>
