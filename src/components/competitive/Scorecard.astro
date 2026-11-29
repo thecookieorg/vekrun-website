@@ -1,0 +1,171 @@
+---
+/**
+ * The engineering comparison, after the Competition Panel in the Vekrun app:
+ * every piece of evidence for each candidate, grouped, with no composite
+ * score. Compare two candidates or all three, and select any measurement to
+ * see where it comes from and whether the recommendation uses it. Among
+ * eligible candidates, a value is marked better only when it's clearly
+ * better (more than 10%). Unknown spending is never shown as free.
+ */
+import { candidates, workload, usd, clearlyLess, lines, passed, type Candidate } from '@/data/competition';
+import { Scale, Info } from '@lucide/astro';
+
+type Use = 'gate' | 'input' | 'info' | 'evidence';
+type Row = { key: string; t: string; v: (c: Candidate) => string; use: Use; from: string; about: string; best?: (c: Candidate) => number };
+type Group = { t: string; rows: Row[] };
+const groups: Group[] = [
+  { t: 'Verification', rows: [
+    { key: 'verdict', t: 'Verification verdict', v: (c) => (c.eligible ? 'Verified' : 'Not verified'), use: 'gate', from: 'Independent verification', about: 'Correctness is a hard gate: only a candidate verified against every required criterion can be recommended.' },
+    { key: 'criteria', t: 'Acceptance criteria passed', v: (c) => `${passed(c)} of 4`, use: 'gate', from: 'Proof Pack', about: 'The shared contract, agreed before any candidate was built. Unchecked or partly checked criteria never count as passed.' },
+    { key: 'proof', t: 'Proof Pack', v: (c) => (c.eligible ? 'Intact' : 'Failures recorded'), use: 'gate', from: 'Proof Pack', about: 'Each candidate has its own Proof Pack, tied to the revision it tested. Only an intact one qualifies.' },
+  ] },
+  { t: 'Spending', rows: [
+    { key: 'spend', t: 'Model spending', v: (c) => (c.unpriced ? `${usd(c.spend)} known` : usd(c.spend)), use: 'input', from: 'Recorded model calls', about: 'Known model spending to build each candidate. Compared only where both totals are known.', best: (c) => c.spend },
+    { key: 'unpriced', t: 'Calls with unknown prices', v: (c) => (c.unpriced ? `${c.unpriced} calls` : 'None'), use: 'evidence', from: 'Recorded model calls', about: 'A call without a known price isn’t free and isn’t counted as $0. It makes that total incomparable.' },
+  ] },
+  { t: 'Change', rows: [
+    { key: 'files', t: 'Files changed', v: (c) => String(c.files), use: 'input', from: 'Git', about: 'Part of the change size the recommendation compares.' },
+    { key: 'lines', t: 'Lines added and removed', v: (c) => `+${c.added} −${c.removed}`, use: 'input', from: 'Git', about: 'Change size: smaller is preferred when everything else is equal, and decides under the smallest-change priority.', best: (c) => lines(c) },
+    { key: 'rel', t: 'Architecture relationships added', v: (c) => c.relationships, use: 'evidence', from: 'Engineering Memory', about: 'New connections between parts of the system, read from the code. A trade-off for you to review.' },
+    { key: 'sym', t: 'Removed interfaces or symbols', v: (c) => String(c.removedSymbols), use: 'evidence', from: 'Engineering Memory', about: 'What the change takes away, so nothing disappears unnoticed.' },
+    { key: 'callers', t: 'Possible unresolved callers', v: (c) => String(c.unresolvedCallers), use: 'input', from: 'Engineering Memory', about: 'Code that might still call something removed. Fewer is better; the recommendation compares it.' },
+  ] },
+  { t: 'Measured under the workload', rows: [
+    { key: 'p50', t: 'Latency p50', v: (c) => `${c.p50} ms`, use: 'evidence', from: 'Workload run', about: `Median latency under the workload: ${workload.setup} The original code measured ${workload.original.p50} ms.` },
+    { key: 'p95', t: 'Latency p95', v: (c) => `${c.p95} ms`, use: 'input', from: 'Workload run', about: `95th percentile under the same workload; the original measured ${workload.original.p95} ms. Compared when both candidates were measured.`, best: (c) => c.p95 },
+    { key: 'samples', t: 'Workload samples', v: () => '10,000', use: 'evidence', from: 'Workload run', about: `${workload.repetitions}. Results hold for this workload and these conditions.` },
+    { key: 'inv', t: 'Behaviour invariant', v: (c) => (c.invariant.ok ? 'Held' : 'Broken'), use: 'evidence', from: 'Workload run', about: `${workload.invariant} Checked across every workload run.` },
+    { key: 'rollback', t: 'Rollback rehearsal', v: () => 'Rehearsed', use: 'evidence', from: 'Disposable copy', about: 'The change was undone on a disposable copy and the payment suite passed again. It shows the change can be undone under the tested conditions.' },
+  ] },
+  { t: 'For information', rows: [
+    { key: 'minutes', t: 'Execution duration', v: (c) => `${c.minutes} min`, use: 'info', from: 'Factory run', about: 'How long each candidate took to build and verify. Shown for information; it never decides the recommendation.' },
+  ] },
+];
+const rows = groups.flatMap((g) => g.rows);
+const useLabel: Record<Use, string> = { gate: 'Eligibility gate', input: 'Used by the recommendation', evidence: 'Evidence for your review', info: 'Shown for information only' };
+const eligible = candidates.filter((c) => c.eligible);
+/** The eligible candidate that's clearly best on a row, if any. */
+const bestOf = (r: Row) => {
+  if (!r.best) return null;
+  const known = eligible.filter((c) => !(r.key === 'spend' && c.unpriced));
+  return known.find((c) => known.every((o) => o === c || clearlyLess(r.best!(c), r.best!(o))))?.id ?? null;
+};
+const first = rows.find((r) => r.key === 'lines')!;
+const detail = rows.map((r) => ({ key: r.key, t: r.t, use: useLabel[r.use], from: r.from, about: r.about, vals: candidates.map((c) => `${c.id}: ${r.v(c)}`) }));
+---
+<figure class="sc" data-scorecard data-mode="three" data-row="lines" aria-label="An engineering comparison of three candidates across verification, spending, change, measurements and duration, with no composite score">
+  <div class="pk-stage sc-stage">
+    <div class="sc-head">
+      <p class="sc-title"><Scale class="h-5 w-5" aria-hidden="true" /><b>Engineering comparison</b></p>
+      <div class="sc-mode" role="group" aria-label="How many candidates to compare">
+        <button type="button" class="sc-tg" data-mode-set="two" aria-pressed="false">A and C</button>
+        <button type="button" class="sc-tg" data-mode-set="three" aria-pressed="true">All three</button>
+      </div>
+    </div>
+    <table class="sc-t" role="table">
+      <caption class="sr-only">Evidence for each candidate. Select a measurement to see where it comes from.</caption>
+      <thead role="rowgroup">
+        <tr role="row"><th role="columnheader" scope="col"><span class="sr-only">Evidence</span></th>{candidates.map((c) => <th role="columnheader" scope="col" data-col={c.id} class:list={[!c.eligible && 'is-out']}>{c.id}<small>{c.name}</small></th>)}</tr>
+      </thead>
+      {groups.map((g) => (
+        <tbody role="rowgroup">
+          <tr role="row" class="sc-g"><th role="rowheader" scope="rowgroup" colspan="4">{g.t}</th></tr>
+          {g.rows.map((r) => { const best = bestOf(r); return (
+            <tr role="row" data-r={r.key} class:list={[r.key === first.key && 'is-sel']}>
+              <th role="rowheader" scope="row"><button type="button" class="sc-rb" data-pick={r.key} aria-pressed={r.key === first.key ? 'true' : 'false'}>{r.t}{r.use === 'info' && <span class="sc-info">Info</span>}</button></th>
+              {candidates.map((c) => <td role="cell" data-col={c.id} class:list={[!c.eligible && 'is-out', best === c.id && 'is-best', r.key === 'unpriced' && c.unpriced > 0 && 'is-warn', r.key === 'inv' && !c.invariant.ok && 'is-bad', r.key === 'verdict' && (c.eligible ? 'is-ok' : 'is-bad'), r.key === 'criteria' && (c.eligible ? 'is-ok' : 'is-bad')]}><span class="sc-cl" aria-hidden="true">{c.id}</span>{r.v(c)}{best === c.id && <span class="sr-only"> (clearly better)</span>}</td>)}
+            </tr>
+          ); })}
+        </tbody>
+      ))}
+    </table>
+
+    <section class="sc-detail pk-card" aria-live="polite" aria-label="About the selected measurement">
+      <p class="sc-dk" data-d-use>{useLabel[first.use]}</p>
+      <p class="sc-dt" data-d-t>{first.t}</p>
+      <p class="sc-dp" data-d-about>{first.about}</p>
+      <p class="sc-df">From: <b data-d-from>{first.from}</b></p>
+    </section>
+
+    <p class="sc-sum"><Info class="h-4 w-4" aria-hidden="true" /><span><b>Two implementations qualify.</b> A has the smaller change. C is faster under the workload and cheaper to build. Your priorities decide which trade-off is better.</span></p>
+  </div>
+</figure>
+
+<script define:vars={{ detail }}>
+  for (const root of document.querySelectorAll('[data-scorecard]')) {
+    const btns = [...root.querySelectorAll('[data-pick]')];
+    const set = (key) => {
+      const d = detail.find((x) => x.key === key);
+      root.dataset.row = key;
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === key)));
+      root.querySelectorAll('[data-r]').forEach((r) => r.classList.toggle('is-sel', r.dataset.r === key));
+      root.querySelector('[data-d-use]').textContent = d.use;
+      root.querySelector('[data-d-t]').textContent = d.t;
+      root.querySelector('[data-d-about]').textContent = d.about;
+      root.querySelector('[data-d-from]').textContent = d.from;
+    };
+    btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.pick)));
+    const modes = [...root.querySelectorAll('[data-mode-set]')];
+    modes.forEach((m) => m.addEventListener('click', () => {
+      root.dataset.mode = m.dataset.modeSet;
+      modes.forEach((x) => x.setAttribute('aria-pressed', String(x === m)));
+    }));
+  }
+</script>
+
+<style>
+  .sc { margin: 0; }
+  .sc-stage { display: grid; gap: 1rem; }
+  .sc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .sc-title { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; color: var(--foreground); }
+  .sc-title :global(svg) { color: var(--accent-text); }
+  .sc-mode { display: inline-flex; gap: 0.25rem; padding: 0.2rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .sc-tg { padding: 0.35rem 0.75rem; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 560; color: var(--foreground-secondary); }
+  .sc-tg[aria-pressed='true'] { background: var(--surface-elevated); color: var(--foreground); box-shadow: var(--shadow-sm); }
+  .sc-tg:focus-visible, .sc-rb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  .sc-t { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .sc-t thead th { padding: 0 0.6rem 0.6rem; text-align: right; font-size: 1rem; font-weight: 700; color: var(--foreground); vertical-align: bottom; }
+  .sc-t thead small { display: block; font-size: 0.72rem; font-weight: 500; color: var(--foreground-secondary); }
+  .sc-t thead th.is-out { color: var(--foreground-secondary); }
+  .sc-g th { padding: 1rem 0.6rem 0.35rem; text-align: left; font-size: 0.72rem; font-weight: 640; letter-spacing: 0.06em; text-transform: uppercase; color: var(--foreground-muted); }
+  .sc-t td { padding: 0.4rem 0.6rem; border-top: 1px solid var(--border); text-align: right; font-weight: 600; color: var(--foreground); transition: background-color 200ms; }
+  .sc-t tbody th[scope='row'] { padding: 0; border-top: 1px solid var(--border); text-align: left; font-weight: 500; }
+  .sc-rb { display: flex; align-items: center; gap: 0.45rem; width: 100%; padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); text-align: left; color: var(--foreground-secondary); transition: color 200ms, background-color 200ms; }
+  .sc-rb:hover { color: var(--foreground); background: var(--surface-hover); }
+  .sc-info { padding: 0 0.35rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.66rem; font-weight: 600; color: var(--foreground-secondary); }
+  tr.is-sel .sc-rb { color: var(--foreground); font-weight: 620; }
+  tr.is-sel th, tr.is-sel td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .sc-t td.is-out { color: var(--foreground-secondary); font-weight: 500; }
+  .sc-t td.is-best { color: var(--accent-text); }
+  .sc-t td.is-best::after { content: '•'; margin-left: 0.3rem; }
+  .sc-t td.is-ok { color: var(--accent-text); }
+  .sc-t td.is-bad { color: var(--danger); }
+  .sc-t td.is-warn { color: var(--warning); }
+  .sc-cl { display: none; }
+  :global(.sc[data-mode='two']) [data-col='B'] { display: none; }
+
+  /* Phones: each measurement becomes a row of value cells under its name. */
+  @media (max-width: 47.99rem) {
+    .sc-t, .sc-t thead, .sc-t tbody, .sc-t tr { display: block; }
+    .sc-t thead { display: none; }
+    .sc-t tr[data-r] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); }
+    :global(.sc[data-mode='two']) .sc-t tr[data-r] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sc-t tbody th[scope='row'] { grid-column: 1 / -1; border-top: 0; }
+    .sc-t td { display: block; border-top: 0; padding: 0.1rem 0.6rem 0.5rem; text-align: left; font-size: 0.84rem; }
+    .sc-cl { display: inline; margin-right: 0.35rem; font-weight: 700; color: var(--foreground-muted); }
+    .sc-g { display: block; }
+    .sc-g th { display: block; }
+  }
+
+  .sc-detail { display: grid; gap: 0.3rem; padding: 0.95rem 1.05rem; min-height: 9.5rem; align-content: start; }
+  @media (min-width: 48rem) { .sc-detail { min-height: 7.5rem; } }
+  .sc-dk { margin: 0; font-size: 0.72rem; font-weight: 640; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+  .sc-dt { margin: 0; font-size: 1rem; font-weight: 650; color: var(--foreground); }
+  .sc-dp { margin: 0; max-width: 52rem; font-size: 0.88rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .sc-df { margin: 0; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .sc-df b { color: var(--foreground); font-weight: 600; }
+  .sc-sum { margin: 0; display: flex; gap: 0.6rem; align-items: flex-start; padding-top: 0.9rem; border-top: 1px solid var(--border); font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .sc-sum :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--foreground-muted); }
+  .sc-sum b { color: var(--foreground); }
+</style>

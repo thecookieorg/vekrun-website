@@ -1,0 +1,137 @@
+---
+/**
+ * The conditions every candidate shares, established before any is built:
+ * one pinned commit, one goal and one acceptance contract of observable
+ * behaviour. Optional measurements sit apart from the required criteria. The
+ * same conditions then flow into each independent build. The markup is the
+ * final frame.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { goal, repo, base, criteria, measurements, candidates } from '@/data/competition';
+import { Lock, LockOpen, Check, Gauge, Target } from '@lucide/astro';
+---
+<figure class="fs" data-fair data-phase="done" aria-label={`One commit, ${base}, is pinned and the goal “${goal}” gets four required acceptance criteria before anything is built. Optional measurements are kept separate. The same commit and criteria then flow into three independent builds.`}>
+  <div class="pk-stage is-grid fs-stage">
+    <div class="fs-top">
+      <section class="fs-commit pk-card" aria-label="Starting revision">
+        <span class="fs-lock" aria-hidden="true"><LockOpen class="fs-l-open h-5 w-5" /><Lock class="fs-l-shut h-5 w-5" /></span>
+        <div>
+          <p class="pk-k">Starting revision</p>
+          <p class="fs-sha"><code>{base}</code><span>{repo} · main</span></p>
+          <p class="fs-pinned" data-pinned>Pinned. Every candidate starts here.</p>
+        </div>
+      </section>
+      <section class="fs-goal pk-card" aria-label="Engineering goal">
+        <span class="fs-gi" aria-hidden="true"><Target class="h-5 w-5" /></span>
+        <div><p class="pk-k">Engineering goal</p><p class="fs-gt">{goal}</p></div>
+      </section>
+    </div>
+
+    <div class="fs-rules">
+      <section class="fs-contract" aria-labelledby="fs-req">
+        <p class="fs-h" id="fs-req"><b>Shared acceptance contract</b><span class="pk-badge is-ok">Required</span></p>
+        <ol>{criteria.map((c) => <li class="pk-in" data-crit><Check class="h-4 w-4" aria-hidden="true" />{c.t}</li>)}</ol>
+        <p class="fs-note">Agreed before any candidate is built. Observable behaviour, never one approach’s design.</p>
+      </section>
+      <section class="fs-opt pk-in" data-opt aria-labelledby="fs-opt">
+        <p class="fs-h" id="fs-opt"><b>Optional measurements</b><span class="pk-badge">When you ask</span></p>
+        <ul>{measurements.map((m) => <li><Gauge class="h-4 w-4" aria-hidden="true" />{m.t}</li>)}</ul>
+        <p class="fs-note">They inform the comparison. They never stand in for a required criterion.</p>
+      </section>
+    </div>
+
+    <div class="fs-flow" aria-hidden="true">
+      <svg viewBox="0 0 300 40" preserveAspectRatio="none">
+        <path class="pk-wire" data-wire d="M150 0 V12 Q150 20 142 20 H58 Q50 20 50 28 V40" />
+        <path class="pk-wire" data-wire d="M150 0 V40" />
+        <path class="pk-wire" data-wire d="M150 0 V12 Q150 20 158 20 H242 Q250 20 250 28 V40" />
+      </svg>
+    </div>
+
+    <ol class="fs-cands" aria-label="Independent builds">
+      {candidates.map((c) => (
+        <li class="fs-c pk-in" data-cand>
+          <span class="fs-id" aria-hidden="true">{c.id}</span>
+          <p class="fs-cn"><b>Independent build</b><span>{c.name}</span></p>
+          <ul class="fs-same">
+            <li class="pk-in" data-same><Lock class="h-3.5 w-3.5" aria-hidden="true" /><code>{base}</code></li>
+            <li class="pk-in" data-same><Check class="h-3.5 w-3.5" aria-hidden="true" />Same 4 criteria</li>
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-fair]')) {
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const hide = (s: string, on: boolean) => qa(s).forEach((e) => e.classList.toggle('is-hidden', on));
+    const wires = (on: boolean) => qa('[data-wire]').forEach((w) => w.classList.toggle('is-on', on));
+    const steps: Step[] = [
+      { t: 500, run: () => { root.dataset.phase = 'pinned'; } },
+      ...qa('[data-crit]').map((c, i) => ({ t: 1300 + i * 420, run: () => c.classList.remove('is-hidden') })),
+      { t: 3200, run: () => hide('[data-opt]', false) },
+      { t: 4000, run: () => { root.dataset.phase = 'flow'; wires(true); } },
+      ...qa('[data-cand]').map((c, i) => ({ t: 4300 + i * 200, run: () => c.classList.remove('is-hidden') })),
+      { t: 5000, run: () => hide('[data-same]', false) },
+      { t: 5600, run: () => { root.dataset.phase = 'done'; } },
+    ];
+    createSequence(root, steps, {
+      reset: () => { root.dataset.phase = 'open'; wires(false); hide('[data-crit], [data-opt], [data-cand], [data-same]', true); },
+    });
+  }
+</script>
+
+<style>
+  .fs { margin: 0; }
+  .fs-stage { display: grid; gap: 1rem; }
+  .fs-top { display: grid; gap: 0.75rem; }
+  @media (min-width: 48rem) { .fs-top { grid-template-columns: 1fr 1fr; } }
+  .fs-commit, .fs-goal { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.9rem 1rem; }
+  .fs-lock, .fs-gi { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.4rem; height: 2.4rem; border-radius: var(--radius-md); background: var(--surface-elevated); color: var(--foreground-muted); transition: background-color 400ms, color 400ms; }
+  .fs-gi { background: var(--accent-subtle); color: var(--accent-text); }
+  .fs-lock > :global(svg) { grid-area: 1 / 1; transition: opacity 300ms; }
+  .fs-l-shut { opacity: 0; }
+  :global(.fs:not([data-phase='open'])) .fs-lock { background: var(--accent-subtle); color: var(--accent-text); }
+  :global(.fs:not([data-phase='open'])) .fs-l-shut { opacity: 1; }
+  :global(.fs:not([data-phase='open'])) .fs-l-open { opacity: 0; }
+  .fs-sha { margin: 0.25rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; }
+  .fs-sha code { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 600; color: var(--foreground); }
+  .fs-sha span { font-size: 0.82rem; color: var(--foreground-secondary); }
+  .fs-pinned { margin: 0.25rem 0 0; font-size: 0.82rem; font-weight: 560; color: var(--accent-text); transition: opacity 300ms; }
+  :global(.fs[data-phase='open']) .fs-pinned { opacity: 0; }
+  .fs-gt { margin: 0.25rem 0 0; font-size: 1.05rem; font-weight: 640; color: var(--foreground); }
+
+  .fs-rules { display: grid; gap: 0.75rem; }
+  @media (min-width: 60rem) { .fs-rules { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+  .fs-contract, .fs-opt { padding: 1rem 1.1rem; border-radius: var(--radius-md); }
+  .fs-contract { border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)); background: color-mix(in srgb, var(--accent) 5%, var(--background)); }
+  .fs-opt { border: 1px dashed var(--border-strong); background: var(--background); }
+  .fs-h { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.95rem; color: var(--foreground); }
+  .fs-rules ol, .fs-rules ul { margin: 0.7rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .fs-rules li { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.92rem; line-height: 1.4; color: var(--foreground); }
+  .fs-rules li :global(svg) { flex-shrink: 0; margin-top: 0.12rem; color: var(--accent-text); }
+  .fs-opt li { color: var(--foreground-secondary); }
+  .fs-opt li :global(svg) { color: var(--foreground-muted); }
+  .fs-note { margin: 0.75rem 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--foreground-secondary); }
+
+  .fs-flow { display: none; height: 2.25rem; margin: -0.25rem 0; }
+  .fs-flow svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .fs-flow .pk-wire { vector-effect: non-scaling-stroke; }
+  @media (min-width: 48rem) { .fs-flow { display: block; } }
+  .fs-cands { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  @media (min-width: 48rem) { .fs-cands { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; } }
+  .fs-c { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem 0.75rem; align-items: center; padding: 0.85rem 0.95rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .fs-id { grid-row: span 2; display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: var(--radius-md); background: var(--accent-subtle); font-size: 1.1rem; font-weight: 700; color: var(--accent-text); }
+  .fs-cn { margin: 0; display: grid; }
+  .fs-cn b { font-size: 0.92rem; color: var(--foreground); }
+  .fs-cn span { font-size: 0.8rem; color: var(--foreground-secondary); }
+  .fs-same { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .fs-same li { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.12rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; font-weight: 560; color: var(--foreground-secondary); }
+  .fs-same li :global(svg) { color: var(--accent-text); }
+  .fs-same code { font-family: var(--font-mono); font-size: 0.7rem; color: var(--foreground); }
+  @media (prefers-reduced-motion: reduce) { .fs-lock > :global(svg), .fs-pinned { transition: none; } }
+</style>

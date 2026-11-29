@@ -1,0 +1,207 @@
+---
+/**
+ * Every candidate checked independently against the same required criteria.
+ * Columns fill in as each candidate's verification runs; Distributed locking
+ * passes its own tests but fails concurrent duplicates and interrupted
+ * retries, so it drops out of recommendation eligibility whatever its speed,
+ * spending or size, and its evidence stays available. Any cell opens the
+ * evidence behind it. Optional measurements sit below, apart from the
+ * criteria, including one nobody asked for, shown as not measured.
+ *
+ * The markup is the final frame with candidate A open.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { criteria, candidates, passed } from '@/data/competition';
+import { Check, X, CircleDashed, ShieldCheck, ShieldX, FlaskConical } from '@lucide/astro';
+const optional = [
+  { t: 'Workload latency', v: ['Measured', 'Measured', 'Measured'] },
+  { t: 'Peak-traffic load', v: ['Not measured', 'Not measured', 'Not measured'] },
+];
+---
+<figure class="cm" data-correctness data-pick="A" aria-label="Three candidates checked against four required criteria. A and C pass all four and are eligible for recommendation. B passes two and fails concurrent duplicates and interrupted retries, so it isn’t eligible; its evidence is kept.">
+  <div class="pk-stage cm-stage">
+    <div>
+      <table class="cm-t">
+        <caption class="sr-only">Required acceptance criteria, checked independently for each candidate. Select a result to see its evidence.</caption>
+        <thead>
+          <tr><th scope="col">Required criteria</th>{candidates.map((c) => <th scope="col" data-col={c.id}><span class="cm-cid">{c.id}</span><small>{c.name}</small></th>)}</tr>
+        </thead>
+        <tbody>
+          {criteria.map((k) => (
+            <tr>
+              <th scope="row">{k.t}</th>
+              {candidates.map((c) => { const r = c.results[k.key]; return (
+                <td data-col={c.id}>
+                  <button type="button" class="cm-cell" data-cell={`${c.id}:${k.key}`} data-s={r.ok ? 'ok' : 'fail'} aria-label={`${c.id}, ${k.short}: ${r.ok ? 'passed' : 'failed'}. Show evidence`}>
+                    <Check class="cm-i is-ok h-4 w-4" aria-hidden="true" /><X class="cm-i is-fail h-4 w-4" aria-hidden="true" /><CircleDashed class="cm-i is-idle h-4 w-4" aria-hidden="true" />
+                  </button>
+                </td>
+              ); })}
+            </tr>
+          ))}
+          <tr class="cm-sum">
+            <th scope="row">Verified</th>
+            {candidates.map((c) => <td data-col={c.id}><span class:list={['cm-n', c.eligible ? 'is-ok' : 'is-fail']} data-n={c.id}>{passed(c)} of 4</span></td>)}
+          </tr>
+          <tr class="cm-sum">
+            <th scope="row">Eligible for recommendation</th>
+            {candidates.map((c) => <td data-col={c.id}><span class:list={['cm-el', c.eligible ? 'is-ok' : 'is-fail']} data-el={c.id}>{c.eligible ? 'Eligible' : 'Not eligible'}</span></td>)}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cm-insp-tabs pk-tabs" role="tablist" aria-label="Inspect a candidate">
+      {candidates.map((c, i) => <button type="button" class="pk-tab" role="tab" id={`cm-t-${c.id}`} aria-controls="cm-insp" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-inspect={c.id}>Inspect {c.id}</button>)}
+    </div>
+    <section class="cm-insp pk-card" id="cm-insp" role="tabpanel" aria-labelledby="cm-t-A" aria-live="polite">
+      {candidates.map((c) => (
+        <div class:list={['cm-iv', c.id !== 'A' && 'is-off']} data-view={c.id}>
+          <p class:list={['cm-ih', c.eligible ? 'is-ok' : 'is-fail']}>
+            {c.eligible ? <ShieldCheck class="h-5 w-5" aria-hidden="true" /> : <ShieldX class="h-5 w-5" aria-hidden="true" />}
+            <b>{c.eligible ? 'Eligible for recommendation' : 'Not eligible for recommendation'}</b>
+          </p>
+          <p class="cm-ip">{c.eligible
+            ? 'Every required criterion has independent verification evidence, and its Proof Pack is intact.'
+            : `Its own ${c.tests.replace(' passing', '')} pass, but two required behaviours fail. However fast, cheap or small it is, it can’t be recommended. Its evidence stays available.`}</p>
+          <ul class="cm-ev">
+            {criteria.map((k) => { const r = c.results[k.key]; return (
+              <li class:list={[r.ok ? 'is-ok' : 'is-fail']} data-ev={`${c.id}:${k.key}`}>
+                {r.ok ? <Check class="h-3.5 w-3.5" aria-hidden="true" /> : <X class="h-3.5 w-3.5" aria-hidden="true" />}
+                <span>{k.short}</span><em>{r.ev}</em>
+              </li>
+            ); })}
+          </ul>
+          <p class="cm-proof"><FlaskConical class="h-3.5 w-3.5" aria-hidden="true" />{c.proof} · its own tests: {c.tests}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class="cm-opt" aria-labelledby="cm-opt-h">
+      <p class="cm-oh" id="cm-opt-h">Optional measurements <span>Not part of eligibility</span></p>
+      <dl>
+        {optional.map((o) => (
+          <div><dt>{o.t}</dt>{o.v.map((v, i) => <dd class:list={[v === 'Not measured' && 'is-none']}><span class="cm-oid">{'ABC'[i]}</span>{v}</dd>)}</div>
+        ))}
+      </dl>
+    </section>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { candidates, criteria } from '@/data/competition';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-correctness]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const tabs = qa('[data-inspect]');
+    const panel = q('#cm-insp');
+    const inspect = (id: string, key?: string, focus = false) => {
+      root.dataset.pick = id;
+      tabs.forEach((t) => { const on = t.dataset.inspect === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+      panel.setAttribute('aria-labelledby', `cm-t-${id}`);
+      qa('[data-view]').forEach((v) => v.classList.toggle('is-off', v.dataset.view !== id));
+      qa('[data-ev]').forEach((e) => e.classList.toggle('is-focus', !!key && e.dataset.ev === `${id}:${key}`));
+      qa('[data-cell]').forEach((c) => c.classList.toggle('is-focus', !!key && c.dataset.cell === `${id}:${key}`));
+    };
+    const cell = (id: string, key: string, s: string) => { q(`[data-cell="${id}:${key}"]`).dataset.s = s; };
+    // All three columns are checked at the same time, each at its own pace.
+    const start: Record<string, number> = { A: 600, B: 300, C: 900 };
+    const steps: Step[] = [
+      ...candidates.flatMap((c) => [
+        { t: start[c.id]!, run: () => { for (const k of criteria) cell(c.id, k.key, 'run'); } },
+        ...criteria.map((k, i) => ({ t: start[c.id]! + 900 + i * 650, run: () => cell(c.id, k.key, c.results[k.key].ok ? 'ok' : 'fail') })),
+        { t: start[c.id]! + 3600, run: () => { q(`[data-n="${c.id}"]`).classList.remove('is-hidden'); } },
+      ]),
+      { t: 5000, run: () => { root.dataset.phase = 'gate'; qa('[data-el]').forEach((e) => e.classList.remove('is-hidden')); } },
+      { t: 5600, run: () => inspect('B', 'concurrent') },
+      { t: 8200, run: () => { root.dataset.phase = 'done'; inspect('A'); } },
+    ];
+    const seq = createSequence(root, steps, {
+      reset: () => {
+        root.dataset.phase = 'check'; inspect('A');
+        for (const c of candidates) for (const k of criteria) cell(c.id, k.key, 'idle');
+        qa('[data-n], [data-el]').forEach((e) => e.classList.add('is-hidden'));
+      },
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => { seq.finish(); inspect(t.dataset.inspect!); });
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault(); seq.finish();
+        inspect(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!.dataset.inspect!, undefined, true);
+      });
+    });
+    qa('[data-cell]').forEach((b) => b.addEventListener('click', () => {
+      seq.finish();
+      const [id, key] = b.dataset.cell!.split(':');
+      inspect(id!, key);
+    }));
+  }
+</script>
+
+<style>
+  .cm { margin: 0; }
+  .cm-stage { display: grid; gap: 1rem; }
+  .cm-t { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  /* Phones keep all three columns: shorter heads, tighter cells, criteria wrap. */
+  .cm-t th, .cm-t td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); }
+  .cm-t thead th { vertical-align: bottom; text-align: center; font-weight: 600; color: var(--foreground-secondary); }
+  .cm-t thead th:first-child { text-align: left; font-size: 0.8rem; font-weight: 560; }
+  .cm-cid { display: block; font-size: 1.05rem; font-weight: 700; color: var(--foreground); }
+  .cm-t thead small { display: block; font-size: 0.72rem; font-weight: 500; }
+  .cm-t tbody th { text-align: left; font-weight: 500; color: var(--foreground); }
+  .cm-t td { text-align: center; width: 18%; }
+  @media (max-width: 39.99rem) { .cm-t { font-size: 0.84rem; } .cm-t thead small { display: none; } .cm-t th, .cm-t td { padding: 0.5rem 0.3rem; } .cm-t td { width: 16%; } }
+  .cm-cell { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; border: 1px solid transparent; transition: background-color 300ms, border-color 300ms, box-shadow 300ms; }
+  .cm-cell:hover { border-color: var(--border-strong); }
+  .cm-cell:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .cm-i { grid-area: 1 / 1; display: none; }
+  .cm-cell[data-s='ok'] { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--accent-text); }
+  .cm-cell[data-s='ok'] .is-ok, .cm-cell[data-s='fail'] .is-fail, .cm-cell[data-s='idle'] .is-idle, .cm-cell[data-s='run'] .is-idle { display: block; }
+  .cm-cell[data-s='fail'] { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+  .cm-cell[data-s='idle'] { color: var(--foreground-muted); }
+  .cm-cell[data-s='run'] { color: var(--warning); }
+  .cm-cell[data-s='run'] .is-idle { animation: cm-spin 1.4s linear infinite paused; }
+  :global(.cm[data-demo='playing']) .cm-cell[data-s='run'] .is-idle { animation-play-state: running; }
+  @keyframes cm-spin { to { transform: rotate(360deg); } }
+  .cm-cell.is-focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--foreground) 22%, transparent); }
+  .cm-sum th { font-weight: 640 !important; }
+  .cm-n, .cm-el { font-weight: 680; font-variant-numeric: tabular-nums; transition: opacity 300ms; }
+  .cm-n.is-ok, .cm-el.is-ok { color: var(--accent-text); } .cm-n.is-fail, .cm-el.is-fail { color: var(--danger); }
+  .cm-el { font-size: 0.82rem; }
+  .cm-n.is-hidden, .cm-el.is-hidden { opacity: 0; }
+  /* An ineligible column steps back once the gate applies, but stays readable. */
+  :global(.cm:not([data-phase='check'])) td[data-col='B'] .cm-cell { opacity: 0.75; }
+
+  .cm-insp-tabs { margin-top: 0.25rem; }
+  .cm-insp { display: grid; padding: 1rem 1.1rem; }
+  .cm-iv { grid-area: 1 / 1; display: grid; align-content: start; gap: 0.6rem; }
+  .cm-iv.is-off { visibility: hidden; }
+  .cm-ih { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; color: var(--foreground); }
+  .cm-ih.is-ok :global(svg) { color: var(--accent-text); } .cm-ih.is-fail :global(svg) { color: var(--danger); }
+  .cm-ip { margin: 0; max-width: 46rem; font-size: 0.9rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .cm-ev { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
+  @media (min-width: 52rem) { .cm-ev { grid-template-columns: 1fr 1fr; gap: 0.25rem 1rem; } }
+  .cm-ev li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0 0.5rem; padding: 0.35rem 0.45rem; border-radius: var(--radius-sm); font-size: 0.84rem; transition: background-color 300ms; }
+  .cm-ev li :global(svg) { margin-top: 0.15rem; }
+  .cm-ev li.is-ok :global(svg) { color: var(--accent-text); } .cm-ev li.is-fail :global(svg), .cm-ev li.is-fail em { color: var(--danger); }
+  .cm-ev span { font-weight: 600; color: var(--foreground); }
+  .cm-ev em { grid-column: 2; font-style: normal; color: var(--foreground-secondary); }
+  .cm-ev li.is-focus { background: var(--surface-elevated); }
+  .cm-proof { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .cm-proof :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+
+  .cm-opt { padding: 0.85rem 1rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
+  .cm-oh { margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; align-items: baseline; font-size: 0.88rem; font-weight: 640; color: var(--foreground); }
+  .cm-oh span { font-size: 0.76rem; font-weight: 500; color: var(--foreground-secondary); }
+  .cm-opt dl { margin: 0.5rem 0 0; display: grid; gap: 0.35rem; }
+  .cm-opt dl div { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); gap: 0.35rem 1rem; align-items: center; font-size: 0.82rem; }
+  @media (max-width: 39.99rem) { .cm-opt dl div { grid-template-columns: repeat(3, auto); } .cm-opt dt { grid-column: 1 / -1; } }
+  .cm-opt dt { color: var(--foreground); }
+  .cm-opt dd { margin: 0; display: inline-flex; align-items: center; gap: 0.35rem; color: var(--foreground-secondary); }
+  .cm-opt dd.is-none { font-style: italic; color: var(--foreground-muted); }
+  .cm-oid { font-style: normal; font-weight: 700; color: var(--foreground); }
+  @media (prefers-reduced-motion: reduce) { .cm-cell[data-s='run'] .is-idle { animation: none; } }
+</style>

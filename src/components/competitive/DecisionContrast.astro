@@ -1,0 +1,77 @@
+---
+/**
+ * Two ways to make the same decision, side by side and in step. Asking for a
+ * recommendation turns one opinion into the implementation, and its
+ * trade-offs surface after it ships. Competitive Engineering builds both
+ * approaches, checks them the same way and puts the trade-offs in front of
+ * you before you choose. The markup is the final frame.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import { MessageSquare, Hammer, AlertTriangle, Check, Scale, GitBranch } from '@lucide/astro';
+const ask = 'Which approach should we use to speed up product search?';
+---
+<figure class="dc" data-contrast aria-label="Asking an AI for a recommendation leads to implementing caching and discovering stale prices afterwards. Building query optimization and caching side by side shows the trade-off before anyone chooses.">
+  <div class="dc-grid">
+    <section class="dc-col pk-stage" aria-label="Asking for a recommendation">
+      <p class="pk-k">Ask for a recommendation</p>
+      <p class="dc-q pk-in" data-r="0">{ask}</p>
+      <p class="dc-row is-say pk-in" data-r="1"><MessageSquare class="h-4 w-4" aria-hidden="true" /><span>“I’d recommend caching. It should improve performance.”</span></p>
+      <p class="dc-row pk-in" data-r="2"><Hammer class="h-4 w-4" aria-hidden="true" /><span><b>Caching is implemented</b>The recommendation becomes the plan.</span></p>
+      <p class="dc-row is-late pk-in" data-r="3"><AlertTriangle class="h-4 w-4" aria-hidden="true" /><span><b>Trade-offs found after shipping</b>Shoppers see prices up to 60 seconds old.</span></p>
+    </section>
+    <section class="dc-col is-ce pk-stage" aria-label="Competitive Engineering">
+      <p class="pk-k">Build both and compare</p>
+      <p class="dc-q pk-in" data-r="0">{ask}</p>
+      <div class="dc-both pk-in" data-r="1">
+        <p class="dc-b"><GitBranch class="h-4 w-4" aria-hidden="true" /><span><b>A · Query optimization</b>Built and verified</span></p>
+        <p class="dc-b"><GitBranch class="h-4 w-4" aria-hidden="true" /><span><b>B · Caching</b>Built and verified</span></p>
+      </div>
+      <dl class="dc-ev pk-in" data-r="2">
+        <div><dt>A</dt><dd>Faster under the workload · results always current</dd></div>
+        <div><dt>B</dt><dd>Fastest under the workload · prices up to 60 s old</dd></div>
+      </dl>
+      <p class="dc-row is-good pk-in" data-r="3"><Scale class="h-4 w-4" aria-hidden="true" /><span><b>Trade-offs understood before choosing</b>You pick the one that fits, with the evidence in hand.</span></p>
+    </section>
+  </div>
+  <p class="dc-foot"><Check class="h-4 w-4" aria-hidden="true" />Hypothetical alternatives become real implementations you can review, measure and keep.</p>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-contrast]')) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-r]')];
+    const at = (n: number) => () => rows.filter((r) => r.dataset.r === String(n)).forEach((r) => r.classList.remove('is-hidden'));
+    const steps: Step[] = [0, 1, 2, 3].map((n) => ({ t: 300 + n * 1500, run: at(n) }));
+    createSequence(root, steps, { reset: () => rows.forEach((r) => r.classList.add('is-hidden')) });
+  }
+</script>
+
+<style>
+  .dc { margin: 0; }
+  .dc-grid { display: grid; gap: 1rem; }
+  @media (min-width: 52rem) { .dc-grid { grid-template-columns: 1fr 1fr; } }
+  .dc-col { display: grid; align-content: start; gap: 0.7rem; }
+  .dc-col.is-ce { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+  .dc-q { margin: 0; padding: 0.7rem 0.85rem; border-radius: var(--radius-md); background: var(--surface-elevated); font-size: 0.95rem; font-weight: 600; color: var(--foreground); }
+  .dc-row { margin: 0; display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.92rem; line-height: 1.45; color: var(--foreground); }
+  .dc-row > :global(svg) { flex-shrink: 0; margin-top: 0.15rem; color: var(--foreground-muted); }
+  .dc-row b { display: block; font-weight: 640; }
+  .dc-row span { color: var(--foreground-secondary); }
+  .dc-row b { color: var(--foreground); }
+  .dc-row.is-say span { font-style: italic; color: var(--foreground); }
+  .dc-row.is-late { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); background: color-mix(in srgb, var(--warning) 7%, var(--background)); }
+  .dc-row.is-late > :global(svg) { color: var(--warning); }
+  .dc-row.is-good { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--background)); }
+  .dc-row.is-good > :global(svg) { color: var(--accent-text); }
+  .dc-both { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .dc-b { margin: 0; display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.7rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.82rem; line-height: 1.4; color: var(--foreground-secondary); }
+  .dc-b > :global(svg) { flex-shrink: 0; margin-top: 0.1rem; color: var(--accent-text); }
+  .dc-b b { display: block; font-size: 0.88rem; font-weight: 640; color: var(--foreground); }
+  .dc-ev { margin: 0; display: grid; gap: 0.35rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .dc-ev div { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.86rem; line-height: 1.45; }
+  .dc-ev dt { font-weight: 700; color: var(--foreground); }
+  .dc-ev dd { margin: 0; color: var(--foreground-secondary); }
+  .dc-foot { margin: 1rem 0 0; display: flex; gap: 0.5rem; align-items: center; justify-content: center; text-align: center; font-size: 0.98rem; font-weight: 560; color: var(--foreground); }
+  .dc-foot :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+</style>

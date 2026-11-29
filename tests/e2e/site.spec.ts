@@ -8,7 +8,7 @@ const noOverflow = async (page: Page) => {
 const purchase = /buy|checkout|subscribe|start trial|free trial|sign up/i;
 const statusWords = /\b(in development|planned feature|under consideration|not (yet )?implemented|verified in development|status:)\b/i;
 
-const pages = ['/', '/product/', '/ai-factory/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
+const pages = ['/', '/product/', '/ai-factory/', '/competitive-engineering/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
 
 test.describe('every page', () => {
   for (const path of pages) {
@@ -81,7 +81,7 @@ test.describe('homepage', () => {
     await expect(page.locator('.promise .pr-line')).toHaveText(['Build more.', 'Supervise less.', 'Ship with evidence.', 'Never start from zero again.']);
     await expect(page.locator('.promise')).toContainText('Your AI engineering team. On your terms.');
     await expect(page.locator('#outcomes .og-card h3')).toHaveText(['Build a SaaS product', 'Build mobile experiences', 'Improve existing software', 'Fix and deliver']);
-    await expect(page.locator('#evidence').getByRole('link', { name: 'How Competitive Engineering works' })).toHaveAttribute('href', '/product/#competitive');
+    await expect(page.locator('#evidence').getByRole('link', { name: 'Explore Competitive Engineering' })).toHaveAttribute('href', '/competitive-engineering/');
     await expect(page.locator('#codebase .cb-card h3')).toHaveText(['Understand before changing.', 'Keep experiments isolated.', 'Life interrupts. Work continues.', 'Know what AI costs.', 'See what actually works.']);
     await expect(page.locator('#teams .tg b')).toHaveText(['Less duplicated work', 'Faster onboarding', 'Consistent standards', 'Connected execution']);
     await expect(page.locator('#teams').getByRole('link', { name: 'Explore the Teams experience' })).toHaveAttribute('href', '/teams/');
@@ -902,17 +902,26 @@ test.describe('competitive engineering', () => {
     await expect(cx).toHaveAttribute('data-demo', 'done');
     await expect(cx).not.toContainText('Example data');
     const panel = cx.getByRole('tabpanel').filter({ visible: true });
-    await expect(panel).toContainText('Make payment retries idempotent');
-    await expect(panel).toContainText('Both start from a41c9e2');
-    for (const t of ['Codex', 'Grok Build', 'No double charges', '3 double charges', 'Lock lost on restart', 'No load profile', 'Recommended: A']) await expect(panel).toContainText(t);
+    // The same comparison as the Competitive Engineering page.
+    await expect(panel).toContainText('Prevent duplicate payment processing');
+    await expect(panel).toContainText('Both start from e93d1c7');
+    for (const t of ['Codex', 'Claude Code', 'Database uniqueness', 'Distributed locking', 'Recommended: A']) await expect(panel).toContainText(t);
     for (const st of ['Passed', 'Failed', 'Not checked']) await expect(panel.locator('.sr-only', { hasText: st }).first()).toBeAttached();
+    // The unchecked peak-traffic measurement sits outside the four required criteria.
+    const checksA = panel.getByRole('list', { name: 'Checks for approach A' });
+    await expect(checksA.locator('li')).toHaveCount(4);
+    await expect(checksA).not.toContainText('Peak-traffic');
+    const extraA = panel.getByRole('list', { name: 'Additional measurements for approach A' });
+    await expect(extraA).toContainText('Peak-traffic load');
+    await expect(extraA).toContainText('Not measured');
+    await expect(panel.locator('.cx-extra').first()).toContainText('Additional measurement · not required');
     await expect(panel.getByRole('button', { name: 'Choose B' })).toHaveCount(0);
     await panel.getByRole('button', { name: 'Choose A' }).click();
     await expect(panel.getByRole('button', { name: 'Choose A' })).toHaveAttribute('aria-pressed', 'true');
     await expect(panel.locator('[data-chosen]')).toContainText('You chose A');
-    await panel.getByRole('button', { name: 'Try a third approach' }).click();
+    await panel.getByRole('button', { name: 'Revise B once' }).click();
     await expect(panel.getByRole('button', { name: 'Choose A' })).toHaveAttribute('aria-pressed', 'false');
-    await expect(panel.locator('[data-chosen]')).toContainText('third approach from the same commit');
+    await expect(panel.locator('[data-chosen]')).toContainText('rebuilt once from the same commit');
     await cx.getByRole('tab', { name: 'Neither qualifies' }).click();
     await expect(cx.getByRole('tab', { name: 'Neither qualifies' })).toHaveAttribute('aria-selected', 'true');
     await expect(cx.getByRole('tabpanel').filter({ visible: true })).toContainText('No recommendation');
@@ -1614,8 +1623,8 @@ test.describe('ai factory page', () => {
     await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon|Planned)\b/);
     await expect(page.locator('main')).not.toContainText(/Context Compiler|per agent|per-agent price|Factory subscription costs/i);
     await expect(page.getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '#map');
-    for (const [id, h] of [['intake', '/integrations/'], ['intake', '/live-share/'], ['council', '/product/#competitive'], ['isolation', '/security/'], ['isolation', '/integrations/'], ['delivery', '/product/#guardian'], ['delivery', '/product/#deploy'], ['memory', '/engineering-memory/'], ['memory', '/teams/']]) await expect(page.locator(`#${id} a[href="${h}"]`).first(), `${id} → ${h}`).toBeVisible();
-    await expect(page.locator('a[href*="competitive-engineering"], a[href*="pr-guardian"]')).toHaveCount(0);
+    for (const [id, h] of [['intake', '/integrations/'], ['intake', '/live-share/'], ['council', '/competitive-engineering/'], ['isolation', '/security/'], ['isolation', '/integrations/'], ['delivery', '/product/#guardian'], ['delivery', '/product/#deploy'], ['memory', '/engineering-memory/'], ['memory', '/teams/']]) await expect(page.locator(`#${id} a[href="${h}"]`).first(), `${id} → ${h}`).toBeVisible();
+    await expect(page.locator('a[href*="pr-guardian"]')).toHaveCount(0);
     await expect(page.locator('#memory').getByRole('link', { name: 'Explore Engineering Memory' })).toHaveAttribute('href', '/engineering-memory/');
     await expect(page.locator('.faq-i')).toHaveCount(13);
     const merge = page.locator('.faq-i', { hasText: 'Does Vekrun automatically merge or deploy software?' });
@@ -1978,5 +1987,259 @@ test.describe('integrations stacks', () => {
     await expect(items).toHaveCount(29);
     for (const t of ['Shopify', 'Supabase', 'Firebase', 'Swift', 'Kotlin', 'Rails', 'Expo', 'Tauri']) await expect(items.filter({ has: page.getByText(t, { exact: true }) })).toHaveCount(1);
     await expect(page.getByRole('list', { name: 'Platforms' })).toHaveCount(0);
+  });
+});
+
+test.describe('competitive engineering page', () => {
+  const url = '/competitive-engineering/';
+  const reduced = async (page: Page) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+  };
+
+  test('tells the Competitive Engineering story with its SEO, sections and FAQ', async ({ page }) => {
+    await page.goto(url);
+    await expect(page).toHaveTitle('Vekrun Competitive Engineering — Build, Verify and Compare AI Implementations');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Build multiple engineering approaches from the same Git revision, independently verify each implementation, measure performance and compare the evidence with Vekrun.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/One problem\. Multiple solutions\.\s*Let the evidence decide\./);
+    await expect(page.locator('.ce-hero')).toContainText('Same starting point · Same requirements · Independent evidence');
+    await expect(page.locator('.ce-hero').getByRole('link', { name: 'See approaches compete' })).toHaveAttribute('href', '#compete-film');
+    for (const id of ['compete-film', 'problem', 'fair', 'approaches', 'execution', 'correctness', 'scorecard', 'simulation', 'priorities', 'no-winner', 'revision', 'spending', 'memory', 'use-cases']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+    await expect(page.locator('.faq-i')).toHaveCount(15);
+    await expect(page.locator('#close-title')).toHaveText(/Build alternatives\.\s*Measure the trade-offs\.\s*Choose with evidence\./);
+    await expect(page.locator('.close')).toContainText('Included in Vekrun Free');
+    await expect(page.locator('.close').getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '/ai-factory/');
+    await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept)\b|engineers?\b/);
+    await expect(page.locator('main a[href*="pr-guardian"]')).toHaveCount(0);
+    await expect(page.locator('#execution a[href="/ai-factory/"]')).toBeVisible();
+    for (const h of ['/engineering-memory/', '/ai-factory/#delivery']) await expect(page.locator(`#memory a[href="${h}"]`)).toBeVisible();
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
+    for (const k of ['"WebPage"', 'FAQPage', 'Vekrun Competitive Engineering', 'Does choosing an approach automatically merge the code?']) expect(ld).toContain(k);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/competitive-engineering\.png$/);
+    expect((await page.request.get('/og/competitive-engineering.png')).status()).toBe(200);
+    expect(await (await page.request.get('/sitemap-0.xml')).text()).toContain('https://vekrunapp.com/competitive-engineering/');
+  });
+
+  test('other pages link to it, and every older anchor still resolves', async ({ page }) => {
+    for (const [path, sel] of [
+      ['/', '#competitive a[href="/competitive-engineering/"]'],
+      ['/product/', '#competitive a[href="/competitive-engineering/"]'],
+      ['/ai-factory/', '#council a[href="/competitive-engineering/"]'],
+      ['/engineering-memory/', '#sources a[href="/competitive-engineering/#memory"]'],
+      ['/how-it-works/', 'main a[href="/competitive-engineering/"]'],
+      ['/pricing/', 'footer a[href="/competitive-engineering/"]'],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.locator(sel).first(), `${path} ${sel}`).toBeVisible();
+    }
+    await page.goto('/product/#competitive');
+    await expect(page.locator('#competitive [data-compete]')).toHaveCount(1);
+    for (const r of ['/competitive/', '/features/competitive-engineering/']) expect((await page.request.get(r)).status(), r).toBe(404);
+  });
+
+  test('with reduced motion, every demo shows its final evidence', async ({ page }) => {
+    await reduced(page);
+    for (const sel of ['[data-ce-hero]', '[data-fair]', '[data-isolated]', '[data-correctness]', '[data-workload]', '[data-revision]', '[data-budget]', '[data-decision]']) {
+      const d = page.locator(sel);
+      await d.scrollIntoViewIfNeeded();
+      await expect(d, sel).toHaveAttribute('data-demo', 'done');
+    }
+    const hero = page.locator('[data-ce-hero]');
+    await expect(hero).toContainText('No clear winner');
+    await expect(hero).toContainText('2 of 4 · not eligible');
+    await expect(hero).toContainText('$2.10 + 3 unpriced');
+    await expect(page.locator('[data-revision]')).toContainText('Independently verified · 4 of 4');
+    await expect(page.locator('[data-revision] [data-spent]')).toHaveText('$11.60');
+  });
+
+  test('the hero film plays once, holds its decision, pauses in a hidden tab and replays from the link', async ({ page }) => {
+    await page.clock.install();
+    await page.goto(url);
+    const f = page.locator('[data-ce-hero]');
+    await f.scrollIntoViewIfNeeded();
+    await expect(f).toHaveAttribute('data-demo', 'playing');
+    const hide = (h: boolean) => page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, h);
+    await hide(true);
+    await expect(f).toHaveAttribute('data-demo', 'paused');
+    await hide(false);
+    await expect(f).toHaveAttribute('data-demo', 'playing');
+    for (let i = 0; i < 80 && (await f.getAttribute('data-demo')) !== 'done'; i++) await page.clock.runFor(500);
+    await expect(f).toHaveAttribute('data-demo', 'done');
+    await page.clock.runFor(60_000);
+    await expect(f, 'plays once').toHaveAttribute('data-demo', 'done');
+    await expect(f).toContainText('No clear winner');
+    await f.getByRole('button', { name: 'Choose C' }).click();
+    await expect(f.getByRole('button', { name: 'Choose C' })).toHaveAttribute('aria-pressed', 'true');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('.ce-hero').getByRole('link', { name: 'See approaches compete' }).click();
+    await expect(f).toHaveAttribute('data-demo', 'playing');
+  });
+
+  test('the hero film starts within the first 500px on a laptop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(url);
+    expect((await page.locator('[data-ce-hero]').boundingBox())!.y).toBeLessThanOrEqual(500);
+  });
+
+  test('the strategy explorer switches problems by keyboard and redraws the diagrams', async ({ page }) => {
+    await reduced(page);
+    const sx = page.locator('[data-strategy]');
+    const tabs = sx.getByRole('tab');
+    await expect(tabs).toHaveText(['Payment reliability', 'Search performance', 'Order-processing architecture']);
+    await tabs.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(sx).toHaveAttribute('data-problem', /search/);
+    await expect(sx.locator('[data-goal]')).not.toHaveText('Prevent duplicate payment processing');
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('isolated runs keep the working copy unchanged with any agent setup', async ({ page }) => {
+    await reduced(page);
+    const ir = page.locator('[data-isolated]');
+    await expect(ir).toContainText('Unchanged');
+    for (const l of ['Codex', 'Claude Code', 'Vekrun agent']) await expect(ir).toContainText(l);
+    await ir.getByRole('button', { name: 'One agent for all' }).click();
+    await expect(ir).toHaveAttribute('data-agents', 'one');
+    await expect(ir.getByRole('button', { name: 'One agent for all' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('correctness is a hard gate, and every result opens its evidence', async ({ page }) => {
+    await reduced(page);
+    const cm = page.locator('[data-correctness]');
+    await expect(cm.locator('[data-s="fail"]')).toHaveCount(2);
+    await expect(cm.locator('[data-col="B"][data-s="fail"], [data-cell^="B:"][data-s="fail"]')).toHaveCount(2);
+    await expect(cm).toContainText('Not eligible');
+    await cm.getByRole('button', { name: 'B, Concurrent duplicates: failed. Show evidence' }).click();
+    await expect(cm.getByRole('tab', { name: 'Inspect B' })).toHaveAttribute('aria-selected', 'true');
+    await expect(cm.getByRole('tabpanel')).toContainText(/not eligible|Not eligible/);
+    await cm.getByRole('tab', { name: 'Inspect B' }).press('ArrowRight');
+    await expect(cm.getByRole('tab', { name: 'Inspect C' })).toBeFocused();
+    await expect(cm.getByRole('tab', { name: 'Inspect C' })).toHaveAttribute('aria-selected', 'true');
+    await expect(cm).toContainText('Not part of eligibility');
+    await expect(cm).toContainText('Not measured');
+  });
+
+  test('the scorecard compares two or three candidates with no composite score and unknown spending kept unknown', async ({ page }) => {
+    await reduced(page);
+    const sc = page.locator('[data-scorecard]');
+    await expect(sc).not.toContainText(/score out of|\/100|overall score/i);
+    await expect(sc).toContainText('$2.10 known');
+    await expect(sc).toContainText('3 calls');
+    await expect(sc).not.toContainText('$0.00');
+    await sc.getByRole('button', { name: 'A and C' }).click();
+    await expect(sc).toHaveAttribute('data-mode', 'two');
+    await expect(sc.locator('[role="columnheader"][data-col="B"], th[data-col="B"]').first()).toBeHidden();
+    await sc.getByRole('button', { name: 'All three' }).click();
+    await expect(sc).toHaveAttribute('data-mode', 'three');
+    await sc.getByRole('button', { name: /Execution duration/ }).click();
+    await expect(sc.locator('[data-d-use]')).toHaveText('Shown for information only');
+    await sc.getByRole('button', { name: 'Model spending' }).click();
+    await expect(sc.locator('[data-d-use]')).toHaveText('Used by the recommendation');
+    await expect(sc.locator('[data-d-from]')).toHaveText('Recorded model calls');
+  });
+
+  test('the workload lab is configurable and keeps the original as the baseline', async ({ page }) => {
+    await reduced(page);
+    const wl = page.locator('[data-workload]');
+    await expect(wl.locator('[data-lane="O"]')).toContainText('212 ms');
+    await expect(wl.locator('[data-lane="B"]')).toContainText('duplicate charges');
+    await wl.getByRole('tab', { name: 'Command' }).click();
+    await expect(wl.getByRole('tabpanel')).toContainText('bin/bench webhooks');
+    await wl.getByRole('button', { name: 'Your own benchmark' }).click();
+    await expect(wl).toHaveAttribute('data-source', 'yours');
+    await expect(wl.getByRole('tabpanel')).toContainText('script/benchmarks/webhook_burst.sh');
+    await wl.getByRole('checkbox', { name: 'Include C' }).uncheck();
+    await expect(wl).toHaveAttribute('data-c', 'off');
+    await expect(wl.locator('[data-lane="C"]')).toBeHidden();
+    await expect(wl).toContainText('Rollback rehearsal');
+  });
+
+  test('each priority gives its own recommendation, ties within 10% and never uses duration', async ({ page }) => {
+    await reduced(page);
+    const px = page.locator('[data-priority]');
+    const verdict = () => px.locator('[data-verdict]').filter({ visible: true });
+    await expect(verdict()).toContainText('No clear winner');
+    await expect(px.locator('.is-rec')).toHaveCount(0);
+    await px.getByText('Lower implementation cost').click();
+    await expect(px).toHaveAttribute('data-priority', 'cost');
+    await expect(verdict()).toContainText('Recommended: C');
+    await expect(px.locator('[data-card="C"]')).toHaveClass(/is-rec/);
+    await px.getByText('Smaller code changes').click();
+    await expect(verdict()).toContainText('Recommended: A');
+    await expect(px.locator('[data-card="A"]')).toHaveClass(/is-rec/);
+    await expect(px).toContainText('Differences within 10% count as equal');
+    await expect(px.locator('[data-m]', { hasText: 'Execution duration' })).toHaveCount(0);
+    await expect(px).toContainText('For information only');
+    await px.getByRole('radio', { name: /Smaller code changes/ }).press('ArrowUp');
+    await expect(px).toHaveAttribute('data-priority', 'cost');
+  });
+
+  test('all four outcomes are shown, including no winner and no recommendation', async ({ page }) => {
+    await reduced(page);
+    const vs = page.locator('[data-verdicts]');
+    for (const [tab, t] of [['One qualifies', 'Recommended: A'], ['One is clearly better', 'Recommended: A'], ['Both qualify, with trade-offs', 'No clear winner'], ['Neither qualifies', 'No recommendation']] as const) {
+      await vs.getByRole('tab', { name: tab }).click();
+      await expect(vs.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
+      await expect(vs.getByRole('tabpanel').filter({ visible: true }).getByRole('region', { name: 'What Vekrun recommends' }), tab).toContainText(t);
+    }
+    await vs.getByRole('tab', { name: 'Neither qualifies' }).press('ArrowRight');
+    await expect(vs.getByRole('tab', { name: 'One qualifies' })).toBeFocused();
+  });
+
+  test('spending stops running candidates at the limit and keeps finished evidence', async ({ page }) => {
+    await reduced(page);
+    const bc = page.locator('[data-budget]');
+    await expect(bc.locator('[data-out]')).toContainText('Every candidate finished with $9.20 recorded');
+    await bc.locator('input[type="range"]').fill('8');
+    await expect(bc.locator('[data-out]')).toContainText('The limit was reached');
+    await expect(bc.locator('[data-out]')).toContainText('evidence is kept');
+    await expect(bc.locator('[data-lane][data-s="stopped"]')).not.toHaveCount(0);
+    await bc.getByRole('radio', { name: '2 approaches' }).check();
+    await expect(bc).toHaveAttribute('data-count', '2');
+    await expect(bc.locator('[data-lane="C"]')).toBeHidden();
+    await bc.getByRole('checkbox', { name: /Measure performance/ }).uncheck();
+    await expect(bc).toHaveAttribute('data-measure', 'off');
+    await expect(page.locator('#spending')).toContainText('never counted as $0');
+  });
+
+  test('choosing records a decision in Engineering Memory and never merges', async ({ page }) => {
+    await reduced(page);
+    const dm = page.locator('[data-decision]');
+    await expect(dm).toContainText('Choosing doesn’t merge or deploy anything');
+    await dm.getByRole('button', { name: /Choose C/ }).click();
+    await expect(dm.getByRole('button', { name: /Choose C/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(dm.locator('[data-m-dec]')).toHaveText('Decision: durable event ledger');
+    await expect(dm.locator('[data-m-file]').first()).not.toHaveText('add_event_id_index.rb');
+    await dm.getByRole('button', { name: /Keep all/ }).click();
+    await expect(dm.locator('[data-m-dec]')).toHaveText('Comparison: all candidates kept');
+  });
+
+  test('without JavaScript the page reads complete', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await expect(page.locator('[data-ce-hero]')).toContainText('No clear winner');
+    await expect(page.locator('[data-correctness]')).toContainText('Not eligible');
+    await expect(page.locator('[data-revision]')).toContainText('Independently verified · 4 of 4');
+    await expect(page.locator('[data-budget]')).toContainText('Every candidate finished');
+    await expect(page.locator('[data-decision]')).toContainText('Approach A selected');
+    await ctx.close();
+  });
+
+  test('on a phone nothing scrolls sideways and the tables reflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await reduced(page);
+    await noOverflow(page);
+    for (const sel of ['[data-correctness]', '[data-scorecard]', '[data-priority]', '[data-workload]', '[data-budget]']) {
+      const over = await page.locator(sel).evaluate((el) => [...el.querySelectorAll('*:not(.sr-only)')].some((c) => c.scrollWidth > c.clientWidth + 1 && getComputedStyle(c).overflowX !== 'visible'));
+      expect(over, `${sel} has no inner horizontal scroll`).toBe(false);
+    }
   });
 });
