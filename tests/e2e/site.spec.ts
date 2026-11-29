@@ -1471,6 +1471,21 @@ test.describe('engineering memory page', () => {
     await expect(az).toHaveAttribute('data-l', '1');
   });
 
+  test('the deepest zoom level renders readable text, never squeezed glyphs or the file label', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/engineering-memory/');
+    const az = page.locator('[data-arch-zoom]');
+    // Chrome squeezes glyphs drawn at sub-pixel font sizes, so no zoom label may use one.
+    const sizes = await az.locator('.az-svg text').evaluateAll((ts) => ts.map((t) => Number(t.getAttribute('font-size'))));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10);
+    await az.getByRole('tab', { name: /Symbol/ }).click();
+    await expect(az).toHaveAttribute('data-l', '4');
+    // A monospace line is about 0.6em per character: squeezed glyphs make it far narrower.
+    const line = await az.locator('.az-code text').first().evaluate((t) => { const r = t.getBoundingClientRect(); return { w: r.width, h: r.height, n: t.textContent!.length }; });
+    expect(line.w / line.n).toBeGreaterThan(line.h * 0.4);
+    await expect(az.locator('[data-p="idem"] .az-l')).toHaveCSS('opacity', '0');
+  });
+
   test('perspectives relight one architecture without moving it; incidents come from a connected monitoring tool', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/engineering-memory/');
