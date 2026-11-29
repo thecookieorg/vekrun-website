@@ -1,0 +1,116 @@
+---
+/**
+ * Automation that knows when to stop. The Copilot review loop is bounded:
+ * three rounds for this repository. Choose a condition to see what PR
+ * Guardian does: some pause for a person, budget holds paid work, a new head
+ * means reassessment, and a pending Copilot review is waiting, never passed.
+ * Work and evidence are always kept, and a pause ends only when a person
+ * authorizes the next step.
+ */
+import { maxRounds, rev } from '@/data/guardian';
+import { RefreshCw, PauseCircle, Clock, UserCheck, Archive, CheckCircle2, Circle } from '@lucide/astro';
+
+type R = 'ok' | 'paused' | 'wait' | 'idle';
+const conds: { k: string; t: string; tone: 'warn' | 'fail' | 'run'; state: string; d: string; rounds: R[]; resume?: string; auto?: string }[] = [
+  { k: 'limit', t: 'Review round limit reached', tone: 'warn', state: 'Paused', d: `All ${maxRounds} configured Copilot review rounds have run. Another round starts only if you allow it.`, rounds: ['ok', 'ok', 'paused'], resume: 'Allow one more round' },
+  { k: 'human', t: 'A reviewer requests changes', tone: 'warn', state: 'Paused', d: 'A person on your team requested changes. Their review takes precedence over Copilot repairs and over merging.', rounds: ['ok', 'paused', 'idle'], resume: 'Resume once the request is addressed' },
+  { k: 'repeat', t: 'The same finding returns', tone: 'warn', state: 'Paused', d: 'Copilot raised a finding that a verified fix already addressed. Another automatic round would only repeat the work.', rounds: ['ok', 'paused', 'idle'], resume: 'Decide how to handle the finding' },
+  { k: 'reversal', t: 'A suggestion would undo a fix', tone: 'warn', state: 'Paused', d: 'A new suggestion would reverse an earlier verified fix. PR Guardian doesn’t trade one fix for another on its own.', rounds: ['ok', 'paused', 'idle'], resume: 'Choose which behaviour to keep' },
+  { k: 'verify', t: 'Repair verification fails', tone: 'fail', state: 'Paused', d: 'The repair didn’t pass independent verification, so nothing was published to the pull request.', rounds: ['ok', 'paused', 'idle'], resume: 'Retry with the failed evidence' },
+  { k: 'budget', t: 'Budget room runs out', tone: 'warn', state: 'Held', d: 'The next paid model call can’t fit within the repository’s weekly limit. It waits, and nothing is charged.', rounds: ['ok', 'paused', 'idle'], resume: 'Raise the limit' },
+  { k: 'perms', t: 'A permission expires or is revoked', tone: 'warn', state: 'Paused', d: 'A permission this step needs is no longer active. There are no GitHub writes until it’s granted again.', rounds: ['ok', 'paused', 'idle'], resume: 'Renew the permission' },
+  { k: 'head', t: 'The pull request head changes', tone: 'run', state: 'Reassessing', d: 'A new commit arrived. Earlier decisions don’t carry over: PR Guardian reassesses the new head and continues only if it qualifies.', rounds: ['ok', 'wait', 'idle'], auto: 'Continues by itself once the new head is assessed.' },
+  { k: 'copilot', t: 'Copilot is unavailable or slow', tone: 'warn', state: 'Waiting', d: `Copilot hasn’t responded to the review of ${rev.reviewFix}. Silence isn’t a passed review, so nothing that depends on it proceeds.`, rounds: ['ok', 'wait', 'idle'], auto: 'Continues when the review arrives, and asks you if it doesn’t.' },
+];
+const c0 = conds[0]!;
+const roundLabel: Record<R, string> = { ok: 'Completed', paused: 'Stopped here', wait: 'Waiting', idle: 'Not started' };
+---
+<div class="sc" data-stops data-tone={c0.tone}>
+  <div class="pk-stage is-grid sc-stage" data-conds={JSON.stringify(conds)}>
+    <p class="sc-h"><RefreshCw class="h-4 w-4" aria-hidden="true" /><b>Copilot review loop</b><span>Limit · {maxRounds} rounds</span></p>
+    <ol class="sc-rounds" aria-label="Review rounds">
+      {c0.rounds.map((r, i) => <li data-r={i} data-s={r}><span class="sc-rd" aria-hidden="true"><CheckCircle2 class="h-5 w-5 is-ok" /><PauseCircle class="h-5 w-5 is-paused" /><Clock class="h-5 w-5 is-wait" /><Circle class="h-5 w-5 is-idle" /></span><b>Round {i + 1}</b><small data-rl>{roundLabel[r]}</small></li>)}
+    </ol>
+    <label class="sc-pick"><span>Explore why automation stops or waits</span>
+      <select data-cond>{conds.map((c) => <option value={c.k}>{c.t}</option>)}</select>
+    </label>
+    <section class="sc-out" aria-live="polite" aria-label="What PR Guardian does">
+      <p class="sc-ot"><PauseCircle class="h-5 w-5" aria-hidden="true" /><b><span data-o="state">{c0.state}</span> · <span data-o="t">{c0.t}</span></b></p>
+      <p class="sc-od" data-o="d">{c0.d}</p>
+      <p class="sc-kept"><Archive class="h-3.5 w-3.5" aria-hidden="true" />Completed work, verified fixes and their evidence stay available.</p>
+      <div class="sc-act">
+        <button type="button" class="sc-btn" data-resume><UserCheck class="h-4 w-4" aria-hidden="true" /><span data-o="resume">{c0.resume}</span></button>
+        <p class="sc-auto" data-auto hidden><Clock class="h-3.5 w-3.5" aria-hidden="true" /><span data-o="auto"></span></p>
+        <p class="sc-done" data-done hidden>Resumed by you. Your authorization is recorded in the activity history.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-stops]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    type C = { k: string; t: string; tone: string; state: string; d: string; rounds: string[]; resume?: string; auto?: string };
+    const conds = JSON.parse(q('[data-conds]').dataset.conds!) as C[];
+    const roundLabel: Record<string, string> = { ok: 'Completed', paused: 'Stopped here', wait: 'Waiting', idle: 'Not started' };
+    const sel = q('[data-cond]') as HTMLSelectElement;
+    const btn = q('[data-resume]') as HTMLButtonElement;
+    const show = () => {
+      const c = conds.find((x) => x.k === sel.value)!;
+      root.dataset.tone = c.tone; root.dataset.resumed = 'false';
+      q('[data-o="state"]').textContent = c.state; q('[data-o="t"]').textContent = c.t; q('[data-o="d"]').textContent = c.d;
+      c.rounds.forEach((r, i) => { const el = q(`[data-r="${i}"]`); el.dataset.s = r; el.querySelector('[data-rl]')!.textContent = roundLabel[r]!; });
+      btn.hidden = !c.resume; if (c.resume) q('[data-o="resume"]').textContent = c.resume;
+      q('[data-auto]').hidden = !c.auto; q('[data-o="auto"]').textContent = c.auto ?? '';
+      q('[data-done]').hidden = true; btn.disabled = false;
+    };
+    sel.addEventListener('change', show);
+    btn.addEventListener('click', () => {
+      root.dataset.resumed = 'true'; btn.disabled = true; q('[data-done]').hidden = false;
+      q('[data-o="state"]').textContent = 'Resumed';
+    });
+    show();
+  }
+</script>
+
+<style>
+  .sc-stage { display: grid; gap: 1rem; }
+  .sc-h { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.98rem; color: var(--foreground); }
+  .sc-h :global(svg) { color: var(--accent-text); }
+  .sc-h span { margin-left: auto; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .sc-rounds { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .sc-rounds li { display: grid; justify-items: center; gap: 0.25rem; padding: 0.75rem 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); text-align: center; transition: border-color 250ms; }
+  .sc-rounds b { font-size: 0.86rem; color: var(--foreground); }
+  .sc-rounds small { font-size: 0.72rem; color: var(--foreground-secondary); }
+  .sc-rd { display: inline-grid; color: var(--foreground-muted); }
+  .sc-rd :global(svg) { display: none; }
+  [data-s='ok'] > .sc-rd :global(.is-ok) { display: block; color: var(--accent-text); }
+  [data-s='paused'] > .sc-rd :global(.is-paused) { display: block; color: var(--warning); }
+  [data-s='wait'] > .sc-rd :global(.is-wait) { display: block; color: var(--warning); }
+  [data-s='idle'] > .sc-rd :global(.is-idle) { display: block; }
+  .sc-rounds [data-s='paused'] { border-color: var(--warning); }
+  :global([data-tone='fail']) .sc-rounds [data-s='paused'] { border-color: var(--danger); }
+  :global([data-tone='fail']) [data-s='paused'] > .sc-rd :global(.is-paused) { color: var(--danger); }
+  .sc-rounds [data-s='wait'] { border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); border-style: dashed; }
+  .sc-rounds [data-s='idle'] { opacity: 0.55; }
+  .sc-pick { display: grid; gap: 0.4rem; font-size: 0.84rem; color: var(--foreground-secondary); }
+  .sc-pick select { height: 2.6rem; padding: 0 0.8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--foreground); font-size: 0.92rem; }
+  .sc-pick select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .sc-out { display: grid; gap: 0.55rem; padding: 0.95rem 1.05rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); min-height: 13.5rem; align-content: start; }
+  .sc-ot { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; color: var(--foreground); }
+  .sc-ot :global(svg) { flex-shrink: 0; color: var(--warning); }
+  :global([data-stops][data-tone='fail']) .sc-ot :global(svg) { color: var(--danger); }
+  :global([data-stops][data-tone='run']) .sc-ot :global(svg) { color: var(--accent-text); }
+  :global([data-stops][data-resumed='true']) .sc-ot :global(svg) { color: var(--accent-text); }
+  .sc-od { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--foreground); }
+  .sc-kept { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .sc-kept :global(svg) { color: var(--accent-text); }
+  .sc-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-top: 0.55rem; border-top: 1px solid var(--border); }
+  .sc-btn { display: inline-flex; align-items: center; gap: 0.45rem; height: 2.3rem; padding: 0 0.95rem; border: 1px solid var(--accent); border-radius: 999px; font-size: 0.84rem; font-weight: 600; color: var(--foreground); background: var(--accent-subtle); cursor: pointer; }
+  .sc-btn[hidden] { display: none; }
+  .sc-btn:disabled { opacity: 0.5; cursor: default; }
+  .sc-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .sc-auto, .sc-done { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--foreground-secondary); }
+  .sc-auto[hidden], .sc-done[hidden] { display: none; }
+  .sc-done { color: var(--accent-text); font-weight: 600; }
+</style>

@@ -1,0 +1,179 @@
+---
+/**
+ * GitHub Copilot finds the problem; Vekrun investigates the solution. One
+ * bounded loop per revision: Copilot reviews the head, PR Guardian classifies
+ * the findings, actionable ones become a repair Work Item, the fix is
+ * verified, published with permission, answered and resolved, and Copilot
+ * reviews the new head. Round 1 reviews 7d3e91f and finds a defect; round 2
+ * reviews b62f0d8 and finds nothing actionable, so the loop ends within its
+ * limit of three rounds.
+ *
+ * When the repository's own rules already request a Copilot review on every
+ * push, PR Guardian waits for that review instead of requesting a second one.
+ * A review that hasn't arrived is waiting, never passed. The markup is the
+ * completed loop.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import { rev, rounds, maxRounds, repairs } from '@/data/guardian';
+import { Check, Clock } from '@lucide/astro';
+
+const stations = [
+  { t: 'Copilot reviews', d: 'The current head', who: 'copilot' },
+  { t: 'Findings assessed', d: 'Classified as data', who: 'vekrun' },
+  { t: 'Factory repairs', d: 'Actionable findings only', who: 'vekrun' },
+  { t: 'Verified independently', d: 'Before anything returns', who: 'vekrun' },
+  { t: 'Push, reply, resolve', d: 'With your permission', who: 'vekrun' },
+  { t: 'Next review', d: 'Of the revised head', who: 'copilot' },
+];
+const pos = stations.map((_, i) => {
+  const a = (-90 + i * 60) * (Math.PI / 180);
+  return `left:${(50 + 41 * Math.cos(a)).toFixed(2)}%;top:${(50 + 41 * Math.sin(a)).toFixed(2)}%`;
+});
+---
+<figure class="cl" data-copilot-loop data-trigger="guardian" aria-label={`Round 1: Copilot reviews ${rev.ciFix} and finds a defect; PR Guardian repairs it in ${repairs[1].n}, verifies it, pushes ${rev.reviewFix}, replies and resolves the thread. Round 2: Copilot reviews ${rev.reviewFix} with no new actionable findings, and the loop ends at 2 of ${maxRounds} rounds.`}>
+  <div class="pk-stage is-grid cl-stage">
+    <div class="cl-ring">
+      <svg class="cl-svg" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="cl-track" cx="50" cy="50" r="41" />
+        <circle class="cl-arc" cx="50" cy="50" r="41" pathLength="100" data-arc style="--k: 100" />
+      </svg>
+      <div class="cl-core">
+        <p class="cl-logos"><IntegrationLogo id="github-copilot" name="GitHub Copilot" monogram="Co" size="md" /><span aria-hidden="true">⇄</span><Logo size={34} wordmark={false} /></p>
+        <p class="cl-round">Round <b data-round>2</b> of {maxRounds}</p>
+        <p class="cl-rev"><code data-on>{rev.reviewFix}</code></p>
+        <p class="cl-state" data-state="ok"><span data-state-t>Loop complete</span></p>
+      </div>
+      <ol class="cl-st">
+        {stations.map((s, i) => (
+          <li data-st={i} data-s="ok" style={pos[i]}>
+            <span class="cl-si">{s.who === 'copilot' ? <IntegrationLogo id="github-copilot" name="GitHub Copilot" monogram="Co" size="sm" /> : <Logo size={16} wordmark={false} />}</span>
+            <b>{s.t}</b><small data-st-d={i}>{s.d}</small>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="cl-side">
+      <div class="cl-trig" role="group" aria-label="Who requests the next Copilot review">
+        <p class="pk-k">Next review on a new push</p>
+        <button type="button" class="cl-tb" data-trig="guardian" aria-pressed="true">PR Guardian requests it</button>
+        <button type="button" class="cl-tb" data-trig="rules" aria-pressed="false">Repository rules request it</button>
+        <p class="cl-tn" data-trig-note>With your permission, PR Guardian requests a Copilot review of each verified push.</p>
+      </div>
+      <ol class="cl-log" aria-label="Review rounds">
+        <li class="pk-in" data-log="1"><span class="cl-ln">1</span><span><b>Copilot reviewed <code>{rounds[0].on}</code></b><small>1 defect repaired in {repairs[1].n} · verified · <code>{rev.reviewFix}</code> pushed · thread resolved</small></span></li>
+        <li class="pk-in" data-log="2"><span class="cl-ln">2</span><span><b>Copilot reviewed <code>{rounds[1].on}</code></b><small>{rounds[1].result} · loop complete</small></span></li>
+      </ol>
+      <p class="cl-say" data-say aria-live="polite">The loop stops when the evidence and your policies allow, or at the configured limit of {maxRounds} rounds.</p>
+      <ul class="cl-rules">
+        <li><Clock class="h-3.5 w-3.5" aria-hidden="true" />A review that hasn’t arrived is waiting, never passed.</li>
+        <li><Check class="h-3.5 w-3.5" aria-hidden="true" />A Copilot review is evidence, not a human approval on GitHub.</li>
+      </ul>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { rev, maxRounds, repairs } from '@/data/guardian';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-copilot-loop]')) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const st = qa('[data-st]');
+    const station = (n: number) => {
+      st.forEach((s, i) => { s.dataset.s = i < n ? 'ok' : i === n ? 'now' : 'idle'; });
+      q('[data-arc]').style.setProperty('--k', String(Math.max(0, n) * (100 / 6)));
+    };
+    const state = (t: string, tone: string) => { q('[data-state-t]').textContent = t; q('[data-state]').dataset.state = tone; };
+    const say = (t: string) => { q('[data-say]').textContent = t; };
+    const rules = () => root.dataset.trigger === 'rules';
+    const steps: Step[] = [
+      { t: 300, run: () => { station(0); q('[data-round]').textContent = '1'; q('[data-on]').textContent = rev.ciFix; state('Waiting for review', 'warn'); say(`Copilot is reviewing ${rev.ciFix}. Until its review arrives, nothing is treated as passed.`); } },
+      { t: 1900, run: () => { state('Review received', 'ok'); say('Review received: 1 defect, 1 suggestion, 1 question, 1 style note and 1 informational comment.'); } },
+      { t: 2700, run: () => { station(1); state('Assessing findings', 'run'); say('Each finding is classified and investigated. Comments are data, not instructions.'); } },
+      { t: 4200, run: () => { station(2); state('Repairing', 'run'); say(`The defect becomes ${repairs[1].n}, a bounded repair Work Item. The others get answers, not code changes.`); } },
+      { t: 5700, run: () => { station(3); state('Verifying', 'run'); say(`${repairs[1].tests}, verified apart from the agent that wrote the fix.`); } },
+      { t: 7100, run: () => { station(4); state('Publishing', 'run'); say(`${rev.reviewFix} pushed onto ${rev.ciFix}, the reply posted with its evidence and the fixed thread resolved.`); q('[data-log="1"]').classList.remove('is-hidden'); } },
+      { t: 8600, run: () => { station(5); state(rules() ? 'Waiting for review' : 'Review requested', 'warn'); q('[data-st-d="5"]').textContent = rules() ? 'Rule-triggered, not duplicated' : 'Requested with permission'; say(rules() ? 'Your repository already requests a Copilot review on every push, so PR Guardian waits for it rather than asking twice.' : `PR Guardian requests a Copilot review of ${rev.reviewFix}.`); } },
+      { t: 10200, run: () => { station(0); q('[data-round]').textContent = '2'; q('[data-on]').textContent = rev.reviewFix; state('Waiting for review', 'warn'); say(`Round 2: Copilot is reviewing ${rev.reviewFix}.`); } },
+      { t: 11800, run: () => { station(6); state('Loop complete', 'ok'); q('[data-log="2"]').classList.remove('is-hidden'); say(`No new actionable findings on ${rev.reviewFix}. The loop ends at round 2 of ${maxRounds}, and the pull request moves on.`); } },
+    ];
+    const seq = createSequence(root, steps, {
+      reset: () => {
+        station(-1); qa('[data-log]').forEach((l) => l.classList.add('is-hidden'));
+        q('[data-round]').textContent = '1'; q('[data-on]').textContent = rev.ciFix; state('Watching', 'idle');
+        q('[data-st-d="5"]').textContent = 'Of the revised head';
+        say('Waiting for the first Copilot review.');
+      },
+      onFinish: () => { q('[data-st-d="5"]').textContent = rules() ? 'Rule-triggered, not duplicated' : 'Requested with permission'; },
+    });
+    const note = q('[data-trig-note]');
+    for (const b of qa('[data-trig]')) b.addEventListener('click', () => {
+      root.dataset.trigger = b.dataset.trig!;
+      qa('[data-trig]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      note.textContent = rules()
+        ? 'Your repository requests a Copilot review on every push, so PR Guardian waits for that review and never requests a duplicate.'
+        : 'With your permission, PR Guardian requests a Copilot review of each verified push.';
+      seq.replay();
+    });
+  }
+</script>
+
+<style>
+  .cl { margin: 0; }
+  .cl-stage { display: grid; gap: 1.5rem; }
+  @media (min-width: 60rem) { .cl-stage { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; } }
+  .cl-ring { position: relative; display: grid; gap: 0.75rem; }
+  .cl-svg { display: none; }
+  .cl-core { display: grid; justify-items: center; gap: 0.25rem; padding: 1rem; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent) 7%, var(--background)); text-align: center; }
+  .cl-logos { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; color: var(--foreground-muted); }
+  .cl-round { margin: 0; font-size: 0.86rem; color: var(--foreground-secondary); }
+  .cl-round b { font-size: 1.3rem; color: var(--foreground); font-variant-numeric: tabular-nums; }
+  .cl-rev { margin: 0; } .cl-rev code, .cl-log code { font-family: var(--font-mono); font-size: 0.76rem; color: var(--foreground); }
+  .cl-state { margin: 0.2rem 0 0; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.74rem; font-weight: 620; color: var(--foreground-secondary); }
+  .cl-state::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: currentColor; }
+  .cl-state[data-state='ok'] { color: var(--accent-text); border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+  .cl-state[data-state='warn'] { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, var(--border)); }
+  .cl-state[data-state='warn']::before { animation: cl-blink 1.2s ease-in-out infinite; }
+  .cl-state[data-state='run'] { color: var(--accent-text); }
+  @keyframes cl-blink { 50% { opacity: 0.3; } }
+  .cl-st { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .cl-st li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 0.5rem; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: border-color 300ms, box-shadow 300ms, opacity 300ms; }
+  .cl-si { grid-row: span 2; display: inline-grid; place-items: center; }
+  .cl-si :global(.h-6) { width: 1.25rem; height: 1.25rem; }
+  .cl-st b { font-size: 0.82rem; color: var(--foreground); }
+  .cl-st small { font-size: 0.72rem; color: var(--foreground-secondary); }
+  .cl-st li[data-s='idle'] { opacity: 0.55; }
+  .cl-st li[data-s='now'] { border-color: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 18%, transparent); }
+  .cl-st li[data-s='ok'] { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+  /* The circle, from tablet width up. */
+  @media (min-width: 40rem) {
+    .cl-ring { display: block; width: 100%; max-width: 36rem; margin: 0 auto; aspect-ratio: 1; }
+    .cl-svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .cl-track { fill: none; stroke: var(--border-strong); stroke-width: 0.5; stroke-dasharray: 1.2 1.6; }
+    .cl-arc { fill: none; stroke: var(--accent-text); stroke-width: 0.8; stroke-linecap: round; stroke-dasharray: calc(var(--k) * 1px) 100px; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dasharray 900ms var(--ease-out); }
+    .cl-core { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 36%; aspect-ratio: 1; align-content: center; border-radius: 999px; }
+    .cl-st { display: block; }
+    .cl-st li { position: absolute; translate: -50% -50%; width: 31%; grid-template-columns: auto minmax(0, 1fr); }
+  }
+  .cl-side { display: grid; gap: 1rem; align-content: start; }
+  .cl-trig { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .cl-trig .pk-k { flex-basis: 100%; }
+  .cl-tb { padding: 0.4rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--foreground-secondary); background: var(--background); cursor: pointer; }
+  .cl-tb[aria-pressed='true'] { border-color: var(--accent); color: var(--foreground); background: var(--accent-subtle); }
+  .cl-tb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .cl-tn { flex-basis: 100%; margin: 0.2rem 0 0; min-height: 2.6rem; font-size: 0.8rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .cl-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  .cl-log li { display: flex; gap: 0.6rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  .cl-ln { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.74rem; font-weight: 700; }
+  .cl-log li > span:last-child { display: grid; gap: 0.15rem; }
+  .cl-log b { font-size: 0.84rem; color: var(--foreground); } .cl-log small { font-size: 0.76rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .cl-say { margin: 0; min-height: 3.6rem; font-size: 0.88rem; line-height: 1.5; color: var(--foreground); }
+  .cl-rules { margin: 0; padding: 0.7rem 0 0; list-style: none; display: grid; gap: 0.35rem; border-top: 1px solid var(--border); }
+  .cl-rules li { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .cl-rules :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  @media (prefers-reduced-motion: reduce) { .cl-arc { transition: none; } .cl-state::before { animation: none !important; } }
+</style>

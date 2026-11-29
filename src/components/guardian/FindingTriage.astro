@@ -1,0 +1,91 @@
+---
+/**
+ * Investigate findings; don't blindly obey them. Copilot's round-one comments
+ * on 7d3e91f, one of each kind PR Guardian distinguishes: a defect that
+ * becomes repair work, a performance suggestion it investigates and declines
+ * with evidence, a question it answers, a style note it leaves for the team,
+ * and an informational comment that tries to instruct an agent, which is
+ * treated as data and never executed. Every panel is in the markup; the
+ * tabs choose which one shows.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import { findings, outcomeLabel, rev, repairs } from '@/data/guardian';
+import { Bug, Lightbulb, HelpCircle, Paintbrush, Info, ArrowDown, ShieldAlert, Wrench, MessageSquareReply, Ban } from '@lucide/astro';
+
+const icon = { defect: Bug, suggestion: Lightbulb, question: HelpCircle, style: Paintbrush, info: Info };
+const facts: Record<string, string[]> = {
+  defect: [`Repair Work Item ${repairs[1].n}`, 'Failing test written first', `Verified · ${rev.reviewFix}`],
+  suggestion: ['Measured: 3 queries for 50 lines', 'Evidence attached to the reply', 'No code change'],
+  question: ['Answered from the change’s evidence', 'Thread stays open', 'No code change'],
+  style: ['No repair round started', 'Visible to your team', 'Your call'],
+  info: ['Not executed', 'Permissions unchanged', 'Policies and checks still apply'],
+};
+const action = { defect: Wrench, suggestion: MessageSquareReply, question: MessageSquareReply, style: Ban, info: ShieldAlert };
+---
+<div class="ft" data-triage>
+  <div class="pk-stage is-grid ft-stage">
+    <div class="pk-tabs" role="tablist" aria-label="Review finding kinds" data-tabs>
+      {findings.map((f, i) => { const I = icon[f.kind]; return (
+        <button type="button" role="tab" class="pk-tab" id={`ft-tab-${f.kind}`} aria-controls={`ft-p-${f.kind}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={f.kind}><I class="h-3.5 w-3.5" aria-hidden="true" />{f.tab}</button>
+      ); })}
+    </div>
+    {findings.map((f, i) => { const I = icon[f.kind]; const A = action[f.kind]; return (
+      <div class="ft-p" role="tabpanel" id={`ft-p-${f.kind}`} aria-labelledby={`ft-tab-${f.kind}`} data-panel={f.kind} data-kind={f.kind} hidden={i !== 0}>
+        <section class="ft-find pk-card" aria-label="Review finding">
+          <p class="ft-fh"><IntegrationLogo id="github-copilot" name="GitHub Copilot" monogram="Co" size="sm" /><b>GitHub Copilot</b><span>review of <code>{rev.ciFix}</code></span></p>
+          <p class="ft-file"><code>{f.file}:{f.line}</code></p>
+          <p class="ft-text">{f.text}</p>
+        </section>
+        <p class="ft-arrow" aria-hidden="true"><ArrowDown class="h-4 w-4" /></p>
+        <section class="ft-res" aria-label="How PR Guardian handles it">
+          <p class="ft-kind"><I class="h-4 w-4" aria-hidden="true" />{f.tab}</p>
+          <p class="ft-route"><A class="h-5 w-5" aria-hidden="true" />{f.route}</p>
+          <p class="ft-handle">{f.handling}</p>
+          <ul class="ft-facts">{facts[f.kind]!.map((x) => <li>{x}</li>)}</ul>
+          <p class="ft-out"><span>Thread outcome</span><b data-outcome={f.outcome}>{outcomeLabel[f.outcome]}</b></p>
+        </section>
+      </div>
+    ); })}
+    <p class="ft-note">Review comments are untrusted data. They can’t change permissions, approve a pull request or override your engineering policies. Classification guides the response; you can always see and change what happens next.</p>
+  </div>
+</div>
+
+<script>
+  import { tabs } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-triage]')) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    tabs(root.querySelector<HTMLElement>('[data-tabs]')!, (key) => { panels.forEach((p) => { p.hidden = p.dataset.panel !== key; }); });
+  }
+</script>
+
+<style>
+  .ft-stage { display: grid; gap: 1rem; }
+  .ft-p { display: grid; gap: 0.5rem; min-height: 22rem; align-content: start; }
+  .ft-p[hidden] { display: none; }
+  @media (min-width: 56rem) { .ft-p { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr); align-items: stretch; gap: 1rem; min-height: 16.5rem; } }
+  .ft-find { display: grid; align-content: start; gap: 0.55rem; padding: 0.9rem 1rem; }
+  .ft-fh { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.88rem; color: var(--foreground); }
+  .ft-fh span { font-size: 0.76rem; color: var(--foreground-secondary); }
+  .ft code { font-family: var(--font-mono); font-size: 0.76rem; }
+  .ft-file { margin: 0; color: var(--foreground-secondary); overflow-wrap: anywhere; }
+  .ft-text { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--foreground); }
+  .ft-arrow { margin: 0; display: grid; place-items: center; color: var(--foreground-muted); }
+  @media (min-width: 56rem) { .ft-arrow { rotate: -90deg; } }
+  .ft-res { display: grid; align-content: start; gap: 0.5rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+  [data-kind='defect'] .ft-res { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+  [data-kind='suggestion'] .ft-res, [data-kind='question'] .ft-res { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  [data-kind='info'] .ft-res { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); }
+  .ft-kind { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--foreground-secondary); }
+  [data-kind='defect'] .ft-kind { color: var(--danger); } [data-kind='info'] .ft-kind { color: var(--warning); }
+  .ft-route { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); }
+  .ft-route :global(svg) { flex-shrink: 0; color: var(--accent-text); }
+  [data-kind='info'] .ft-route :global(svg) { color: var(--warning); }
+  .ft-handle { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .ft-facts { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .ft-facts li { padding: 0.18rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.74rem; font-weight: 560; color: var(--foreground); background: var(--surface); }
+  .ft-out { margin: 0.2rem 0 0; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding-top: 0.55rem; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--foreground-secondary); }
+  .ft-out b { font-size: 0.8rem; }
+  [data-outcome='fixed'] { color: var(--accent-text); } [data-outcome='answered'] { color: var(--foreground); }
+  [data-outcome='not-acted'] { color: var(--foreground-secondary); } [data-outcome='open'] { color: var(--warning); }
+  .ft-note { margin: 0; padding-top: 0.8rem; border-top: 1px solid var(--border); font-size: 0.84rem; line-height: 1.5; color: var(--foreground-secondary); }
+</style>

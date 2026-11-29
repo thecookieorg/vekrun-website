@@ -1,0 +1,126 @@
+---
+/**
+ * Stop babysitting GitHub. On the left, the manual round after a pull request
+ * opens: every step sends the developer to another window, and the
+ * interruptions add up. On the right, PR Guardian connects the same work into
+ * one continuous process, while the developer keeps the permissions and the
+ * decisions. The markup is the end of one round.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import Logo from '@/components/Logo.astro';
+import { GitPullRequest, TerminalSquare, Code2, FileWarning, MessageSquare, RotateCcw, UserCheck, Check } from '@lucide/astro';
+
+const windows = [
+  { k: 'pr', i: GitPullRequest, t: 'Pull request' },
+  { k: 'logs', i: FileWarning, t: 'CI logs' },
+  { k: 'editor', i: Code2, t: 'Editor' },
+  { k: 'term', i: TerminalSquare, t: 'Terminal' },
+  { k: 'review', i: MessageSquare, t: 'Review comments' },
+];
+const manual: [string, string][] = [
+  ['Open the pull request', 'pr'], ['Check CI', 'pr'], ['Read the failing logs', 'logs'], ['Investigate the code', 'editor'],
+  ['Write the fix', 'editor'], ['Push another revision', 'term'], ['Read review comments', 'review'], ['Repeat', 'pr'],
+];
+const guard = ['Monitor checks and reviews', 'Investigate failures and findings', 'Repair and verify independently', 'Publish and respond, where authorized'];
+---
+<figure class="bc" data-babysit aria-label="Manually, each round of a pull request sends you between the pull request, CI logs, editor, terminal and review comments. With PR Guardian, monitoring, investigation, repair, verification and responses run as one process, and you keep the permissions and decisions.">
+  <div class="bc-grid">
+    <section class="pk-stage bc-side is-manual" aria-label="Manual workflow">
+      <p class="pk-k">Without PR Guardian</p>
+      <ul class="bc-wins" aria-hidden="true">
+        {windows.map((w) => <li data-win={w.k}><w.i class="h-4 w-4" /><span>{w.t}</span></li>)}
+      </ul>
+      <ol class="bc-steps">
+        {manual.map(([t, w], i) => <li data-m={i} data-w={w} class="is-done">{i === manual.length - 1 ? <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" /> : <span class="bc-n">{i + 1}</span>}{t}</li>)}
+      </ol>
+      <p class="bc-foot"><span>Context switches this round</span><b data-switch>5</b></p>
+      <p class="bc-say">You coordinate every step.</p>
+    </section>
+
+    <section class="pk-stage is-grid bc-side is-guard" aria-label="With PR Guardian">
+      <p class="pk-k">With Vekrun PR Guardian</p>
+      <div class="bc-flow">
+        <p class="bc-node"><GitPullRequest class="h-4 w-4" aria-hidden="true" />Pull request opened</p>
+        <span class="bc-wire" aria-hidden="true"><i></i></span>
+        <div class="bc-core">
+          <p class="bc-ch"><Logo size={22} wordmark={false} /><b>PR Guardian</b></p>
+          <ul class="bc-acts">{guard.map((g, i) => <li data-g={i} class="is-done"><Check class="h-3.5 w-3.5" aria-hidden="true" />{g}</li>)}</ul>
+        </div>
+        <span class="bc-wire" aria-hidden="true"><i></i></span>
+        <p class="bc-node is-end" data-g-end><Check class="h-4 w-4" aria-hidden="true" />Verified and ready for your review</p>
+      </div>
+      <p class="bc-you"><UserCheck class="h-4 w-4" aria-hidden="true" /><span>You decide what it may do on GitHub, and you make the important calls.</span></p>
+      <p class="bc-say is-guard">Vekrun coordinates the workflow.</p>
+    </section>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-babysit]')) {
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const m = qa('[data-m]');
+    const g = qa('[data-g]');
+    const sw = root.querySelector<HTMLElement>('[data-switch]')!;
+    const win = (k: string | null) => qa('[data-win]').forEach((w) => w.classList.toggle('is-on', w.dataset.win === k));
+    let switches = 0; let at = '';
+    const steps: Step[] = [
+      ...m.map((s, i) => ({ t: 400 + i * 950, run: () => {
+        m.forEach((x, j) => { x.classList.toggle('is-now', j === i); x.classList.toggle('is-done', j < i); });
+        const w = s.dataset.w!;
+        if (at && w !== at) sw.textContent = String(++switches);
+        at = w; win(w);
+      } })),
+      ...g.map((s, i) => ({ t: 900 + i * 1500, run: () => s.classList.add('is-done') })),
+      { t: 7300, run: () => root.querySelector('[data-g-end]')!.classList.add('is-done') },
+      { t: 8200, run: () => { m.forEach((x) => { x.classList.remove('is-now'); x.classList.add('is-done'); }); win(null); } },
+    ];
+    createSequence(root, steps, {
+      loopAfter: 5000,
+      reset: () => {
+        switches = 0; at = ''; sw.textContent = '0'; win(null);
+        m.forEach((x) => x.classList.remove('is-done', 'is-now'));
+        g.forEach((x) => x.classList.remove('is-done'));
+        root.querySelector('[data-g-end]')!.classList.remove('is-done');
+      },
+    });
+  }
+</script>
+
+<style>
+  .bc { margin: 0; }
+  .bc-grid { display: grid; gap: 1rem; }
+  @media (min-width: 56rem) { .bc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bc-side { display: grid; align-content: start; gap: 0.9rem; }
+  .bc-side.is-guard { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .bc-wins { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; }
+  .bc-wins li { display: grid; justify-items: center; gap: 0.25rem; padding: 0.5rem 0.2rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); font-size: 0.66rem; font-weight: 600; text-align: center; color: var(--foreground-muted); transition: border-color 250ms, color 250ms, transform 250ms; }
+  .bc-wins li.is-on { border-color: var(--warning); color: var(--warning); transform: translateY(-2px); }
+  .bc-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+  .bc-steps li { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.86rem; color: var(--foreground-muted); transition: color 250ms, background-color 250ms; }
+  .bc-steps li.is-done { color: var(--foreground-secondary); }
+  .bc-steps li.is-now { color: var(--foreground); background: color-mix(in srgb, var(--warning) 10%, transparent); }
+  .bc-n { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 999px; background: var(--surface-elevated); font-size: 0.68rem; font-weight: 700; }
+  .bc-foot { margin: 0; display: flex; justify-content: space-between; align-items: baseline; padding-top: 0.7rem; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--foreground-secondary); }
+  .bc-foot b { font-size: 1.4rem; font-variant-numeric: tabular-nums; color: var(--warning); }
+  .bc-say { margin: 0; font-size: 1rem; font-weight: 650; color: var(--foreground); }
+  .bc-say.is-guard { color: var(--accent-text); }
+
+  .bc-flow { display: grid; justify-items: center; gap: 0; }
+  .bc-node { margin: 0; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.85rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); font-size: 0.86rem; font-weight: 600; color: var(--foreground); }
+  .bc-node :global(svg) { color: var(--accent-text); }
+  .bc-node.is-end { color: var(--foreground-muted); transition: color 300ms, border-color 300ms; }
+  .bc-node.is-end.is-done { color: var(--accent-text); border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+  .bc-wire { position: relative; width: 1.5px; height: 1.4rem; background: repeating-linear-gradient(to bottom, var(--accent-text) 0 3px, transparent 3px 7px); }
+  .bc-core { width: 100%; max-width: 24rem; display: grid; gap: 0.6rem; padding: 0.9rem 1rem; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 6%, var(--background)); }
+  .bc-ch { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 1rem; color: var(--foreground); }
+  .bc-acts { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+  .bc-acts li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--foreground-muted); transition: color 300ms; }
+  .bc-acts li :global(svg) { opacity: 0.3; transition: opacity 300ms; color: var(--accent-text); }
+  .bc-acts li.is-done { color: var(--foreground); }
+  .bc-acts li.is-done :global(svg) { opacity: 1; }
+  .bc-you { margin: 0; display: flex; gap: 0.5rem; padding: 0.6rem 0.75rem; border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border)); border-radius: var(--radius-sm); font-size: 0.84rem; line-height: 1.45; color: var(--foreground); }
+  .bc-you :global(svg) { flex-shrink: 0; margin-top: 0.1rem; color: var(--warning); }
+  @media (prefers-reduced-motion: reduce) { .bc-wins li, .bc-steps li, .bc-acts li, .bc-node { transition: none; } }
+</style>

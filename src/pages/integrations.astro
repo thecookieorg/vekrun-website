@@ -16,7 +16,7 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import StackMarquee from '@/components/liveshare/StackMarquee.astro';
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import { toolGroups, platforms, hostingProviders } from '@/data/integrations';
-import { Bot, KeyRound, Route, Search } from '@lucide/astro';
+import { Bot, KeyRound, Route, Search, ArrowRight } from '@lucide/astro';
 
 const agentGroups = toolGroups.filter((g) => g.kind !== 'native');
 const nativeGroups = toolGroups.filter((g) => g.kind === 'native');
@@ -87,6 +87,7 @@ const facts = [
         <div>
           <h3 id={`g-${g.key}`} class="heading-3 text-text">{g.title}</h3>
           <p class="mt-2 max-w-sm text-[0.98rem] text-text-2">{g.line}</p>
+          {g.more && <p class="mt-4"><a href={g.more.href} class="link-more group">{g.more.label}<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>}
         </div>
         <ul class="tiles">
           {g.tools.map((t) => <li data-q={`${t.name} ${g.title}`}><IntegrationLogo id={t.id} name={t.name} monogram={t.mono} /><span class="tile-n">{t.name}</span></li>)}

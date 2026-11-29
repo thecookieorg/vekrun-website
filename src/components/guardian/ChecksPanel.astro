@@ -1,0 +1,154 @@
+---
+/**
+ * GitHub checks and Vekrun evidence, together. The checks panel for #512 at
+ * b62f0d8: GitHub Actions' own checks run first, then the five vekrun/*
+ * commit statuses arrive, each pending until its evidence exists. They're
+ * published only with the permission to publish commit statuses; without
+ * it, the same results stay in Vekrun. The required human review is still
+ * waiting: a Vekrun status never stands in for it. Select a status to see
+ * the evidence behind it.
+ *
+ * The markup is the settled panel with statuses published.
+ */
+import DemoControls from '@/components/mock/DemoControls.astro';
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import { rev, statuses, actionsChecks } from '@/data/guardian';
+import { UserCheck, ArrowRight } from '@lucide/astro';
+const first = statuses[1];
+---
+<figure class="cp" data-checks data-publish="on" aria-label={`On ${rev.reviewFix}, GitHub Actions' ${actionsChecks.length} checks pass, then five Vekrun commit statuses are published, each backed by evidence. The required human review is still awaited.`}>
+  <div class="pk-stage is-grid cp-stage">
+    <section class="cp-panel pk-card" aria-label="Pull request checks">
+      <p class="cp-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><span><b>Pull request checks</b><small>Current revision · <code>{rev.reviewFix}</code></small></span></p>
+      <p class="cp-g"><IntegrationLogo id="github-actions" name="GitHub Actions" monogram="GA" size="sm" />GitHub Actions</p>
+      <ul class="cp-list">
+        {actionsChecks.map((c) => <li data-a={c} data-s="ok"><span class="cp-d"></span><span class="cp-n">{c}</span><em data-t>Passed</em></li>)}
+      </ul>
+      <p class="cp-g"><Logo size={18} wordmark={false} />Vekrun</p>
+      <ul class="cp-list" data-vlist>
+        {statuses.map((s) => (
+          <li data-v={s.ctx} data-s="ok">
+            <button type="button" class="cp-b" aria-pressed={s.ctx === first.ctx ? 'true' : 'false'} data-pick={s.ctx}><span class="cp-d"></span><span class="cp-n">{s.ctx}</span><em data-t>Passed</em></button>
+          </li>
+        ))}
+      </ul>
+      <p class="cp-off" data-off hidden>Not published to GitHub without the permission. The same results stay in Vekrun.</p>
+      <p class="cp-human"><UserCheck class="h-4 w-4" aria-hidden="true" /><span><b>Human review</b><small>Awaiting a required reviewer</small></span></p>
+    </section>
+
+    <div class="cp-side">
+      <label class="cp-perm"><input type="checkbox" data-perm checked /><span><b>Publish commit statuses</b><small>A permission you grant per repository</small></span></label>
+      <section class="cp-ins pk-card" aria-live="polite" aria-label="Status evidence">
+        <p class="cp-ic"><code data-i="ctx">{first.ctx}</code><span class="pk-badge is-ok" data-i="state">Passed</span></p>
+        <p class="cp-it" data-i="t">{first.t}</p>
+        <p class="cp-ie"><span>Evidence</span><b data-i="ev">{first.ev}</b></p>
+        <p class="cp-iw" data-i="where">Published to GitHub on {rev.reviewFix}</p>
+        <a class="cp-more" href="/ai-factory/#proof">How Proof Packs record evidence<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+      </section>
+      <p class="cp-note">Vekrun’s statuses sit alongside your GitHub Actions and repository rules. They don’t replace them, and they never replace a required human review.</p>
+    </div>
+  </div>
+  <DemoControls />
+</figure>
+
+<script>
+  import { createSequence, type Step } from '@/scripts/sequence';
+  import { rev, statuses } from '@/data/guardian';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-checks]')) {
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const label: Record<string, string> = { ok: 'Passed', run: 'Running', wait: 'Pending', off: 'Not published', idle: 'Queued' };
+    const set = (el: HTMLElement, s: string) => { el.dataset.s = s; el.querySelector('[data-t]')!.textContent = label[s]!; };
+    const on = () => root.dataset.publish === 'on';
+    let picked: string = statuses[1].ctx;
+    const inspect = () => {
+      const s = statuses.find((x) => x.ctx === picked)!;
+      const row = q(`[data-v="${picked}"]`);
+      q('[data-i="ctx"]').textContent = s.ctx; q('[data-i="t"]').textContent = s.t;
+      const st = row.dataset.s!;
+      const b = q('[data-i="state"]'); b.textContent = st === 'ok' || (st === 'off' && row.dataset.ready) ? 'Passed' : st === 'off' ? 'Pending' : label[st]!;
+      b.className = `pk-badge is-${b.textContent === 'Passed' ? 'ok' : 'warn'}`;
+      q('[data-i="ev"]').textContent = b.textContent === 'Passed' ? s.ev : 'Being established';
+      q('[data-i="where"]').textContent = !on() ? 'Kept in Vekrun: publishing isn’t granted' : st === 'ok' ? `Published to GitHub on ${rev.reviewFix}` : 'Published once its evidence exists';
+    };
+    const vstate = (ctx: string, s: 'wait' | 'ok') => {
+      const row = q(`[data-v="${ctx}"]`);
+      if (s === 'ok') row.dataset.ready = '1'; else delete row.dataset.ready;
+      set(row, on() ? s : 'off');
+      if (ctx === picked) inspect();
+    };
+    const steps: Step[] = [
+      ...qa('[data-a]').map((a, i) => ({ t: 300 + i * 200, run: () => set(a, 'run') })),
+      ...qa('[data-a]').map((a, i) => ({ t: 1700 + i * 500, run: () => set(a, 'ok') })),
+      { t: 3200, run: () => statuses.forEach((s) => vstate(s.ctx, 'wait')) },
+      ...statuses.map((s, i) => ({ t: 4000 + i * 800, run: () => vstate(s.ctx, 'ok') })),
+    ];
+    const seq = createSequence(root, steps, {
+      reset: () => {
+        qa('[data-a]').forEach((a) => set(a, 'idle'));
+        statuses.forEach((s) => { const r = q(`[data-v="${s.ctx}"]`); delete r.dataset.ready; set(r, on() ? 'idle' : 'off'); });
+        inspect();
+      },
+    });
+    for (const b of qa('[data-pick]')) b.addEventListener('click', () => {
+      picked = b.dataset.pick!;
+      qa('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      inspect();
+    });
+    q<HTMLInputElement>('[data-perm]').addEventListener('change', (e) => {
+      root.dataset.publish = (e.target as HTMLInputElement).checked ? 'on' : 'off';
+      q('[data-off]').hidden = on();
+      seq.replay();
+    });
+  }
+</script>
+
+<style>
+  .cp { margin: 0; }
+  .cp-stage > * { min-width: 0; }
+  .cp-stage { display: grid; gap: 1rem; }
+  @media (min-width: 56rem) { .cp-stage { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+  .cp-panel { display: grid; gap: 0.5rem; padding: 0.9rem 1rem; }
+  .cp-h { margin: 0 0 0.3rem; display: flex; align-items: center; gap: 0.6rem; }
+  .cp-h > span { display: grid; } .cp-h b { font-size: 0.95rem; color: var(--foreground); } .cp-h small { font-size: 0.76rem; color: var(--foreground-secondary); }
+  .cp code { font-family: var(--font-mono); font-size: 0.78rem; }
+  .cp-g { margin: 0.35rem 0 0; display: flex; align-items: center; gap: 0.45rem; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--foreground-secondary); }
+  .cp-g :global(.h-6) { width: 1.15rem; height: 1.15rem; }
+  .cp-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.1rem; }
+  .cp-list > li:not([data-v]), .cp-b { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.4rem 0.45rem; border-radius: var(--radius-sm); font-size: 0.86rem; color: var(--foreground); text-align: left; }
+  .cp-b { border: 1px solid transparent; background: none; cursor: pointer; }
+  .cp-b:hover { background: var(--surface); }
+  .cp-b[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-subtle); }
+  .cp-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .cp-n { font-family: var(--font-mono); font-size: 0.8rem; }
+  [data-a] .cp-n { font-family: inherit; font-size: 0.86rem; }
+  .cp em { margin-left: auto; font-style: normal; font-size: 0.76rem; color: var(--foreground-secondary); }
+  .cp-d { flex-shrink: 0; width: 0.7rem; height: 0.7rem; border-radius: 999px; border: 1.5px solid var(--foreground-muted); transition: background-color 300ms, border-color 300ms; }
+  [data-s='ok'] .cp-d { background: var(--ok); border-color: var(--ok); } [data-s='ok'] em { color: var(--accent-text); }
+  [data-s='run'] .cp-d, [data-s='wait'] .cp-d { border-color: var(--warning); animation: cp-pulse 1s ease-in-out infinite; }
+  [data-s='run'] em, [data-s='wait'] em { color: var(--warning); }
+  [data-s='off'] .cp-d { border-style: dashed; } [data-s='off'] .cp-n, [data-s='off'] em { color: var(--foreground-muted); }
+  @keyframes cp-pulse { 50% { opacity: 0.35; } }
+  .cp-off { margin: 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .cp-off[hidden] { display: none; }
+  .cp-human { margin: 0.35rem 0 0; display: flex; align-items: center; gap: 0.6rem; padding-top: 0.7rem; border-top: 1px solid var(--border); }
+  .cp-human :global(svg) { color: var(--warning); }
+  .cp-human > span { display: grid; } .cp-human b { font-size: 0.88rem; color: var(--foreground); } .cp-human small { font-size: 0.76rem; color: var(--warning); }
+  .cp-side { display: grid; gap: 0.9rem; }
+  .cp-perm { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); cursor: pointer; }
+  .cp-perm input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
+  .cp-perm input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .cp-perm > span { display: grid; } .cp-perm b { font-size: 0.88rem; color: var(--foreground); } .cp-perm small { font-size: 0.76rem; color: var(--foreground-secondary); }
+  .cp-ins { display: grid; gap: 0.5rem; padding: 0.9rem 1rem; min-height: 13rem; align-content: start; }
+  .cp-ic { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .cp-ic code { font-size: 0.9rem; color: var(--foreground); }
+  .cp-it { margin: 0; font-size: 0.92rem; font-weight: 600; color: var(--foreground); }
+  .cp-ie { margin: 0; display: grid; gap: 0.15rem; font-size: 0.8rem; color: var(--foreground-secondary); }
+  .cp-ie b { font-weight: 560; color: var(--foreground); line-height: 1.45; }
+  .cp-iw { margin: 0; font-size: 0.78rem; color: var(--foreground-secondary); }
+  .cp-more { justify-self: start; display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 600; color: var(--accent-text); }
+  .cp-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .cp-note { margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--foreground-secondary); }
+  @media (prefers-reduced-motion: reduce) { .cp-d { animation: none !important; transition: none; } }
+</style>

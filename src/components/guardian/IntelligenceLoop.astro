@@ -1,0 +1,67 @@
+---
+/**
+ * From code review to organizational intelligence. Review feedback on GitHub
+ * becomes engineering work through PR Guardian and the AI Factory; it's
+ * verified independently; and applicable verified learning from the repair
+ * is kept in Engineering Memory, where later work can use it. A comment on
+ * its own never becomes knowledge: only verified repairs can.
+ */
+import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
+import Logo from '@/components/Logo.astro';
+import { repairs, rev } from '@/data/guardian';
+import { Factory, ShieldCheck, Brain, ArrowRight } from '@lucide/astro';
+const w = repairs[1];
+---
+<figure class="il" data-intel aria-label="GitHub review feedback goes to PR Guardian, becomes a repair Work Item in the AI Factory, is verified independently, and applicable verified learning is kept in Engineering Memory for future work.">
+  <div class="pk-stage is-grid il-stage">
+    <ol class="il-flow">
+      <li><span class="il-i"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /></span><b>Pull request feedback</b><small>CI, Copilot and reviewers</small></li>
+      <li><span class="il-i"><Logo size={18} wordmark={false} /></span><b>PR Guardian</b><small>Assesses and coordinates</small></li>
+      <li><span class="il-i"><Factory class="h-4 w-4" aria-hidden="true" /></span><b>AI Factory</b><small>{w.n} · {w.t}</small></li>
+      <li><span class="il-i"><ShieldCheck class="h-4 w-4" aria-hidden="true" /></span><b>Independent verification</b><small>Proof Pack · {rev.reviewFix}</small></li>
+      <li class="is-mem"><span class="il-i"><Brain class="h-4 w-4" aria-hidden="true" /></span><b>Engineering Memory</b><small>Accepting an invitation re-checks the seat limit</small></li>
+    </ol>
+    <p class="il-back" aria-hidden="true"><span>Informs future engineering work</span></p>
+    <div class="il-say">
+      <p>Review feedback becomes engineering work.</p>
+      <p class="is-acc">Verified engineering work becomes reusable knowledge.</p>
+    </div>
+    <p class="il-links">
+      <a href="/ai-factory/" class="link-more group">Explore the AI Factory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
+      <a href="/engineering-memory/" class="link-more group">Explore Engineering Memory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
+    </p>
+  </div>
+</figure>
+
+<script>
+  import { live } from '@/scripts/product';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-intel]')) live(root);
+</script>
+
+<style>
+  .il { margin: 0; }
+  .il-stage { display: grid; gap: 1rem; }
+  .il-flow { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  @media (min-width: 60rem) { .il-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.4rem; } }
+  .il-flow li { position: relative; display: grid; gap: 0.25rem; padding: 0.85rem 0.9rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: var(--radius-md); background: var(--background); }
+  .il-flow li.is-mem { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--background)); }
+  .il-i { display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 0.2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
+  .il-i :global(.h-6) { width: 1.2rem; height: 1.2rem; }
+  .il-flow b { font-size: 0.9rem; color: var(--foreground); }
+  .il-flow small { font-size: 0.76rem; line-height: 1.4; color: var(--foreground-secondary); }
+  @media (min-width: 60rem) {
+    .il-flow li:not(:last-child)::after { content: ''; position: absolute; top: 50%; left: 100%; width: 1.4rem; height: 1.5px; background: repeating-linear-gradient(to right, var(--accent-text) 0 3px, transparent 3px 7px); background-size: 14px 100%; }
+    :global(.is-live) .il-flow li:not(:last-child)::after { animation: il-flow 1s linear infinite; }
+  }
+  @keyframes il-flow { to { background-position: 14px 0; } }
+  .il-back { margin: 0; display: none; }
+  @media (min-width: 60rem) {
+    .il-back { display: block; position: relative; height: 2.2rem; margin: -0.4rem 10% 0; border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-top: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+    .il-back span { position: absolute; left: 50%; bottom: -0.6rem; translate: -50% 0; padding: 0 0.6rem; background: var(--surface); font-size: 0.76rem; font-weight: 600; color: var(--accent-text); white-space: nowrap; }
+  }
+  .il-say { display: grid; gap: 0.3rem; padding-top: 0.6rem; text-align: center; }
+  .il-say p { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--foreground); }
+  .il-say .is-acc { color: var(--accent-text); }
+  .il-links { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2rem; }
+  @media (prefers-reduced-motion: reduce) { .il-flow li::after { animation: none !important; } }
+</style>
