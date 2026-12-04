@@ -8,7 +8,7 @@ const noOverflow = async (page: Page) => {
 const purchase = /buy|checkout|subscribe|start trial|free trial|sign up/i;
 const statusWords = /\b(in development|planned feature|under consideration|not (yet )?implemented|verified in development|status:)\b/i;
 
-const pages = ['/', '/product/', '/ai-factory/', '/competitive-engineering/', '/pr-guardian/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/privacy/', '/license/', '/contact/'];
+const pages = ['/', '/product/', '/ai-factory/', '/competitive-engineering/', '/pr-guardian/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/abuse/', '/privacy/', '/license/', '/contact/'];
 
 test.describe('every page', () => {
   for (const path of pages) {
@@ -1239,7 +1239,7 @@ test.describe('navigation and theme', () => {
   test('the footer has the utility links and no Docs or Roadmap', async ({ page }) => {
     await page.goto('/');
     const footer = page.locator('footer');
-    for (const label of ['Teams', 'Before & After', 'Integrations', 'Get Vekrun', 'Security', 'Privacy', 'Licence', 'Contact']) await expect(footer.getByRole('link', { name: label, exact: true })).toBeVisible();
+    for (const label of ['Teams', 'Before & After', 'Integrations', 'Get Vekrun', 'Security', 'Report Abuse', 'Privacy', 'Licence', 'Contact']) await expect(footer.getByRole('link', { name: label, exact: true })).toBeVisible();
     await expect(footer).not.toContainText(/Docs|Documentation|Roadmap|Benefits/);
   });
 
@@ -2794,5 +2794,43 @@ test.describe('pr guardian page', () => {
       expect(clipped, `${sel} controls fit`).toBe(false);
     }
     await expect(page.getByRole('button', { name: 'Stop all automation' })).toBeVisible();
+  });
+});
+
+test.describe('security and abuse contacts', () => {
+  test('security.txt follows RFC 9116 and points at real pages', async ({ page }) => {
+    const res = await page.request.get('/.well-known/security.txt');
+    expect(res.status()).toBe(200);
+    const txt = await res.text();
+    const field = (k: string) => [...txt.matchAll(new RegExp(`^${k}: (.+)$`, 'gm'))].map((m) => m[1]!.trim());
+    expect(field('Contact')).toContain('mailto:support@vekrunapp.com');
+    expect(field('Canonical')).toEqual(['https://vekrunapp.com/.well-known/security.txt']);
+    expect(field('Expires')).toHaveLength(1);
+    expect(field('Preferred-Languages')).toEqual(['en']);
+    for (const u of [...field('Contact'), ...field('Policy')].filter((x) => x.startsWith('https://vekrunapp.com/'))) {
+      const path = new URL(u).pathname;
+      expect((await page.request.get(path)).status(), path).toBe(200);
+    }
+    expect(field('Policy')).toEqual(['https://vekrunapp.com/security/#report']);
+  });
+
+  test('the abuse page explains what to report and how, and links security', async ({ page }) => {
+    await page.goto('/abuse/');
+    await expect(page).toHaveTitle('Report Abuse · Vekrun');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seen something that shouldn’t be here?');
+    const cta = page.locator('main').getByRole('link', { name: 'Email an abuse report' });
+    await expect(cta).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Abuse%20report$/);
+    for (const h of ['What to report', 'What to include', 'What happens next', 'Security issues and other questions']) await expect(page.getByRole('heading', { name: h })).toBeVisible();
+    await expect(page.locator('main a[href="/security/#report"]')).toBeVisible();
+    await expect(page.locator('main a[href="/.well-known/security.txt"]')).toBeVisible();
+    await expect(page.locator('footer').getByRole('link', { name: 'Report Abuse', exact: true })).toHaveAttribute('href', '/abuse/');
+  });
+
+  test('the security page links the abuse page and security.txt', async ({ page }) => {
+    await page.goto('/security/');
+    await expect(page.locator('#report ~ p a[href="/abuse/"], #report + p ~ p a[href="/abuse/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="/.well-known/security.txt"]')).toBeVisible();
+    await expect(page.locator('main a[href^="mailto:support@vekrunapp.com"]')).toBeVisible();
+    await expect(page.locator('footer').getByRole('link', { name: 'Security', exact: true })).toHaveAttribute('href', '/security/');
   });
 });

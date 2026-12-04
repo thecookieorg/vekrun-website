@@ -2,7 +2,8 @@
 /**
  * Security: how Vekrun handles untrusted input, credentials, isolation and
  * approvals, the responsibilities for Vekrun Cloud, and how to report a
- * vulnerability. No certifications are claimed.
+ * vulnerability or abuse. No certifications are claimed. The same contact is
+ * published for machines at /.well-known/security.txt (RFC 9116).
  */
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
@@ -52,8 +53,10 @@ const rules = [
       {site.contact.securityEmail ? (
         <p>Email <strong>{site.contact.securityEmail}</strong> with steps to reproduce, your platform and the Vekrun version. You’ll hear back within seven days.</p>
       ) : (
-        <p>Please report privately, never in a public issue. Email support@vekrunapp.com with “Security” in the subject.</p>
+        <p>Please report privately, never in a public issue. Email <a href="mailto:support@vekrunapp.com?subject=Security">support@vekrunapp.com</a> with “Security” in the subject, and include steps to reproduce, your platform and the Vekrun version.</p>
       )}
+      <p>Our security contact is also published for machines at <a href="/.well-known/security.txt">/.well-known/security.txt</a>, following RFC 9116.</p>
+      <p>To report phishing, malware, spam or other misuse of Vekrun services or a public Live Share link, see <a href="/abuse/">Report abuse</a>.</p>
     </div>
   </section>
 </Base>
