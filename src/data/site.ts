@@ -240,6 +240,7 @@ export const footerColumns: { title: string; items: NavItem[] }[] = [
     title: 'More',
     items: [
       { label: 'Security', href: '/security/' },
+      { label: 'Report Abuse', href: '/abuse/' },
       { label: 'Privacy', href: '/privacy/' },
       { label: 'Licence', href: '/license/' },
       { label: 'Contact', href: '/contact/' },

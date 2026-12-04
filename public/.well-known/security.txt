@@ -1,0 +1,9 @@
+# Vekrun security contact (RFC 9116)
+# Abuse reports: https://vekrunapp.com/abuse/
+
+Contact: mailto:support@vekrunapp.com
+Contact: https://vekrunapp.com/security/#report
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Canonical: https://vekrunapp.com/.well-known/security.txt
+Policy: https://vekrunapp.com/security/#report

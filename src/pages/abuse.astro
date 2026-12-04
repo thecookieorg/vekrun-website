@@ -1,0 +1,58 @@
+---
+/**
+ * Report abuse: how to tell Vekrun about phishing, malware, spam or other
+ * misuse of Vekrun services, including public Live Share links, and what
+ * happens next. Vulnerabilities go to the security page instead.
+ */
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+
+const email = 'support@vekrunapp.com';
+const mailto = `mailto:${email}?subject=${encodeURIComponent('Abuse report')}`;
+const kinds = [
+  ['Phishing and impersonation', 'Pages that pose as another person, company or sign-in screen to collect credentials or payment details.'],
+  ['Malware and harmful downloads', 'Links that serve malicious software, exploit kits or files meant to compromise a device.'],
+  ['Spam and fraud', 'Unsolicited bulk messages, scams and deceptive offers that use Vekrun services or links.'],
+  ['Illegal or infringing content', 'Content that is unlawful, or that infringes copyright, trademarks or other rights.'],
+  ['Harassment and harm', 'Threats, harassment, or content that exploits or endangers people.'],
+  ['Misuse of Live Share links', 'A public Live Share link used for any of the above, or to relay traffic that isn’t the shared app.'],
+];
+const include = [
+  ['The full address', 'The complete URL or link, including any path.'],
+  ['When you saw it', 'The date and time, with your time zone.'],
+  ['What it does', 'A short description, and screenshots or message headers if you have them.'],
+  ['How to reach you', 'An email address, if you’d like to hear what happened. Anonymous reports are reviewed too.'],
+];
+---
+<Base title="Report abuse" fullTitle="Report Abuse · Vekrun" description="How to report phishing, malware, spam, infringing content or other misuse of Vekrun services and public Live Share links, what to include and what happens next.">
+  <PageHero eyebrow="Report abuse" title="Seen something that shouldn’t be here?" lede={`If a Vekrun service or a public Live Share link is being used for harm, tell us. Email ${email} with “Abuse report” in the subject.`} cta={{ label: 'Email an abuse report', href: mailto }} />
+
+  <section class="rule py-14" aria-labelledby="what">
+    <div class="container-site">
+      <h2 id="what" class="heading-3 mb-6 text-text">What to report</h2>
+      <dl class="facts facts-grid facts-lg">{kinds.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="rule bg-bg-elevated py-14" aria-labelledby="include">
+    <div class="container-site">
+      <h2 id="include" class="heading-3 mb-6 text-text">What to include</h2>
+      <dl class="facts facts-grid facts-lg">{include.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="rule py-14" aria-labelledby="next">
+    <div class="container-site prose-site max-w-3xl">
+      <h2 id="next" class="!mt-0">What happens next</h2>
+      <p>Every report is reviewed by a person at Vekrun. Where a report shows misuse, we can disable the link or the account behind it, preserve what’s needed to investigate, and work with the account owner, hosting providers or the authorities as appropriate. Because Live Share relays an app from the owner’s own machine, disabling a link stops the relay; the app itself stays on that machine.</p>
+      <p>If you reported with an email address, we’ll tell you when the review is complete. We may not be able to share the details of the action taken.</p>
+    </div>
+  </section>
+
+  <section class="rule bg-bg-elevated pb-24 pt-14" aria-labelledby="other">
+    <div class="container-site prose-site max-w-3xl">
+      <h2 id="other" class="!mt-0">Security issues and other questions</h2>
+      <p>A vulnerability in Vekrun itself isn’t abuse: please report it privately as the <a href="/security/#report">security page</a> describes. Our machine-readable security contact is published at <a href="/.well-known/security.txt">/.well-known/security.txt</a>. For anything else, see <a href="/contact/">Contact</a>.</p>
+    </div>
+  </section>
+</Base>
