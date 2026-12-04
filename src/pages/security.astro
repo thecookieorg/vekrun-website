@@ -51,7 +51,7 @@ const rules = [
     <div class="container-site prose-site max-w-3xl">
       <h2 id="report" class="!mt-0">Reporting a vulnerability</h2>
       {site.contact.securityEmail ? (
-        <p>Email <strong>{site.contact.securityEmail}</strong> with steps to reproduce, your platform and the Vekrun version. You’ll hear back within seven days.</p>
+        <p>Please report privately, never in a public issue. Email <a href={`mailto:${site.contact.securityEmail}`}><strong>{site.contact.securityEmail}</strong></a> with steps to reproduce, your platform and the Vekrun version. You’ll hear back within seven days.</p>
       ) : (
         <p>Please report privately, never in a public issue. Email <a href="mailto:support@vekrunapp.com?subject=Security">support@vekrunapp.com</a> with “Security” in the subject, and include steps to reproduce, your platform and the Vekrun version.</p>
       )}
