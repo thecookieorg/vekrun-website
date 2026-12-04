@@ -72,6 +72,10 @@ describe('plans and pricing', () => {
 describe('email paths', () => {
   it('sends early access and Teams interest to the support inbox', () => {
     expect(site.earlyAccess.email).toBe('support@vekrunapp.com');
+    // Each kind of report has its own mailbox; support stays for customers.
+    expect(site.contact.securityEmail).toBe('security@vekrunapp.com');
+    expect(site.contact.abuseEmail).toBe('abuse@vekrunapp.com');
+    expect(site.contact.generalEmail).toBe('support@vekrunapp.com');
     expect(earlyAccessMailto).toBe('mailto:support@vekrunapp.com?subject=Vekrun%20early%20access');
     expect(teamsInterestMailto).toMatch(/^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest&body=/);
   });

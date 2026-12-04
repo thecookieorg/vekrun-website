@@ -6,8 +6,9 @@
  */
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
+import { site } from '@/data/site';
 
-const email = 'support@vekrunapp.com';
+const email = site.contact.abuseEmail;
 const mailto = `mailto:${email}?subject=${encodeURIComponent('Abuse report')}`;
 const kinds = [
   ['Phishing and impersonation', 'Pages that pose as another person, company or sign-in screen to collect credentials or payment details.'],

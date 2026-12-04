@@ -29,7 +29,11 @@ export const site = {
     line: 'Vekrun is in early access on macOS.',
   },
   contact: {
-    securityEmail: null as string | null,
+    /** Vulnerability reports: the security page and security.txt. */
+    securityEmail: 'security@vekrunapp.com' as string | null,
+    /** Abuse reports: the abuse page. */
+    abuseEmail: 'abuse@vekrunapp.com',
+    /** General customer support. */
     generalEmail: 'support@vekrunapp.com' as string | null,
   },
   /**
