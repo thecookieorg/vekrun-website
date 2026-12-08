@@ -1,32 +1,40 @@
 ---
-/** The global footer: the mark and one line, two short link columns, the legal line. */
 import Logo from './Logo.astro';
-import { footerColumns, site } from '@/data/site';
+import ThemeToggle from './ThemeToggle.astro';
+import { footerColumns } from '@/data/site';
+
+interface Props { themeToggle?: boolean }
+const { themeToggle = true } = Astro.props;
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
-  <div class="container-site py-14">
-    <div class="grid gap-10 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-16">
-      <div class="max-w-xs">
-        <Logo />
-        <p class="mt-4 text-[0.95rem] leading-relaxed text-text-2">{site.headline}</p>
-      </div>
+  <div class="container-site py-10 sm:py-12">
+    <div class="footer-nav">
+      <a href="/" class="footer-brand" aria-label="Vekrun home"><Logo /></a>
       {footerColumns.map((col) => (
         <nav aria-label={col.title}>
-          <h2 class="text-[0.75rem] font-[560] uppercase tracking-[0.06em] text-text-3">{col.title}</h2>
-          <ul class="mt-3 space-y-2">
+          <h2 class="text-sm font-semibold text-text">{col.title}</h2>
+          <ul class="mt-3">
             {col.items.map((item) => <li><a href={item.href} class="footer-link">{item.label}</a></li>)}
           </ul>
         </nav>
       ))}
     </div>
-    <p class="mt-12 border-t border-border pt-6 text-[0.8125rem] text-text-3">© {year} Vekrun. Proprietary software. All rights reserved.</p>
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 sm:mt-10">
+      <small class="text-[0.8125rem] text-text-3">© {year} Vekrun</small>
+      {themeToggle && <ThemeToggle />}
+    </div>
   </div>
 </footer>
 
 <style>
   .site-footer { border-top: 1px solid var(--border); background: var(--background-secondary); }
-  .footer-link { font-size: 0.9375rem; color: var(--foreground-secondary); transition: color var(--dur-fast); }
-  .footer-link:hover { color: var(--foreground); }
-  .footer-link:focus-visible { color: var(--foreground); }
+  .footer-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; }
+  .footer-brand { grid-column: 1 / -1; align-self: start; justify-self: start; border-radius: var(--radius-sm); }
+  .footer-link { display: inline-block; padding-block: 0.3rem; font-size: 0.875rem; color: var(--foreground-secondary); }
+  .footer-link:hover, .footer-link:focus-visible { color: var(--foreground); text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 40rem) {
+    .footer-nav { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(8rem, 0.3fr)); }
+    .footer-brand { grid-column: auto; }
+  }
 </style>

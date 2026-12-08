@@ -1,307 +1,80 @@
 ---
-/**
- * The homepage, as eight answers to the questions a visitor asks, told
- * through one customer portal from request to review:
- *   1. The promise: what can Vekrun do for me? (the request-to-result film)
- *   2. A real outcome: show me what it builds.
- *   3. A better way to work: how is this different from my coding agent?
- *   4. Proof, not promises: how do I know the code works?
- *   5. Intelligence that compounds: does it get better the longer I use it?
- *   6. Built for real engineering: can I use it on my existing projects?
- *   7. From one developer to an organization: what happens when my team uses it?
- *   8. Your AI, your rules: what does it cost, and what do I control?
- * Older links keep working: #demo is the hero film, #journey the workflow
- * comparison, #competitive the Competitive Engineering pointer and
- * #team-memory the Teams network. It closes on the four promises. The mechanisms (Council, Factory, Proof
- * Packs and the rest) are explained on Product and How it works.
- */
 import Base from '@/layouts/Base.astro';
-import PageHero from '@/components/PageHero.astro';
-import HeroFlow from '@/components/home/HeroFlow.astro';
-import StackMarquee from '@/components/liveshare/StackMarquee.astro';
-import OutcomeGallery from '@/components/home/OutcomeGallery.astro';
-import DirectDemo from '@/components/home/DirectDemo.astro';
-import EvidenceDemo from '@/components/home/EvidenceDemo.astro';
-import KnowledgeCompounds from '@/components/teams/KnowledgeCompounds.astro';
-import MemoryRecall from '@/components/home/MemoryRecall.astro';
-import CapabilityBento from '@/components/home/CapabilityBento.astro';
-import OrgNetwork from '@/components/teams/OrgNetwork.astro';
-import ModelHub from '@/components/home/ModelHub.astro';
-import ConnectedHub from '@/components/home/ConnectedHub.astro';
-import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import Button from '@/components/Button.astro';
-import { site, personalCta, teamsInterestMailto, enterpriseMailto, teamsPricing, usd } from '@/data/site';
-import { ArrowRight, Check, Copy, GraduationCap, ShieldCheck, Network, Scale } from '@lucide/astro';
-
-const free = ['Your own AI engineering team, on your Mac', 'Independent verification and Proof Packs', 'Personal Engineering Memory', 'Work Anywhere on your own VPS'];
-const teams = ['Connected AI Factories and coordination', 'Shared Engineering Memory and Proof Packs', 'Organization-wide standards and approvals', 'Vekrun Cloud or self-hosted'];
-const teamGains = [
-  { i: Copy, t: 'Less duplicated work', d: 'Reuse what teammates have already discovered.' },
-  { i: GraduationCap, t: 'Faster onboarding', d: 'New developers start with the knowledge the team has built.' },
-  { i: ShieldCheck, t: 'Consistent standards', d: 'Shared engineering decisions and safeguards for every agent.' },
-  { i: Network, t: 'Connected execution', d: 'Coordinate work across developers and time zones.' },
+import ExampleReview from '@/components/home/ExampleReview.astro';
+import { site, personalCta } from '@/data/site';
+const moved = [
+  { ids: ['journey', 'direct'], url: '/before-and-after/', label: 'Compare the old and new workflow' },
+  { ids: ['competitive'], url: '/competitive-engineering/', label: 'Compare two implementations' },
+  { ids: ['teams', 'team-memory'], url: '/teams/', label: 'Explore Teams' },
+  { ids: ['models', 'control', 'connected'], url: '/integrations/', label: 'Explore supported integrations' },
+  { ids: ['memory'], url: '/engineering-memory/', label: 'Explore Engineering Memory' },
+  { ids: ['outcomes', 'codebase'], url: '/product/', label: 'See how Vekrun works' },
 ];
-const promises = ['Build more.', 'Supervise less.', 'Ship with evidence.', 'Never start from zero again.'];
-
 const structuredData = [
-  { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, logo: `${site.url}/brand/vekrun-mark-dark-512.png`, email: site.earlyAccess.email },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, logo: site.url + '/brand/vekrun-mark-dark-512.png', email: site.earlyAccess.email },
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url },
-  {
-    '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.name, applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'macOS', description: site.description, url: site.url,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', name: 'Vekrun Free' },
-  },
-];
-const stackline: [string, string][] = [
-  ['rails', 'Rails'], ['laravel', 'Laravel'], ['django', 'Django'], ['nextjs', 'Next.js'],
-  ['expo', 'Expo'], ['flutter', 'Flutter'], ['swift', 'Swift'], ['kotlin', 'Kotlin'],
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.name, applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS', description: site.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', name: 'Individual' } },
 ];
 ---
-<Base title={site.name} fullTitle={`${site.name} · ${site.headline}`} description={site.description} structuredData={structuredData} page="home">
-  <!-- 1. The promise -->
-  <PageHero eyebrow="The outcome-driven AI engineering platform" title="Your AI engineering team." accent="From idea to proven software." lede="Describe what you want. Vekrun plans, builds, tests and delivers it, while you stay in control." cta={personalCta} secondary={{ label: 'Watch it work', href: '#watch' }} class="home-hero" wide>
-    <p slot="after" class="hero-line enter" style="--i: 4"><span>Free for individuals</span><span>Local-first</span><span>Your choice of AI</span></p>
-    <div id="demo" class="scroll-mt-24"><HeroFlow /></div>
-    <div class="hero-stacks">
-      <p class="hero-stacks-k">Builds, tests and previews the stack you already use</p>
-      <StackMarquee label="Stacks Vekrun works with" />
+<Base title={site.name} fullTitle={site.headline + ' · Vekrun'} description={site.description} {structuredData} page="home">
+  {moved.flatMap(({ ids, label, url }) => ids.map((id) => <aside {id} class="moved container-site"><a class="quiet" href={url}>{label}</a></aside>))}
+  <section class="container-site hero" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <h1 id="home-title"><span>Hand off the coding.</span> <em>Keep the final say.</em></h1>
+      <p class="lead">{site.subheading}</p>
+      <div class="actions"><Button href={personalCta.href} size="lg">{personalCta.label}</Button><a class="quiet" href="#watch">Try the example</a></div>
+      <p class="terms">Free for individuals · macOS early access</p>
     </div>
-  </PageHero>
-
-  <!-- 2. A real outcome -->
-  <section id="outcomes" class="act act-alt scroll-mt-16" aria-labelledby="outcomes-title">
-    <div class="container-site">
-      <div class="act-head">
-        <p class="act-k">A real outcome</p>
-        <h2 id="outcomes-title" class="act-h">From an idea to something you can actually use.</h2>
-        <p class="act-l">Build new products, improve existing applications, fix complex bugs and ship with confidence. Vekrun works with the repositories and technologies you already use.</p>
+    <div id="demo" class="example-wrap"><ExampleReview /></div>
+  </section>
+  <section class="review-section" id="evidence" aria-labelledby="review-title">
+    <div class="container-site review-grid">
+      <div class="review-copy">
+        <h2 id="review-title">Try the change before you merge it.</h2>
+        <p>Open the running app and try the thing you asked for. If the result feels wrong, point to the spot and ask for a fix. The original stays on its branch while you review the change.</p>
+        <a class="quiet" href="/product/">See how it works</a>
       </div>
-      <div class="act-stage"><OutcomeGallery /></div>
+      <figure><a href="/shots/browser-verified-1440.webp" aria-label="Open the full-size Vekrun screenshot">
+        <img src="/shots/browser-verified-960.webp" srcset="/shots/browser-verified-960.webp 960w, /shots/browser-verified-1440.webp 1440w" sizes="(min-width: 64rem) 38rem, 92vw" width="1440" height="900" loading="lazy" alt="Vekrun’s browser review shows a checkout before and after two requested fixes." />
+      </a><figcaption>Reviewing a checkout change in the Vekrun desktop app.</figcaption></figure>
     </div>
   </section>
-
-  <!-- 3. A better way to work -->
-  <section id="direct" class="act scroll-mt-16" aria-labelledby="direct-title">
-    <div class="container-site">
-      <div class="act-head">
-        <p class="act-k">A better way to work</p>
-        <h2 id="direct-title" class="act-h">Stop managing AI. Start directing engineering.</h2>
-        <p class="act-l">You shouldn’t need to supervise every coding session, repeat your instructions or coordinate agents by hand. Define the outcome and let Vekrun organize the work.</p>
-      </div>
-      <div id="journey" class="act-stage scroll-mt-24"><DirectDemo /></div>
-      <p class="act-note">Your coding agents can do any one of these steps. Vekrun brings them together in one coordinated, governed engineering workflow, so you don’t have to.</p>
-      <p class="act-links"><a href="/ai-factory/" class="link-more group">Explore the AI Factory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/how-it-works/" class="link-more group">See how the work is organized<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+  <section class="container-site first-step" id="pricing" aria-labelledby="start-title">
+    <div><h2 id="start-title">Start with one small fix.</h2>
+      <p>Pick a bug in a project you already know. Use the Individual plan on your Mac, with the AI provider or local model you choose. Hosted providers bill you separately.</p>
     </div>
-  </section>
-
-  <!-- 4. Proof, not promises -->
-  <section id="evidence" class="act act-alt scroll-mt-16" aria-labelledby="evidence-title">
-    <div class="container-site">
-      <div class="act-head">
-        <p class="act-k">Proof, not promises</p>
-        <h2 id="evidence-title" class="act-h">Done isn’t an opinion. It’s evidence.</h2>
-        <p class="act-l">An AI saying it finished isn’t the same as knowing the software works. Vekrun checks the implementation against the outcome you asked for, and shows you what passed, what failed and what wasn’t checked.</p>
-      </div>
-      <div class="act-stage"><EvidenceDemo /></div>
-      <div id="competitive" class="ce scroll-mt-24">
-        <span class="ce-ic"><Scale class="h-5 w-5" aria-hidden="true" /></span>
-        <div>
-          <h3 class="ce-h">When there’s more than one good approach, build both and decide with evidence.</h3>
-          <p class="ce-l">Competitive Engineering builds independent implementations from the same commit, checks them against the same criteria and tells you which one qualifies, or that neither does.</p>
-        </div>
-        <a href="/competitive-engineering/" class="link-more group">Explore Competitive Engineering<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. Intelligence that compounds -->
-  <section id="memory" class="act scroll-mt-16" aria-labelledby="memory-title">
-    <div class="container-site">
-      <div class="act-head">
-        <p class="act-k">Intelligence that compounds</p>
-        <h2 id="memory-title" class="act-h">Every task makes the next one smarter.</h2>
-        <p class="act-l">Your project shouldn’t be a stranger to your AI every morning. Vekrun keeps engineering decisions, architectural knowledge, verified results and lessons learned, and checks that knowledge is still current before using it again.</p>
-      </div>
-      <div class="mem">
-        <KnowledgeCompounds weeks={6} labels={{ d: 'Decisions retained', f: 'Verified lessons', r: 'Times knowledge was reused' }} label="A project’s engineering knowledge growing and being reused over six weeks" tag={false} scale={2.5} />
-        <MemoryRecall />
-      </div>
-      <p class="mem-line">Not a bigger context window. <span>Engineering knowledge that survives every session.</span></p>
-      <a href="/engineering-memory/" class="link-more group act-more">Explore Engineering Memory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
-    </div>
-  </section>
-
-  <!-- 6. Built for real engineering -->
-  <section id="codebase" class="act act-alt scroll-mt-16" aria-labelledby="codebase-title">
-    <div class="container-site">
-      <div class="act-head">
-        <p class="act-k">Built for real engineering</p>
-        <h2 id="codebase-title" class="act-h">Your existing codebase. Not just your next side project.</h2>
-        <p class="act-l">A ten-year-old Rails application deserves the same care as a new idea. Vekrun understands what’s already there before it changes anything, and keeps your working environment safe while it does.</p>
-      </div>
-      <div class="act-stage"><CapabilityBento /></div>
-      <div class="stackline">
-        <p id="stackline-title">Works in the repositories you already have:</p>
-        <ul aria-labelledby="stackline-title">
-          {stackline.map(([id, name]) => <li><IntegrationLogo id={id} name={name} monogram="" size="sm" /><span>{name}</span></li>)}
-          <li class="is-more">and more</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. From one developer to an organization -->
-  <section id="teams" class="act scroll-mt-16" aria-labelledby="teams-title">
-    <div class="container-site">
-      <div class="act-head">
-        <p class="act-k">From one developer to an organization</p>
-        <h2 id="teams-title" class="act-h">One developer’s discovery. Everyone’s advantage.</h2>
-        <p class="act-l">Connect your developers, their AI agents and your engineering knowledge. Solve a problem once, keep the decisions, and give every developer the organization’s experience.</p>
-      </div>
-      <div id="team-memory" class="act-stage scroll-mt-24"><OrgNetwork tag={false} /></div>
-      <ul class="tg">
-        {teamGains.map((g) => <li><span class="tg-ic"><g.i class="h-4 w-4" aria-hidden="true" /></span><b>{g.t}</b><span>{g.d}</span></li>)}
-      </ul>
-      <div class="tg-cta">
-        <Button href="/teams/">Explore the Teams experience</Button>
-        <a href={teamsInterestMailto} class="text-accent link-slide text-[0.95rem]">Register Teams interest</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Your AI, your rules, and the choice -->
-  <section id="control" class="act act-alt scroll-mt-16" aria-labelledby="control-title">
-    <div class="container-site">
-      <div class="act-head">
-        <p class="act-k">Your AI. Your rules.</p>
-        <h2 id="control-title" class="act-h">Your AI. Your infrastructure. Your decisions.</h2>
-        <p class="act-l">Use the models you trust, the coding agents you prefer and the infrastructure you control. Vekrun coordinates the engineering without locking you into a single AI provider.</p>
-      </div>
-      <div class="act-stage"><ModelHub /></div>
-      <p id="models" class="ctl-models">Models through OpenRouter, xAI, or locally with Ollama and LM Studio. Claude Code, Codex, Antigravity CLI and Grok Build are optional. <a href="/integrations/" class="text-accent link-slide">All integrations</a></p>
-
-      <div id="connected" class="connected scroll-mt-16">
-        <div class="act-head">
-          <p class="act-k">Connected engineering</p>
-          <h3 id="connected-title" class="act-h">From the first signal to the final delivery.</h3>
-          <p class="act-l">Your monitoring tools find problems. Your project tools define work. Vekrun turns both into verified engineering outcomes, keeps pull requests moving and prepares changes for deployment.</p>
-        </div>
-        <div class="act-stage"><ConnectedHub /></div>
-        <p class="ctl-models"><a href="/integrations/" class="text-accent link-slide">All integrations</a> · <a href="/pr-guardian/" class="text-accent link-slide">How PR Guardian works</a> · <a href="/product/#delivery" class="text-accent link-slide">How delivery works</a></p>
-      </div>
-    </div>
-
-    <div id="pricing" class="container-site plans scroll-mt-16">
-      <article class="plan">
-        <h3>Free</h3>
-        <p class="plan-p"><b>$0</b> forever, for individual developers</p>
-        <ul>{free.map((f) => <li><Check class="h-4 w-4" aria-hidden="true" />{f}</li>)}</ul>
-        <div class="plan-a"><Button href="/download/" variant="secondary">Get Vekrun</Button></div>
-      </article>
-      <article class="plan is-teams">
-        <h3>Teams</h3>
-        <p class="plan-p"><b>{usd(teamsPricing.perDeveloper)}</b> per developer per month. No base fee, no minimum seats</p>
-        <ul>{teams.map((f) => <li><Check class="h-4 w-4" aria-hidden="true" />{f}</li>)}</ul>
-        <div class="plan-a"><Button href={teamsInterestMailto}>Register Teams interest</Button><a href="/teams/" class="text-accent link-slide text-[0.9rem]">Explore Teams</a></div>
-      </article>
-    </div>
-    <p class="container-site plans-note">Prices in USD. Teams runs on Vekrun Cloud, included, or self-hosted on your infrastructure, at the same price. Model provider and infrastructure costs are separate. Early access is by email. Enterprise requirements? <a href={enterpriseMailto} class="text-accent link-slide">Talk to us</a>. <a href="/pricing/" class="text-accent link-slide">Compare plans</a></p>
-  </section>
-
-  <!-- The four promises -->
-  <section class="act promise" aria-labelledby="promise-title">
-    <div class="container-site">
-      <h2 id="promise-title" class="sr-only">What Vekrun gives you</h2>
-      <ul class="pr-lines">{promises.map((p, i) => <li class="pr-line" style={`--i:${i}`}>{p}</li>)}</ul>
-      <p class="pr-sign">Your AI engineering team. On your terms.</p>
-      <div class="pr-cta">
-        <Button href={personalCta.href} size="lg">{personalCta.label}</Button>
-        <Button href="#watch" size="lg" variant="secondary">Watch it work</Button>
-      </div>
-    </div>
+    <div class="start-links"><Button href={personalCta.href} size="lg">{personalCta.label}</Button><a class="quiet" href="/pricing/">See individual and team pricing</a></div>
   </section>
 </Base>
-
 <style>
-  :global(.home-hero) { padding-top: 4rem !important; padding-bottom: 4.5rem !important; }
-  @media (min-width: 64rem) { :global(.home-hero) { padding-top: 6rem !important; padding-bottom: 6rem !important; } }
-  :global(.home-hero .display) { font-size: clamp(2.5rem, 1.5rem + 4vw, 4.75rem); }
-  :global(.home-hero .page-hero-copy) { max-width: 66rem !important; }
-  :global(.home-hero .lede) { max-width: 42rem; }
-  :global(.home-hero .page-hero-stage) { margin-top: 3.5rem !important; }
-  .hero-stacks { margin-top: 3rem; }
-  .hero-stacks-k { margin: 0; text-align: center; font-size: 0.9rem; color: var(--foreground-secondary); }
-  .hero-line { margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0; font-size: 0.9rem; color: var(--foreground-secondary); }
-  .hero-line span + span::before { content: '·'; margin: 0 0.6rem; color: var(--foreground-muted); }
-
-  .act { padding-block: 5.5rem; border-top: 1px solid var(--border); }
-  @media (min-width: 64rem) { .act { padding-block: 7.5rem; } }
-  .act-alt { background: var(--bg-elevated, var(--surface)); }
-  .act-head { max-width: 56rem; }
-  .act-k { margin: 0; font-size: 0.9rem; font-weight: 560; color: var(--accent-text); }
-  .act-h { margin: 0.8rem 0 0; max-width: 22ch; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); line-height: 1.06; font-weight: 660; letter-spacing: -0.035em; color: var(--foreground); }
-  .act-l { margin: 1.25rem 0 0; max-width: 40rem; font-size: 1.13rem; line-height: 1.55; color: var(--foreground-secondary); }
-  .act-stage { margin-top: 3.5rem; }
-  .act-more { margin-top: 2.25rem; }
-  .act-links { margin: 2.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
-  .act-note { margin: 1.75rem 0 0; max-width: 44rem; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
-
-  .ce { margin-top: 3.5rem; display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-  @media (min-width: 64rem) { .ce { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; padding: 1.75rem 2rem; } }
-  .ce-ic { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--accent-text); }
-  .ce-h { margin: 0; font-size: 1.2rem; font-weight: 640; line-height: 1.3; letter-spacing: -0.015em; color: var(--foreground); }
-  .ce-l { margin: 0.4rem 0 0; max-width: 46rem; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
-
-  .mem { margin-top: 3.5rem; display: grid; gap: 1.25rem; }
-  .mem-line { margin: 2.5rem 0 0; font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem); font-weight: 640; letter-spacing: -0.02em; line-height: 1.3; color: var(--foreground-secondary); }
-  .mem-line span { color: var(--foreground); }
-
-  .tg { margin: 2.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem 2rem; }
-  @media (min-width: 40rem) { .tg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .tg { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .tg li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.15rem 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-  .tg-ic { grid-row: span 2; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
-  .tg b { font-size: 1rem; font-weight: 620; color: var(--foreground); }
-  .tg li > span:last-child { font-size: 0.9rem; line-height: 1.5; color: var(--foreground-secondary); }
-  .tg-cta { margin-top: 2.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
-
-  .connected { margin-top: clamp(5rem, 10vw, 8rem); }
-  .ctl-models { margin: 2rem 0 0; max-width: 46rem; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
-  .plans { margin-top: 5rem; display: grid; gap: 0.9rem; }
-  @media (min-width: 48rem) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .plan { display: flex; flex-direction: column; padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-  .plan.is-teams { border-color: var(--accent); background: radial-gradient(ellipse 90% 60% at 50% 0%, color-mix(in srgb, var(--accent) 10%, var(--surface)) 0%, var(--surface) 70%); box-shadow: var(--glow-accent), 0 24px 60px -32px color-mix(in srgb, var(--accent) 45%, transparent); }
-  .plan h3 { margin: 0; font-size: 1.2rem; font-weight: 640; color: var(--foreground); }
-  .plan-p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--foreground-secondary); }
-  .plan-p b { font-size: 1.6rem; font-weight: 660; letter-spacing: -0.02em; color: var(--foreground); }
-  .plan ul { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
-  .plan li { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.95rem; color: var(--foreground); }
-  .plan li :global(svg) { margin-top: 0.2rem; flex-shrink: 0; color: var(--accent-text); }
-  .plan-a { margin-top: auto; padding-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
-  .plans-note { margin-top: 1.25rem; font-size: 0.88rem; color: var(--foreground-secondary); }
-  .stackline { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
-  .stackline p { margin: 0; font-size: 0.9rem; color: var(--foreground-secondary); }
-  .stackline ul { margin: 1rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-  .stackline li { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.8rem 0.4rem 0.45rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.86rem; font-weight: 550; color: var(--foreground); }
-  .stackline li :global(> span:first-child) { border-radius: 999px; }
-  .stackline li.is-more { padding: 0.4rem 0.3rem; border: 0; background: none; font-weight: 500; color: var(--foreground-secondary); }
-
-  .promise { text-align: center; background: radial-gradient(ellipse 60% 70% at 50% 100%, color-mix(in srgb, var(--accent) 9%, var(--background)) 0%, var(--background) 70%); }
-  .pr-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
-  .pr-line { font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4.5rem); line-height: 1.08; font-weight: 680; letter-spacing: -0.045em; color: var(--foreground); }
-  .pr-line:last-child { color: var(--accent-text); }
-  .pr-sign { margin: 2rem 0 0; font-size: 1.15rem; color: var(--foreground-secondary); }
-  .pr-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
-  :global(html.home-motion) .pr-line { opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i) * 160ms); }
-  :global(html.home-motion) .promise.is-in .pr-line { opacity: 1; transform: none; }
-</style>
-
-<script>
-  // The four promises rise in one after another, once, when they come into view.
-  const promise = document.querySelector<HTMLElement>('.promise');
-  if (promise && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('home-motion');
-    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { promise.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.3 });
-    io.observe(promise);
+  .moved { display: none; padding-block: 1rem; } .moved:target { display: block; scroll-margin-top: 5rem; }
+  .hero { display: grid; gap: 2.5rem; align-items: center; padding-block: clamp(3rem, 8vw, 6.5rem); }
+  .hero-copy { min-width: 0; }
+  .hero h1 { margin: 0; font-size: clamp(2.85rem, 4.8vw, 4.05rem); line-height: 1.015; font-weight: 645; letter-spacing: -.068em; text-wrap: initial; }
+  .hero h1 span, .hero h1 em { display: block; text-wrap: balance; }
+  .hero h1 em { font-style: normal; color: var(--accent-text); }
+  .lead, .review-copy p, .first-step p { color: var(--foreground-secondary); font-size: clamp(1.05rem, 1.45vw, 1.18rem); line-height: 1.62; }
+  .lead { max-width: 39ch; margin: 1.45rem 0 1.8rem; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem 1.4rem; }
+  .quiet { display: inline-block; width: fit-content; text-decoration: underline; text-underline-offset: .27em; text-decoration-color: var(--border-control); font-weight: 550; font-size: .98rem; }
+  .quiet:hover { text-decoration-color: currentColor; color: var(--accent-text); }
+  .terms, figcaption { color: var(--foreground-secondary); font-size: .88rem; }
+  .terms { margin-top: 1rem; }
+  .example-wrap { position: relative; min-width: 0; }
+  .review-section { border-block: 1px solid var(--border); background: var(--background-secondary); }
+  .review-grid { display: grid; align-items: center; gap: 2rem; padding-block: clamp(3rem, 6vw, 5.3rem); }
+  .review-copy h2, .first-step h2 { max-width: 16ch; font-size: clamp(2.15rem, 4vw, 3.65rem); letter-spacing: -.058em; line-height: 1.05; }
+  .review-copy p { max-width: 37ch; margin: 1.15rem 0; }
+  figure { min-width: 0; margin: 0; } figure a { display: block; }
+  img { display: block; width: 100%; height: auto; border-radius: .65rem; border: 1px solid var(--border-strong); }
+  figcaption { margin-top: .65rem; }
+  .first-step { display: grid; gap: 1.65rem; padding-block: clamp(3rem, 6.5vw, 6rem); align-items: center; }
+  .first-step p { margin-top: 1rem; max-width: 49ch; }
+  .start-links { display: flex; align-items: flex-start; flex-direction: column; gap: .8rem; }
+  @media(min-width: 56rem) {
+    .hero { grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 5vw, 5.5rem); }
+    .review-grid { grid-template-columns: 4fr 5fr; gap: clamp(3rem, 8vw, 8rem); }
+    .first-step { grid-template-columns: 1fr auto; gap: 3rem; }
   }
-</script>
+</style>

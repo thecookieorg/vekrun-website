@@ -87,11 +87,11 @@ const ld = structuredData
     <slot name="head" />
   </head>
   <body class="flex min-h-dvh flex-col">
-    <Header themeToggle={!lockTheme} />
+    <Header />
     <main id="main" class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer themeToggle={!lockTheme} />
     <script>
       // One reveal observer for the blocks that opt in with `.reveal` or `.reveal-group`.
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

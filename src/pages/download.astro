@@ -1,76 +1,29 @@
 ---
-/**
- * Get Vekrun. Early access comes first and is real: a plain email link to
- * `site.earlyAccess.email`, with no form. Availability must stay accurate per platform: there is no
- * installer until `site.release.downloadAvailable` is true and a signed build
- * is published.
- */
 import Base from '@/layouts/Base.astro';
-import PageHero from '@/components/PageHero.astro';
 import Button from '@/components/Button.astro';
 import { site, earlyAccessMailto } from '@/data/site';
-const email = site.earlyAccess.email;
-const platforms = [
-  ['macOS', 'Apple Silicon and Intel Macs, by early access invitation'],
-];
-const expect = [
-  ['Vekrun runs on macOS', 'On Macs with Apple Silicon or Intel processors.'],
-  ['You’re early', 'Early access members get every new build first, and your feedback shapes the product.'],
-  ['It’s free', 'Vekrun Free costs nothing for individual developers, now and after release.'],
-  ['You bring the models', 'An OpenRouter or xAI key, or a local model. No coding-agent subscription is required.'],
-];
-const facts = [
-  ['What you need', 'A model connection (an OpenRouter or xAI key, or a local model) and Git access to your projects. Coding-agent CLIs are optional.'],
-  ['System requirements', 'macOS on Apple Silicon or Intel, with Git and your project’s own toolchain.'],
-  ['Every release', 'A signed installer, a SHA-256 checksum and release notes, sent to early access members.'],
-];
 ---
-<Base title="Get Vekrun" fullTitle="Get Vekrun: request early access · Vekrun" description={`${site.release.line} Request early access to Vekrun Free, the local-first AI engineering workspace for individual developers.`}>
-  <PageHero eyebrow="Get Vekrun" title="Request early access." lede="Vekrun runs on macOS, for Apple Silicon and Intel Macs, and is in early access. Tell us what you build and we’ll send your invitation. Vekrun Free costs nothing for individual developers." />
-
-  <section id="early-access" class="rule pb-16 pt-14 scroll-mt-16" aria-label="Request early access">
-    <div class="container-site ea-wrap">
-      <div class="ea-copy">
-        <h2 class="heading-3 text-text">Early access is by email.</h2>
-        <ul class="expect" aria-label="What to expect from early access">
-          {expect.map(([k, v]) => <li><b>{k}</b><span>{v}</span></li>)}
-        </ul>
-        <p class="mt-6 text-text-2">Bringing Vekrun to a team? Vekrun starts as your personal workspace. With Teams, developers also sign in to their organization’s workspace and work as one through Vekrun Cloud. <a href="/teams/" class="text-accent link-slide">See Vekrun Teams</a></p>
-      </div>
-      <div class="ea">
-        <p class="text-text-2">Write to us and tell us which Mac you use, which models you’d connect, and what you’d hand Vekrun first.</p>
-        <Button href={earlyAccessMailto} size="lg" class="mt-6">Email {email}</Button>
-      </div>
+<Base title="Request early access" description="Request an invitation to try Vekrun on your Mac. Individual use is free. Start with one change in a project you already know.">
+  <section class="container-site access" id="early-access" aria-labelledby="access-title">
+    <div><h1 id="access-title">Try Vekrun on your Mac.</h1>
+      <p class="intro">Individual access is free and currently by invitation. Email us with the first change you’d like to try. A single sentence is enough.</p>
+      <Button href={earlyAccessMailto} size="lg">Email {site.earlyAccess.email}</Button>
+      <p class="sample"><a href="/#watch" class="link-slide text-accent">Explore the example first</a></p>
     </div>
-  </section>
-
-  <section class="rule bg-bg-elevated pb-24 pt-14" aria-labelledby="dl-facts">
-    <div class="container-site">
-      <h2 id="dl-facts" class="heading-3 text-text">Releases</h2>
-      <ul class="plats mt-6" aria-label="Availability by platform">
-        {platforms.map(([p, s]) => <li><b>{p}</b><span>{s}</span></li>)}
-      </ul>
-      <dl class="facts facts-grid facts-lg mt-10">
-        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-      </dl>
-      <p class="mt-10 text-[0.9rem] text-text-3">Vekrun is proprietary software, so there is no source build. <a href="/license/" class="text-accent link-slide">Licence</a></p>
-    </div>
+    <aside aria-labelledby="need-title"><h2 id="need-title">What you’ll need</h2>
+      <dl><div><dt>A Mac</dt><dd>Apple Silicon or Intel, with Git and the tools your project uses.</dd></div>
+      <div><dt>A project to try</dt><dd>An existing Git repository and a small change you can check yourself.</dd></div>
+      <div><dt>Your choice of AI</dt><dd>Connect OpenRouter or xAI, or run a local model. Hosted providers bill you for your usage.</dd></div></dl>
+      <a class="link-slide text-accent" href="/pricing/">See pricing for teams</a>
+    </aside>
   </section>
 </Base>
-
 <style>
-  .ea-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-  .ea :global(.btn) { max-width: 100%; height: auto; min-height: 3rem; padding-block: 0.6rem; white-space: normal; overflow-wrap: anywhere; text-align: center; }
-  @media (min-width: 64rem) { .ea-wrap { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 4rem; align-items: start; } }
-  .ea { padding: 1.5rem; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
-  @media (min-width: 40rem) { .ea { padding: 2rem; } }
-  .expect { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.9rem; }
-  .expect li { display: grid; gap: 0.15rem; }
-  .expect b { font-weight: 600; color: var(--text); }
-  .expect span { font-size: 0.92rem; line-height: 1.5; color: var(--text-2); }
-  .plats { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-  @media (min-width: 40rem) { .plats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .plats li { display: grid; gap: 0.2rem; padding: 1.1rem 1.25rem; background: var(--surface); }
-  .plats b { font-weight: 600; color: var(--text); }
-  .plats span { font-size: 0.92rem; color: var(--text-2); }
+  .access { padding-block: clamp(3rem, 9vw, 8rem); display: grid; align-items: start; gap: 3rem; }
+  h1 { font-size: clamp(2.85rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -.065em; max-width: 13ch; }
+  .intro { font-size: 1.2rem; line-height: 1.6; color: var(--foreground-secondary); max-width: 42ch; margin: 1.3rem 0 1.7rem; }
+  .sample { margin-top: .8rem; } aside { background: var(--background-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: clamp(1.3rem, 3vw, 2.5rem); }
+  aside h2 { font-size: 1.6rem; letter-spacing: -.035em; } dl { margin: .5rem 0 1.3rem; } dl div { padding-block: .8rem; border-bottom: 1px solid var(--border); }
+  dt { font-weight: 600; } dd { color: var(--foreground-secondary); margin: .2rem 0 0; }
+  @media(min-width: 52rem) { .access { grid-template-columns: 1.2fr 1fr; gap: 5rem; } }
 </style>

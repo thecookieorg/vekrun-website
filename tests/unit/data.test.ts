@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { footerColumns, primaryNav, primaryCta, personalCta, pricingCta, productSections, productSubAnchors, howSections, site, plans, teamsPricing, teamsMonthly, teamsDeployments, teamsInterestMailto, enterpriseMailto, earlyAccessMailto } from '@/data/site';
+import { footerColumns, primaryNav, primaryCta, personalCta, pricingCta, productSections, productSubAnchors, howSections, site, individualPlan, organizationPlans, cloudPricing, teamsInterestMailto, earlyAccessMailto } from '@/data/site';
 import { comparisons, projectExamples } from '@/data/capabilities';
 import { toolGroups, platforms, allTools, stackRows, toolById, modelIds, agentIds, hostingProviders } from '@/data/integrations';
 import { redirects } from '../../astro.config.mjs';
@@ -16,56 +16,21 @@ const pageExists = (route: string) => {
 };
 
 describe('plans and pricing', () => {
-  it('has exactly two plans, Free and Teams; Enterprise is a conversation, not a plan', () => {
-    expect(plans.map((p) => p.name)).toEqual(['Free', 'Teams']);
-    expect(JSON.stringify(plans)).not.toMatch(/Enterprise|Custom pricing/);
+  it('keeps the individual offer free', () => {
+    expect(individualPlan).toMatchObject({ name: 'Individual', price: '$0' });
   });
-  it('makes Free $0 forever for individuals and Teams $49 per developer per month', () => {
-    const [free, teams] = plans;
-    expect(free).toMatchObject({ price: '$0', priceNote: 'forever', planned: false, audience: 'For individual developers', summary: 'Your own AI engineering team, running on your machine.' });
-    expect(teams).toMatchObject({ price: '$49', priceNote: '/ developer / month', priceAlt: 'USD · No minimum seats · No base fee', audience: 'For engineering organizations', summary: 'Your entire engineering team. One shared intelligence.' });
-    expect(teams!.fine).toBe('No per-agent, per-task or per-PR fees. Bring your own models and compute.');
-    expect(JSON.stringify(plans)).not.toMatch(/Planned/);
+
+  it('prices each organization once per month according to team size', () => {
+    expect(organizationPlans).toEqual([
+      { name: 'Tiny', teamSize: 'Up to 5 people', monthlyPrice: '$49' },
+      { name: 'Big', teamSize: '6–25 people', monthlyPrice: '$149' },
+      { name: 'Massive', teamSize: '26+ people', monthlyPrice: '$999' },
+    ]);
   });
-  it('keeps the complete personal engineering platform in Free', () => {
-    const free = plans[0]!;
-    expect(free.lead).toBe('Your complete personal engineering platform');
-    expect(free.features).toEqual(['AI Factory and Coordinator', 'Multi-model Council', 'Competitive Engineering', 'Personal Engineering Memory', 'Architecture Explorer and Time Machine', 'Change Impact Intelligence', 'Proof Packs and verification', 'PR automation and workflows', 'Live Share', 'Remote execution on your VPS', 'CLI and MCP integrations', 'Community support']);
-  });
-  it('gives Teams everything in Free plus the organization, hosted or self-hosted', () => {
-    const teams = plans[1]!;
-    expect(teams.lead).toBe('Everything in Free, plus');
-    expect(teams.features).toEqual(['Connected AI Factories', 'Shared Engineering Memory', 'Cross-developer coordination', 'Shared verified Proof Packs', 'Organization-wide standards', 'Centralized safeguards and approvals', 'SSO and role-based access', 'AI spending policies', 'Shared remote worker pools', 'Cloud-hosted or self-hosted', 'Email support']);
-    expect(teams.more).toEqual({ label: 'Explore Vekrun Teams', href: '/teams/' });
-  });
-  it('lists nothing as coming', () => {
-    for (const p of plans) expect([p.summary, p.audience, p.priceNote, p.lead ?? '', ...p.features].join(' '), p.name).not.toMatch(/coming|planned/i);
-  });
-  it('prices Teams at $49 for every developer, with no base fee or minimum', () => {
-    expect(teamsPricing).toEqual({ perDeveloper: 49, currency: 'USD' });
-    for (const [n, price] of [[1, 49], [2, 98], [5, 245], [10, 490], [25, 1225], [27, 1323], [50, 2450], [100, 4900]] as const) expect(teamsMonthly(n), `${n} developers`).toBe(price);
-  });
-  it('never charges for fewer than one developer or fractional developers', () => {
-    expect(teamsMonthly(0)).toBe(49);
-    expect(teamsMonthly(5.9)).toBe(245);
-  });
-  it('offers Teams on Vekrun Cloud or self-hosted, without naming its stack', () => {
-    const all = JSON.stringify(teamsDeployments);
-    expect(all).not.toMatch(/Rust|PostgreSQL|Enterprise/);
-    expect(teamsDeployments.map((d) => d.name)).toEqual(['Vekrun Cloud', 'Self-hosted']);
-    expect(teamsDeployments.map((d) => d.plan)).toEqual(['Included with Teams', 'Available with Teams']);
-    expect(teamsDeployments[0]!.points).toEqual(['Managed infrastructure', 'Automatic platform updates', 'No server maintenance', 'Shared organizational intelligence']);
-    expect(teamsDeployments[1]!.points).toEqual(['Your infrastructure and data', 'Your network and access policies', 'Dedicated environment', 'Deployment assistance available']);
-  });
-  it('publishes no separate Cloud tier, usage fees or purchase paths', () => {
-    const all = JSON.stringify(plans);
-    expect(all).not.toMatch(/Cloud (plan|tier)|checkout|buy now|free trial|discount|unlimited/i);
-    for (const p of plans) expect(p.cta.label).not.toMatch(/buy|purchase|subscribe/i);
-  });
-  it('gives each plan a working call to action', () => {
-    expect(plans.map((p) => p.cta.label)).toEqual(['Get Vekrun', 'Register Teams interest']);
-    expect(plans[0]!.cta.href).toBe('/download/');
-    expect(plans[1]!.cta.href).toBe(teamsInterestMailto);
+
+  it('describes optional cloud usage separately from the organization plans', () => {
+    expect(cloudPricing.billing).toBe('Pay as you go');
+    expect(cloudPricing.description).toContain('billed separately');
   });
 });
 
@@ -84,13 +49,9 @@ describe('email paths', () => {
     expect(body).toMatch(/Email me about Teams availability/);
     expect(body).toMatch(/unsubscribe/);
     expect(body).toMatch(/Number of developers:/);
-    expect(body).toMatch(/Vekrun Cloud or self-hosted \(or not sure\):/);
+    expect(body).toContain('What we want to try:');
   });
-  it('asks about enterprise requirements, with the same consent', () => {
-    expect(enterpriseMailto).toMatch(/^mailto:support@vekrunapp\.com\?subject=Vekrun%20enterprise%20requirements&body=/);
-    const body = decodeURIComponent(enterpriseMailto.split('body=')[1]!);
-    for (const k of ['unsubscribe', 'Number of developers:', 'Vekrun Cloud or self-hosted:', 'Security, SLA or support requirements:']) expect(body).toContain(k);
-  });
+
 });
 
 describe('availability', () => {
@@ -102,25 +63,27 @@ describe('availability', () => {
 });
 
 describe('navigation', () => {
-  it('has Product, Teams, Pricing and Integrations, with Get Vekrun as the call to action', () => {
-    expect(primaryNav.map((n) => n.label)).toEqual(['Product', 'Teams', 'Pricing', 'Integrations']);
-    expect(primaryCta).toEqual({ label: 'Get Vekrun', href: '/download/' });
+  it('offers a short path through the product, pricing and early access', () => {
+    expect(primaryNav).toEqual([
+      { label: 'How it works', href: '/product/' },
+      { label: 'Pricing', href: '/pricing/' },
+    ]);
+    expect(primaryCta).toEqual({ label: 'Request early access', href: '/download/' });
   });
-  it('keeps Docs and Roadmap out of every navigation', () => {
-    const all = [...primaryNav, primaryCta, ...footerColumns.flatMap((c) => c.items)];
-    for (const n of all) {
-      expect(n.label, n.href).not.toMatch(/docs|documentation|roadmap|benefits|cloud|enterprise/i);
-      expect(n.href, n.label).not.toMatch(/^\/(docs|roadmap|features|cloud|benefits|ai-teams|open-source)\//);
-    }
+  it('links to product guides from one place in the footer', () => {
+    expect(footerColumns[0]?.items).toEqual([
+      { label: 'Product guides', href: '/product/#guides' },
+      { label: 'For teams', href: '/teams/' },
+      { label: 'Pricing', href: '/pricing/' },
+    ]);
+    expect(footerColumns[1]?.items.map((n) => n.href)).toEqual(['/contact/', '/security/', '/abuse/', '/privacy/', '/license/']);
   });
-  it('links only to pages that exist, with trailing slashes', () => {
+  it('links only to pages that exist, with trailing slashes on the paths', () => {
     for (const n of [...primaryNav, primaryCta, personalCta, pricingCta, ...footerColumns.flatMap((c) => c.items)]) {
-      expect(n.href, n.label).toMatch(/^\/(.*\/)?$/);
-      expect(pageExists(n.href), n.href).toBe(true);
+      const path = n.href.split('#')[0]!;
+      expect(path, n.label).toMatch(/^\/(.*\/)?$/);
+      expect(pageExists(path), n.href).toBe(true);
     }
-  });
-  it('keeps How It Works and Before & After reachable from the footer, with every other page', () => {
-    expect(footerColumns.flatMap((c) => c.items).map((n) => n.label)).toEqual(expect.arrayContaining(['Product', 'How It Works', 'Before & After', 'Teams', 'Pricing', 'Integrations', 'Get Vekrun', 'Security', 'Privacy', 'Licence', 'Contact']));
   });
 });
 
@@ -129,7 +92,7 @@ describe('redirects', () => {
   it('retires docs, roadmap, the feature pages, Benefits and the old Cloud page', () => {
     for (const r of ['/docs/', '/roadmap/', '/features/', '/features/factory/', '/benefits/', '/cloud/']) expect(redirects, r).toHaveProperty([r]);
     for (const r of ['/docs/', '/roadmap/', '/benefits/', '/cloud/']) expect(pageExists(r), r).toBe(false);
-    expect(redirects['/cloud/']).toBe('/teams/');
+    expect(redirects['/cloud/']).toBe('/pricing/#hosting');
     expect(redirects['/benefits/']).toBe('/before-and-after/');
   });
   it('serves How It Works, Teams, Before & After and Pricing as real pages', () => {
@@ -219,13 +182,12 @@ describe('capabilities', () => {
 
 describe('positioning', () => {
   it('leads with the central message', () => {
-    expect(site.headline).toBe('Your AI engineering team. On your machine.');
-    expect(site.subheadline).toBe('From idea to proven software.');
-    expect(site.trust).toEqual(['Local-first', 'Download local AI models', 'Model-independent', 'Works with your stack', 'Free for individuals']);
+    expect(site.headline).toBe('Hand off the coding. Keep the final say.');
+    expect(site.subheading).toContain('review before you merge');
   });
   it('is proprietary, never open source, and never says a coding-agent CLI is required', () => {
-    for (const v of [site.tagline, site.headline, site.subheading, site.description, site.licence.summary]) expect(v).not.toMatch(/open[- ]source|apache|10x|revolutioni[sz]e|future of coding/i);
-    expect(site.description).toMatch(/No coding-agent subscription required/);
+    for (const v of [site.headline, site.subheading, site.description, site.licence.summary]) expect(v).not.toMatch(/open[- ]source|apache|10x|revolutioni[sz]e|future of coding/i);
+    expect(site.description).toContain('your own AI');
     expect(site.licence.model).toBe('Proprietary');
   });
 });

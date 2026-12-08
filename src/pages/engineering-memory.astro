@@ -54,8 +54,8 @@ const faq: [string, string][] = [
   ['Does semantic search work offline?', 'Yes. The search model ships with Vekrun and runs on your Mac, so search works offline with no external embedding service and nothing extra to download. It combines meaning with exact matches for names, paths and identifiers.'],
   ['How does Vekrun handle outdated knowledge?', 'Every record is tied to the revision, files and conditions it was true for. When those change, the record needs revalidation: it stays visible as history but isn’t used as current knowledge until it’s checked again. Newer verified records supersede older ones.'],
   ['How do AI agents use Engineering Memory?', 'Before work starts, Vekrun recalls the code, decisions, tests and verified learning relevant to the request and gives them to the Factory with their sources. When the work is verified, its outcome joins Engineering Memory for the next task.'],
-  ['Can developers share Engineering Memory across a team?', 'Yes, with Vekrun Teams. Shared Engineering Memory lets one developer’s decisions and verified outcomes help everyone, within the sharing policies your organization sets.'],
-  ['Is Engineering Memory included in Vekrun Free?', 'Yes. Personal Engineering Memory is part of Vekrun Free. There’s no separate Engineering Memory subscription; sharing it across a team is part of Vekrun Teams.'],
+  ['Can developers share Engineering Memory across a team?', 'We’re developing shared Engineering Memory for Vekrun Teams. It will let people in your organization find decisions and their sources, subject to access permissions.'],
+  ['Is Engineering Memory included in Vekrun Free?', 'Yes. Personal Engineering Memory is included in the free Individual plan. Organization-wide sharing is in development for Teams.'],
 ];
 const structuredData = [
   { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Vekrun Engineering Memory', url: `${site.url}/engineering-memory/`, description: 'Understand your software with living architecture graphs, local semantic search, Git history, change impact analysis and verified engineering knowledge that improves future AI development.' },
@@ -187,12 +187,12 @@ const structuredData = [
     <header class="container-site ch">
       <p class="ch-n">From personal knowledge to organizational intelligence</p>
       <h2 id="teams-title" class="ch-h">One developer’s discovery. Everyone’s advantage.</h2>
-      <p class="ch-l">Personal Engineering Memory is part of Vekrun Free. With Vekrun Teams, Shared Engineering Memory turns what each developer learns, decides and proves into knowledge the whole team, and every agent, can use.</p>
+      <p class="ch-l">Personal Engineering Memory is included in the free Individual plan. We’re building shared memory for Teams so colleagues can find and reuse each other’s engineering decisions.</p>
     </header>
     <div class="container-wide ch-vis">
       <KnowledgeCompounds tag={false} label="An organization’s engineering knowledge growing and being reused over twelve weeks" />
       <ul class="em-gains">{teamGains.map((g) => <li><b>{g.t}</b><span>{g.d}</span></li>)}</ul>
-      <TeamsCta title="Shared Engineering Memory is part of Vekrun Teams." text="$49 per developer per month, on Vekrun Cloud or self-hosted." pricingHref="/pricing/" />
+      <TeamsCta title="Bring shared memory to your team." text="Ask about Teams access or see proposed monthly prices for your organization." pricingHref="/pricing/" />
       <p class="em-more"><a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </div>
   </section>
