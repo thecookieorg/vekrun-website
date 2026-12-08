@@ -3,17 +3,16 @@
 The marketing site for [Vekrun](https://vekrunapp.com): a static Astro site
 deployed to GitHub Pages.
 
-**From prompt to verified outcome.** Vekrun is a local-first AI software
-engineering Factory.
+Vekrun helps developers turn one request into a working change they can
+inspect before merging. The marketing site shows that review with a real
+product example. Detailed workflows are available through the Product guides.
 
 ## Stack
 
 - [Astro](https://astro.build) 7 with strict TypeScript, static output only
 - [Tailwind CSS](https://tailwindcss.com) 4 through `@tailwindcss/vite`
 - Inter Variable and Geist Mono, self-hosted through Fontsource
-- No client framework. The few interactive pieces (phone menu, theme toggle,
-  the scripted product demonstrations, the Teams calculator) are small inline
-  scripts.
+- The phone menu, theme selector and interactive guide examples use small scripts.
 
 ## Develop
 
@@ -46,7 +45,7 @@ pnpm test:e2e     # playwright + axe: pages, nav, pricing, demos, a11y, SEO (des
 | `src/data/site.ts` | Positioning, navigation, packages, pricing and release facts. One source of truth. |
 | `src/data/integrations.ts` | Integration groups and the platforms strip. |
 | `src/pages/` | One file per page. Retired routes are redirects in `astro.config.mjs`. |
-| `src/components/` | `factory/` and `org/` are product concepts, `visuals/` holds Council and screenshots, `teams/` the plan cards and calculator, `mock/` the window chrome. |
+| `src/components/` | Shared navigation, plan cards, diagrams, screenshot frames and guide examples. |
 | `src/styles/global.css` | Design tokens (taken from the desktop app) and shared primitives. |
 | `public/shots/` | Real screenshots of the Vekrun desktop app. |
 | `scripts/brand-mark.mjs`, `scripts/og-image.mjs` | Regenerate the logo assets and Open Graph images. |
@@ -54,13 +53,17 @@ pnpm test:e2e     # playwright + axe: pages, nav, pricing, demos, a11y, SEO (des
 
 ## Rules
 
-- Pricing comes only from `site.ts`: Free, and Teams at $49 per developer per
-  month on Vekrun Cloud or self-hosted. Enterprise is a conversation about
-  deployment, security and support, not a plan. No checkout.
-- No status labels, no "coming soon", no fabricated testimonials, screenshots,
-  downloads or certifications. Download availability lives in `site.release`.
-- Concept visuals carry an "Illustrative product concept" notice.
-- No left-border accent stripes. Use full outlines or a tint.
+- Give developers one clear action to request early access and a working example
+  they can inspect first. Put detailed feature explanations in /product/#guides.
+- Keep availability and pricing in `site.ts`. Individual access is free.
+  Tiny, Big and Massive show proposed flat monthly organization pricing in USD.
+  Optional Vekrun Cloud usage for remote execution and app hosting is a
+  separate planned service. Show the invitation or interest path that exists.
+- Use real app captures for product evidence. Label samples and proposed offers.
+  Distinguish independent verification from a passing test and show unchecked
+  work. Use individual results only with their actual test conditions.
+- Use the existing charcoal and lime theme tokens in both color schemes.
+  Keep the main content legible at phone widths and with reduced motion.
 
 The public documentation and roadmap were retired on 2026-11-01; their sources
 are kept under the git tag `archive/docs-and-roadmap-2026-11-01`.

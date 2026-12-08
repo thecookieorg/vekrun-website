@@ -5,8 +5,8 @@ const noOverflow = async (page: Page) => {
   const over = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(over, 'page must not scroll horizontally').toBe(false);
 };
-const purchase = /buy|checkout|subscribe|start trial|free trial|sign up/i;
-const statusWords = /\b(in development|planned feature|under consideration|not (yet )?implemented|verified in development|status:)\b/i;
+const purchase = /^(buy|checkout|subscribe|start (?:a )?(?:free )?trial|sign up)\b/i;
+const statusWords = /\b(verified in development|status:)\b/i;
 
 const pages = ['/', '/product/', '/ai-factory/', '/competitive-engineering/', '/pr-guardian/', '/live-share/', '/engineering-memory/', '/how-it-works/', '/teams/', '/before-and-after/', '/pricing/', '/integrations/', '/download/', '/security/', '/abuse/', '/privacy/', '/license/', '/contact/'];
 
@@ -20,12 +20,10 @@ test.describe('every page', () => {
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/vekrunapp\.com\/og\/.+\.png$/);
       const main = page.locator('main');
       await expect(main).not.toContainText(statusWords);
-      await expect(main, 'no Planned labels').not.toContainText(/\bPlanned\b/);
-      // A marketing site: everything is presented as done. No "coming", "soon", "later" or "not available yet".
       await expect(page.locator('span[title][aria-hidden="true"] > span.font-mono'), 'every brand tile shows its official logo').toHaveCount(0);
       await expect(page.locator('body'), 'no coming-soon copy').not.toContainText(/coming soon|coming later|coming to|not (yet )?available|isn’t available|aren’t available|can’t be bought|no public download|will follow|\byet\b/i);
       await expect(main).not.toContainText(/Vekrun is (free and )?open[- ]source|Apache License|AI-native terminal|Vekrun Personal/i);
-      await expect(main, 'no old Cloud or Enterprise plans').not.toContainText(/Peer to peer|Connected Desktops|Dedicated Coordinator|Cloud (plan|tier)|Cloud wishlist|\$99|\$199|Custom pricing|Customer-hosted/i);
+      await expect(main, 'no old Cloud or Enterprise plans').not.toContainText(/Peer to peer|Connected Desktops|Dedicated Coordinator|Cloud (plan|tier)|Cloud wishlist|\$99\b|\$199\b|Custom pricing|Customer-hosted/i);
       await expect(main).not.toContainText(/requires? (Claude Code|Codex)|(Claude Code|Codex) (is|are) required/i);
       await expect(page.getByRole('link', { name: purchase })).toHaveCount(0);
       await expect(page.getByRole('button', { name: purchase })).toHaveCount(0);
@@ -49,292 +47,44 @@ test.describe('accessibility', () => {
 });
 
 test.describe('homepage', () => {
-  test('renders the promise, both calls to action, metadata and structured data', async ({ page }) => {
+  test('leads with the offer, shows a real preview, and sends visitors to individual access or pricing', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your AI engineering team. From idea to proven software.');
-    await expect(page).toHaveTitle('Vekrun · Your AI engineering team. On your machine.');
-    const hero = page.locator('main section').first();
-    await expect(hero).toContainText('The outcome-driven AI engineering platform');
-    await expect(hero).toContainText('Describe what you want. Vekrun plans, builds, tests and delivers it, while you stay in control.');
-    await expect(hero.locator('.hero-line span')).toHaveText(['Free for individuals', 'Local-first', 'Your choice of AI']);
-    await expect(hero.getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
-    await expect(hero.getByRole('link', { name: 'Watch it work' })).toHaveAttribute('href', '#watch');
-    await expect(page.locator('#watch')).toHaveCount(1);
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/default\.png$/);
-    const types = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? '{}')['@type']));
-    expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'SoftwareApplication']));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hand off the coding. Keep the final say.');
+    await expect(page.locator('main')).toContainText('Free for individuals');
+    await expect(page.locator('main')).toContainText('Hosted providers bill you separately');
+    await expect(page.getByRole('link', { name: 'Try the example' })).toHaveAttribute('href', '#watch');
+    const shot = page.getByRole('link', { name: 'Open the full-size Vekrun screenshot' });
+    expect((await page.request.get((await shot.getAttribute('href'))!)).ok()).toBe(true);
+    await expect(page.locator('#pricing').getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
+    await expect(page.getByRole('link', { name: 'See individual and team pricing' })).toHaveAttribute('href', '/pricing/');
   });
 
-  test('answers the visitor’s questions in order and closes on the four promises', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('main .act-k')).toHaveText(['A real outcome', 'A better way to work', 'Proof, not promises', 'Intelligence that compounds', 'Built for real engineering', 'From one developer to an organization', 'Your AI. Your rules.', 'Connected engineering']);
-    await expect(page.locator('main h2.act-h')).toHaveText([
-      'From an idea to something you can actually use.',
-      'Stop managing AI. Start directing engineering.',
-      'Done isn’t an opinion. It’s evidence.',
-      'Every task makes the next one smarter.',
-      'Your existing codebase. Not just your next side project.',
-      'One developer’s discovery. Everyone’s advantage.',
-      'Your AI. Your infrastructure. Your decisions.',
-    ]);
-    await expect(page.locator('main > section')).toHaveCount(9);
-    await expect(page.locator('.promise .pr-line')).toHaveText(['Build more.', 'Supervise less.', 'Ship with evidence.', 'Never start from zero again.']);
-    await expect(page.locator('.promise')).toContainText('Your AI engineering team. On your terms.');
-    await expect(page.locator('#outcomes .og-card h3')).toHaveText(['Build a SaaS product', 'Build mobile experiences', 'Improve existing software', 'Fix and deliver']);
-    await expect(page.locator('#evidence').getByRole('link', { name: 'Explore Competitive Engineering' })).toHaveAttribute('href', '/competitive-engineering/');
-    await expect(page.locator('#codebase .cb-card h3')).toHaveText(['Understand before changing.', 'Keep experiments isolated.', 'Life interrupts. Work continues.', 'Know what AI costs.', 'See what actually works.']);
-    await expect(page.locator('#teams .tg b')).toHaveText(['Less duplicated work', 'Faster onboarding', 'Consistent standards', 'Connected execution']);
-    await expect(page.locator('#teams').getByRole('link', { name: 'Explore the Teams experience' })).toHaveAttribute('href', '/teams/');
-    await expect(page.locator('#teams').getByRole('link', { name: 'Register Teams interest' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest/);
-    await expect(page.locator('main')).not.toContainText(/What’s next for Vekrun|coming to Vekrun Free|Work Anywhere is coming/i);
-    await expect(page.locator('main')).not.toContainText(/\b(Rust|PostgreSQL)\b/);
+  test('lets visitors compare the failed and repaired runs even without JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      const page = await context.newPage();
+      await page.goto('/#watch');
+      const first = page.getByRole('region', { name: 'First run results' });
+      const fixed = page.getByRole('region', { name: 'After the fix results' });
+      await expect(first).toContainText('Changes needed');
+      await expect(first.getByText('Failed', { exact: true })).toBeVisible();
+      await expect(fixed).toBeHidden();
+      await page.getByText('After the fix', { exact: true }).click();
+      await expect(fixed).toBeVisible();
+      await expect(fixed).toContainText('Ready for review');
+      await expect(fixed.getByText('Passed', { exact: true })).toHaveCount(2);
+      await expect(fixed.getByText('Unchecked')).toBeVisible();
+      await page.getByRole('radio', { name: 'After the fix' }).press('ArrowLeft');
+      await expect(first).toBeVisible();
+      await expect(fixed).toBeHidden();
+    } finally { await context.close(); }
   });
 
-  test('the last section shows the models and agents you choose, the machines you run, and all three plans', async ({ page }) => {
-    await page.goto('/');
-    const sec = page.locator('#control');
-    const hub = sec.getByRole('figure', { name: /models and coding agents you choose/ });
-    await expect(hub.getByRole('list', { name: 'Models and coding agents you can use' }).locator('li')).toHaveText(['OpenRouter', 'xAI', 'Ollama', 'LM Studio', 'Claude Code', 'Codex', 'Antigravity CLI', 'Grok Build']);
-    await expect(hub.getByRole('list', { name: 'Models and coding agents you can use' }).locator('li').filter({ has: page.locator('.logo-glyph, .vendor-glyph, .vendor-img') })).toHaveCount(8);
-    await expect(hub).toContainText('Orchestration · Engineering · Verification');
-    await expect(hub.getByRole('list', { name: 'Where the work runs' })).toContainText('Your server');
-    await expect(sec.locator('#models')).toContainText(/OpenRouter, xAI.*Ollama and LM Studio.*Claude Code, Codex, Antigravity CLI and Grok Build are optional/);
-    await expect(sec.locator('#models').getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations/');
-    await expect(sec.locator('.plan h3')).toHaveText(['Free', 'Teams']);
-    await expect(sec.locator('.plan').first()).toContainText('Work Anywhere on your own VPS');
-    await expect(sec.locator('.plan.is-teams')).toContainText('Vekrun Cloud or self-hosted');
-    await expect(sec.locator('.plans-note').getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20enterprise%20requirements/);
-    await expect(sec.locator('.plan').first().getByRole('link', { name: 'Get Vekrun' })).toHaveAttribute('href', '/download/');
-    await expect(sec.locator('.plan.is-teams').getByRole('link', { name: 'Register Teams interest' })).toHaveAttribute('href', /subject=Vekrun%20Teams%20interest/);
-    await expect(sec.locator('.plan.is-teams').getByRole('link', { name: 'Explore Teams' })).toHaveAttribute('href', '/teams/');
-    await expect(sec).toContainText('$49 per developer per month. No base fee, no minimum seats');
-    await expect(sec).toContainText('Model provider and infrastructure costs are separate.');
-    await expect(page.locator('#codebase')).toContainText('Works in the repositories you already have');
-    await expect(page.locator('[data-teams-calc]')).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText(/partner(ed|ship)? with xAI|endorsed by xAI/i);
-  });
-
-  test('the hero film ends on a working customer portal with its pull request and evidence', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const f = page.locator('[data-hero-flow]');
-    await expect(f).toHaveAttribute('data-demo', 'done');
-    await expect(f).toHaveAttribute('data-scene', 'deliver');
-    await expect(f.getByRole('list', { name: 'Steps' }).locator('li')).toHaveText(['Request', 'Plan', 'Build', 'Verify', 'Deliver']);
-    const end = f.locator('[data-hf-scene="deliver"]');
-    await expect(end).toBeVisible();
-    for (const t of ['Your plan', 'INV-1042', 'PR #128 · Customer portal', 'Ready for your review', 'Outcome verified · Proof Pack 7f3a9c1', '1 not checked']) await expect(end).toContainText(t);
-    await expect(f.locator('[data-hf-scene="request"]')).toBeHidden();
-    await noOverflow(page);
-  });
-
-  test('the hero film plays every scene without moving the page, and Watch it work replays it', async ({ page }) => {
-    test.setTimeout(60_000);
-    await page.goto('/');
-    const f = page.locator('[data-hero-flow]');
-    await f.scrollIntoViewIfNeeded();
-    const h = (await f.boundingBox())!.height;
-    await expect(f).toHaveAttribute('data-demo', 'playing');
-    await expect(f.locator('[data-hf-typed]')).toContainText('customer portal', { timeout: 5_000 });
-    for (const s of ['plan', 'build', 'verify', 'deliver']) {
-      await expect(f).toHaveAttribute('data-scene', s, { timeout: 12_000 });
-      // The current step is lit, Deliver included.
-      await expect(f.locator(`[data-hf-step="${s}"]`)).toHaveClass(/is-now/);
-    }
-    await expect(f.locator('.hf-checks .is-pass')).toHaveCount(6);
-    expect(Math.abs((await f.boundingBox())!.height - h)).toBeLessThan(2);
-    await page.locator('.home-hero').getByRole('link', { name: 'Watch it work' }).click();
-    await expect(f).toHaveAttribute('data-scene', 'request');
-    await expect(f).toHaveAttribute('data-demo', 'playing');
-  });
-
-  test('a demo pauses with the pause control and resumes', async ({ page }) => {
-    await page.goto('/');
-    const f = page.locator('[data-hero-flow]');
-    await f.scrollIntoViewIfNeeded();
-    await expect(f).toHaveAttribute('data-demo', 'playing');
-    await f.locator('[data-demo-play]').click();
-    await expect(f).toHaveAttribute('data-demo', 'paused');
-    await f.locator('[data-demo-play]').click();
-    await expect(f).toHaveAttribute('data-demo', 'playing');
-  });
-
-  test('the story demos settle on their final states under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const d = page.locator('[data-direct]');
-    await expect(d).toHaveAttribute('data-demo', 'done');
-    await expect(d.locator('[data-dd-mc]')).toHaveText('8');
-    await expect(d.locator('[data-dd-vc]')).toHaveText('2');
-    await expect(d.locator('[data-dd-f]')).toHaveText(['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver']);
-    const e = page.locator('[data-evidence]');
-    await expect(e).toHaveAttribute('data-demo', 'done');
-    await expect(e.locator('[data-ev-state]')).toHaveText('Outcome verified');
-    await expect(e.locator('.ev-k')).toHaveText(['The agent says', 'What Vekrun does']);
-    await expect(e).not.toContainText('Claimed');
-    await expect(e.locator('.ev-group')).toHaveText(['Acceptance criteria Required for the verdict', 'Additional checks Reported alongside']);
-    await expect(e.locator('[data-ev-check]')).toHaveCount(6);
-    await expect(e.locator('[data-ev-check].is-pass')).toHaveCount(6);
-    await expect(e.locator('[data-ev-scope]')).toContainText('Outside the scope agreed for this change');
-    await expect(e.locator('.ev-list li.is-pass')).toHaveCount(8);
-    await expect(e.locator('.ev-list li.is-none')).toContainText('Not checked');
-    await expect(e).toContainText('Passed after repair');
-    await expect(e).toContainText('Another customer’s invoice was reachable by changing the URL.');
-    await expect(e.locator('[data-ev-pr]')).not.toHaveClass(/is-off/);
-    const k = page.locator('#memory [data-compound]');
-    await expect(k.locator('[data-kc-week]')).toHaveText('6');
-    await expect(k).toContainText('Decisions retained');
-    const r = page.locator('[data-recall]');
-    await expect(r).toHaveAttribute('data-demo', 'done');
-    await expect(r.locator('[data-mr].is-on')).toHaveCount(3);
-    await expect(r).toContainText('Add annual billing to the customer portal');
-    await expect(r.locator('[data-mr-plan]')).toHaveClass(/is-on/);
-  });
-
-  test('every homepage demo reads in full without JavaScript', async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    await expect(page.locator('[data-hero-flow]')).toContainText('Ready for your review');
-    await expect(page.locator('[data-direct]')).toContainText('2 handoffs');
-    await expect(page.locator('[data-evidence]')).toContainText('Pull request ready for review');
-    await expect(page.locator('[data-recall]')).toContainText('The plan starts with all three lessons applied');
-    await expect(page.locator('[data-bento]')).toContainText('$2.38');
-    await expect(page.locator('.promise .pr-line').first()).toBeVisible();
-    await ctx.close();
-  });
-
-  test('the homepage demos all play when they come into view', async ({ page }) => {
-    test.setTimeout(120_000);
-    await page.goto('/');
-    for (const sel of ['[data-hero-flow]', '[data-direct]', '[data-evidence]', '[data-compound]', '[data-recall]']) {
-      const d = page.locator(sel).first();
-      await d.scrollIntoViewIfNeeded();
-      await expect(d, sel).toHaveAttribute('data-demo', /playing|done/);
-    }
-    for (const sel of ['[data-outcomes]', '[data-bento]', '[data-model-hub]']) {
-      const d = page.locator(sel).first();
-      await d.scrollIntoViewIfNeeded();
-      await expect(d, sel).toHaveClass(/is-live/);
-    }
-  });
-
-  test('every call to action on the homepage resolves', async ({ page }) => {
-    await page.goto('/');
-    for (const href of await page.locator('main a.btn, main a.link-more, main a.link-slide').evaluateAll((els) => els.map((e) => e.getAttribute('href')!))) {
-      if (href.startsWith('#') || href.startsWith('mailto:')) continue;
-      expect((await page.request.get(href.replace(/[?#].*/, ''))).status(), href).toBe(200);
-    }
-  });
-});
-
-test.describe('connected engineering', () => {
-  const groups = {
-    'Project management': ['Linear', 'Jira', 'Asana', 'GitHub Issues', 'GitLab Issues'],
-    'Production monitoring': ['Honeybadger', 'AppSignal', 'Sentry', 'Datadog'],
-    'Code hosting and review': ['GitHub', 'GitLab'],
-    'Deployment targets': ['Vercel', 'Cloudflare', 'Netlify', 'Render', 'Railway', 'Fly.io', 'Heroku', 'DigitalOcean', 'Hetzner', 'AWS', 'Google Cloud'],
-  };
-
-  test('sits between the model hub and the plans, with every tool on its official logo', async ({ page }) => {
-    await page.goto('/');
-    const c = page.locator('#connected');
-    await expect(c.locator('h3.act-h')).toHaveText('From the first signal to the final delivery.');
-    expect(await page.evaluate(() => {
-      const hub = document.querySelector('[data-model-hub]')!, con = document.querySelector('#connected')!, plans = document.querySelector('#pricing')!;
-      return !!(hub.compareDocumentPosition(con) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(con.compareDocumentPosition(plans) & Node.DOCUMENT_POSITION_FOLLOWING);
-    })).toBe(true);
-    for (const [name, tools] of Object.entries(groups)) {
-      const items = c.getByRole('region', { name }).locator('li');
-      await expect(items.locator('.ch-name'), name).toHaveText(tools.map((t) => new RegExp(`^${t.replace('.', '\\.')}`)));
-      await expect(items.filter({ has: page.locator('.logo-glyph, .vendor-glyph, .vendor-img') }), name).toHaveCount(tools.length);
-    }
-    await expect(c.getByRole('region', { name: 'Code hosting and review' })).toContainText('Pull requests · PR Guardian · Copilot reviews');
-    await expect(c.getByRole('region', { name: 'Code hosting and review' })).toContainText('GitLab');
-    await expect(c.getByRole('region', { name: 'Deployment targets' })).toContainText('Each plan waits for your approval');
-    await expect(c.locator('.ch-guard')).toContainText('merges only when you explicitly authorize it');
-    await expect(c.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations/');
-    await expect(c.getByRole('link', { name: 'How PR Guardian works' })).toHaveAttribute('href', '/pr-guardian/');
-    await expect(c.getByRole('link', { name: 'How delivery works' })).toHaveAttribute('href', '/product/#delivery');
-    await expect(c).not.toContainText(/deployed to production|live in production|Example/);
-  });
-
-  test('reads in full without JavaScript, on the finished incident scenario', async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    const c = page.locator('[data-connected]');
-    await expect(c.locator('[data-ch-node="honeybadger"]')).toContainText('Checkout error');
-    await expect(c.locator('[data-ch-node="github"]')).toContainText('Ready for review');
-    await expect(c.locator('[data-ch-steps="incident"] li.is-on')).toHaveCount(6);
-    await expect(c.locator('[data-ch-cap="incident"]')).toBeVisible();
-    await expect(c.locator('.ch-link.is-on')).toHaveCount(2);
-    await ctx.close();
-  });
-
-  test('each scenario lights only its own tools; deployment stops at your approval', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const c = page.locator('[data-connected]');
-    const active = () => c.locator('[data-ch-node].is-active').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.chNode));
-    await c.getByRole('button', { name: 'Feature request' }).click();
-    await expect(c.getByRole('button', { name: 'Feature request' })).toHaveAttribute('aria-pressed', 'true');
-    expect(await active()).toEqual(['linear', 'gitlab']);
-    await expect(c.locator('[data-ch-node="gitlab"]')).toContainText('Ready for review');
-    await c.getByRole('button', { name: 'PR Guardian' }).click();
-    expect(await active()).toEqual(['github']);
-    await expect(c.locator('.ch-link.is-ret')).toHaveClass(/is-on/);
-    await expect(c.locator('[data-ch-steps="guardian"]')).toContainText('Verified fix pushed, as you authorized');
-    await c.getByRole('button', { name: 'Deployment' }).click();
-    expect(await active()).toEqual(['vercel']);
-    await expect(c.locator('[data-ch-node="vercel"] [data-ch-badge]')).toHaveText('Awaiting approval');
-    await expect(c.locator('[data-ch-steps="deploy"] li').last()).toHaveText('Waiting for your approval of this exact plan');
-    await expect(c.locator('[data-ch-cap="deploy"]')).toContainText('never approves a deployment');
-    await expect(c).toHaveAttribute('data-demo', 'done');
-  });
-
-  test('plays the scenarios in turn while on screen, and Replay repeats the current one', async ({ page }) => {
-    await page.clock.install();
-    await page.goto('/');
-    const c = page.locator('[data-connected]');
-    await c.scrollIntoViewIfNeeded();
-    await expect(c).toHaveAttribute('data-demo', 'playing');
-    await expect(c).toHaveAttribute('data-scn', 'incident');
-    for (let i = 0; i < 80 && (await c.getAttribute('data-scn')) === 'incident'; i++) await page.clock.runFor(500);
-    await expect(c).toHaveAttribute('data-scn', 'feature');
-    await c.getByRole('button', { name: 'Replay' }).click();
-    await expect(c).toHaveAttribute('data-scn', 'feature');
-    await expect(c).toHaveAttribute('data-demo', 'playing');
-  });
-});
-
-test.describe('homepage anchors and examples', () => {
-  test('older homepage links still land on the matching part of the page', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('#demo [data-hero-flow]')).toHaveCount(1);
-    await expect(page.locator('#journey [data-direct]')).toHaveCount(1);
-    await expect(page.locator('#competitive')).toContainText('build both and decide with evidence');
-    await expect(page.locator('#team-memory')).toBeVisible();
-    for (const id of ['watch', 'demo', 'journey', 'competitive', 'team-memory', 'outcomes', 'direct', 'evidence', 'memory', 'codebase', 'teams', 'control', 'pricing', 'models']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
-  });
-
-  test('the homepage carries no Example labels and claims no measurements', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('main').getByText(/^Example\b/)).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText(/\b(benchmark|measured|on average|customers report)\b/i);
-  });
-
-  test('the codebase section lists the stacks you already use with their logos', async ({ page }) => {
-    await page.goto('/');
-    const list = page.getByRole('list', { name: 'Works in the repositories you already have:' });
-    await expect(list.getByRole('listitem')).toHaveText(['Rails', 'Laravel', 'Django', 'Next.js', 'Expo', 'Flutter', 'Swift', 'Kotlin', 'and more']);
-    await expect(list.locator('li').filter({ has: page.locator('.logo-glyph, .vendor-glyph, .vendor-img') })).toHaveCount(8);
-  });
-
-  test('the resume card says the same Work Item continues from the stopped step, reusing completed work', async ({ page }) => {
-    await page.goto('/');
-    const card = page.locator('#codebase .cb-card').filter({ hasText: 'Life interrupts. Work continues.' });
-    await expect(card).toContainText('continue the same one later, from the step where it stopped, reusing completed work wherever it still fits');
+  test('directs historical section bookmarks to their guide', async ({ page }) => {
+    await page.goto('/#team-memory');
+    await expect(page.locator('#team-memory a')).toBeVisible();
+    await expect(page.locator('#team-memory a')).toHaveAttribute('href', '/teams/');
+    await expect(page.locator('#competitive')).toBeHidden();
   });
 });
 
@@ -352,12 +102,12 @@ test.describe('animation runtime', () => {
 
   test('a finished loop waits off screen and restarts only when it is seen again', async ({ page }) => {
     await page.clock.install();
-    await page.goto('/');
-    const d = page.locator('[data-direct]');
+    await page.goto('/engineering-memory/');
+    const d = page.locator('[data-em-hero]');
     await d.scrollIntoViewIfNeeded();
     await expect(d).toHaveAttribute('data-demo', 'playing');
     await runUntil(page, d, 'done');
-    await page.locator('#control').scrollIntoViewIfNeeded();
+    await page.locator('footer').scrollIntoViewIfNeeded();
     // Let the observer report the scroll in real time before the loop comes due.
     await expect.poll(() => d.evaluate((el) => el.getBoundingClientRect().bottom < 0)).toBe(true);
     await page.waitForTimeout(500);
@@ -369,8 +119,8 @@ test.describe('animation runtime', () => {
 
   test('a finished loop does not restart in a hidden tab, and playback pauses and resumes with the tab', async ({ page }) => {
     await page.clock.install();
-    await page.goto('/');
-    const d = page.locator('[data-direct]');
+    await page.goto('/engineering-memory/');
+    const d = page.locator('[data-em-hero]');
     await d.scrollIntoViewIfNeeded();
     await expect(d).toHaveAttribute('data-demo', 'playing');
     await hide(page, true);
@@ -386,87 +136,29 @@ test.describe('animation runtime', () => {
   });
 
   test('a tall demo keeps playing while a phone shows its controls rather than its top', async ({ page }) => {
-    await page.goto('/');
-    const e = page.locator('[data-evidence]');
+    await page.goto('/engineering-memory/');
+    const e = page.locator('[data-em-hero]');
     await e.scrollIntoViewIfNeeded();
     await expect(e).toHaveAttribute('data-demo', 'playing');
     // Its bottom, with the controls, halfway down the screen: on a phone that is under 35% of the demo.
-    await page.evaluate(() => { const r = document.querySelector('[data-evidence]')!.getBoundingClientRect(); window.scrollBy(0, r.bottom - innerHeight / 2); });
+    await page.evaluate(() => { const r = document.querySelector('[data-em-hero]')!.getBoundingClientRect(); window.scrollBy(0, r.bottom - innerHeight / 2); });
     await page.waitForTimeout(600);
     await expect(e).toHaveAttribute('data-demo', 'playing');
   });
 
   test('a visitor’s pause holds when the demo scrolls away and back', async ({ page }) => {
-    await page.goto('/');
-    const e = page.locator('[data-evidence]');
+    await page.goto('/engineering-memory/');
+    const e = page.locator('[data-em-hero]');
     await e.scrollIntoViewIfNeeded();
     await expect(e).toHaveAttribute('data-demo', 'playing');
     await e.locator('[data-demo-play]').click();
     await expect(e).toHaveAttribute('data-demo', 'paused');
-    await page.locator('#control').scrollIntoViewIfNeeded();
+    await page.locator('footer').scrollIntoViewIfNeeded();
     await e.scrollIntoViewIfNeeded();
     await page.waitForTimeout(600);
     await expect(e).toHaveAttribute('data-demo', 'paused');
     await e.locator('[data-demo-play]').click();
     await expect(e).toHaveAttribute('data-demo', 'playing');
-  });
-
-  test('counters and CSS animations hold while a demo is paused', async ({ page }) => {
-    await page.clock.install();
-    await page.goto('/');
-    const k = page.locator('#memory [data-compound]');
-    await k.scrollIntoViewIfNeeded();
-    await expect(k).toHaveAttribute('data-demo', 'playing');
-    await page.clock.runFor(2_500);
-    await k.locator('[data-demo-play]').click();
-    await expect(k).toHaveAttribute('data-demo', 'paused');
-    const held = await k.locator('[data-kc-r]').textContent();
-    await page.clock.runFor(3_000);
-    await expect(k.locator('[data-kc-r]')).toHaveText(held!);
-    expect(await k.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.playState === 'running').length)).toBe(0);
-  });
-
-  test('the hero plays once and stays on the finished portal, with nothing left animating', async ({ page }) => {
-    await page.clock.install();
-    await page.goto('/');
-    const f = page.locator('[data-hero-flow]');
-    await f.scrollIntoViewIfNeeded();
-    await expect(f).toHaveAttribute('data-demo', 'playing');
-    await runUntil(page, f, 'done');
-    await page.clock.runFor(20_000);
-    await expect(f).toHaveAttribute('data-demo', 'done');
-    await expect(f).toHaveAttribute('data-scene', 'deliver');
-    await expect(f.locator('[data-hf-step="deliver"]')).toHaveClass(/is-now/);
-    expect(await f.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.playState === 'running').length)).toBe(0);
-  });
-
-  test('continuous illustrations stop in a hidden tab and start again when it is visible', async ({ page }) => {
-    await page.goto('/');
-    const running = () => page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.playState === 'running').length);
-    // Illustrations outside a scripted demo; a finished demo holds still on purpose between loops.
-    for (const sel of ['#outcomes', '#codebase', '[data-model-hub]']) {
-      await page.locator(sel).scrollIntoViewIfNeeded();
-      await expect.poll(running, { message: sel }).toBeGreaterThan(0);
-      await hide(page, true);
-      await expect.poll(running, { message: sel }).toBe(0);
-      await hide(page, false);
-      await expect.poll(running, { message: sel }).toBeGreaterThan(0);
-    }
-  });
-
-  test('under reduced motion, play and replay show the final state instead of animating', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const f = page.locator('[data-hero-flow]');
-    await f.getByRole('button', { name: 'Replay' }).click();
-    await expect(f).toHaveAttribute('data-demo', 'done');
-    await expect(f).toHaveAttribute('data-scene', 'deliver');
-    await page.locator('.home-hero').getByRole('link', { name: 'Watch it work' }).click();
-    await expect(f).toHaveAttribute('data-demo', 'done');
-    const e = page.locator('[data-evidence]');
-    await e.locator('[data-demo-play]').click();
-    await expect(e).toHaveAttribute('data-demo', 'done');
-    await expect(e.locator('[data-ev-state]')).toHaveText('Outcome verified');
   });
 
   test('after scrolling the whole homepage, nothing animates off screen and the idle page asks for no frames', async ({ page }) => {
@@ -494,187 +186,29 @@ test.describe('animation runtime', () => {
   });
 });
 
-test.describe('product models and history', () => {
-  test('the Product page explains models in full: native agent first, local models qualified', async ({ page }) => {
-    await page.goto('/product/');
-    const sec = page.locator('#models');
-    const cards = sec.locator('article');
-    await expect(cards.first()).toContainText('Vekrun’s native agent');
-    await expect(cards.first()).toContainText('OpenRouter');
-    await expect(cards.first()).toContainText('xAI');
-    await expect(cards.nth(1)).toContainText('Optional');
-    await expect(cards.nth(1)).toContainText('Grok Build');
-    await expect(cards.nth(1)).toContainText('None of them is required');
-    await expect(sec).toContainText('billed by the provider you choose');
-    await expect(cards.first().getByText('Download local AI models')).toBeVisible();
-    await expect(sec).toContainText('running the entire autonomous Factory on a local model alone is still being certified');
-    await expect(sec.getByRole('link', { name: 'Three ways to bring Grok into Vekrun' })).toHaveAttribute('href', '/integrations/#grok');
-    const lib = sec.locator('[data-mdl]');
-    await expect(lib).not.toContainText('Example');
-    for (const t of ['9.0 GB', 'Runs well on this machine', 'Needs 64 GB of memory', 'Too large', 'Installed', 'Downloads through Ollama']) await expect(lib).toContainText(t);
-    await expect(sec).toContainText('doesn’t ship its own inference engine');
-    await expect(sec).toContainText('doesn’t make every workflow offline');
-    await expect(page.locator('main')).not.toContainText('Illustrative product concept');
-  });
-
-  test('the architecture explorer shows impact, sources and the Git Time Machine', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/product/');
-    const ax = page.locator('#architecture');
-    await expect(ax).toContainText('Billing service');
-    await expect(ax).toContainText('inferred');
-    await expect(ax.locator('.ax-n.is-gone')).toHaveCount(1);
-    const revs = ax.locator('[data-rev-pick]');
-    await revs.first().check({ force: true });
-    await expect(ax.locator('.ax-n.is-ghost').first()).toBeAttached();
-    await revs.last().check({ force: true });
-    await expect(ax.locator('.ax-n.is-ghost:not(.is-gone)')).toHaveCount(0);
-  });
-});
-
 test.describe('pricing', () => {
-  test('has two plans: Free for individuals and Teams per developer, with Teams emphasized and no checkout', async ({ page }) => {
+  test('shows the free individual offer and proposed monthly organization prices', async ({ page }) => {
     await page.goto('/pricing/');
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/pricing\.png$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free for you. Teams for your whole organization.');
-    await expect(page.locator('main')).toContainText('Powerful AI engineering for every developer. Shared intelligence for every team.');
-    await expect(page.locator('.plan h3')).toHaveText(['Free', 'Teams']);
-    const [free, teams] = [page.locator('.plan.is-free'), page.locator('.plan.is-teams')];
-    await expect(free.locator('.plan-price')).toHaveText(/\$0\s*forever/);
-    await expect(free).toContainText('For individual developers');
-    await expect(free).toContainText('Your own AI engineering team, running on your machine.');
-    await expect(free).toContainText('Your complete personal engineering platform');
-    for (const k of ['AI Factory and Coordinator', 'Competitive Engineering', 'Change Impact Intelligence', 'Remote execution on your VPS', 'CLI and MCP integrations', 'Community support']) await expect(free).toContainText(k);
-    await expect(free.getByRole('link', { name: 'Get Vekrun' })).toHaveAttribute('href', '/download/');
-    await expect(teams.locator('.plan-price')).toHaveText(/\$49\s*\/ developer \/ month/);
-    await expect(teams).toContainText('For engineering organizations');
-    await expect(teams).toContainText('Your entire engineering team. One shared intelligence.');
-    await expect(teams).toContainText('USD · No minimum seats · No base fee');
-    await expect(teams).toContainText('No per-agent, per-task or per-PR fees. Bring your own models and compute.');
-    await expect(teams).toContainText('Everything in Free, plus');
-    await expect(teams.locator('li').first()).toHaveText(/Connected AI Factories/);
-    for (const k of ['SSO and role-based access', 'AI spending policies', 'Cloud-hosted or self-hosted', 'Email support']) await expect(teams).toContainText(k);
-    await expect(teams.getByRole('link', { name: 'Register Teams interest' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest&body=/);
-    await expect(teams.getByRole('link', { name: 'Explore Vekrun Teams' })).toHaveAttribute('href', '/teams/');
-    expect(await teams.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(await free.evaluate((el) => getComputedStyle(el).borderTopColor));
-    await expect(page.locator('.plan.is-enterprise')).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText(/unlimited|SOC 2|end-to-end encrypt|compliance certif|SSO (add-on|is an extra)/i);
-  });
-
-  test('offers Teams on Vekrun Cloud or self-hosted, with enterprise requirements as a conversation', async ({ page }) => {
-    await page.goto('/pricing/');
-    const host = page.locator('#hosting');
-    await expect(host.getByRole('heading', { level: 2 })).toHaveText('One platform. Your choice of infrastructure.');
-    await expect(host).toContainText('The same Vekrun Teams experience, wherever you choose to run it.');
-    await expect(host.getByRole('heading', { level: 3 })).toHaveText(['Vekrun Cloud', 'Self-hosted', 'Have enterprise requirements?']);
-    await expect(host.locator('.dc-p.is-hosted')).toContainText('Included with Teams');
-    await expect(host.locator('.dc-p.is-hosted')).toContainText('We manage the platform. Your team focuses on building software.');
-    await expect(host.getByRole('list', { name: 'Vekrun Cloud includes' }).getByRole('listitem')).toHaveText(['Managed infrastructure', 'Automatic platform updates', 'No server maintenance', 'Shared organizational intelligence']);
-    await expect(host.locator('.dc-p.is-customer')).toContainText('Available with Teams');
-    await expect(host.locator('.dc-p.is-customer')).toContainText('Run Vekrun on your own infrastructure, inside your security perimeter.');
-    await expect(host.getByRole('list', { name: 'Self-hosted includes' }).getByRole('listitem')).toHaveText(['Your infrastructure and data', 'Your network and access policies', 'Dedicated environment', 'Deployment assistance available']);
-    await expect(host).toContainText('Talk to us about dedicated deployment, security requirements, custom SLAs and support agreements.');
-    await expect(host.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20enterprise%20requirements&body=/);
-    await expect(host.locator('.dc-topo')).toHaveCount(2);
-    await expect(host.locator('.dc-p.is-hosted .dc-mac')).toHaveCount(3);
-    await expect(host.locator('.dc-p.is-customer .dc-fence')).toHaveCount(1);
-    await expect(host.getByRole('table')).toHaveCount(0);
-  });
-
-  test('the Teams calculator charges $49 for every developer', async ({ page }) => {
-    await page.goto('/pricing/#teams');
-    const calc = page.locator('[data-teams-calc]');
-    await expect(calc.getByRole('heading', { level: 3 })).toHaveText('One price. Every developer.');
-    await expect(calc).toContainText('Your subscription scales with your team, not how much software you build.');
-    const input = calc.getByLabel('Developers on your team');
-    await expect(input).toHaveAttribute('type', 'range');
-    await expect(input).toHaveAttribute('min', '1');
-    await expect(input).toHaveAttribute('max', '100');
-    await expect(input).toHaveValue('10');
-    const total = calc.locator('[data-total]');
-    await expect(total).toHaveText('$490');
-    for (const [n, price, year] of [['27', '$1,323', '$15,876'], ['1', '$49', '$588'], ['100', '$4,900', '$58,800']] as const) {
-      await input.fill(n);
-      await expect(total, `${n} developers`).toHaveText(price);
-      await expect(calc.locator('[data-count]')).toHaveText(n);
-      await expect(calc.locator('[data-year]')).toHaveText(`${year} annually`);
+    await expect(page.getByRole('article', { name: 'Individual' })).toContainText('$0');
+    await expect(page.getByRole('link', { name: 'Request individual access' })).toHaveAttribute('href', '/download/');
+    const plans = page.getByRole('article', { name: 'For organizations' });
+    await expect(plans).toContainText('Proposed monthly pricing in USD for your whole team');
+    for (const [name, size, price] of [['Tiny', 'Up to 5 people', '$49'], ['Big', '6–25 people', '$149'], ['Massive', '26+ people', '$999']] as const) {
+      const row = plans.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+      await expect(row.getByRole('cell')).toHaveText([size, price]);
     }
-    await input.fill('27');
-    await expect(calc.locator('[data-why]')).toHaveText('27 developers × $49');
-    await input.fill('1');
-    await expect(calc.locator('[data-why]')).toHaveText('1 developer × $49');
-    await input.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(total).toHaveText('$98');
-    await expect(calc.getByRole('list', { name: 'Example monthly prices' }).getByRole('listitem')).toHaveText([/5 developers\s*\$245/, /10 developers\s*\$490/, /25 developers\s*\$1,225/, /50 developers\s*\$2,450/]);
+    await expect(plans.getByRole('link', { name: 'Ask about Teams' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com/);
+    await expect(plans.getByRole('link', { name: 'What Teams adds' })).toHaveAttribute('href', '/teams/');
   });
 
-  test('the calculator reads correctly without JavaScript', async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const page = await ctx.newPage();
+  test('puts optional Cloud usage and model-provider charges outside plan prices', async ({ page }) => {
     await page.goto('/pricing/');
-    await expect(page.locator('[data-teams-calc] [data-total]')).toHaveText('$490');
-    await expect(page.locator('[data-teams-calc] [data-why]')).toHaveText('10 developers × $49');
-    await expect(page.locator('[data-teams-calc] [data-year]')).toHaveText('$5,880 annually');
-    await ctx.close();
-  });
-
-  test('Teams interest is a real email with consent and an unsubscribe path', async ({ page }) => {
-    await page.goto('/pricing/');
-    const go = page.locator('section').filter({ has: page.locator('#go-title') });
-    await expect(go.locator('.three li')).toHaveText(['Free for every developer.', '$49 a month per developer for connected teams.', 'Hosted by us or deployed on your infrastructure.']);
-    await expect(go.getByRole('link', { name: 'Get Vekrun' })).toHaveAttribute('href', '/download/');
-    const href = (await go.locator('[data-teams-interest]').getAttribute('href'))!;
-    expect(href).toMatch(/^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest&body=/);
-    const body = decodeURIComponent(href.split('body=')[1]!);
-    expect(body).toContain('Email me about Teams availability');
-    expect(body).toContain('Number of developers:');
-    expect(body).toContain('Vekrun Cloud or self-hosted (or not sure):');
-    await expect(go).toContainText('reply “unsubscribe” to be removed');
-    await expect(go.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy/');
-    await expect(page.locator('form')).toHaveCount(0);
-  });
-
-  test('compares Free and Teams in two columns', async ({ page }) => {
-    await page.goto('/pricing/');
-    const table = page.getByRole('table');
-    await expect(table.locator('thead th')).toHaveText(['Compared', 'Free', 'Teams']);
-    await expect(table.locator('tbody tr')).toHaveCount(14);
-    await expect(table.getByRole('row', { name: /^Support/ })).toContainText('Community support');
-    await expect(table.getByRole('row', { name: /Engineering standards/ })).toContainText('Organization-wide standards for every developer and AI agent');
-    await expect(table.getByRole('row', { name: /Proof Packs/ })).toContainText('Shared, verified Proof Packs');
-    await expect(table.getByRole('row', { name: /Sign-in and access/ })).toContainText('SSO');
-    await expect(table.getByRole('row', { name: /^Hosting/ })).toContainText('Vekrun Cloud, or self-hosted on your infrastructure');
-    await expect(table.getByRole('row', { name: /Price/ })).toContainText('$49 per developer per month');
-  });
-
-  test('the FAQ covers pricing, hosting, models and compute, and matches its structured data', async ({ page }) => {
-    await page.goto('/pricing/');
-    await expect(page.locator('details.faq-i summary')).toHaveText([
-      'Is Vekrun Free really free?', 'How does Teams pricing work?', 'What does Teams add to Free?', 'Where does Teams run?',
-      'Is Vekrun Cloud a separate subscription?', 'We have enterprise requirements. What then?', 'Who pays for AI models and compute?', 'Is SSO an extra cost?',
-    ]);
-    const price = page.locator('details.faq-i').nth(1);
-    await price.locator('summary').click();
-    await expect(price).toHaveAttribute('open', '');
-    await expect(price).toContainText('1 developer is $49, 10 are $490 and 50 are $2,450');
-    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? '{}')));
-    const faqLd = ld.find((d) => d['@type'] === 'FAQPage');
-    expect(faqLd.mainEntity.length).toBe(await page.locator('details.faq-i').count());
-    const app = ld.find((d) => d['@type'] === 'SoftwareApplication');
-    expect(app.offers).toEqual([{ '@type': 'Offer', name: 'Vekrun Free', price: '0', priceCurrency: 'USD' }]);
-    await expect(page).toHaveTitle('Pricing: Vekrun Free and Teams · Vekrun');
-    expect(await page.locator('meta[name="description"]').getAttribute('content')).toMatch(/Vekrun Teams is \$49 USD per developer per month, with no base fee or minimum seats, on Vekrun Cloud or self-hosted/);
-  });
-
-  test('the homepage summarizes both plans and links to Teams', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('#pricing .plan h3')).toHaveText(['Free', 'Teams']);
-    await expect(page.locator('#pricing')).toContainText('$49 per developer per month. No base fee, no minimum seats');
-    for (const path of ['/', '/download/', '/product/', '/contact/', '/pricing/']) {
-      await page.goto(path);
-      await expect(page.locator('main a[href="/teams/"]').first(), path).toBeVisible();
-    }
+    const cloud = page.locator('#hosting');
+    await expect(cloud).toContainText('Pay as you go');
+    await expect(cloud).toContainText('billed separately from your Vekrun plan');
+    await expect(cloud).toContainText('Your provider’s rates apply');
+    const schema = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    expect(schema.offers).toMatchObject({price: '0', priceCurrency: 'USD'});
   });
 });
 
@@ -682,7 +216,7 @@ test.describe('how it works', () => {
   test('walks the six stages and keeps the sections old URLs point at', async ({ page }) => {
     await page.goto('/how-it-works/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The workflow, step by step.');
-    await expect(page.locator('main section').first().getByRole('link', { name: 'Watch one request become software' })).toHaveAttribute('href', '/#watch');
+    await expect(page.locator('main section').first().getByRole('link', { name: 'Try the invoice example' })).toHaveAttribute('href', '/#watch');
     await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveText(['Describe', 'Plan and compare', 'Build', 'Verify', 'Deliver', 'Remember']);
     for (const id of ['describe', 'council', 'compare', 'factory', 'verification', 'git', 'inbox', 'remember']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
     await expect(page.locator('#verification')).toContainText('what wasn’t checked');
@@ -719,229 +253,18 @@ test.describe('how it works', () => {
 });
 
 test.describe('teams', () => {
-  test('leads with shared intelligence and what the team gains, shows hosting and prices Teams per developer', async ({ page }) => {
+  test('explains the proposed organization offering and gives visitors a path to access and pricing', async ({ page }) => {
     await page.goto('/teams/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your entire engineering team. One shared intelligence.');
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/teams\.png$/);
-    const hero = page.locator('main').locator('section').first();
-    await expect(hero.getByRole('link', { name: 'Register Teams interest' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest/);
-    await expect(hero.getByRole('link', { name: 'See Teams pricing' })).toHaveAttribute('href', '#pricing');
-    await expect(hero.locator('.hp b')).toHaveText(['Shared intelligence', 'Connected execution', 'Consistent verification', 'Local-first engineering']);
-    await expect(hero).toContainText('Powered by Vekrun Cloud. Managed by us, or self-hosted on your own infrastructure.');
-    await expect(hero).toContainText('Vekrun Cloud connects your developers, their AI agents, your engineering knowledge and your workflows into one engineering organization.');
-    await expect(hero).toContainText('$49 per developer per month. No base fee, no minimum seats.');
-    await expect(page.locator('main h2')).toHaveText([
-      'What a connected engineering organization can do.', 'Solved once. Known by everyone.', 'Finish in Toronto. Continue in Berlin.',
-      'One engineering organization. Consistent standards.', 'Your engineering team. Wherever you are.',
-      'Your engineering work runs on your machines. Your organization stays connected through Vekrun Cloud.', 'A Mac goes offline. The team doesn’t.',
-      'Know exactly what’s shared.', 'Your developers. Your identities. Your access rules.', 'One pool of workers. Many developers.', 'Hosted by us. Or on your infrastructure.',
-      'One price for the whole organization.', 'Questions.', 'Bring your whole engineering organization.',
-    ]);
-    await expect(page.locator('#platform .gains li')).toHaveText(['Less duplicated work', 'Shared organizational intelligence', 'Collaboration across time zones', 'Consistent engineering quality', 'Visibility into engineering progress', 'The AI coding agents your developers prefer', 'Connected engineering from anywhere']);
-    await expect(page.locator('#architecture')).toContainText('Centralized coordination. Distributed execution.');
-    await expect(page.locator('#architecture')).toContainText('Local-first, not local-only.');
-    await expect(page.locator('#standards')).toContainText('Every developer and every AI agent works within them from their first task');
-    await expect(page.locator('#anywhere .aw-roles b')).toHaveText(['Desktop', 'Mobile', 'Web']);
-    await expect(page.locator('#platform .caps > li .cap-c')).toHaveText(['Shared Engineering Memory', 'Shared architectural decisions', 'Organization-wide Factory view', 'Shared Proof Packs', 'Organization policies', 'Shared Workflow Templates', 'Centralized approvals', 'Engineering Insights', 'AI spending policies', 'Asynchronous collaboration']);
-    await expect(page.locator('#async h2')).toHaveText('Finish in Toronto. Continue in Berlin.');
-    const data = page.locator('#data');
-    await expect(data.getByRole('heading', { level: 3 })).toHaveText(['Stays on your Macs', 'Shared through Vekrun Cloud', 'Sent to the model provider you choose']);
-    await expect(data).toContainText('Source code and repositories');
-    await expect(data).toContainText('Shared Engineering Memory, as your sharing policies allow');
-    await expect(data).toContainText('Under your own accounts and their terms');
-    await expect(page.locator('main'), 'no absolute data guarantees').not.toContainText(/never through Vekrun Cloud|nothing leaves|never lost|never silently overwritten/i);
-    await expect(page.locator('#offline h2')).toHaveText('A Mac goes offline. The team doesn’t.');
-    await expect(page.locator('#offline')).toContainText('Conflicting decisions come to the team for review');
-    const host = page.locator('#hosting');
-    await expect(host.getByRole('heading', { level: 2 })).toHaveText('Hosted by us. Or on your infrastructure.');
-    await expect(host.getByRole('heading', { level: 3 })).toHaveText(['Vekrun Cloud', 'Self-hosted']);
-    await expect(host).toContainText('Included with Teams');
-    await expect(host).toContainText('Available with Teams');
-    await expect(host.getByRole('row', { name: /Infrastructure ownership/ })).toContainText('Vekrun');
-    await expect(host.getByRole('row', { name: /Backups and recovery/ })).toContainText('You');
-    await expect(host.getByRole('row', { name: /Application support/ }).locator('td')).toHaveText(['Vekrun', 'Vekrun']);
-    await expect(host.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20enterprise%20requirements/);
-    await expect(page.locator('body'), 'no Vekrun Cloud internals').not.toContainText(/Rust|PostgreSQL/);
-    for (const h of ['Every lesson becomes organizational intelligence.', 'More than shared docs or chat history.']) await expect(page.getByRole('heading', { name: h })).toBeVisible();
-    await expect(page.locator('#shared-memory .better > li')).toHaveCount(4);
-    await expect(page.locator('#sso')).toContainText('Microsoft Entra ID, Google Workspace, Okta');
-    await expect(page.locator('#sso')).toContainText('SSO is part of Teams, not an add-on.');
-    const pricing = page.locator('#pricing');
-    await expect(pricing.locator('.tp-price')).toHaveText(/\$49\s*USD \/ developer \/ month/);
-    await expect(pricing.locator('.tp-inc')).toHaveText('No base fee. No minimum seats.');
-    await expect(pricing.locator('.tp-extra')).toHaveText('Bring your own models and compute.');
-    await expect(pricing.locator('.tp-card')).toContainText('Vekrun Cloud included, or self-hosted');
-    await expect(pricing.locator('.tp-card')).toContainText('Email support');
-    await expect(pricing.locator('.tp-card')).toContainText('Vekrun Cloud is included with Teams.');
-    await expect(page.locator('main'), 'no terms page to point at').not.toContainText(/subscription terms/i);
-    await expect(page.locator('#shared-memory .tc')).toContainText('Stop solving the same problems twice.');
-    await expect(page.locator('#standards .tc a').first()).toHaveAttribute('href', /^mailto:/);
-    await expect(pricing.locator('.tp-ent h3')).toHaveText('Have enterprise requirements?');
-    await expect(pricing.locator('.tp-ent')).toContainText('dedicated deployment, security requirements, custom SLAs and support agreements');
-    await expect(pricing.locator('.tp-ent').getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', /subject=Vekrun%20enterprise%20requirements/);
-    await expect(pricing.locator('[data-teams-calc] [data-total]')).toHaveText('$490');
-    await expect(pricing.getByRole('link', { name: 'Compare Teams with Vekrun Free' })).toHaveAttribute('href', '/pricing/#compare');
-    await expect(page.locator('main')).not.toContainText(/SOC 2|end-to-end encrypt|guarantee(d|s)? (security|correct)|uptime|data residency|99\.9|Enterprise brings|custom pricing/i);
-    await expect(page.locator('details.faq-i')).toHaveCount(10);
-    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? '{}')));
-    expect(ld.find((d) => d['@type'] === 'FAQPage').mainEntity.length).toBe(10);
-    await expect(page.getByRole('heading', { name: 'Bring your whole engineering organization.' })).toBeVisible();
-  });
-
-  test('the organization network highlights a developer and settles under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/teams/');
-    const net = page.locator('[data-orgnet]');
-    await expect(net).toHaveAttribute('data-demo', 'done');
-    await expect(net).toContainText('Each Factory runs on its developer’s Mac.');
-    await expect(net.locator('.on-hub')).toContainText('One shared intelligence');
-    await expect(net.getByRole('list', { name: 'Team activity' }).getByRole('listitem')).toHaveCount(6);
-    for (const k of ['Proof Pack 9c41a7e', 'handed WI-214 to Kenji', 'safeguard', 'payments-sdk 4.2', 'organization knowledge', 'sequenced']) await expect(net).toContainText(k);
-    await expect(net.locator('[data-dev]')).toHaveCount(6);
-    await expect(net.locator('[data-pk-count]')).toHaveText('2');
-    const ana = net.getByRole('button', { name: 'Highlight Ana’s connections' });
-    await ana.click();
-    await expect(ana).toHaveAttribute('aria-pressed', 'true');
-    if ((page.viewportSize()?.width ?? 0) >= 960) await expect(net.locator('.on-spokes line.is-hl')).toHaveCount(1);
-  });
-
-  test('the architecture, handoff and offline demos settle on their final state under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/teams/');
-    const arch = page.locator('[data-arch]');
-    await expect(arch).toHaveAttribute('data-demo', 'done');
-    await expect(arch.locator('[data-ca-dev]')).toHaveCount(3);
-    await expect(arch.locator('.ca-lock')).toHaveText(['Local by default', 'Local by default', 'Local by default']);
-    await expect(arch.locator('[data-ca-now]')).toHaveText('Marco approved WI-214 for Ana');
-    const sun = page.locator('[data-sun]');
-    await sun.scrollIntoViewIfNeeded();
-    await expect(sun).toHaveAttribute('data-demo', 'done');
-    await expect(sun).toHaveAttribute('data-phase', 'morning');
-    await expect(sun.locator('[data-clock="toronto"]')).toHaveText('2:10 am');
-    await expect(sun.locator('[data-clock="berlin"]')).toHaveText('8:10 am');
-    await expect(sun.locator('[data-lena-go]')).toHaveText('Continuing WI-231 with Ana’s plan, decisions and evidence.');
-    const off = page.locator('[data-offline]');
-    await off.scrollIntoViewIfNeeded();
-    await expect(off).toHaveAttribute('data-demo', 'done');
-    await expect(off.locator('[data-os-ev]')).toHaveCount(5);
-    await expect(off.locator('.os-mac.is-off')).toHaveCount(0);
-    await expect(off.locator('[data-mac="kenji"]')).toContainText('Synchronized · 3 changes');
-    await expect(off).toContainText('Both edits come to the team for review.');
-  });
-
-  test('the knowledge, standards and anywhere demos settle on their final state under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/teams/');
-    const kc = page.locator('[data-compound]');
-    await kc.scrollIntoViewIfNeeded();
-    await expect(kc).toHaveAttribute('data-demo', 'done');
-    await expect(kc.locator('[data-kc-week]')).toHaveText('12');
-    const reuse = Number((await kc.locator('[data-kc-r]').textContent())!.replace(/,/g, ''));
-    expect(reuse).toBeGreaterThan(100);
-    await expect(kc.locator('.kc-nodes circle:not(.is-on)')).toHaveCount(0);
-    const sd = page.locator('[data-standards]');
-    await sd.scrollIntoViewIfNeeded();
-    await expect(sd).toHaveAttribute('data-demo', 'done');
-    await expect(sd.locator('[data-rule]')).toHaveCount(6);
-    await expect(sd.locator('[data-sd-pol="jordan"]')).toHaveText('6');
-    await expect(sd.locator('[data-sd-applied]')).toHaveText('6');
-    await expect(sd.locator('[data-sd-ev].is-on')).toHaveCount(7);
-    await expect(sd).toContainText('Security review requested');
-    const aw = page.locator('[data-anywhere-cloud]');
-    await aw.scrollIntoViewIfNeeded();
-    await expect(aw).toHaveAttribute('data-demo', 'done');
-    await expect(aw).toHaveAttribute('data-step', 'web');
-    await expect(aw.locator('[data-aw-mac]')).toHaveText('Verified · Proof Pack 7a1c3e9');
-    await expect(aw.locator('[data-aw-wi]')).toHaveText('Merged');
-    await expect(aw.locator('[data-aw-say]')).toHaveText('WI-240 verified and ready to merge');
-    await expect(aw.getByRole('link', { name: /App Store|Google Play|Download/i })).toHaveCount(0);
-  });
-
-  test('the shared memory story steps through three developers and keeps restricted and superseded records out of context', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/teams/');
-    await expect(page.locator('[data-mstory]')).toHaveAttribute('data-demo', 'done');
-    if ((page.viewportSize()?.width ?? 0) >= 896) {
-      await expect(page.locator('[data-mstory] .ms-fl-hub')).toContainText('Shared Engineering Memory');
-      await expect(page.locator('[data-mstory] [data-fl-line="3"]')).toHaveCSS('background-color', /rgb/);
-    }
-    const ms = page.locator('[data-mstory]');
-    await ms.scrollIntoViewIfNeeded();
-    await expect(ms).toHaveAttribute('data-demo', 'done');
-    await expect(ms).toHaveAttribute('data-step', '3');
-    for (const k of ['Verified', 'Inferred', 'Superseded', 'a41c9e2', 'Billing only']) await expect(ms).toContainText(k);
-    await ms.getByRole('button', { name: /Show step 1/ }).click();
-    await expect(ms).toHaveAttribute('data-step', '1');
-    await ms.getByRole('button', { name: /Show step 2/ }).click();
-    await expect(ms).toHaveAttribute('data-step', '2');
-  });
-
-  test('the SSO example revokes and restores access, and the diagrams settle under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/teams/');
-    const sso = page.locator('[data-sso]');
-    await sso.scrollIntoViewIfNeeded();
-    await expect(sso).toHaveAttribute('data-demo', 'done');
-    for (const k of ['Entra ID', 'Google Workspace', 'Okta']) await expect(sso).toContainText(k);
-    await expect(sso).toHaveAttribute('data-revoked', '');
-    await sso.getByRole('button', { name: 'Restore Priya’s access' }).click();
-    await expect(sso).not.toHaveAttribute('data-revoked', '');
-    await sso.getByRole('button', { name: 'Revoke Priya’s access' }).click();
-    await expect(sso).toHaveAttribute('data-revoked', '');
-    await expect(sso.locator('[data-audit]')).toContainText('revoked');
-    await expect(page.locator('[data-pool]')).toHaveAttribute('data-step', '3');
-  });
-});
-
-test.describe('competitive engineering', () => {
-  test('compares approaches from one commit, shows passed, failed and unchecked criteria, and says when nothing qualifies', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/product/');
-    const cx = page.locator('[data-compete]');
-    await cx.scrollIntoViewIfNeeded();
-    await expect(cx).toHaveAttribute('data-demo', 'done');
-    await expect(cx).not.toContainText('Example data');
-    const panel = cx.getByRole('tabpanel').filter({ visible: true });
-    // The same comparison as the Competitive Engineering page.
-    await expect(panel).toContainText('Prevent duplicate payment processing');
-    await expect(panel).toContainText('Both start from e93d1c7');
-    for (const t of ['Codex', 'Claude Code', 'Database uniqueness', 'Distributed locking', 'Recommended: A']) await expect(panel).toContainText(t);
-    for (const st of ['Passed', 'Failed', 'Not checked']) await expect(panel.locator('.sr-only', { hasText: st }).first()).toBeAttached();
-    // The unchecked peak-traffic measurement sits outside the four required criteria.
-    const checksA = panel.getByRole('list', { name: 'Checks for approach A' });
-    await expect(checksA.locator('li')).toHaveCount(4);
-    await expect(checksA).not.toContainText('Peak-traffic');
-    const extraA = panel.getByRole('list', { name: 'Additional measurements for approach A' });
-    await expect(extraA).toContainText('Peak-traffic load');
-    await expect(extraA).toContainText('Not measured');
-    await expect(panel.locator('.cx-extra').first()).toContainText('Additional measurement · not required');
-    await expect(panel.getByRole('button', { name: 'Choose B' })).toHaveCount(0);
-    await panel.getByRole('button', { name: 'Choose A' }).click();
-    await expect(panel.getByRole('button', { name: 'Choose A' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(panel.locator('[data-chosen]')).toContainText('You chose A');
-    await panel.getByRole('button', { name: 'Revise B once' }).click();
-    await expect(panel.getByRole('button', { name: 'Choose A' })).toHaveAttribute('aria-pressed', 'false');
-    await expect(panel.locator('[data-chosen]')).toContainText('rebuilt once from the same commit');
-    await cx.getByRole('tab', { name: 'Neither qualifies' }).click();
-    await expect(cx.getByRole('tab', { name: 'Neither qualifies' })).toHaveAttribute('aria-selected', 'true');
-    await expect(cx.getByRole('tabpanel').filter({ visible: true })).toContainText('No recommendation');
-    await cx.getByRole('tab', { name: 'Neither qualifies' }).press('ArrowLeft');
-    await expect(cx.getByRole('tab', { name: 'One approach qualifies' })).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Give the next engineer a head start.');
+    await expect(page.locator('main')).toContainText('In development');
+    await expect(page.getByRole('link', { name: 'Ask about Teams access' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com/);
+    await expect(page.getByRole('link', { name: 'See proposed pricing' })).toHaveAttribute('href', '/pricing/#teams');
+    await expect(page.locator('#shared-memory')).toContainText('Example team decision');
+    await expect(page.locator('#access')).toContainText('manage access to shared decisions');
   });
 });
 
 test.describe('conversion paths', () => {
-  test('/ offers the plans, then closes on the four promises with early access', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('section[aria-labelledby="next-title"]')).toHaveCount(0);
-    const plans = page.locator('#control');
-    await expect(plans.getByRole('link', { name: 'Compare plans' })).toHaveAttribute('href', '/pricing/');
-    await expect(plans).toContainText('Early access is by email');
-    const last = page.locator('main > section').last();
-    await expect(last).toContainText('Never start from zero again.');
-    await expect(last.getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
-    await expect(last.getByRole('link', { name: 'Watch it work' })).toHaveAttribute('href', '#watch');
-  });
   for (const path of ['/how-it-works/', '/before-and-after/', '/integrations/']) {
     test(`${path} ends with early access and pricing`, async ({ page }) => {
       await page.goto(path);
@@ -958,9 +281,11 @@ test.describe('live share and privacy', () => {
     await page.goto('/privacy/');
     await expect(page.locator('main')).not.toContainText('passes through no Vekrun server');
     await expect(page.locator('#live-share')).toHaveText('Live Share');
-    for (const t of ['What stays local.', 'What the gateway relays.', 'What the gateway keeps.', 'Teams interest', 'unsubscribe', 'No cookies, analytics', 'Teams connects your developers through Vekrun Cloud']) await expect(page.locator('main')).toContainText(t);
+    for (const t of ['What stays local.', 'What the gateway relays.', 'What the gateway keeps.', 'Teams interest', 'unsubscribe', 'No cookies, analytics', 'Teams is in development.', 'authorized devices', 'Optional remote execution and app hosting']) await expect(page.locator('main')).toContainText(t);
     await page.goto('/security/');
     await expect(page.locator('#live-share')).toHaveText('Live Share goes through our gateway');
+    await expect(page.locator('#shared')).toHaveText('Organization access in Vekrun Teams');
+    await expect(page.getByRole('link', { name: 'Teams privacy information' })).toHaveAttribute('href', '/privacy/#teams');
   });
 
   test('integrations put the native agent first, mark coding agents optional and list nothing unfinished as shipped', async ({ page }) => {
@@ -1044,124 +369,38 @@ test.describe('product', () => {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /xAI.*Grok Build/);
   });
 
-  test('explains local models in full, qualified', async ({ page }) => {
+  test('shows a real checkout review alongside the evidence and the approval decision', async ({ page }) => {
     await page.goto('/product/');
-    const sec = page.locator('#models');
-    for (const t of ['Discover models', 'Download from Vekrun', 'Run locally', 'Connect cloud models', 'Choose per workflow', 'Change your setup']) await expect(sec.getByRole('heading', { name: t })).toBeVisible();
-    await expect(sec).toContainText('still being certified');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('See exactly what your agent changed.');
+    const example = page.locator('#checkout');
+    const screenshot = example.getByRole('img', { name: /order summary/ });
+    await expect(screenshot).toBeVisible();
+    await expect.poll(() => screenshot.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect(example.getByRole('link', { name: 'View full size' })).toHaveAttribute('href', '/shots/browser-annotate-1440.webp');
+    await expect(page.getByRole('link', { name: 'See the reviewed fix' })).toHaveAttribute('href', '/shots/browser-verified-1440.webp');
+    await expect(page.getByRole('heading', { name: 'Would you accept this fix?' })).toBeVisible();
+    await expect(page.locator('main')).toContainText('passed, failed or were left unchecked');
+    await expect(page.locator('main').getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
+    await noOverflow(page);
   });
 
-  test('is organised as an explorer and seven numbered chapters, and keeps every section the old URLs point at', async ({ page }) => {
-    await page.goto('/product/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/The entire engineering lifecycle\.\s*One intelligent workspace\./);
-    await expect(page.locator('main')).toContainText('Coding agents write software. Vekrun coordinates the engineering around it.');
-    await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveText(['02Explore', '03Think', '04Build', '05Prove', '06Deliver', '07Remember', '08Collaborate', '09Control']);
-    await expect(page.locator('.ch-n')).toHaveText(['02 · Explore', '03 · Think', '04 · Build', '05 · Prove', '06 · Deliver', '07 · Remember', '08 · Collaborate', '09 · Control']);
-    for (const id of ['collaborate', 'models', 'council', 'competitive', 'experiments', 'improvement-lab', 'memory', 'architecture', 'production', 'live-share', 'browser', 'proof', 'high-assurance', 'delivery', 'guardian', 'templates', 'board', 'work-anywhere', 'environments', 'voice', 'apps', 'stack', 'mobile', 'tools', 'vekrun-to-vekrun', 'factory-map', 'verification', 'deploy', 'time-machine', 'spending', 'security', 'infrastructure']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
-    for (const href of await page.locator('#explore a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) await expect(page.locator(href), href).toHaveCount(1);
-    await expect(page.locator('main')).not.toContainText(/\b(Planned|In development|Not implemented|Building now|coming soon|Illustrative|Concept)\b/);
-    await expect(page.locator('main .cx-tag, main .wa-tag, main .lib-tag, main .on-tag')).toHaveCount(0);
-  });
-
-  test('the explorer, verification and Proof Pack respond to visitors', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/product/');
-    const ex = page.locator('#explore');
-    await ex.getByRole('tab', { name: 'Fix a production bug' }).click();
-    await expect(ex.getByRole('tab', { name: 'Fix a production bug' })).toHaveAttribute('aria-selected', 'true');
-    const cs = page.locator('[data-criteria]');
-    await cs.getByRole('tab', { name: 'Partially verified' }).click();
-    await expect(cs.getByRole('tabpanel').filter({ visible: true })).toContainText('Partially verified: 2 of 4');
-    await cs.getByRole('tab', { name: 'Partially verified' }).press('ArrowRight');
-    await expect(cs.getByRole('tab', { name: 'Outcome verified' })).toBeFocused();
-    const pi = page.locator('[data-proof]');
-    await pi.getByRole('tab', { name: /Gaps/ }).click();
-    await expect(pi.getByRole('tabpanel').filter({ visible: true })).toContainText('never hidden');
-    const ps = page.locator('[data-platforms]');
-    await ps.getByRole('tab', { name: 'Android' }).click();
-    await expect(ps.getByRole('tabpanel').filter({ visible: true })).toContainText('Android emulator');
-  });
-
-  test('deployment waits for its own approval and model roles can be reassigned', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/product/');
-    const dp = page.locator('[data-deploy-plan]');
-    await expect(dp).toContainText('Waiting for your approval');
-    await expect(dp).toContainText('Merging a pull request never deploys');
-    await dp.getByRole('radio', { name: /Fly\.io/ }).click();
-    await expect(dp).toContainText('fly.toml found');
-    await expect(page.locator('#deploy')).not.toContainText(/deployed to production|deploy succeeded/i);
-    const mr = page.locator('[data-model-roles]');
-    await mr.getByRole('tab', { name: /Verification/ }).click();
-    await mr.getByRole('radio', { name: /Codex/ }).click();
-    await expect(mr.getByRole('tab', { name: /Verification/ })).toContainText('Codex');
-    await expect(page.locator('#guardian')).toContainText('merges only when you’ve explicitly allowed it');
-    await expect(page.locator('[data-spend]')).toContainText('Blocked before it ran');
-  });
-
-  test('every product demo reaches its final state under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/product/');
-    for (const sel of ['[data-lifecycle]', '[data-guardian]', '[data-memory-graph] [data-run]', '[data-verify-film]', '[data-time-machine]', '[data-spend]', '[data-compete]', '[data-anywhere]']) await expect(page.locator(sel).first(), sel).toHaveAttribute('data-demo', 'done');
-    await expect(page.locator('[data-guardian] [data-pr-state]')).toHaveText('All checks passed');
-    await expect(page.locator('[data-memory-graph]')).toHaveClass(/is-recall/);
-  });
-
-  test('demos pause off screen and respect the pause button', async ({ page }) => {
-    await page.goto('/product/');
-    const g = page.locator('[data-guardian]');
-    await expect(g).not.toHaveAttribute('data-demo', 'playing');
-    await g.scrollIntoViewIfNeeded();
-    await expect(g).toHaveAttribute('data-demo', 'playing');
-    await g.getByRole('button', { name: 'Pause or play the demonstration' }).click();
-    await expect(g).toHaveAttribute('data-demo', 'paused');
-    await page.locator('footer').scrollIntoViewIfNeeded();
-    await expect(g).not.toHaveAttribute('data-demo', 'playing');
-  });
-
-  test('real screenshots load and Live Share leads to its own page', async ({ page }) => {
-    await page.goto('/product/');
-    const img = page.locator('#browser img[src="/shots/browser-annotate-1440.webp"]');
-    await img.scrollIntoViewIfNeeded();
-    await expect(img).toHaveJSProperty('complete', true);
-    expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-    const ls = page.locator('#live-share');
-    await expect(ls).toContainText('Don’t send screenshots. Send the app.');
-    await expect(ls.getByRole('link', { name: 'Explore Live Share' })).toHaveAttribute('href', '/live-share/');
-    await expect(page.locator('#connected').getByRole('link', { name: 'Explore Vekrun Teams' })).toHaveAttribute('href', '/teams/');
-    await expect(page.locator('#security').getByRole('link', { name: /security/i })).toHaveAttribute('href', '/security/');
-    await expect(page.locator('#memory')).toContainText('Obsidian');
-  });
-
-  test('keeps CI distinct from verification and makes no unsupported claims', async ({ page }) => {
-    await page.goto('/product/');
-    const g = page.locator('[data-guardian]');
-    await g.scrollIntoViewIfNeeded();
-    await expect(g.locator('[data-pr-state]')).toHaveText('CI running', { timeout: 15_000 });
-    await expect(g.locator('[data-pr-state]')).toHaveText('All checks passed', { timeout: 5_000 });
-    await expect(page.locator('#handoff .ah-agents li')).toHaveText(['Claude Code', 'Codex']);
-    await expect(page.locator('#handoff')).not.toContainText(/Antigravity|Grok Build/);
-    await expect(page.locator('#deploy')).not.toContainText(/rollback ready/i);
-    await expect(page.locator('#experiments')).not.toContainText(/\d+ ?ms/);
-    await expect(page.locator('#infrastructure')).not.toContainText(/mobile|the web|browser/i);
-  });
-
-  test('gives the connected-teams network the full width on wide screens', async ({ page, isMobile }) => {
-    test.skip(!!isMobile, 'phones stack every section');
-    await page.goto('/product/');
-    const box = await page.locator('#connected [data-orgnet]').boundingBox();
-    expect(box!.width).toBeGreaterThan(900);
-  });
-
-  test('closes with the central pricing', async ({ page }) => {
-    await page.goto('/product/');
-    const close = page.locator('.close');
-    await expect(close).toContainText('Not another coding session.');
-    for (const t of ['$0', '$49', 'per developer per month', 'No minimum seats', 'No base fee', 'No per-agent, per-task or per-PR fees', 'Vekrun Cloud included', 'Self-hosting available', 'Model and infrastructure costs are separate']) await expect(close).toContainText(t);
-    await expect(close.getByRole('link', { name: 'Explore Teams' })).toHaveAttribute('href', '/teams/');
-    await expect(close.getByRole('link', { name: 'Get Vekrun' })).toHaveAttribute('href', '/download/');
-    await expect(close.getByRole('link', { name: 'See pricing' })).toHaveAttribute('href', '/pricing/');
-    await expect(close).toContainText('Early access is by email');
+  test('keeps the guides readable without JavaScript and opens a relevant guide from an old bookmark', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      const page = await context.newPage();
+      await page.goto('/product/#guides');
+      const guides = page.locator('#guides');
+      await expect(guides.getByRole('heading', { name: 'Product guides' })).toBeVisible();
+      for (const href of ['/how-it-works/', '/ai-factory/', '/competitive-engineering/', '/before-and-after/', '/live-share/', '/pr-guardian/', '/engineering-memory/', '/integrations/', '/security/', '/teams/', '/pricing/']) {
+        await expect(guides.locator(`a[href="${href}"]`)).toBeVisible();
+      }
+      await page.goto('/product/#architecture');
+      const oldBookmark = page.locator('li').filter({ has: page.locator('#architecture') });
+      await oldBookmark.getByRole('link').click();
+      await expect(page).toHaveURL(/\/engineering-memory\/$/);
+    } finally {
+      await context.close();
+    }
   });
 });
 
@@ -1172,8 +411,8 @@ test.describe('platforms', () => {
     expect(ld).toContain('"operatingSystem":"macOS"');
     expect(ld).not.toMatch(/Windows|Linux/);
     await page.goto('/download/');
-    await expect(page.locator('main')).toContainText('Apple Silicon and Intel Macs, by early access invitation');
-    await expect(page.getByRole('list', { name: 'What to expect from early access' })).toContainText('Apple Silicon or Intel');
+    await expect(page.locator('main')).toContainText('currently by invitation');
+    await expect(page.locator('main')).toContainText('Apple Silicon or Intel');
     await expect(page.locator('main')).not.toContainText(/batch|waitlist position|within \d+ days/i);
     await expect(page.locator('main')).not.toContainText(/Windows|Linux/);
   });
@@ -1205,14 +444,12 @@ test.describe('before and after', () => {
 });
 
 test.describe('navigation and theme', () => {
-  test('the desktop header has Product, Teams, Pricing and Integrations, and Get Vekrun', async ({ page, isMobile }) => {
+  test('the desktop header has How it works, Pricing and an early-access link', async ({ page, isMobile }) => {
     test.skip(isMobile, 'desktop navigation only');
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Primary' });
-    await expect(nav.getByRole('link')).toHaveText(['Product', 'Teams', 'Pricing', 'Integrations']);
-    const foot = page.locator('footer');
-    for (const l of ['How It Works', 'Before & After']) await expect(foot.getByRole('link', { name: l })).toBeVisible();
-    await expect(page.locator('header').getByRole('link', { name: 'Get Vekrun' })).toHaveAttribute('href', '/download/');
+    await expect(nav.getByRole('link')).toHaveText(['How it works', 'Pricing']);
+    await expect(page.locator('header').getByRole('link', { name: 'Request early access' })).toHaveAttribute('href', '/download/');
     await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden();
     for (const l of await nav.getByRole('link').all()) {
       const href = (await l.getAttribute('href'))!;
@@ -1222,25 +459,45 @@ test.describe('navigation and theme', () => {
     await expect(nav.getByRole('link', { name: 'Pricing' })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('the phone menu lists the destinations and closes on Escape', async ({ page, isMobile }) => {
+  test('the phone menu lists the destinations and closes on Escape', async ({ page, browser, isMobile }) => {
     test.skip(!isMobile, 'mobile only');
     await page.goto('/');
     await page.getByRole('button', { name: 'Open menu' }).click();
     const mnav = page.getByRole('navigation', { name: 'Primary, mobile' });
     await expect(mnav).toBeVisible();
-    for (const label of ['Product', 'Teams', 'Pricing', 'Integrations', 'Get Vekrun']) await expect(mnav.getByRole('link', { name: label })).toBeVisible();
+    await expect(mnav.getByRole('link')).toHaveText(['How it works', 'Pricing']);
+    await expect(page.locator('header').getByRole('link', { name: 'Request early access' })).toBeVisible();
     await expect(mnav).not.toContainText(/Docs|Roadmap|Benefits/);
     await expect(page.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
     await expect(mnav).toBeHidden();
     await noOverflow(page);
+
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
+    try {
+      const plain = await context.newPage();
+      await plain.goto('/');
+      const links = plain.getByRole('navigation', { name: 'Primary, mobile' }).getByRole('link');
+      await expect(links).toHaveText(['How it works', 'Pricing']);
+      await expect(links.first()).toBeVisible();
+      await noOverflow(plain);
+    } finally {
+      await context.close();
+    }
   });
 
-  test('the footer has the utility links and no Docs or Roadmap', async ({ page }) => {
+  test('the footer has the utility links and a path to the product guides', async ({ page }) => {
     await page.goto('/');
     const footer = page.locator('footer');
-    for (const label of ['Teams', 'Before & After', 'Integrations', 'Get Vekrun', 'Security', 'Report Abuse', 'Privacy', 'Licence', 'Contact']) await expect(footer.getByRole('link', { name: label, exact: true })).toBeVisible();
-    await expect(footer).not.toContainText(/Docs|Documentation|Roadmap|Benefits/);
+    for (const label of ['Product guides', 'For teams', 'Pricing', 'Security', 'Report abuse', 'Privacy', 'Licence', 'Contact']) await expect(footer.getByRole('link', { name: label, exact: true })).toBeVisible();
+    const guides = footer.getByRole('link', { name: 'Product guides' });
+    await expect(guides).toHaveAttribute('href', '/product/#guides');
+    await guides.click();
+    const section = page.locator('#guides');
+    await expect(section).toBeVisible();
+    for (const href of ['/live-share/', '/engineering-memory/', '/ai-factory/', '/pr-guardian/', '/competitive-engineering/', '/integrations/', '/before-and-after/', '/how-it-works/']) {
+      await expect(section.locator(`a[href="${href}"]`).first()).toBeVisible();
+    }
   });
 
   test('theme choice switches, persists and can follow the system again', async ({ page }) => {
@@ -1290,8 +547,8 @@ test.describe('get vekrun', () => {
 
   test('offers early access by invitation and links no installer', async ({ page }) => {
     await page.goto('/download/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request early access.');
-    await expect(page.getByRole('list', { name: 'Availability by platform' }).getByRole('listitem')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Try Vekrun on your Mac.');
+    await expect(page.getByRole('link', { name: 'Explore the example first' })).toHaveAttribute('href', '/#watch');
     await expect(page.locator('a[href$=".dmg"], a[href$=".exe"], a[href$=".msi"], a[href$=".AppImage"], a[href$=".deb"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /build from source/i })).toHaveCount(0);
   });
@@ -1320,7 +577,7 @@ test.describe('retired routes and SEO', () => {
       ['/features/planning/', /\/how-it-works\/#council$/],
       ['/features/insights/', /\/product\/#board$/],
       ['/features/engineering-memory/', /\/engineering-memory\/$/],
-      ['/cloud/', /\/teams\/$/],
+      ['/cloud/', /\/pricing\/#hosting$/],
       ['/benefits/', /\/before-and-after\/$/],
       ['/open-source/', /\/license\/$/],
     ] as const) {
@@ -1351,18 +608,6 @@ test.describe('retired routes and SEO', () => {
   });
 });
 
-test.describe('live share stacks', () => {
-  test('shows the previewable stacks as a strip of official logos under the Live Share copy', async ({ page }) => {
-    await page.goto('/product/');
-    const strip = page.getByLabel('Stacks Live Share previews');
-    await expect(strip).toBeVisible();
-    const names = strip.locator('ul:not([aria-hidden]) li');
-    await expect(names).toHaveCount(24);
-    for (const t of ['Rails', 'Django', 'FastAPI', 'Flask', 'Laravel', 'Symfony', 'React', 'Next.js', 'Vue', 'Nuxt', 'SvelteKit', 'Angular', 'NestJS', 'Express', 'Node', 'Python', 'Go', 'Flutter', 'Expo', 'React Native', 'Xcode iOS', 'Android Gradle', 'Tauri', 'Electron']) await expect(names.filter({ has: page.getByText(t, { exact: true }) })).toHaveCount(1);
-    await expect(strip.locator('ul:not([aria-hidden]) li svg, ul:not([aria-hidden]) li img')).toHaveCount(await names.count());
-  });
-});
-
 test.describe('live share page', () => {
   test('sells Live Share with its own story and links in from across the site', async ({ page }) => {
     await page.goto('/live-share/');
@@ -1379,11 +624,8 @@ test.describe('live share page', () => {
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
     expect(ld).toContain('FAQPage');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/live-share\.png$/);
-    await page.goto('/');
-    await expect(page.getByRole('link', { name: 'Share what you’re building' })).toHaveAttribute('href', '/live-share/');
-    await page.goto('/teams/');
-    await expect(page.getByRole('link', { name: 'Real-time application collaboration' })).toHaveAttribute('href', '/live-share/');
-    await expect(page.locator('footer').getByRole('link', { name: 'Live Share', exact: true })).toHaveAttribute('href', '/live-share/');
+    await page.goto('/product/#guides');
+    await expect(page.locator('#guides a[href="/live-share/"]')).toBeVisible();
   });
 
   test('platforms transform, feedback context opens and the loop can be explored', async ({ page }) => {
@@ -1434,7 +676,7 @@ test.describe('engineering memory page', () => {
     await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon|Planned)\b/);
     await expect(page.locator('#factory a[href="/ai-factory/"]')).toBeVisible();
     for (const h of ['/teams/', '/pricing/']) await expect(page.locator(`#teams a[href="${h}"]`)).toBeVisible();
-    await expect(page.locator('#teams')).toContainText('$49 per developer per month');
+    await expect(page.locator('#teams')).toContainText('proposed monthly prices for your organization');
     await expect(page.locator('#teams').getByRole('link', { name: 'Bring Vekrun to your team' })).toHaveAttribute('href', /^mailto:/);
     for (const h of ['/security/', '/privacy/']) await expect(page.locator(`#privacy a[href="${h}"]`)).toBeVisible();
     await expect(page.locator('.faq-i')).toHaveCount(11);
@@ -1443,14 +685,11 @@ test.describe('engineering memory page', () => {
     expect(ld).toContain('Vekrun Engineering Memory');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/engineering-memory\.png$/);
     expect((await page.request.get('/og/engineering-memory.png')).status()).toBe(200);
-    await page.goto('/');
-    await expect(page.locator('#memory').getByRole('link', { name: 'Explore Engineering Memory' })).toHaveAttribute('href', '/engineering-memory/');
-    await page.goto('/product/');
-    await expect(page.locator('#memory').getByRole('link', { name: 'Explore Engineering Memory' })).toHaveAttribute('href', '/engineering-memory/');
-    await expect(page.locator('#architecture a[href="/engineering-memory/#architecture"]')).toHaveCount(1);
+    await page.goto('/product/#architecture');
+    await expect(page.locator('#architecture')).toHaveCount(1);
+    await expect(page.locator('#memory a[href="/engineering-memory/"]')).toBeVisible();
     await page.goto('/teams/');
     await expect(page.locator('#shared-memory a[href="/engineering-memory/"]')).toHaveCount(1);
-    await expect(page.locator('footer').getByRole('link', { name: 'Engineering Memory', exact: true })).toHaveAttribute('href', '/engineering-memory/');
   });
 
   test('the architecture zooms level by level, by tab, keyboard and the next part', async ({ page }) => {
@@ -1653,24 +892,11 @@ test.describe('ai factory page', () => {
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/ai-factory\.png$/);
     expect((await page.request.get('/og/ai-factory.png')).status()).toBe(200);
     expect(await (await page.request.get('/sitemap-0.xml')).text()).toContain('https://vekrunapp.com/ai-factory/');
-    await page.goto('/');
-    await expect(page.locator('#direct').getByRole('link', { name: 'Explore the AI Factory' })).toHaveAttribute('href', '/ai-factory/');
-    await page.goto('/product/');
-    await expect(page.locator('#factory-map a[href="/ai-factory/"]')).toHaveCount(1);
-    // Product's Factory demos tell the same run.
-    await expect(page.locator('main')).not.toContainText('Invoices migration');
-    await expect(page.locator('[data-factory-map] [data-node="wi2"]')).toContainText('Database migration');
-    await expect(page.locator('[data-factory-map]')).toContainText('13 tests, 1 added by the repair');
-    await expect(page.locator('[data-git] .gd-wi')).toHaveText([/WI-1 Billing API/, /WI-2 Database migration/, /WI-3 Team settings UI\s*after WI-1 and WI-2/, /WI-4 Seat permissions/]);
-    await expect(page.locator('[data-git]')).toContainText('#512 Team billing');
-    await expect(page.locator('[data-spend]')).toContainText('WI-1 Billing API');
-    await expect(page.locator('[data-spend] [data-entry]', { hasText: 'WI-2 Database migration' })).toContainText('Codex');
+    await page.goto('/product/#factory-map');
+    await expect(page.locator('#factory-map a[href="/ai-factory/"]')).toBeVisible();
     for (const a of ['#factory-map', '#adaptive-planning', '#council', '#verification']) await expect(page.locator(a), a).toHaveCount(1);
     await page.goto('/live-share/');
     await expect(page.locator('#feedback-loop a[href="/ai-factory/"]')).toHaveCount(1);
-    await page.goto('/teams/');
-    await expect(page.locator('#platform a[href="/ai-factory/"]')).toHaveCount(1);
-    await expect(page.locator('footer').getByRole('link', { name: 'AI Factory', exact: true })).toHaveAttribute('href', '/ai-factory/');
   });
 
   test('every demo reaches its final state under reduced motion, and the hero holds working software, the PR and the Proof Pack', async ({ page }) => {
@@ -1966,33 +1192,6 @@ test.describe('ai factory page', () => {
   });
 });
 
-test.describe('connected teams network on phones', () => {
-  test('every machine name stays readable inside its card', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'phones only');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    for (const url of ['/teams/', '/product/']) {
-      await page.goto(url);
-      const names = page.locator('[data-orgnet] .on-who');
-      expect(await names.count(), url).toBeGreaterThan(0);
-      const clipped = await names.evaluateAll((els) => els.filter((e) => { const card = e.closest('.on-dev')!.getBoundingClientRect(); const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > card.right + 0.5; }).map((e) => e.textContent));
-      expect(clipped, url).toEqual([]);
-    }
-  });
-});
-
-test.describe('home stacks', () => {
-  test('shows the stack strip right under the hero app window', async ({ page }) => {
-    await page.goto('/');
-    const strip = page.getByLabel('Stacks Vekrun works with');
-    await expect(strip).toBeVisible();
-    await expect(strip.locator('ul:not([aria-hidden]) li')).toHaveCount(24);
-    const heroBottom = await page.locator('.home-hero').first().evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
-    const stripTop = await strip.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    expect(stripTop).toBeLessThan(heroBottom + 1);
-    expect(stripTop).toBeLessThan(await page.locator('#outcomes').evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
-  });
-});
-
 test.describe('integrations stacks', () => {
   test('shows every stack and platform in the moving strip, with no static chips', async ({ page }) => {
     await page.goto('/integrations/');
@@ -2037,18 +1236,16 @@ test.describe('competitive engineering page', () => {
 
   test('other pages link to it, and every older anchor still resolves', async ({ page }) => {
     for (const [path, sel] of [
-      ['/', '#competitive a[href="/competitive-engineering/"]'],
       ['/product/', '#competitive a[href="/competitive-engineering/"]'],
       ['/ai-factory/', '#council a[href="/competitive-engineering/"]'],
       ['/engineering-memory/', '#sources a[href="/competitive-engineering/#memory"]'],
       ['/how-it-works/', 'main a[href="/competitive-engineering/"]'],
-      ['/pricing/', 'footer a[href="/competitive-engineering/"]'],
     ] as const) {
       await page.goto(path);
       await expect(page.locator(sel).first(), `${path} ${sel}`).toBeVisible();
     }
     await page.goto('/product/#competitive');
-    await expect(page.locator('#competitive [data-compete]')).toHaveCount(1);
+    await expect(page.locator('#competitive a[href="/competitive-engineering/"]')).toBeVisible();
     for (const r of ['/competitive/', '/features/competitive-engineering/']) expect((await page.request.get(r)).status(), r).toBe(404);
   });
 
@@ -2348,20 +1545,17 @@ test.describe('pr guardian page', () => {
 
   test('other pages link to it, and the Product anchor still resolves', async ({ page }) => {
     for (const [path, sel] of [
-      ['/', '.ctl-models a[href="/pr-guardian/"]'],
       ['/product/', '#guardian a[href="/pr-guardian/"]'],
       ['/ai-factory/', '#delivery a[href="/pr-guardian/"]'],
       ['/integrations/', 'main a[href="/pr-guardian/"]'],
       ['/engineering-memory/', '#verified-learning a[href="/pr-guardian/#memory"]'],
-      ['/teams/', '#platform a[href="/pr-guardian/"]'],
       ['/competitive-engineering/', '.ce-chain a[href="/pr-guardian/"]'],
-      ['/pricing/', 'footer a[href="/pr-guardian/"]'],
     ] as const) {
       await page.goto(path);
       await expect(page.locator(sel).first(), `${path} ${sel}`).toBeVisible();
     }
     await page.goto('/product/#guardian');
-    await expect(page.locator('#guardian [data-guardian]')).toHaveCount(1);
+    await expect(page.locator('#guardian a[href="/pr-guardian/"]')).toBeVisible();
     await page.goto('/integrations/');
     await expect(page.locator('main')).toContainText('GitHub Copilot');
     for (const r of ['/guardian/', '/features/pr-guardian/']) expect((await page.request.get(r)).status(), r).toBe(404);
@@ -2826,7 +2020,7 @@ test.describe('security and abuse contacts', () => {
     for (const h of ['What to report', 'What to include', 'What happens next', 'Security issues and other questions']) await expect(page.getByRole('heading', { name: h })).toBeVisible();
     await expect(page.locator('main a[href="/security/#report"]')).toBeVisible();
     await expect(page.locator('main a[href="/.well-known/security.txt"]')).toBeVisible();
-    await expect(page.locator('footer').getByRole('link', { name: 'Report Abuse', exact: true })).toHaveAttribute('href', '/abuse/');
+    await expect(page.locator('footer').getByRole('link', { name: 'Report abuse', exact: true })).toHaveAttribute('href', '/abuse/');
   });
 
   test('contact lists support, security and abuse addresses separately', async ({ page }) => {

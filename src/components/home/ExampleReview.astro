@@ -1,0 +1,56 @@
+---
+import { CircleCheck, CircleX, CircleMinus, GitBranch, FileText } from '@lucide/astro';
+const runs = [
+  { id: 'first-run', label: 'First run', verdict: 'Changes needed', status: 'Failed', detail: 'A customer could open someone else’s invoice. Fix access before merging.', passes: false },
+  { id: 'after-fix', label: 'After the fix', verdict: 'Ready for review', status: 'Passed', detail: 'Customers can only open their own invoices. The updated change is yours to review.', passes: true },
+];
+---
+<div class="example" id="watch" tabindex="-1" aria-labelledby="example-title">
+  <div class="frame-head"><span><GitBranch size={16} aria-hidden="true" /> customer-portal</span><span>Interactive example</span></div>
+  <div class="frame-body">
+    <p class="request-label">Change request</p>
+    <h2 id="example-title">Let customers download their own invoices.</h2>
+    <fieldset class="runs">
+      <legend class="sr-only">Compare verification runs</legend>
+      {runs.map((run) => <Fragment>
+        <input class="sr-only" type="radio" id={run.id} name="review-run" checked={!run.passes} aria-controls={run.id + '-report'} />
+        <label for={run.id}>{run.label}</label>
+      </Fragment>)}
+      {runs.map((run) => <div class:list={['report', { repaired: run.passes }]} id={run.id + '-report'} role="region" aria-label={run.label + ' results'}>
+        <div class="verdict"><span class="icon">{run.passes ? <CircleCheck size={19} /> : <CircleX size={19} />}</span>{run.verdict}</div>
+        <ul class="checks" aria-label="Test results">
+          <li><span>Download your own invoice</span><b class="pass"><CircleCheck />Passed</b></li>
+          <li><span>Block another customer’s invoice</span><b class={run.passes ? 'pass' : 'fail'}>{run.passes ? <CircleCheck /> : <CircleX />}{run.status}</b></li>
+          <li><span>Printed PDF layout</span><b><CircleMinus />Unchecked</b></li>
+        </ul>
+        <p class="detail"><FileText size={16} aria-hidden="true" /><span>{run.detail}</span></p>
+      </div>)}
+    </fieldset>
+  </div>
+</div>
+<style>
+  .example { min-width: 0; color: #f4f5f4; background: #191c20; border: 1px solid #3c4144; border-radius: 1.05rem; box-shadow: 0 2px 5px #10171626, 0 24px 50px -23px #0b160d44; scroll-margin-top: 6rem; }
+  .frame-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .85rem clamp(1rem, 2vw, 1.7rem); border-bottom: 1px solid #393e41; font: 500 .81rem/1.4 var(--font-mono); color: #c4c7c5; }
+  .frame-head span:first-child { display: inline-flex; align-items: center; gap: .5rem; color: #dfe4df; }
+  .frame-head svg { color: #b9f58b; }
+  .frame-body { padding: clamp(1.1rem, 2.7vw, 2rem); }
+  .request-label { font: 500 .85rem/1.3 var(--font-mono); color: #bec8c0; }
+  h2 { max-width: 21ch; margin: .62rem 0 1.45rem; font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.055em; line-height: 1.06; }
+  .runs { display: grid; min-width: 0; grid-template-columns: max-content max-content 1fr; align-items: center; gap: 0; }
+  label { background: #22272a; color: #c9ceca; font-size: .88rem; font-weight: 550; line-height: 1.4; padding: .55rem .92rem; border: 1px solid #515855; cursor: pointer; }
+  label:first-of-type { border-radius: .5rem 0 0 .5rem; }
+  label:last-of-type { border-radius: 0 .5rem .5rem 0; margin-left: -1px; }
+  input:checked + label { color: #192016; background: #b9f58b; border-color: #b9f58b; }
+  input:focus-visible + label { outline: 2px solid #fff; outline-offset: 3px; z-index: 1; }
+  .report { grid-column: 1 / -1; display: none; margin-top: 1.5rem; }
+  #first-run:checked ~ #first-run-report, #after-fix:checked ~ #after-fix-report { display: block; }
+  .verdict { display: flex; align-items: center; gap: .5rem; font-size: 1.1rem; font-weight: 620; }
+  .icon { color: #ffb9a6; } .repaired .icon { color: #b9f58b; }
+  .checks { margin: .65rem 0 0; list-style: none; border-top: 1px solid #404646; }
+  .checks li { display: flex; align-items: baseline; justify-content: space-between; gap: .9rem; padding: .6rem 0; border-bottom: 1px solid #393e40; font-size: .9rem; color: #e0e3e1; }
+  .checks b { display: inline-flex; align-items: center; gap: .35rem; color: #bec4c0; font-size: .8rem; font-weight: 520; white-space: nowrap; }
+  .checks b svg { width: .83rem; height: .83rem; }
+  .checks .pass { color: #b9f58b; } .checks .fail { color: #ffb9a6; }
+  .detail { display: flex; align-items: flex-start; gap: .6rem; margin-top: 1rem; color: #c5cdc8; font-size: .88rem; line-height: 1.48; min-height: 2.6em; }
+  .detail svg { flex-shrink: 0; margin-top: .15em; }
+</style>

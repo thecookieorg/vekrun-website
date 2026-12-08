@@ -1,7 +1,7 @@
 ---
 /**
  * Security: how Vekrun handles untrusted input, credentials, isolation and
- * approvals, the responsibilities for Vekrun Cloud, and how to report a
+ * approvals, planned organization access controls, and how to report a
  * vulnerability or abuse. No certifications are claimed. The same contact is
  * published for machines at /.well-known/security.txt (RFC 9116).
  */
@@ -19,7 +19,7 @@ const rules = [
   ['People approve what matters', 'Merges follow your branch protections. Production commands run only under explicit policy and approval.'],
 ];
 ---
-<Base title="Security" fullTitle="Security · Vekrun" description="How Vekrun handles untrusted input, credentials, isolated environments, MCP tools and approvals, what Live Share sends through our gateway, what Vekrun Cloud holds and who looks after it, and how to report a vulnerability.">
+<Base title="Security" fullTitle="Security · Vekrun" description="How Vekrun handles untrusted input, credentials, isolated environments, MCP tools and approvals, what Live Share sends through our gateway, the proposed access controls for Teams, and how to report a vulnerability.">
   <PageHero eyebrow="Security" title="Agents act for you. These are their rules." lede="Vekrun runs commands, edits code and talks to model providers on your behalf. Here’s how it keeps that safe." />
 
   <section class="rule py-14" aria-label="Security rules">
@@ -31,18 +31,16 @@ const rules = [
   <section class="rule bg-bg-elevated py-14" aria-labelledby="live-share">
     <div class="container-site prose-site max-w-3xl">
       <h2 id="live-share" class="!mt-0">Live Share goes through our gateway</h2>
-      <p>Live Share relays the app you choose to share through a gateway Vekrun operates. (Vekrun Teams also connects through Vekrun Cloud; see below.) When you turn it on, your machine keeps an outgoing connection to a public gateway. The gateway serves your permanent HTTPS link, checks the password if you set one (keeping only its hash), and relays visitors to the single app you chose to share.</p>
+      <p>Live Share relays the app you choose to share through a gateway Vekrun operates. When you turn it on, your machine keeps an outgoing connection to a public gateway. The gateway serves your permanent HTTPS link, checks the password if you set one (keeping only its hash), and relays visitors to the single app you chose to share.</p>
       <p>Anyone with a public link can open it. Feedback from reviewers waits in your Review Inbox and starts no work until you approve it. What the gateway relays and keeps is listed on the <a href="/privacy/#live-share">privacy page</a>.</p>
     </div>
   </section>
 
   <section class="rule py-14" aria-labelledby="shared">
     <div class="container-site prose-site max-w-3xl">
-      <h2 id="shared" class="!mt-0">Vekrun Cloud: what it holds and who looks after it</h2>
-      <p>Vekrun Cloud connects a Teams organization: shared engineering intelligence, collaboration and governance. Vekrun is local-first, so by default source code, credentials, development environments and their secrets, and coding agents stay on your developers’ Macs or the workers you run. Vekrun Cloud holds organization membership and roles, shared decisions, Shared Engineering Memory as your sharing policies allow, Work Item status and Proof Pack results, plus screenshots, logs and artifacts people choose to share. Model providers and other services you connect receive what a job or action sends them, under your accounts.</p>
-      <p>Access follows your organization’s identity provider through SSO, with roles and repository and project permissions. Revoking a member closes shared projects, memory and workers to them, and organizational actions are recorded in an audit trail.</p>
-      <p><strong>Vekrun Cloud</strong>, included with Teams: Vekrun owns and operates the infrastructure, including deployment, updates, network security, backups and recovery, and monitoring. <strong>Self-hosted</strong>, also available with Teams: you own the infrastructure, its network and access policies, backups and monitoring; your team deploys it with assistance from Vekrun and applies the platform updates Vekrun releases; and Vekrun supports the application. Enterprise arrangements can set out dedicated deployment, custom SLAs and support agreements. Either way, you own the developers’ Macs and any workers you run, and Vekrun stays responsible for the software: secure defaults, timely updates and honest security notices.</p>
-      <p>Model providers you connect receive what a job sends them, under your accounts and their terms. Local models keep that on your hardware.</p>
+      <h2 id="shared" class="!mt-0">Organization access in Vekrun Teams</h2>
+      <p>Teams is in development. Its proposed admin tools give organizations a place to manage members, devices, sign-in and roles. The sync service would distribute shared engineering and business knowledge to authorized devices. The local Vekrun app would index that knowledge for search.</p>
+      <p>Running a job on a remote worker or publishing an app would use a separate Vekrun Cloud service. For questions about organization permissions or deployment requirements, <a href="/contact/">contact us</a>. See our <a href="/privacy/#teams">Teams privacy information</a> for the proposed data boundaries.</p>
       <p>Vekrun holds no SOC 2 report or other certification, and doesn’t claim end-to-end encryption or zero access.</p>
     </div>
   </section>

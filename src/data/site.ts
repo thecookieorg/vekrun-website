@@ -7,18 +7,12 @@ export const site = {
   name: 'Vekrun',
   domain: 'vekrunapp.com',
   url: 'https://vekrunapp.com',
-  /** Category line, used in titles, the footer and structured data. */
-  tagline: 'Your AI engineering team. On your machine.',
-  headline: 'Your AI engineering team. On your machine.',
-  subheadline: 'From idea to proven software.',
-  subheading: 'Describe what you want built. Vekrun plans the work, coordinates AI models, writes and tests code in isolated environments, and delivers results you can verify.',
-  description:
-    'Vekrun is a local-first AI software engineering platform. Describe an outcome; Vekrun plans the work, coordinates the models you choose, builds and tests in isolated environments and delivers pull requests with the evidence attached. No coding-agent subscription required.',
-  /** Short trust signals under the homepage hero. Each one must stay true. */
-  trust: ['Local-first', 'Download local AI models', 'Model-independent', 'Works with your stack', 'Free for individuals'],
+  headline: 'Hand off the coding. Keep the final say.',
+  subheading: 'Give Vekrun a change you want in your app. Your AI builds it on a separate branch. You get a working preview and test results to review before you merge.',
+  description: 'Use your own AI to build a change in your repository. Try the result, see which checks passed or failed, and decide whether to merge.',
   licence: {
     model: 'Proprietary',
-    summary: 'Vekrun is proprietary software. Vekrun Free costs nothing for individual developers. Vekrun Teams connects an engineering organization through Vekrun Cloud, hosted by Vekrun or, with Enterprise, on the organization’s own infrastructure.',
+    summary: 'Vekrun is proprietary software. The Individual license is free. Organizations can register interest in Vekrun Teams.',
   },
   /**
    * Release facts. These must stay true: flip `downloadAvailable` only when a
@@ -61,193 +55,57 @@ export const teamsInterestMailto = mailto(
     'I’m interested in Vekrun Teams. Email me about Teams availability. I can unsubscribe by replying "unsubscribe".',
     '',
     'Number of developers:',
-    'Vekrun Cloud or self-hosted (or not sure):',
-    'What we want Teams for most:',
+    'What we want to try:',
   ].join('\n'),
 );
 
-/**
- * Enterprise requirements: dedicated deployment, security requirements,
- * custom SLAs and support agreements. Enterprise is an arrangement around
- * Teams, not a plan. Same inbox, same rules as Teams interest.
- */
-export const enterpriseMailto = mailto(
-  'Vekrun enterprise requirements',
-  [
-    'I’d like to talk about enterprise requirements for Vekrun Teams. I can unsubscribe by replying "unsubscribe".',
-    '',
-    'Number of developers:',
-    'Vekrun Cloud or self-hosted:',
-    'Security, SLA or support requirements:',
-  ].join('\n'),
-);
+export const individualPlan = {
+  name: 'Individual',
+  price: '$0',
+  access: 'Free individual early access',
+} as const;
 
-export type Plan = {
-  key: 'free' | 'teams';
-  name: string;
-  price: string;
-  priceNote: string;
-  /** A short qualifier under the price. */
-  priceAlt?: string;
-  audience: string;
-  summary: string;
-  /** Internal flag for plans without a checkout; never shown as a status. */
-  planned: boolean;
-  status?: string;
-  /** A short line above the features, such as "Everything in Free, plus". */
-  lead?: string;
-  features: string[];
-  /** A line under the features. */
-  fine?: string;
-  cta: { label: string; href: string };
-  /** An optional second link, such as the plan's own page. */
-  more?: { label: string; href: string };
-};
-
-/**
- * Teams pricing: one price per developer per month. No base fee, no minimum
- * seats and no usage fees of any kind: customers bring their own models and
- * compute. The same price whether Teams runs on Vekrun Cloud or self-hosted.
- */
-export const teamsPricing = { perDeveloper: 49, currency: 'USD' } as const;
-
-/** Monthly Teams price in USD for a team of `developers` (at least 1). */
-export const teamsMonthly = (developers: number): number => Math.max(1, Math.floor(developers)) * teamsPricing.perDeveloper;
-
-export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
-
-/**
- * Where Teams runs: one platform, your choice of infrastructure. Vekrun
- * Cloud is our managed hosting and comes with Teams; self-hosted runs the
- * same Teams experience on the customer's own infrastructure. Code and agent
- * execution stay on the developers' machines either way.
- */
-export const teamsDeployments = [
-  {
-    key: 'hosted',
-    name: 'Vekrun Cloud',
-    plan: 'Included with Teams',
-    line: 'We manage the platform. Your team focuses on building software.',
-    points: ['Managed infrastructure', 'Automatic platform updates', 'No server maintenance', 'Shared organizational intelligence'],
-  },
-  {
-    key: 'customer',
-    name: 'Self-hosted',
-    plan: 'Available with Teams',
-    line: 'Run Vekrun on your own infrastructure, inside your security perimeter.',
-    points: ['Your infrastructure and data', 'Your network and access policies', 'Dedicated environment', 'Deployment assistance available'],
-  },
+/** Proposed monthly prices in USD for the whole organization. */
+export const organizationPlans = [
+  { name: 'Tiny', teamSize: 'Up to 5 people', monthlyPrice: '$49' },
+  { name: 'Big', teamSize: '6–25 people', monthlyPrice: '$149' },
+  { name: 'Massive', teamSize: '26+ people', monthlyPrice: '$999' },
 ] as const;
 
-/**
- * Two plans. Free is the complete individual engineering platform, not a
- * trial. Teams connects an engineering organization, per developer, on
- * Vekrun Cloud or self-hosted. Enterprise requirements are a conversation,
- * not a third plan.
- */
-export const plans: Plan[] = [
-  {
-    key: 'free',
-    name: 'Free',
-    price: '$0',
-    priceNote: 'forever',
-    audience: 'For individual developers',
-    summary: 'Your own AI engineering team, running on your machine.',
-    planned: false,
-    lead: 'Your complete personal engineering platform',
-    features: [
-      'AI Factory and Coordinator',
-      'Multi-model Council',
-      'Competitive Engineering',
-      'Personal Engineering Memory',
-      'Architecture Explorer and Time Machine',
-      'Change Impact Intelligence',
-      'Proof Packs and verification',
-      'PR automation and workflows',
-      'Live Share',
-      'Remote execution on your VPS',
-      'CLI and MCP integrations',
-      'Community support',
-    ],
-    cta: { label: 'Get Vekrun', href: '/download/' },
-  },
-  {
-    key: 'teams',
-    name: 'Teams',
-    price: usd(teamsPricing.perDeveloper),
-    priceNote: '/ developer / month',
-    priceAlt: 'USD · No minimum seats · No base fee',
-    audience: 'For engineering organizations',
-    summary: 'Your entire engineering team. One shared intelligence.',
-    planned: true,
-    lead: 'Everything in Free, plus',
-    features: [
-      'Connected AI Factories',
-      'Shared Engineering Memory',
-      'Cross-developer coordination',
-      'Shared verified Proof Packs',
-      'Organization-wide standards',
-      'Centralized safeguards and approvals',
-      'SSO and role-based access',
-      'AI spending policies',
-      'Shared remote worker pools',
-      'Cloud-hosted or self-hosted',
-      'Email support',
-    ],
-    fine: 'No per-agent, per-task or per-PR fees. Bring your own models and compute.',
-    cta: { label: 'Register Teams interest', href: teamsInterestMailto },
-    more: { label: 'Explore Vekrun Teams', href: '/teams/' },
-  },
-];
-
-export const planByKey = (k: Plan['key']) => plans.find((p) => p.key === k)!;
+export const cloudPricing = {
+  name: 'Vekrun Cloud',
+  billing: 'Pay as you go',
+  description: 'We’re planning optional cloud computing for running work remotely and hosting apps. Cloud usage would be billed separately from your Vekrun plan.',
+} as const;
 
 export type NavItem = { label: string; href: string };
 
-/** The primary destinations. "Get Vekrun" is the header's call to action. */
 export const primaryNav: NavItem[] = [
-  { label: 'Product', href: '/product/' },
-  { label: 'Teams', href: '/teams/' },
+  { label: 'How it works', href: '/product/' },
   { label: 'Pricing', href: '/pricing/' },
-  { label: 'Integrations', href: '/integrations/' },
 ];
 
-/** The header call to action: the Get Vekrun page, with early access first. */
-export const primaryCta: NavItem = { label: 'Get Vekrun', href: '/download/' };
-
-/**
- * The two conversion paths, used wherever a page ends. Early access is a real
- * email to the team (see `site.earlyAccess`).
- */
 export const personalCta: NavItem = { label: 'Request early access', href: '/download/' };
+export const primaryCta = personalCta;
 export const pricingCta: NavItem = { label: 'See pricing', href: '/pricing/' };
 
 export const footerColumns: { title: string; items: NavItem[] }[] = [
   {
-    title: 'Vekrun',
+    title: 'Explore',
     items: [
-      { label: 'Product', href: '/product/' },
-      { label: 'How It Works', href: '/how-it-works/' },
-      { label: 'AI Factory', href: '/ai-factory/' },
-      { label: 'Competitive Engineering', href: '/competitive-engineering/' },
-      { label: 'Live Share', href: '/live-share/' },
-      { label: 'Engineering Memory', href: '/engineering-memory/' },
-      { label: 'PR Guardian', href: '/pr-guardian/' },
-      { label: 'Before & After', href: '/before-and-after/' },
-      { label: 'Teams', href: '/teams/' },
+      { label: 'Product guides', href: '/product/#guides' },
+      { label: 'For teams', href: '/teams/' },
       { label: 'Pricing', href: '/pricing/' },
-      { label: 'Integrations', href: '/integrations/' },
-      { label: 'Get Vekrun', href: '/download/' },
     ],
   },
   {
-    title: 'More',
+    title: 'Support',
     items: [
+      { label: 'Contact', href: '/contact/' },
       { label: 'Security', href: '/security/' },
-      { label: 'Report Abuse', href: '/abuse/' },
+      { label: 'Report abuse', href: '/abuse/' },
       { label: 'Privacy', href: '/privacy/' },
       { label: 'Licence', href: '/license/' },
-      { label: 'Contact', href: '/contact/' },
     ],
   },
 ];
