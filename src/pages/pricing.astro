@@ -1,59 +1,58 @@
 ---
 /**
- * Pricing: Individual is free, four organization plans are one flat monthly
- * price by size (`pricingTiers`), and Enterprise is arranged. The
- * organization plans share the same capabilities; only the number of members
- * differs. There is no checkout: plan interest and enterprise requirements
- * are emails to the team (`teamsInterestMailto`, `enterpriseMailto`).
+ * Pricing: Vekrun Free for individual developers, Vekrun Teams at one price
+ * per organization billed annually and hosted by us, and Vekrun Custom
+ * by agreement (`pricingTiers`). The money-back guarantee sits beside the
+ * annual charge it covers. There is no checkout: Teams interest and Custom
+ * requirements are emails to the team (`teamsInterestMailto`, `customMailto`).
  *
- * Order: hero, the plans, what each level includes, questions, and the
- * closing call to action.
+ * Order: hero, the plans and the guarantee, what each plan includes,
+ * questions, and the closing call to action.
  */
 import Base from '@/layouts/Base.astro';
 import Button from '@/components/Button.astro';
-import { ChevronDown } from '@lucide/astro';
-import { site, pricingTiers, teamsInterestMailto, enterpriseMailto, usd } from '@/data/site';
+import { ChevronDown, ShieldCheck } from '@lucide/astro';
+import { site, pricingTiers, tier, moneyBackDays, teamsInterestMailto, customMailto, usd } from '@/data/site';
 
-const org = pricingTiers.filter((t) => t.members !== null);
-const price = (m: number | null) => (m === null ? 'Custom' : usd(m));
-const first = org[0]!;
-const last = org[org.length - 1]!;
+const teams = tier('teams');
+const monthly = usd(teams.monthly!);
+const annual = usd(teams.annual!);
 
-const action = (key: string, name: string) =>
-  key === 'individual' ? { label: 'Request early access', href: '/download/', aria: undefined }
-  : key === 'enterprise' ? { label: 'Talk to us', href: enterpriseMailto, aria: 'Talk to us about Enterprise' }
-  : { label: 'Register interest', href: teamsInterestMailto, aria: `Register interest in ${name}` };
+const action = {
+  free: { label: 'Request early access', href: '/download/', aria: undefined },
+  teams: { label: 'Register interest', href: teamsInterestMailto, aria: 'Register interest in Vekrun Teams' },
+  custom: { label: 'Talk to us', href: customMailto, aria: 'Talk to us about Vekrun Custom' },
+} as const;
 
 const includes = [
-  { name: 'Individual', lead: 'Everything one developer needs to work this way.', items: ['Planning, building and verification on your Mac', 'Proof Packs for every change', 'Personal Engineering Memory', 'Competitive Engineering', 'PR Guardian', 'Live Share', 'Work Anywhere on your own VPS', 'Community support'] },
-  { name: 'Tiny, Big, Scale and Massive', lead: 'Everything in Individual for every member, plus what makes them one organization.', items: ['Shared Engineering Memory', 'Shared, verified Proof Packs', 'Coordination and handoffs across developers', 'Organization-wide standards', 'Centralized safeguards and approvals', 'SSO and role-based access', 'AI spending policies', 'Shared remote worker pools', 'Vekrun Cloud included', 'Email support'] },
-  { name: 'Enterprise', lead: 'Everything in the organization plans, arranged around your requirements.', items: ['More than 200 members', 'Dedicated infrastructure', 'Self-hosting', 'Contractual SLAs', 'Advanced governance'] },
+  { name: 'Vekrun Free', lead: 'Everything one developer needs to work this way.', items: ['The desktop app and the CLI', 'The VS Code extension', 'MCP for your agents', 'Planning, building and verification on your Mac', 'Proof Packs for every change', 'Personal Engineering Memory', 'Competitive Engineering', 'PR Guardian', 'Live Share', 'Work Anywhere on your own server', 'Community support'] },
+  { name: 'Vekrun Teams', lead: 'Everything in Free for every member, plus what makes them one organization. Your developers work on their own Macs; we host what connects them.', items: ['Organization setup and invitations inside Vekrun', 'Shared Engineering Memory, kept in sync', 'Member roles and device management', 'Shared, verified Proof Packs', 'Coordination and handoffs across developers', 'Organization-wide standards', 'Managed hosting, updates and backups', 'Standard support', `${moneyBackDays}-day money-back guarantee`] },
+  { name: 'Vekrun Custom', lead: 'Everything in Teams, deployed and governed the way your company requires.', items: ['Your infrastructure, or an agreed managed deployment', 'Corporate SSO with SAML or OIDC', 'Directory provisioning and group-to-role mapping', 'Policies for models, tools and where work runs', 'Audit exports and retention controls', 'Deployment, onboarding and team training', 'Priority support with agreed response times', 'Private model integration and evaluation', 'Scoped model fine-tuning'] },
 ];
 
 const faq: [string, string][] = [
-  ['Is Individual really free?', 'Yes. Individual is $0 a month for personal use, with all supported engineering disciplines. You bring your own models.'],
-  ['How do the organization plans work?', `One flat monthly price for the whole organization, by size: ${org.map((t) => `${t.name} is ${usd(t.monthly!)} for up to ${t.members} members`).join(', ')}. There are no per-agent, per-task or per-pull-request fees.`],
-  ['Do the organization plans differ in what they include?', 'No. Tiny, Big, Scale and Massive include the same capabilities. They differ only in how many members they cover.'],
-  ['What happens when we outgrow a plan?', `You move to the next one. A 26th member takes you from Big to Scale, not to Massive. Beyond ${last.members} members, talk to us about Enterprise.`],
-  ['Why is there no unlimited plan?', `Supporting ${last.members} people and supporting 20,000 are different jobs, with different operational, compliance and support needs. Larger organizations get an Enterprise arrangement that fits.`],
-  ['Who pays for AI models and compute?', 'AI inference and managed compute are separate from your plan. You bring your own models.'],
-  ['Can we host Vekrun ourselves?', 'Self-hosting and dedicated infrastructure are part of Enterprise. The organization plans run on Vekrun Cloud, which is included.'],
-  ['Is SSO an extra cost?', 'No. SSO and role-based access are part of every organization plan, with no add-on.'],
+  ['Is Vekrun Free really free?', 'Yes. The desktop app, the CLI, the VS Code extension, MCP for your agents and every local engineering workflow cost nothing for individual developers. You bring your own models.'],
+  ['How is Vekrun Teams priced?', `${monthly} a month for your whole organization, billed annually at ${annual}. One price for the organization, not per seat, with no per-agent, per-task or per-pull-request fees.`],
+  ['How does the money-back guarantee work?', `You pay ${annual} for the first year up front. If Vekrun Teams isn’t the right fit for your team, ask for a refund within ${moneyBackDays} days of purchase: you get the full ${annual} back and your subscription ends. After ${moneyBackDays} days there’s no refund, but you can cancel at any time; your subscription won’t renew, and Vekrun Teams keeps working until the end of the year you paid for. Vekrun Custom has its own terms, set in your agreement.`],
+  ['Who pays for AI models and compute?', 'Model usage is billed by the providers you choose. Managed remote execution is usage-based and billed separately. Running work on your own server with Work Anywhere costs nothing extra. None of these are covered by the money-back guarantee.'],
+  ['Can we run Vekrun on our own infrastructure?', 'Yes, with Vekrun Custom. We install and configure it on your infrastructure, connect it to your environment and agree updates, backups and support with you. Where model requests go still depends on the models you choose. Vekrun Teams runs on ours.'],
+  ['Do we need Vekrun Custom for SSO?', 'Corporate SSO and directory provisioning are part of Vekrun Custom, and you don’t have to run a server to get them: Custom can also run on an agreed managed deployment. Member roles, invitations and removing access are part of Vekrun Teams.'],
+  ['What does custom model training involve?', 'A defined engagement, not an open-ended project. We pick an engineering task you want to improve, build an evaluation set from examples you approve, measure your current model’s quality, cost and speed, and run the agreed experiments, including fine-tuning where it helps. You get the results and a recommendation for deployment.'],
 ];
 
 const structuredData = [
   {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.name, applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS', url: `${site.url}/pricing/`,
-    offers: pricingTiers.filter((t) => t.monthly !== null).map((t) => ({ '@type': 'Offer', name: `Vekrun ${t.name}`, price: String(t.monthly), priceCurrency: 'USD' })),
+    offers: pricingTiers.filter((t) => t.monthly !== null).map((t) => ({ '@type': 'Offer', name: t.name, price: String(t.annual ?? t.monthly), priceCurrency: 'USD' })),
   },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Pricing" fullTitle="Pricing · Vekrun" description={`Vekrun is free for individuals. Organizations pay one flat monthly price by size, from ${usd(first.monthly!)} for up to ${first.members} members to ${usd(last.monthly!)} for up to ${last.members}.`} image="/og/pricing.png" structuredData={structuredData}>
+<Base title="Pricing" fullTitle="Pricing · Vekrun" description={`Vekrun is free for individual developers. Vekrun Teams is ${monthly} a month per organization, billed annually at ${annual}, with a ${moneyBackDays}-day money-back guarantee. Vekrun Custom runs on your infrastructure.`} image="/og/pricing.png" structuredData={structuredData}>
   <section class="pr-hero" aria-labelledby="page-title">
     <div class="container-site pr-hero-grid">
-      <h1 id="page-title" class="pr-h enter" style="--i: 0">Verified Engineering for your whole team, from {usd(first.monthly!)} a month.</h1>
-      <p class="pr-l enter" style="--i: 1">Free for individuals. One flat monthly price for an organization, set by its size, not per seat.</p>
+      <h1 id="page-title" class="pr-h enter" style="--i: 0">One price for your whole organization.</h1>
+      <p class="pr-l enter" style="--i: 1">Vekrun is free for individual developers. Vekrun Teams brings your team together for {monthly} a month, billed annually, with a {moneyBackDays}-day money-back guarantee. Not per seat.</p>
     </div>
   </section>
 
@@ -62,19 +61,30 @@ const structuredData = [
       <h2 id="plans-title" class="sr-only">Plans</h2>
       <ul class="tiers">
         {pricingTiers.map((t) => {
-          const a = action(t.key, t.name);
+          const a = action[t.key];
           return (
-            <li class="tier scroll-mt-24" data-tier={t.key} id={t.key === 'tiny' ? 'teams' : undefined}>
+            <li class="tier scroll-mt-24" data-tier={t.key} id={t.key === 'teams' ? 'teams' : undefined}>
               <h3 class="tier-n">{t.name}</h3>
-              <p class="tier-p"><b>{price(t.monthly)}</b>{t.monthly !== null && <span>/mo</span>}</p>
-              <p class="tier-s">{t.size}</p>
+              <div class="tier-p">
+                <p><b>{t.monthly === null ? 'Custom' : usd(t.monthly)}</b>{t.monthly !== null && <span>/mo</span>}</p>
+                {t.annual !== null && <p class="tier-y">Billed annually at {usd(t.annual)}</p>}
+              </div>
+              <p class="tier-s">{t.who}</p>
               <p class="tier-l">{t.line}</p>
-              <a href={a.href} class="link-more tier-a" aria-label={a.aria} data-teams-interest={a.href === teamsInterestMailto ? '' : undefined}>{a.label}</a>
+              <a href={a.href} class="link-more tier-a" aria-label={a.aria} data-teams-interest={t.key === 'teams' ? '' : undefined}>{a.label}</a>
             </li>
           );
         })}
       </ul>
-      <p class="tiers-note">Organization pricing in USD. AI inference and managed compute are separate. Early access is by email.</p>
+      <div class="mbg" id="guarantee">
+        <ShieldCheck class="mbg-i h-5 w-5" aria-hidden="true" />
+        <div>
+          <p class="mbg-h">{moneyBackDays}-day money-back guarantee</p>
+          <p>If Vekrun Teams isn’t the right fit for your team, request a full refund of your first annual subscription within {moneyBackDays} days of purchase.</p>
+          <p class="mbg-n">Remote execution, model usage and separately purchased professional services are billed separately and are outside this guarantee.</p>
+        </div>
+      </div>
+      <p class="tiers-note">Prices in USD, per organization. Managed remote execution and model usage are separate. Early access is by email.</p>
     </div>
   </section>
 
@@ -87,7 +97,7 @@ const structuredData = [
             <h3 class="inc-n">{g.name}</h3>
             <p class="inc-l">{g.lead}</p>
             <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
-            {g.name.startsWith('Tiny') && <a href="/teams/" class="link-more inc-a">Explore Vekrun for teams</a>}
+            {g.name === 'Vekrun Teams' && <a href="/teams/" class="link-more inc-a">Explore Vekrun for teams</a>}
           </div>
         ))}
       </div>
@@ -95,7 +105,7 @@ const structuredData = [
   </section>
 
   <section class="pr-sec" aria-labelledby="faq-title">
-    <div class="container-site grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+    <div class="container-site">
       <h2 id="faq-title" class="pr-h2">Questions</h2>
       <div class="faq">
         {faq.map(([q, a]) => (
@@ -113,10 +123,10 @@ const structuredData = [
       <h2 id="go-title" class="pr-h">Ship what you can prove.</h2>
       <div class="mt-9 flex flex-wrap gap-3">
         <Button href="/download/" size="lg">Get Vekrun</Button>
-        <Button href={teamsInterestMailto} size="lg" variant="secondary" data-teams-interest>Register Teams interest</Button>
+        <Button href={teamsInterestMailto} size="lg" variant="secondary" data-teams-interest>Register interest in Vekrun Teams</Button>
       </div>
-      <p class="mt-5 max-w-xl text-[0.85rem] leading-relaxed text-text-3">Teams interest opens an email to {site.earlyAccess.email} with optional questions filled in. Nothing is sent until you send it; reply “unsubscribe” to be removed. <a href="/privacy/" class="text-accent link-slide">Privacy</a></p>
-      <p class="mt-3 text-[0.9rem] text-text-2">Enterprise requirements? <a href={enterpriseMailto} class="text-accent link-slide">Talk to us</a></p>
+      <p class="mt-5 max-w-xl text-[0.85rem] leading-relaxed text-text-3">Registering interest opens an email to {site.earlyAccess.email} with optional questions filled in. Nothing is sent until you send it; reply “unsubscribe” to be removed. <a href="/privacy/" class="text-accent link-slide">Privacy</a></p>
+      <p class="mt-3 text-[0.9rem] text-text-2">Need your own infrastructure or company SSO? <a href={customMailto} class="text-accent link-slide">Talk to us about Vekrun Custom</a></p>
     </div>
   </section>
 </Base>
@@ -135,18 +145,26 @@ const structuredData = [
   .tiers { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border-strong); }
   .tier { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1.5rem; align-items: baseline; padding-block: 1.5rem; border-top: 1px solid var(--border-strong); }
   .tier-n { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.025em; color: var(--foreground); }
-  .tier-p { margin: 0; display: flex; align-items: baseline; gap: 0.25rem; font-variant-numeric: tabular-nums; }
+  .tier-p { margin: 0; display: grid; justify-items: end; gap: 0.2rem; font-variant-numeric: tabular-nums; }
+  .tier-p > p { margin: 0; display: flex; align-items: baseline; gap: 0.25rem; }
+  .tier-y { font-size: 0.85rem; color: var(--foreground-secondary); white-space: nowrap; }
   .tier-p b { font-size: 1.75rem; font-weight: 500; letter-spacing: -0.03em; color: var(--foreground); }
   .tier-p span { font-size: 0.95rem; color: var(--foreground-secondary); }
   .tier-s { margin: 0; grid-column: 1 / -1; font-size: 1rem; color: var(--foreground); }
   .tier-l { margin: 0; grid-column: 1 / -1; max-width: 34rem; font-size: 0.95rem; line-height: 1.5; color: var(--foreground-secondary); }
   .tier-a { grid-column: 1 / -1; justify-self: start; margin-top: 0.5rem; min-height: 1.75rem; font-size: 0.95rem; }
   @media (min-width: 64rem) {
-    .tier { grid-template-columns: 11rem 9rem 13rem minmax(0, 1fr) auto; gap: 2rem; padding-block: 1.75rem; }
-    .tier-p { justify-content: flex-end; }
+    .tier { grid-template-columns: 11rem 11rem 15rem minmax(0, 1fr) auto; gap: 2rem; padding-block: 1.75rem; }
     .tier-s, .tier-l, .tier-a { grid-column: auto; margin-top: 0; }
     .tier-p b { font-size: 2rem; }
   }
+  .mbg { margin-top: 1.75rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; max-width: 46rem; }
+  .mbg :global(.mbg-i) { margin-top: 0.15rem; color: var(--accent-text); }
+  .mbg p { margin: 0; font-size: 0.98rem; line-height: 1.55; color: var(--foreground); }
+  .mbg .mbg-h { font-size: 1.15rem; font-weight: 500; letter-spacing: -0.015em; }
+  .mbg p + p { margin-top: 0.35rem; }
+  .mbg .mbg-n { font-size: 0.88rem; color: var(--foreground-secondary); }
+  .faq { margin-top: clamp(2rem, 5vw, 3rem); max-width: 52rem; }
   .tiers-note { margin: 1.25rem 0 0; max-width: 46rem; font-size: 0.88rem; color: var(--foreground-secondary); }
 
   .inc { margin-top: clamp(2rem, 5vw, 3.5rem); display: grid; gap: 2.5rem; }

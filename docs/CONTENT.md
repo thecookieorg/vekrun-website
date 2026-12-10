@@ -15,29 +15,24 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   published, then add the release to the Download page.
 - `site.contact`: set the general and security addresses when they exist; the
   Contact and Security pages render them automatically.
-- `plans`: Free and Teams, nothing else. Teams pricing comes from
-  `teamsPricing` and `teamsMonthly` ($49 per developer per month, no base fee,
-  no minimum seats). Teams runs on Vekrun Cloud (our managed hosting,
-  included) or self-hosted on the customer's infrastructure at the same price
-  (`teamsDeployments`). Enterprise is not a plan: it means custom deployment,
-  security, SLA and support arrangements, raised through `enterpriseMailto`
-  ("Have enterprise requirements?"). Support: Free community, Teams email.
-  Terminology: Vekrun (the product), Vekrun Free, Vekrun Teams, Vekrun Cloud
-  (managed hosting), self-hosted (customer-owned hosting). The central message is "Your
-  entire engineering team. One shared intelligence."; Vekrun Cloud connects
-  developers, AI agents, engineering knowledge and workflows, and reaches
-  desktop, mobile and web. Vekrun is local-first, not local-only: code, agents
-  and credentials stay on developers' machines by default ("centralized
+- `pricingTiers`: Vekrun Free, Vekrun Teams and Vekrun Custom (see Pricing
+  below). Terminology: Vekrun (the product), Vekrun Free, Vekrun Teams (the
+  team capabilities, the /teams/ page and the plan; hosted by us),
+  Vekrun Custom (the plan by agreement). Never "Enterprise", "self-hosted" or "Vekrun Cloud": "Cloud" suggests Vekrun
+  runs in the browser, and it doesn't. Call the hosted service "Vekrun's
+  servers".
+  The central message is "Your entire engineering team. One shared
+  intelligence."; Vekrun is local-first, not local-only: code, agents and
+  credentials stay on developers' machines by default ("centralized
   coordination, distributed execution"). Lead with what customers gain, keep
   Privacy and Security factual, and avoid absolute guarantees about data
   boundaries, provider routing, encryption, compliance or offline behaviour.
-  Never show download badges for mobile or web. There is no peer-to-peer
-  option. Never name Vekrun Cloud's implementation stack or present it as a
-  separate Cloud tier. Teams is positioned as "Your
-  engineering organization, working as one", far more than shared memory.
-  There is no checkout; purchase controls must not be added before one
-  exists. There is no Cloud or Enterprise tier.
-- `teamsInterestMailto`: the Teams interest email to the support inbox.
+  Never claim certifications such as SOC 2. Never show download badges for
+  mobile or web. There is no peer-to-peer option. Never name the Teams service's
+  implementation stack. There is no checkout; purchase controls must not be
+  added before one exists.
+- `teamsInterestMailto`, `customMailto`: the Vekrun Teams interest and Vekrun
+  Custom emails to the support inbox.
 - `primaryNav`, `footerColumns`: Product, Teams, Pricing, Integrations; How It
   Works and Before & After live in the footer and in contextual links, with
   the utility pages.
@@ -196,15 +191,27 @@ The feature formerly called "AI Factory" is the **Engine** (`/engine/`;
 `/ai-factory/` redirects). Never write "AI Factory" or "Factory" in copy.
 Component and data file names still say Factory.
 
-Pricing (`pricingTiers` in `site.ts`): Individual $0; Tiny $49 up to 5
-members; Big $149 up to 25; Scale $399 up to 75; Massive $999 up to 200;
-Enterprise custom, which is where self-hosting, dedicated infrastructure,
-contractual SLAs and advanced governance live. Organization plans are one
-flat monthly price by size and share the same capabilities. "AI inference and
-managed compute are separate." Pricing appears only on `/pricing/` and the
-Teams, Product and Engineering Memory summaries, never on the homepage. The
-older `plans`, `teamsPricing` and `teamsMonthly` exports and the `PlanCards`
-and `TeamsCalc` components are no longer used by any page.
+Pricing (`pricingTiers` in `site.ts`, changed 2026-12-10), per organization
+in USD:
+
+- **Vekrun Free**, $0: the desktop app, the CLI, the VS Code extension, MCP
+  for agents and every local workflow.
+- **Vekrun Teams**, $49 a month billed annually at $588, hosted by us
+  (developers still work on their own Macs). Not per seat. Member roles, invitations and removing access
+  are included. **90-day money-back guarantee** on the first annual
+  subscription, always shown beside the annual charge, with its scope:
+  "Remote execution, model usage and separately purchased professional
+  services are billed separately and are outside this guarantee."
+- **Vekrun Custom**, by agreement: the customer's infrastructure or an agreed
+  managed deployment, corporate SSO (SAML/OIDC) and directory provisioning,
+  policies, audit exports and retention, onboarding and training, priority
+  support, private model integration and evaluation, and scoped fine-tuning.
+  SSO lives here, and Custom never requires running a server to get it.
+- Managed remote execution and model usage are separate and usage-based.
+  Work Anywhere on your own server stays in Free.
+
+Pricing appears only on `/pricing/` and the Teams, PR Guardian and
+Engineering Memory summaries, never on the homepage or Product.
 
 ## Homepage
 

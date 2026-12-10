@@ -1,7 +1,7 @@
 ---
 /**
  * Asynchronous collaboration across time zones. Ana finishes a feature in
- * Toronto; what she decided, proved and learned is kept in Vekrun Cloud
+ * Toronto; what she decided, proved and learned is kept in Vekrun Teams
  * overnight; Lena opens Vekrun in Berlin the next morning and continues from
  * exactly where Ana stopped. The clocks run through the night between.
  *
@@ -37,7 +37,7 @@ const fmt = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; ret
     </article>
 
     <div class="fs-cloud">
-      <p class="fs-ck"><Cloud class="h-4 w-4" aria-hidden="true" />Vekrun Cloud</p>
+      <p class="fs-ck"><Cloud class="h-4 w-4" aria-hidden="true" />Vekrun Teams</p>
       <p class="fs-ct" data-cloud-state>Delivered to Lena</p>
       <ul class="fs-items">
         {items.map((it) => (
@@ -98,7 +98,7 @@ const fmt = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; ret
   .fs-items b { font-size: 0.84rem; font-weight: 600; color: var(--foreground); }
   .fs-items em { font-style: normal; font-size: 0.78rem; line-height: 1.4; color: var(--foreground-secondary); }
   .fs-ic { display: inline-grid; place-items: center; flex-shrink: 0; width: 1.8rem; height: 1.8rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
-  /* The night passing: a slow band sweeps across Vekrun Cloud. */
+  /* The night passing: a slow band sweeps across Vekrun Teams. */
   .fs-night { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ease-out); }
   .fs-night span { position: absolute; inset: 0 -60%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--background) 55%, transparent) 40%, color-mix(in srgb, var(--background) 55%, transparent) 60%, transparent); transform: translateX(-60%); }
   [data-phase='night'] .fs-night { opacity: 1; }

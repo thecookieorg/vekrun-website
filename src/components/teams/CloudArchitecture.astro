@@ -1,9 +1,9 @@
 ---
 /**
- * Centralized coordination, distributed execution. Vekrun Cloud sits above
+ * Centralized coordination, distributed execution. Vekrun Teams sits above
  * three developers' Macs; each Mac runs Vekrun, its coding agents in an
  * isolated VM and its local repository. Decisions, Proof Packs, Work Item
- * status and policies travel up to Vekrun Cloud and down to teammates, while
+ * status and policies travel up to Vekrun Teams and down to teammates, while
  * each repository stays local by default.
  *
  * The markup is the final state; the script replays the events while the
@@ -28,9 +28,9 @@ const events: Ev[] = [
 ];
 const last = events[events.length - 1]!;
 ---
-<figure class="ca" data-arch aria-label="Example: Vekrun Cloud coordinates three developers whose code and coding agents stay on their own Macs">
+<figure class="ca" data-arch aria-label="Example: Vekrun Teams coordinates three developers whose code and coding agents stay on their own Macs">
   <div class="ca-cloud" data-ca-cloud>
-    <p class="ca-k"><Cloud class="h-4 w-4" aria-hidden="true" />Vekrun Cloud</p>
+    <p class="ca-k"><Cloud class="h-4 w-4" aria-hidden="true" />Vekrun Teams</p>
     <p class="ca-t">Centralized coordination</p>
     <ul class="ca-chips">{chips.map((c) => <li data-chip={c}>{c}</li>)}</ul>
     <p class="ca-now" aria-live="polite"><span aria-hidden="true"></span><b data-ca-now>{last.now}</b></p>
@@ -91,7 +91,7 @@ const last = events[events.length - 1]!;
 
   @media (min-width: 56rem) {
     .ca-devs { margin-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    /* The trunk from Vekrun Cloud, the bus, and a drop to each Mac. */
+    /* The trunk from Vekrun Teams, the bus, and a drop to each Mac. */
     .ca-bus { display: block; position: relative; height: 3.5rem; }
     .ca-bus::before, .ca-bus i, .ca-bus::after { content: ''; position: absolute; }
     .ca-bus::before { left: 50%; top: 0; height: 100%; border-left: 1.5px dashed var(--border-interactive); }
