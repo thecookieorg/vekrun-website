@@ -2,7 +2,7 @@
 /**
  * The Product hero: the whole engineering lifecycle as one continuous system.
  * A request enters, Engineering Memory retrieves what applies, the
- * Coordinator plans, the Engine builds Work Items in parallel, independent
+ * Coordinator plans, Vekrun Core builds Work Items in parallel, independent
  * verification checks the outcome, the change is delivered, and what was
  * learned flows back into memory for the next request.
  *
@@ -19,7 +19,7 @@ const stages = [
   { k: 'req', i: MessageSquareText, t: 'Request', d: 'Add team billing', say: 'A request enters Vekrun.' },
   { k: 'know', i: Brain, t: 'Knowledge', d: 'Decisions · lessons', say: 'Engineering Memory retrieves the decisions, conventions and lessons that apply.' },
   { k: 'coord', i: Compass, t: 'Coordinator', d: 'Assesses and plans', say: 'The Coordinator assesses the work and plans it into Work Items.' },
-  { k: 'factory', i: Boxes, t: 'Engine', d: 'Parallel Work Items', say: 'The Engine builds independent Work Items in parallel.' },
+  { k: 'factory', i: Boxes, t: 'Core', d: 'Parallel Work Items', say: 'Vekrun Core builds independent Work Items in parallel.' },
   { k: 'ver', i: ShieldCheck, t: 'Verification', d: 'Independent checks', say: 'Independent verification checks the outcome against what you asked for.' },
   { k: 'del', i: GitPullRequest, t: 'Delivery', d: 'PR with Proof Pack', say: 'The verified change is delivered as a pull request with its evidence.' },
   { k: 'mem', i: Brain, t: 'Engineering Memory', d: 'Learns from every outcome', say: 'What was learned flows back, so the next request starts smarter.' },
@@ -46,13 +46,13 @@ const wires: { d: string; at: number; loop?: boolean }[] = [
   { d: `M${fx - 110} 318 C380 318 260 300 260 ${140 + H / 2}`, at: 6, loop: true },
 ];
 ---
-<figure class="lh" data-lifecycle data-step={last} aria-label="The Vekrun engineering lifecycle: request, knowledge, Coordinator, Engine, verification and delivery, with Engineering Memory feeding what was learned back into the next request">
+<figure class="lh" data-lifecycle data-step={last} aria-label="The Vekrun engineering lifecycle: request, knowledge, Coordinator, Core, verification and delivery, with Engineering Memory feeding what was learned back into the next request">
   <svg class="lh-svg" viewBox="0 0 1160 360" aria-hidden="true">
     <defs>
       <linearGradient id="lh-loop" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0.15" /><stop offset="0.5" stop-color="var(--accent)" stop-opacity="0.9" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0.15" /></linearGradient>
     </defs>
     <rect class="lh-zone" x={fx - W / 2 - 18} y="18" width={W + 36} height="248" rx="18" />
-    <text class="lh-zone-t" x={fx} y="288" text-anchor="middle">Engine</text>
+    <text class="lh-zone-t" x={fx} y="288" text-anchor="middle">Core</text>
     {wires.map((w) => (
       <g class:list={['lh-w', w.loop && 'is-loop', 'is-on']} data-at={w.at}>
         <path class="pk-wire" d={w.d} />
@@ -102,7 +102,7 @@ const wires: { d: string; at: number; loop?: boolean }[] = [
     'A request enters Vekrun.',
     'Engineering Memory retrieves the decisions, conventions and lessons that apply.',
     'The Coordinator assesses the work and plans it into Work Items.',
-    'The Engine builds independent Work Items in parallel.',
+    'Vekrun Core builds independent Work Items in parallel.',
     'Independent verification checks the outcome against what you asked for.',
     'The verified change is delivered as a pull request with its evidence.',
     'What was learned flows back, so the next request starts smarter.',

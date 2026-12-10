@@ -1,6 +1,6 @@
 ---
 /**
- * The Engine's four perspectives on the team billing run: Map (Work Items,
+ * Vekrun Core's four perspectives on the team billing run: Map (Work Items,
  * their dependencies and states, as the app's Project Delivery lists them),
  * Workspace (changed files, the diff, tests and the tools to inspect them),
  * Timeline (what happened, in order) and Conversation (the decisions and
@@ -41,12 +41,12 @@ const chat = [
 const sel: string = 'map';
 ---
 <div class="fv" data-factory-views>
-  <ul class="pk-tabs fv-tabs" role="tablist" aria-label="Engine perspectives">
+  <ul class="pk-tabs fv-tabs" role="tablist" aria-label="Core perspectives">
     {views.map((v) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`fv-t-${v.key}`} aria-controls={`fv-p-${v.key}`} aria-selected={v.key === sel ? 'true' : 'false'} tabindex={v.key === sel ? 0 : -1} data-key={v.key}><v.i class="h-4 w-4" aria-hidden="true" />{v.t}</button></li>)}
   </ul>
   <div class="pk-stage fv-stage">
     <div class="fv-win">
-      <p class="fv-bar" aria-hidden="true"><i></i><i></i><i></i><span>Team billing · Engine</span></p>
+      <p class="fv-bar" aria-hidden="true"><i></i><i></i><i></i><span>Team billing · Core</span></p>
       <div class="fv-body">
         <div role="tabpanel" id="fv-p-map" aria-labelledby="fv-t-map" class:list={['fv-p', sel !== 'map' && 'is-off']} inert={sel !== 'map'}>
           <p class="fv-sum"><span><b>Done</b> Status</span><span><b>4 of 4</b> integrated</span><span><b>6 of 6</b> criteria</span><span><b>vekrun/team-billing</b> branch</span></p>

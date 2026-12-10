@@ -14,9 +14,9 @@ import { History, ArrowRight } from '@lucide/astro';
 
 const [w5, w6] = repairs;
 const entries = [
-  { t: 'Pull request discovered', d: `Monitoring started under ${repo}’s scope and policy.`, rev: rev.opened, wi: '—', files: '—', ev: 'Opened by the Engine with its Proof Pack', auth: 'Repository enrolled by you' },
+  { t: 'Pull request discovered', d: `Monitoring started under ${repo}’s scope and policy.`, rev: rev.opened, wi: '—', files: '—', ev: 'Opened by Vekrun Core with its Proof Pack', auth: 'Repository enrolled by you' },
   { t: 'CI failure detected', d: `${ciFailure.check} failed on the current revision.`, rev: rev.opened, wi: '—', files: ciFailure.test, ev: `GitHub Actions · ${ciFailure.message}`, auth: 'Reading checks needs no write permission' },
-  { t: 'Repair Work Item created', d: 'Open the Engine Map to inspect the engineering execution.', rev: rev.opened, wi: `${w5.n} · ${w5.t}`, files: w5.files.map((f) => f.p).join(', '), ev: 'Failure context attached to the Work Item', auth: 'Preparing isolated fixes is part of the mode' },
+  { t: 'Repair Work Item created', d: 'Open the Core Map to inspect the engineering execution.', rev: rev.opened, wi: `${w5.n} · ${w5.t}`, files: w5.files.map((f) => f.p).join(', '), ev: 'Failure context attached to the Work Item', auth: 'Preparing isolated fixes is part of the mode' },
   { t: 'Independent verification completed', d: 'Proof Pack available for the repaired code.', rev: rev.ciFix, wi: w5.n, files: w5.files.map((f) => `${f.p} +${f.add} −${f.del}`).join(', '), ev: `${w5.tests} · Proof Pack`, auth: '—' },
   { t: 'Verified fix published', d: 'Pushed onto the expected head. No force push.', rev: `${rev.opened} → ${rev.ciFix}`, wi: w5.n, files: '2 files', ev: 'Proof Pack for the pushed revision', auth: 'Publish verified fixes · granted by you' },
   { t: 'GitHub checks completed', d: 'External CI passed on the revised commit.', rev: rev.ciFix, wi: '—', files: '—', ev: 'GitHub Actions · 3 of 3 checks passed', auth: '—' },
@@ -46,7 +46,7 @@ const field = [['rev', 'Revision'], ['wi', 'Work Item'], ['files', 'Files'], ['e
       <dl class="at-dl">
         {field.map(([k, l]) => <div hidden={entries[last]![k] === '—'}><dt>{l}</dt><dd data-i={k}>{entries[last]![k]}</dd></div>)}
       </dl>
-      <a class="at-more" href="/engine/#map">Inspect Work Items in the Engine Map<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+      <a class="at-more" href="/core/#map">Inspect Work Items in the Core Map<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </section>
   </div>
   <DemoControls />

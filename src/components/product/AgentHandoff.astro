@@ -2,7 +2,7 @@
 /**
  * External agent handoff: work started in a coding agent you already use
  * arrives in Vekrun through MCP with its requirements, constraints and
- * context intact, and the Engine takes responsibility for execution,
+ * context intact, and Vekrun Core takes responsibility for execution,
  * verification and delivery.
  *
  * The markup is the completed handoff; packets flow while on screen.
@@ -15,15 +15,15 @@ const agents = [
   { id: 'codex', name: 'Codex', mono: 'Cx' },
 ];
 const kept = ['Requirements', 'Constraints', 'Relevant files and decisions'];
-const then = ['Execution in the Engine', 'Independent verification', 'Delivery with evidence'];
+const then = ['Execution in Vekrun Core', 'Independent verification', 'Delivery with evidence'];
 ---
-<figure class="ah pk-stage is-grid" data-handoff aria-label="Work from Claude Code or Codex arrives in Vekrun through MCP with its requirements, constraints and context, and the Engine executes, verifies and delivers it">
+<figure class="ah pk-stage is-grid" data-handoff aria-label="Work from Claude Code or Codex arrives in Vekrun through MCP with its requirements, constraints and context, and Vekrun Core executes, verifies and delivers it">
   <ul class="ah-agents" aria-label="Coding agents">
     {agents.map((a, i) => <li style={`--i:${i}`}><IntegrationLogo id={a.id} name={a.name} monogram={a.mono} size="sm" />{a.name}</li>)}
   </ul>
   <div class="ah-pipe" aria-hidden="true"><span class="ah-mcp"><IntegrationLogo id="mcp" name="MCP" monogram="MC" size="sm" />MCP</span><i></i><i></i><i></i></div>
   <div class="ah-factory">
-    <p class="ah-h"><Logo size={22} wordmark={false} /><b>Vekrun Engine</b></p>
+    <p class="ah-h"><Logo size={22} wordmark={false} /><b>Vekrun Core</b></p>
     <p class="pk-k">Arrives with</p>
     <ul>{kept.map((k) => <li><Check class="h-3.5 w-3.5" aria-hidden="true" />{k}</li>)}</ul>
     <p class="pk-k">Then takes on</p>

@@ -2,7 +2,7 @@
 /**
  * From a failed check to a verified repair, one stage at a time. On the left,
  * the pull request on GitHub: Billing tests fail on a41c9e2. On the right,
- * the repair Work Item in Vekrun's Engine Map: the failure context arrives,
+ * the repair Work Item in Vekrun's Core Map: the failure context arrives,
  * the cause is investigated and fixed, and the fix is verified independently
  * before it's published. It's pushed only with permission and only while
  * a41c9e2 is still the head, never forced. GitHub Actions then runs on 7d3e91f
@@ -32,7 +32,7 @@ const stages = [
 const nodes = [
   { i: Inbox, t: 'Context' }, { i: Search, t: 'Investigate' }, { i: Wrench, t: 'Implement' }, { i: ShieldCheck, t: 'Verify' }, { i: Upload, t: 'Publish' },
 ];
-/** Engine node state for each stage: how many nodes are done, and which one is active. */
+/** Core node state for each stage: how many nodes are done, and which one is active. */
 const gh: { s: number; t: string; tone: string; r: string }[] = [
   { s: 0, t: `${ciFailure.check} failed`, tone: 'fail', r: rev.opened },
   { s: 4, t: 'PR Guardian pushed a verified fix', tone: 'ok', r: rev.ciFix },
@@ -68,7 +68,7 @@ const gh: { s: number; t: string; tone: string; r: string }[] = [
 
     <section class="cr-v pk-card" aria-label="Repair Work Item in Vekrun">
       <p class="cr-h"><AgentMark id={w.agent} /><b>{w.n} · {w.t}</b><span class="pk-badge is-ok" data-wi-badge>Verified</span></p>
-      <ol class="cr-map" aria-label="Engine Map">
+      <ol class="cr-map" aria-label="Core Map">
         {nodes.map((n, i) => <li data-node={i} data-s="ok"><span class="cr-ni"><n.i class="h-3.5 w-3.5" aria-hidden="true" /></span><small>{n.t}</small></li>)}
       </ol>
       <div class="cr-ins" aria-live="polite">
@@ -102,7 +102,7 @@ const gh: { s: number; t: string; tone: string; r: string }[] = [
     const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
     const texts = JSON.parse(root.dataset.stages!) as { t: string; d: string }[];
     const N = texts.length;
-    // Engine nodes for each stage: [done before, active].
+    // Core nodes for each stage: [done before, active].
     const map: [number, number][] = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, -1], [5, -1]];
     const checkState = (s: number) => (s === 5 ? ['run', 'Running'] : s === 6 ? ['ok', 'Passed'] : s >= 0 ? ['fail', 'Failed'] : ['idle', 'Queued']);
     let at = N - 1;

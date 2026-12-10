@@ -124,8 +124,9 @@ const docsTargets = {
 export const redirects = {
   // Retired marketing pages.
   '/features/': product(),
-  '/features/factory/': '/engine/',
-  '/ai-factory/': '/engine/',
+  '/features/factory/': '/core/',
+  '/ai-factory/': '/core/',
+  '/engine/': '/core/',
   '/features/board/': product('board'),
   '/features/inbox/': product('inbox'),
   '/features/verification/': product('verification'),

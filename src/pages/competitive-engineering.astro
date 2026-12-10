@@ -33,10 +33,10 @@ import { ChevronDown, ArrowRight } from '@lucide/astro';
 import '@/styles/product-kit.css';
 
 const chain = [
-  { t: 'Council', d: 'Challenges and refines the plan', href: '/engine/#council' },
+  { t: 'Council', d: 'Challenges and refines the plan', href: '/core/#council' },
   { t: 'Competitive Engineering', d: 'Builds and compares alternatives', here: true },
-  { t: 'Engine', d: 'Executes the engineering work', href: '/engine/' },
-  { t: 'Proof Packs', d: 'Establish the evidence', href: '/engine/#proof' },
+  { t: 'Core', d: 'Executes the engineering work', href: '/core/' },
+  { t: 'Proof Packs', d: 'Establish the evidence', href: '/core/#proof' },
   { t: 'Engineering Memory', d: 'Keeps the decisions', href: '/engineering-memory/' },
   { t: 'PR Guardian', d: 'Looks after the delivered change', href: '/pr-guardian/' },
 ];
@@ -44,7 +44,7 @@ const faq: [string, string][] = [
   ['What is Competitive Engineering?', 'A way to make engineering decisions with evidence instead of predictions. Vekrun builds two or three materially different implementations of the same goal from the same commit, verifies each one independently against the same acceptance criteria, measures the trade-offs and lets you choose.'],
   ['How is it different from asking multiple AI agents for suggestions?', 'Suggestions are opinions about code that doesn’t exist. Competitive Engineering builds the code: every approach is implemented in its own environment, checked against the same requirements and compared on recorded evidence, so you’re choosing between working implementations, not arguments.'],
   ['Can I compare two or three approaches?', 'Yes. The Coordinator proposes two or three materially different approaches, differing in algorithms, data structures, architectural boundaries, query strategies or dependencies, not variable names.'],
-  ['Do the approaches start from the same code?', 'Yes. Every candidate starts from the same pinned Git commit and gets the same goal and acceptance criteria, agreed before any of them is built. Each runs as its own Engine Work Item and none can change another’s work.'],
+  ['Do the approaches start from the same code?', 'Yes. Every candidate starts from the same pinned Git commit and gets the same goal and acceptance criteria, agreed before any of them is built. Each runs as its own Vekrun Core Work Item and none can change another’s work.'],
   ['Can I use Claude Code and Codex?', 'Yes. Candidates can be built by Claude Code, Codex, Vekrun’s own agent or the models you choose, and one agent can build all of them. The competition is between approaches, not providers.'],
   ['How are implementations independently verified?', 'Each candidate is checked by Vekrun against every required criterion, with tests, concurrency and recovery checks and browser runs where they apply, and gets its own Proof Pack. An agent saying it’s done, or its own tests passing, is never treated as verification.'],
   ['Can Vekrun measure performance before and after a change?', 'Yes, when you ask. The same repeatable workload runs against the original code and each candidate, up to 30 times each. Every repetition records one timing, and p50 and p95 come from those timings. A behaviour invariant that holds on the original must stay unchanged, and a rollback is rehearsed on a disposable copy, where the invariant is checked again. Results hold for that workload and those conditions.'],
@@ -55,7 +55,7 @@ const faq: [string, string][] = [
   ['Can I control the total spending?', 'Yes. Set a spending limit for the whole comparison. Vekrun tracks recorded spending across every candidate and stops the ones still running when the limit is reached, keeping completed evidence. Calls with unknown prices are listed, never counted as free, and each Work Item’s own controls still apply.'],
   ['What happens to the alternatives?', 'They’re kept. When you choose a candidate, the decision is recorded in Engineering Memory with the comparison, the alternatives and their evidence, and your reasoning if you add it. You can also retain every approach, or take no recommendation: the comparison is recorded as complete, nothing is marked as selected and nothing moves to delivery.'],
   ['Does choosing an approach automatically merge the code?', 'No. Choosing records the decision. The chosen implementation continues through your usual review and delivery workflow, under the same permissions as any other change.'],
-  ['Is Competitive Engineering included in Vekrun Free?', 'Yes. It’s part of Vekrun Free with your choice of AI, with no separate subscription. Each candidate is a full Engine run, so model provider and execution costs, billed by your providers, grow with the number of approaches you build.'],
+  ['Is Competitive Engineering included in Vekrun Free?', 'Yes. It’s part of Vekrun Free with your choice of AI, with no separate subscription. Each candidate is a full Vekrun Core run, so model provider and execution costs, billed by your providers, grow with the number of approaches you build.'],
 ];
 const description = 'Build multiple engineering approaches from the same Git revision, independently verify each implementation, measure performance and compare the evidence with Vekrun.';
 const structuredData = [
@@ -106,11 +106,11 @@ const structuredData = [
   <section id="execution" class="chap is-alt anchor" aria-labelledby="execution-title">
     <header class="container-site ch">
       <h2 id="execution-title" class="ch-h">Three isolated implementations. One engineering decision.</h2>
-      <p class="ch-l">Each candidate is its own Engine Work Item, with its own branch, environment and verification. They run at the same time when resources allow, your working copy stays exactly as it was, and no candidate can touch another’s work.</p>
+      <p class="ch-l">Each candidate is its own Vekrun Core Work Item, with its own branch, environment and verification. They run at the same time when resources allow, your working copy stays exactly as it was, and no candidate can touch another’s work.</p>
     </header>
     <div class="container-wide ch-vis">
       <IsolatedRuns />
-      <p class="ce-more"><a href="/engine/" class="link-more group">Explore the Engine<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+      <p class="ce-more"><a href="/core/" class="link-more group">Explore Vekrun Core<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </div>
   </section>
 
@@ -177,7 +177,7 @@ const structuredData = [
     </header>
     <div class="container-wide ch-vis">
       <DecisionMemory />
-      <p class="ce-more"><a href="/engineering-memory/" class="link-more group">Explore Engineering Memory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/engine/#delivery" class="link-more group">How the Engine delivers<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+      <p class="ce-more"><a href="/engineering-memory/" class="link-more group">Explore Engineering Memory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/core/#delivery" class="link-more group">How Vekrun Core delivers<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </div>
   </section>
 
@@ -225,7 +225,7 @@ const structuredData = [
       <p class="close-sub">Make engineering decisions with independently verified implementations, not hypothetical recommendations.</p>
       <div class="ce-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
-        <Button href="/engine/" size="lg" variant="secondary">Explore the Engine</Button>
+        <Button href="/core/" size="lg" variant="secondary">Explore Vekrun Core</Button>
       </div>
       <p class="close-fine">Included in Vekrun Free · Your choice of AI · Model and infrastructure costs are billed by your providers.</p>
     </div>

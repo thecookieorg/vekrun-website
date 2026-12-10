@@ -11,11 +11,11 @@ import DemoControls from '@/components/mock/DemoControls.astro';
 
 type Req = { id: string; kind: string; tone: string; title: string; from: string; op: string; repo: string; ctx: string; cost: string; risk: string; riskTone: string; who: 'sam' | 'alex' | 'dana'; report?: boolean };
 const reqs: Req[] = [
-  { id: 'migration', kind: 'Permission', tone: 'warn', title: 'Run the exports migration in staging', from: 'Engine · VEK-140', op: 'rails db:migrate on the staging environment', repo: 'acme-api · db/migrate/20261021_add_export_retries.rb', ctx: 'The retry fix needs a new column. Staging only; production migrations always need a separate approval.', cost: 'about $0.40 · 2 minutes', risk: 'Medium', riskTone: 'warn', who: 'sam' },
-  { id: 'plan', kind: 'Plan', tone: 'info', title: 'VEK-152 Audit log pagination · 3 steps', from: 'Engine · requested by Dana', op: 'Execute a 3-step implementation plan with a shared worker', repo: 'acme-api · app/controllers/audit_logs_controller.rb', ctx: 'Cursor pagination, a regression test and a changelog entry. The plan was written by the developer agent and reviewed by the review agent.', cost: 'estimated $9', risk: 'Low', riskTone: 'ok', who: 'sam' },
+  { id: 'migration', kind: 'Permission', tone: 'warn', title: 'Run the exports migration in staging', from: 'Core · VEK-140', op: 'rails db:migrate on the staging environment', repo: 'acme-api · db/migrate/20261021_add_export_retries.rb', ctx: 'The retry fix needs a new column. Staging only; production migrations always need a separate approval.', cost: 'about $0.40 · 2 minutes', risk: 'Medium', riskTone: 'warn', who: 'sam' },
+  { id: 'plan', kind: 'Plan', tone: 'info', title: 'VEK-152 Audit log pagination · 3 steps', from: 'Core · requested by Dana', op: 'Execute a 3-step implementation plan with a shared worker', repo: 'acme-api · app/controllers/audit_logs_controller.rb', ctx: 'Cursor pagination, a regression test and a changelog entry. The plan was written by the developer agent and reviewed by the review agent.', cost: 'estimated $9', risk: 'Low', riskTone: 'ok', who: 'sam' },
   { id: 'expensive', kind: 'Expensive', tone: 'warn', title: 'Refactor the exports module', from: 'Alex · AI operation', op: 'A multi-file refactor above the $25 threshold', repo: 'acme-api · app/services/exports/*', ctx: 'Policy: any single AI operation over $25 needs a lead. The estimate is from the plan; the real cost is shown when it finishes.', cost: 'estimated $38', risk: 'Low', riskTone: 'ok', who: 'sam' },
   { id: 'secret', kind: 'Sensitive', tone: 'danger', title: 'Rotate the webhook signing secret', from: 'Priya · command', op: 'Rotate a production secret and restart the webhook workers', repo: 'infra · secrets/webhooks', ctx: 'Flagged as sensitive by policy. Vekrun never sees the secret itself; it asks whether the action may run on Priya’s machine.', cost: 'no AI cost', risk: 'High', riskTone: 'danger', who: 'sam' },
-  { id: 'review', kind: 'Review', tone: 'info', title: 'Payment webhooks', from: 'Engine via Alex', op: 'Approve the pull request for merge', repo: 'acme-api · 7 files · +212 −38', ctx: 'AI findings: 1, resolved with an idempotency key. 26 tests passed. Merging still needs a person by policy.', cost: '—', risk: 'Medium', riskTone: 'warn', who: 'alex' },
+  { id: 'review', kind: 'Review', tone: 'info', title: 'Payment webhooks', from: 'Core via Alex', op: 'Approve the pull request for merge', repo: 'acme-api · 7 files · +212 −38', ctx: 'AI findings: 1, resolved with an idempotency key. 26 tests passed. Merging still needs a person by policy.', cost: '—', risk: 'Medium', riskTone: 'warn', who: 'alex' },
   { id: 'report', kind: 'Report', tone: 'ok', title: 'VEK-140 verification report', from: 'Testing agent · completed', op: 'Nothing to approve: a completed verification for the record', repo: 'acme-api', ctx: '18 tests, 3 new. The second agent re-ran the suite on a different worker and compared results with the plan. Merged by Priya.', cost: '$3.20 total', risk: 'None', riskTone: 'ok', who: 'dana', report: true },
 ];
 ---
@@ -48,7 +48,7 @@ const reqs: Req[] = [
             <div class="ap-actions">
               <button type="button" class="ap-btn is-approve" data-approve={r.id}>Approve</button>
               <button type="button" class="ap-btn is-reject" data-reject={r.id}>Reject</button>
-              <span class="ap-result" data-ap-result={r.id} aria-live="polite">{r.id === 'migration' ? 'Approved by Sam · Engine continued' : ''}</span>
+              <span class="ap-result" data-ap-result={r.id} aria-live="polite">{r.id === 'migration' ? 'Approved by Sam · Core continued' : ''}</span>
             </div>
           )}
         </section>
@@ -122,7 +122,7 @@ const reqs: Req[] = [
     const decide = (id: string, ok: boolean, by: string) => {
       decided.add(id);
       const s = state(id); s.textContent = ok ? 'approved' : 'rejected'; s.classList.toggle('is-ok', ok); s.classList.toggle('is-danger', !ok);
-      const r = result(id); r.textContent = ok ? `Approved by ${by}${id === 'migration' ? ' · Engine continued' : ''}` : `Rejected by ${by} · sent back with a note`; r.classList.toggle('is-ok', ok); r.classList.toggle('is-danger', !ok);
+      const r = result(id); r.textContent = ok ? `Approved by ${by}${id === 'migration' ? ' · Core continued' : ''}` : `Rejected by ${by} · sent back with a note`; r.classList.toggle('is-ok', ok); r.classList.toggle('is-danger', !ok);
       approveBtn(id).disabled = true; rejectBtn(id).disabled = true; count();
     };
     const undecide = (id: string) => {

@@ -3,7 +3,7 @@
  * Better context, better-informed engineering. A request arrives; across the
  * project's code, decisions, tests and verified learning, what matters is
  * picked out and the rest steps back; the relevant knowledge is assembled,
- * with its sources, for the Engine. No reconstructing the project from
+ * with its sources, for Vekrun Core. No reconstructing the project from
  * scratch for every task.
  *
  * The markup is the assembled context; the script plays the selection.
@@ -31,7 +31,7 @@ const pool: It[] = [
 const icon = { code: Code2, decision: Scale, learning: ShieldCheck, test: FlaskConical, work: ClipboardCheck, doc: FileText };
 const picked = pool.filter((p) => p.rel);
 ---
-<figure class="ce" data-context data-phase="3" aria-label="A request for annual billing selects the relevant code, decision, verified learning, tests and earlier work from the project, and hands them to the Engine with their sources">
+<figure class="ce" data-context data-phase="3" aria-label="A request for annual billing selects the relevant code, decision, verified learning, tests and earlier work from the project, and hands them to Vekrun Core with their sources">
   <p class="ce-req"><Sparkles class="h-4 w-4" aria-hidden="true" /><span><small>New request</small>Add annual subscription billing.</span></p>
   <div class="ce-grid">
     <div class="pk-stage is-grid ce-pool">
@@ -41,7 +41,7 @@ const picked = pool.filter((p) => p.rel);
     <div class="ce-arrow" aria-hidden="true"><ArrowRight class="h-5 w-5" /></div>
     <div class="ce-out">
       <p class="ce-h"><Logo size={22} wordmark={false} /><b>Relevant engineering context</b></p>
-      <p class="ce-sub">Ready for the Engine · every item cites its source</p>
+      <p class="ce-sub">Ready for Vekrun Core · every item cites its source</p>
       <ul>{picked.map((p, i) => { const I = icon[p.k]; return <li style={`--i:${i}`}><I class="h-4 w-4" aria-hidden="true" /><span><b>{p.t}</b><small>{p.why}</small></span></li>; })}</ul>
     </div>
   </div>

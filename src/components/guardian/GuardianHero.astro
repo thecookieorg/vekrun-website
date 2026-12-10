@@ -1,7 +1,7 @@
 ---
 /**
- * The PR Guardian page's hero film, continuing the Engine's story. The
- * Engine opens the pull request at a41c9e2; GitHub Actions fails a billing test there.
+ * The PR Guardian page's hero film, continuing Vekrun Core's story. The
+ * Core opens the pull request at a41c9e2; GitHub Actions fails a billing test there.
  * The failure context travels into Vekrun, a repair Work Item investigates,
  * implements and verifies the fix, and the verified fix travels back as
  * 7d3e91f. Actions runs again on that revision and passes. Copilot then finds
@@ -20,7 +20,7 @@ import { GitMerge, ShieldCheck, Search, Wrench, Upload, GitBranch, Check } from 
 
 type Who = 'vekrun' | 'actions' | 'copilot';
 const feed: { who: Who; tone: 'ok' | 'fail' | 'warn'; t: string; r: string }[] = [
-  { who: 'vekrun', tone: 'ok', t: 'Engine opened the pull request with its Proof Pack', r: rev.opened },
+  { who: 'vekrun', tone: 'ok', t: 'Core opened the pull request with its Proof Pack', r: rev.opened },
   { who: 'actions', tone: 'fail', t: `${ciFailure.check} failed`, r: rev.opened },
   { who: 'vekrun', tone: 'ok', t: 'Verified fix pushed', r: rev.ciFix },
   { who: 'actions', tone: 'ok', t: 'All checks passed', r: rev.ciFix },

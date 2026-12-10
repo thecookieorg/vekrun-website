@@ -2,7 +2,7 @@
 /**
  * Configure a comparison and watch it run against its spending limit: two
  * or three approaches, optional performance measurement, the decision
- * priority and a comparison-wide limit. Each candidate is a complete Engine
+ * priority and a comparison-wide limit. Each candidate is a complete Core
  * run that records its spending; when the recorded total reaches the limit,
  * candidates still running are stopped and finished ones keep their
  * evidence. When the run is over, the decision priority picks from the
@@ -49,7 +49,7 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
               <i class="bc-build" data-build style={`--w:${c.minutes / SPAN}; --k:${l ? Math.min(l.at, c.minutes) / c.minutes : 0}`}></i>
               <i class="bc-work" data-work style={`--x:${c.minutes / SPAN}; --w:${3 / SPAN}; --k:${l && l.at > c.minutes ? (l.at - c.minutes) / 3 : 0}`}></i>
             </p>
-            <p class="bc-lf"><span>Engine run</span><span class="bc-plus">+ Workload</span><span class="bc-sp" data-sp>{usd(l?.spent ?? 0)}{c.unpriced > 0 && ` + ${c.unpriced} calls unpriced`}</span></p>
+            <p class="bc-lf"><span>Core run</span><span class="bc-plus">+ Workload</span><span class="bc-sp" data-sp>{usd(l?.spent ?? 0)}{c.unpriced > 0 && ` + ${c.unpriced} calls unpriced`}</span></p>
           </li>
         ); })}
       </ol>
@@ -60,7 +60,7 @@ const label = { running: 'Running', done: 'Finished · evidence kept', stopped: 
       </div>
     </section>
   </div>
-  <p class="bc-fine"><Gauge class="h-4 w-4" aria-hidden="true" />Each candidate is a complete Engine run, so more alternatives mean more execution and potentially more model spending. The limit acts on recorded spending: calls with unknown prices are listed, never counted as $0, and each Work Item’s own spending controls still apply.</p>
+  <p class="bc-fine"><Gauge class="h-4 w-4" aria-hidden="true" />Each candidate is a complete Vekrun Core run, so more alternatives mean more execution and potentially more model spending. The limit acts on recorded spending: calls with unknown prices are listed, never counted as $0, and each Work Item’s own spending controls still apply.</p>
   <DemoControls />
 </figure>
 

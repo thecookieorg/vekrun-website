@@ -3,7 +3,7 @@
  * Stop managing AI, start directing engineering. On the left, a manual AI
  * workflow where the developer carries every one of eight steps; on the
  * right, the same work with Vekrun: the developer defines the outcome, the
- * Engine understands, plans, builds, verifies, repairs what verification
+ * Core understands, plans, builds, verifies, repairs what verification
  * caught and delivers, and the developer reviews the result. The counters
  * show eight handoffs becoming two.
  *
@@ -31,17 +31,17 @@ const factory = ['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver'];
     <div class="dd-flow">
       <p class="dd-end is-on" data-dd-start><span class="dd-you"><User class="h-3 w-3" aria-hidden="true" /></span>Define the outcome</p>
       <div class="dd-factory">
-        <p class="dd-fk"><Factory class="h-4 w-4" aria-hidden="true" />Engine</p>
+        <p class="dd-fk"><Factory class="h-4 w-4" aria-hidden="true" />Core</p>
         <ol class="dd-stages">
           {factory.map((s, i) => <li class:list={['is-on', s === 'Repair' && 'is-repair']} data-dd-f={i}>{s}</li>)}
         </ol>
-        <p class="dd-loop" data-dd-loop><Undo2 class="h-3.5 w-3.5" aria-hidden="true" />Verification caught a failure; the Engine repaired it and checked again</p>
+        <p class="dd-loop" data-dd-loop><Undo2 class="h-3.5 w-3.5" aria-hidden="true" />Verification caught a failure; Vekrun Core repaired it and checked again</p>
       </div>
       <p class="dd-end is-on" data-dd-end><span class="dd-you"><User class="h-3 w-3" aria-hidden="true" /></span>Review the outcome</p>
     </div>
     <p class="dd-sum is-good"><span>You direct the work</span><b><span data-dd-vc>2</span> handoffs</b></p>
   </div>
-  <div class="dd-foot"><DemoControls demoName="Engine demo" /></div>
+  <div class="dd-foot"><DemoControls demoName="Core demo" /></div>
 </figure>
 
 <style>
@@ -111,7 +111,7 @@ const factory = ['Understand', 'Plan', 'Build', 'Verify', 'Repair', 'Deliver'];
     m.forEach((el, i) => steps.push({ t: 500 + i * 520, run: () => { light(el); mc.textContent = String(i + 1); } }));
     let t = 500 + m.length * 520 + 400;
     steps.push({ t, run: () => { now(null); light(start); vc.textContent = '1'; } });
-    // The Engine: verify catches a failure, the work returns for repair and is verified again.
+    // Vekrun Core: verify catches a failure, the work returns for repair and is verified again.
     const order = [0, 1, 2, 3, 4, 3, 5];
     order.forEach((k, j) => {
       steps.push({ t: t + 700 + j * 520, run: () => { light(f[k]!); if (k === 4) loop.classList.remove('is-off'); } });

@@ -61,18 +61,18 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   The homepage and Product `#memory`, Product `#architecture`, Teams
   `#shared-memory` and the footer link to it; `/features/engineering-memory/`
   redirects there.
-- `/engine/` is the Engine's own landing page (components in
+- `/core/` is Vekrun Core's own landing page (components in
   `src/components/ai-factory/`). One engineering run in `src/data/factoryRun.ts`
   (team billing for `acme/portal`: six acceptance criteria, Work Items WI-1 to
-  WI-4, PR #512 on revision a41c9e2) runs through the hero, Council, Engine
+  WI-4, PR #512 on revision a41c9e2) runs through the hero, Council, Core
   Map, verification, resume and delivery, and Product's ProofInspector reads
   the same criteria. Keep the story consistent: the Council's concurrent-invite
   objection becomes criterion 2, tests pass, verification fails that criterion,
   and only Seat permissions goes back for repair. The repair is a new revision
   (c58e1b4 → a41c9e2): earlier results belong to the revision they tested
   until shown to still apply, so the repaired revision is checked before the
-  6/6 verdict. The Engine Map inspector reveals each detail only from the
-  stage it becomes true; Product's Engine demos take Work Item names, agents,
+  6/6 verdict. The Core Map inspector reveals each detail only from the
+  stage it becomes true; Product's Core demos take Work Item names, agents,
   PR and revisions from `factoryRun.ts`. Never call tests passing
   "verified"; exceptions are never evidence. PR Guardian merges automatically
   only when explicitly authorized and repository policies, branch protection
@@ -83,8 +83,8 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   measurement (36–44 s vs 88–107 s in 0.7.7, four small Codex tasks on
   prepared projects, independent evaluator in a fresh VM) with its source; the
   0.7.13 schedule shows overlap, never stage durations. No Context Compiler
-  savings, no Engine subscription, no per-agent pricing. The personal Engine
-  is in Free; connected Engines are Teams. The homepage `#direct`, Product
+  savings, no Core subscription, no per-agent pricing. The personal Vekrun Core
+  is in Free; connected Cores are Teams. The homepage `#direct`, Product
   `#factory-map`, Engineering Memory `#factory`, Live Share `#feedback-loop`,
   Teams `#platform` and the footer link to it; `/features/factory/` redirects
   there.
@@ -115,11 +115,11 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   deploys. The spending limit stops candidates still running and keeps
   finished evidence (`src/scripts/compareBudget.ts`); no billing guarantee.
   Numbers are representative customer-app data, never Vekrun benchmarks. The
-  homepage `#competitive`, Product `#competitive`, Engine `#council`,
+  homepage `#competitive`, Product `#competitive`, Core `#council`,
   Engineering Memory `#sources`, How it works and the footer link to it;
   `/product/#competitive` stays.
 - `/pr-guardian/` is PR Guardian's own landing page (components in
-  `src/components/guardian/`). It continues the Engine's `acme/portal`
+  `src/components/guardian/`). It continues Vekrun Core's `acme/portal`
   #512 from a41c9e2, and one scenario in `src/data/guardian.ts` runs through
   every section: GitHub Actions fails Billing tests, WI-5 repairs it as
   7d3e91f, Copilot finds a seat-limit defect, WI-6 repairs it as b62f0d8,
@@ -150,7 +150,7 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   round); an emergency stop
   never undoes completed actions; deployment needs its own authorization. No
   evidence appears before its stage. The homepage, Product `#guardian`, AI
-  Engine `#delivery`, Integrations (GitHub), Engineering Memory
+  Core `#delivery`, Integrations (GitHub), Engineering Memory
   `#verified-learning`, Teams `#platform`, Competitive Engineering's chain and
   the footer link to it; `/product/#guardian` stays.
 
@@ -183,11 +183,11 @@ The second line of a two-line headline is set in the secondary text colour,
 never in green. Heroes are left-aligned with the headline on the left and the
 sentence and actions on the right; there are no hero glows, no tracked
 capitals above headings and no alternating section backgrounds. Type is Geist
-at weight 500 for headings. On the landing pages with a hero film (Engine,
+at weight 500 for headings. On the landing pages with a hero film (Core,
 Competitive Engineering, PR Guardian) the film must start within the first
 500px on a laptop, so those headlines stay short.
 
-The feature formerly called "AI Factory" is the **Engine** (`/engine/`;
+The feature formerly called "AI Factory" is the **Core** (`/core/`;
 `/ai-factory/` redirects). Never write "AI Factory" or "Factory" in copy.
 Component and data file names still say Factory.
 
