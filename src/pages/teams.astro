@@ -53,7 +53,7 @@ const gains = [
 const capabilities = [
   { i: Brain, c: 'Shared Engineering Memory', t: 'Stop rediscovering what teammates already know.' },
   { i: Scale, c: 'Shared architectural decisions', t: 'Keep developers and agents aligned.' },
-  { i: LayoutDashboard, c: 'Organization-wide Engine view', t: 'See engineering work across the whole team.' },
+  { i: LayoutDashboard, c: 'Organization-wide Vekrun Core view', t: 'See engineering work across the whole team.' },
   { i: ShieldCheck, c: 'Shared Proof Packs', t: 'Know what has actually been verified.' },
   { i: ShieldAlert, c: 'Organization policies', t: 'Set consistent engineering standards.' },
   { i: BookCopy, c: 'Shared Workflow Templates', t: 'Reuse the workflows that already work.' },
@@ -84,7 +84,7 @@ const price = [
 ];
 const faq: [string, string][] = [
   ['What does Vekrun Teams cost?', `Vekrun Teams is ${monthly} a month in USD for your whole organization, billed annually at ${annual}, with a ${moneyBackDays}-day money-back guarantee on the first year. Vekrun Custom, for your own infrastructure or company SSO, is priced in an agreement. Model usage and managed remote execution are separate.`],
-  ['Is Teams just shared memory or a shared task board?', 'Much more. Teams connects every developer’s Engine and turns what each of them learns, decides and proves into intelligence the whole organization uses. It adds organization-wide engineering standards, shared Proof Packs, handoffs across time zones, visibility into progress and governance your leaders control.'],
+  ['Is Teams just shared memory or a shared task board?', 'Much more. Teams connects every developer’s Vekrun Core and turns what each of them learns, decides and proves into intelligence the whole organization uses. It adds organization-wide engineering standards, shared Proof Packs, handoffs across time zones, visibility into progress and governance your leaders control.'],
   ['Do we have to move our development environment into the cloud?', 'No. Vekrun is local-first, not local-only. Coding agents work in isolated VMs on each developer’s Mac or on workers you run, with your repositories and tools. Vekrun Teams connects the engineering intelligence, collaboration, governance and workflows around that work.'],
   ['What does Vekrun Teams hold?', 'What the organization shares to work as one: membership and roles, architectural decisions, Shared Engineering Memory as your sharing policies allow, Work Item status, handoffs and dependencies, and Proof Pack results. Source code, credentials and development environments stay on your developers’ machines by default.'],
   ['How do organization-wide standards work?', 'Engineering leaders set standards once, such as security reviews for authentication changes, independent verification of migrations or approval for production deployments. Every developer and AI agent in the organization works within them from their first task, without anyone having to explain them again.'],
@@ -121,7 +121,7 @@ const structuredData = [
       <ul class="caps">
         {capabilities.map((c, i) => <li class="reveal" style={`--d:${i % 5}`}><span class="cap-ic"><c.i class="h-5 w-5" aria-hidden="true" /></span><p class="cap-c">{c.c}</p><h3>{c.t}</h3></li>)}
       </ul>
-      <p class="mt-10 flex flex-wrap gap-x-8 gap-y-2"><a href="/engine/" class="link-more group">What each developer’s Engine does<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/pr-guardian/" class="link-more group">Governed pull request delivery with PR Guardian<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+      <p class="mt-10 flex flex-wrap gap-x-8 gap-y-2"><a href="/core/" class="link-more group">What each developer’s Vekrun Core does<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/pr-guardian/" class="link-more group">Governed pull request delivery with PR Guardian<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </div>
   </section>
 
@@ -210,7 +210,7 @@ const structuredData = [
   <section id="workers" class="section-pad rule scroll-mt-16" aria-labelledby="workers-title">
     <div class="container-site split">
       <div>
-        <SectionHeading id="workers-title" title="One pool of workers. Many developers." lede="Work Anywhere, in Vekrun Free, lets one developer run the Engine on their own VPS. Teams turns that into shared infrastructure: a pool of workers your organization hosts, used by the people your policies allow." />
+        <SectionHeading id="workers-title" title="One pool of workers. Many developers." lede="Work Anywhere, in Vekrun Free, lets one developer run Vekrun Core on their own VPS. Teams turns that into shared infrastructure: a pool of workers your organization hosts, used by the people your policies allow." />
         <ul class="ticks">
           <li><Check class="h-4 w-4" aria-hidden="true" />Shared remote worker pools on your own servers</li>
           <li><Check class="h-4 w-4" aria-hidden="true" />Policies decide who can use which workers, for which repositories</li>

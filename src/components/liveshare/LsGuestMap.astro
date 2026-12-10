@@ -1,8 +1,8 @@
 ---
 /**
  * Transparency without a status meeting: what a Live Share guest sees when
- * you choose to share Engine progress. The running app on one side, a
- * read-only, high-level Engine Map on the other, advancing through plan,
+ * you choose to share Core progress. The running app on one side, a
+ * read-only, high-level Core Map on the other, advancing through plan,
  * implementation and verification. No code, prompts, logs, models, costs or
  * memory: only progress.
  *
@@ -20,7 +20,7 @@ const map = [
 const done = ['Agreed', 'Ready', 'Complete', 'Verified'];
 const hidden = ['Source code', 'Prompts', 'Agent conversations', 'Logs', 'Models and costs', 'Engineering Memory'];
 ---
-<figure class="gm" data-ls-guest data-map={JSON.stringify(map.map((m) => m.s))} aria-label="A guest's view: the shared customer portal beside a read-only Engine Map whose outcome, plan, two parts and verification progress to verified">
+<figure class="gm" data-ls-guest data-map={JSON.stringify(map.map((m) => m.s))} aria-label="A guest's view: the shared customer portal beside a read-only Core Map whose outcome, plan, two parts and verification progress to verified">
   <div class="gm-top"><b>Customer portal</b><span><Radio class="h-3.5 w-3.5" aria-hidden="true" />Live progress</span></div>
   <div class="gm-grid">
     <div class="gm-pane">
@@ -30,7 +30,7 @@ const hidden = ['Source code', 'Prompts', 'Agent conversations', 'Logs', 'Models
       <div class="gm-card"><small>Recent invoice</small><b class="is-sm">INV-1042</b><em>Paid</em></div>
     </div>
     <div class="gm-pane">
-      <p class="gm-k">Engine progress</p>
+      <p class="gm-k">Core progress</p>
       <ol class="gm-map">
         {map.map((m) => { const s = m.s[m.s.length - 1]!; return <li class:list={[`gm-${m.k}`, done.includes(s) && 'is-done']} data-node><b>{m.t}</b><span>{s}</span></li>; })}
       </ol>

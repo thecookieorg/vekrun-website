@@ -1,10 +1,10 @@
 /**
- * One engineering run for the Engine page: adding team billing with
+ * One engineering run for Vekrun Core page: adding team billing with
  * per-seat subscriptions, invoices and permissions to the customer portal used
- * across the site. The hero, adaptive planning, Council, Engine Map,
+ * across the site. The hero, adaptive planning, Council, Core Map,
  * verification, resume and delivery sections all tell this same run, so its
  * requirements, Work Items, the failure verification finds and the repair that
- * fixes it read the same everywhere. Product's Engine demos share it too.
+ * fixes it read the same everywhere. Product's Core demos share it too.
  *
  * The Council raises the concurrent-invite race; it becomes the second
  * acceptance criterion; the first implementation passes its tests but misses
@@ -35,7 +35,7 @@ export const agents: Record<AgentId, { name: string; mono: string }> = {
 };
 
 /**
- * The Work Items, shared with Product's Engine Map, Git delivery and spending
+ * The Work Items, shared with Product's Core Map, Git delivery and spending
  * demos. `plan` is the check agreed before work starts, `result` what the
  * first implementation reported and `checks` the final result.
  */

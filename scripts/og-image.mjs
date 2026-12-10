@@ -13,7 +13,7 @@ const images = [
   { file: 'before-and-after', kicker: 'Before & After', title: 'Stop managing AI agents.', sub: 'Start directing engineering.' },
   { file: 'product', kicker: 'Product', title: 'AI should carry the whole lifecycle.', sub: 'Not only the implementation.' },
   { file: 'engineering-memory', kicker: 'Engineering Memory', title: 'Don’t solve the same problem twice.', sub: 'Engineering knowledge should compound.' },
-  { file: 'engine', kicker: 'Engine', title: 'Give it an outcome.', sub: 'Get engineering, not just code.' },
+  { file: 'core', kicker: 'Vekrun Core', title: 'Give it an outcome.', sub: 'Get engineering, not just code.' },
   { file: 'competitive-engineering', kicker: 'Competitive Engineering', title: 'One problem. Multiple solutions.', sub: 'Let the evidence decide.' },
   { file: 'live-share', kicker: 'Live Share', title: 'Don’t send screenshots.', sub: 'Send the app.' },
   { file: 'pr-guardian', kicker: 'PR Guardian', title: 'Review shouldn’t be the bottleneck.', sub: 'Keep pull requests moving.' },

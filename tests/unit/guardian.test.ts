@@ -3,7 +3,7 @@ import { rev, repairs, rounds, maxRounds, findings, statuses, pulls, stateLabel,
 import { revision as factoryRevision } from '@/data/factoryRun';
 
 describe('the PR Guardian scenario', () => {
-  it('continues the Engine’s pull request from the revision it delivered', () => {
+  it('continues Vekrun Core’s pull request from the revision it delivered', () => {
     expect(rev.opened).toBe(factoryRevision);
     expect(ciFailure.on).toBe(rev.opened);
     expect(actionsChecks).toContain(ciFailure.check);

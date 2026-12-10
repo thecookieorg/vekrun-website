@@ -1,7 +1,7 @@
 ---
 /**
  * The Board's signature flow: three monitoring alerts become one shared Work Item,
- * a mapped ticket, an authorized Engine job and a verified pull request that waits
+ * a mapped ticket, an authorized Core job and a verified pull request that waits
  * for a person. The card travels across the columns; the detail panel fills in the
  * linked chain. Markup carries the final state. Demonstration data.
  */
@@ -10,14 +10,14 @@ import DemoControls from '@/components/mock/DemoControls.astro';
 const cols = [
   { id: 'intake', n: 'Intake', cards: [{ t: 'Slow /search on acme-api', m: 'Datadog · error tracking' }] },
   { id: 'ready', n: 'Ready', cards: [{ t: 'ENG-418 Add CSV export', m: 'Linear · acme-api' }] },
-  { id: 'factory', n: 'In Engine', cards: [{ t: 'PAY-77 Payments SDK upgrade', m: 'billing · Implementing' }] },
+  { id: 'factory', n: 'In Core', cards: [{ t: 'PAY-77 Payments SDK upgrade', m: 'billing · Implementing' }] },
   { id: 'review', n: 'In review', cards: [] },
   { id: 'done', n: 'Done', cards: [{ t: 'ENG-402 Rate limit headers', m: 'merged · observed 24 h' }] },
 ];
 const chain = [
   { k: 'incident', t: 'Honeybadger · TypeError in CheckoutTotal', d: '3 alerts merged into one Work Item' },
-  { k: 'ticket', t: 'Jira PAY-81 created and linked', d: 'status mapped: In progress ↔ In Engine' },
-  { k: 'job', t: 'Engine job authorized by Sam', d: 'env 17 · Vekrun agent · plan approved' },
+  { k: 'ticket', t: 'Jira PAY-81 created and linked', d: 'status mapped: In progress ↔ In Core' },
+  { k: 'job', t: 'Core job authorized by Sam', d: 'env 17 · Vekrun agent · plan approved' },
   { k: 'pr', t: 'Pull request opened with its Proof Pack', d: '148 tests pass · browser check · verifier pass' },
   { k: 'review', t: 'Review requested from Priya', d: 'merge waits for a person; then Vekrun watches the error rate' },
 ];
@@ -104,7 +104,7 @@ const chain = [
     const steps: Step[] = [
       { t: 700, run: () => { link(0); meta.textContent = '3 alerts · one Work Item'; } },
       { t: 2000, run: () => { link(1); move('ready', 'Jira PAY-81 · linked'); setState('Ticket linked', 'is-info'); } },
-      { t: 3500, run: () => { link(2); move('factory', 'env 17 · Investigating'); setState('In Engine', 'is-ok'); } },
+      { t: 3500, run: () => { link(2); move('factory', 'env 17 · Investigating'); setState('In Core', 'is-ok'); } },
       { t: 4700, run: () => { meta.textContent = 'env 17 · Verifying'; } },
       { t: 5900, run: () => { link(3); move('review', 'Pull request · Proof Pack verified'); } },
       { t: 7000, run: () => { link(4); setState('Waiting for review', 'is-warn'); } },

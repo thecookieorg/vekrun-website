@@ -30,7 +30,7 @@ export const toolGroups: ToolGroup[] = [
     key: 'agents',
     kind: 'agents',
     title: 'Optional coding agents',
-    line: 'Prefer a coding-agent CLI? Bring it, signed in with your own account. Vekrun can hand it implementation, review or one side of a Competitive Engineering comparison, while Vekrun keeps planning, permissions, verification and delivery. Each Engine task runs in its own isolated environment. None of them is required.',
+    line: 'Prefer a coding-agent CLI? Bring it, signed in with your own account. Vekrun can hand it implementation, review or one side of a Competitive Engineering comparison, while Vekrun keeps planning, permissions, verification and delivery. Each Vekrun Core task runs in its own isolated environment. None of them is required.',
     tools: [
       { id: 'claude-code', name: 'Claude Code', mono: 'Cc' },
       { id: 'codex', name: 'Codex', mono: 'Cx' },
@@ -67,7 +67,7 @@ export const toolGroups: ToolGroup[] = [
     key: 'monitoring',
     kind: 'native',
     title: 'Production monitoring',
-    line: 'Errors and incidents land in Insights, and the Engine investigates them.',
+    line: 'Errors and incidents land in Insights, and Vekrun Core investigates them.',
     tools: [
       { id: 'sentry', name: 'Sentry', mono: 'Se' },
       { id: 'honeybadger', name: 'Honeybadger', mono: 'Hb' },

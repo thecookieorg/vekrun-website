@@ -28,8 +28,8 @@ const faq: [string, string][] = [
   ['Do reviewers need to install Vekrun?', 'No. Reviewers open your Live Share link in an ordinary browser. Nothing to install and no Vekrun account needed.'],
   ['Which applications can I share?', 'Web applications running on your Mac, supported iOS and Android apps running in the simulator or emulator, and supported desktop application windows, including Tauri and Electron apps.'],
   ['Can clients give feedback directly on the application?', 'Yes. Reviewers select an element or region and write their comment. It arrives in your Feedback Inbox with the page and viewport, plus a screenshot, the selected element and the revision wherever the shared target provides them.'],
-  ['How does feedback become engineering work?', 'From the Feedback Inbox you can reply, resolve or reopen feedback, or start an Engine task from it. The Engine investigates, implements and independently verifies the change. Reviewers can’t start engineering work themselves: you decide.'],
-  ['Can clients watch engineering progress?', 'If you choose to. You can share a read-only Engine Map with your guests while the preview is shared. It shows high-level progress, never source code, prompts, logs, models, costs or Engineering Memory.'],
+  ['How does feedback become engineering work?', 'From the Feedback Inbox you can reply, resolve or reopen feedback, or start a Core task from it. Vekrun Core investigates, implements and independently verifies the change. Reviewers can’t start engineering work themselves: you decide.'],
+  ['Can clients watch engineering progress?', 'If you choose to. You can share a read-only Core Map with your guests while the preview is shared. It shows high-level progress, never source code, prompts, logs, models, costs or Engineering Memory.'],
   ['Can I password-protect a link?', 'Yes. Keep a link open or require a password, and revoke access or sign reviewers out whenever you need to.'],
   ['Does the application need to be running?', 'Yes. Live Share serves the application you’ve chosen while it’s running and sharing is on. Stop sharing and the link stops showing it.'],
   ['Does Live Share replace application hosting?', 'No. It’s for reviewing work in progress, not for running your app in production. The link stays the same between sessions, so reviewers always know where to look.'],
@@ -77,13 +77,13 @@ const structuredData = [
       <h2 id="loop-title" class="ch-h">Feedback doesn’t belong in a backlog. It belongs in the workflow.</h2>
       <p class="ch-l">Other tools collect feedback. Vekrun connects it to the engineering work that addresses it: investigated, built, verified and back on the same link for another look.</p>
     </header>
-    <div class="container-site ch-vis"><LsLoop /><p class="ls-more"><a href="/engine/" class="link-more group">How the Engine does the work<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p></div>
+    <div class="container-site ch-vis"><LsLoop /><p class="ls-more"><a href="/core/" class="link-more group">How Vekrun Core does the work<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p></div>
   </section>
 
   <section id="progress" class="chap is-alt anchor" aria-labelledby="progress-title">
     <header class="container-site ch">
       <h2 id="progress-title" class="ch-h">Transparency without another status meeting.</h2>
-      <p class="ch-l">Share a read-only Engine Map beside the app, and stakeholders follow the work from plan to verification without access to your repository, terminal, prompts or agent conversations.</p>
+      <p class="ch-l">Share a read-only Core Map beside the app, and stakeholders follow the work from plan to verification without access to your repository, terminal, prompts or agent conversations.</p>
     </header>
     <div class="container-wide ch-vis"><LsGuestMap /></div>
   </section>

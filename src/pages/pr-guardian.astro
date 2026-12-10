@@ -4,7 +4,7 @@
  * differentiator pages. Opening a pull request isn't the finish line;
  * shipping verified software is.
  *
- * It continues the Engine's story: the pull request in acme/portal, the
+ * It continues Vekrun Core's story: the pull request in acme/portal, the
  * team billing change. One scenario (src/data/guardian.ts) runs through the
  * hero, CI repair, Copilot loop, findings, replies, delivery gate, statuses,
  * budget and history, so its revisions, checks, findings and decisions stay
@@ -34,7 +34,7 @@ import '@/styles/product-kit.css';
 const lifecycle = [
   { t: 'Live Share', d: 'Collaboration between developers and stakeholders', href: '/live-share/' },
   { t: 'Engineering Memory', d: 'Persistent, compounding engineering intelligence', href: '/engineering-memory/' },
-  { t: 'Engine', d: 'Coordinated, outcome-driven engineering', href: '/engine/' },
+  { t: 'Core', d: 'Coordinated, outcome-driven engineering', href: '/core/' },
   { t: 'Competitive Engineering', d: 'Decisions backed by implementation evidence', href: '/competitive-engineering/' },
   { t: 'PR Guardian', d: 'Continuous progress after the pull request opens', here: true },
 ];
@@ -42,7 +42,7 @@ const faq: [string, string][] = [
   ['What is Vekrun PR Guardian?', 'PR Guardian looks after your GitHub pull requests once they’re open. It monitors checks and reviews, turns failed CI checks and actionable review findings into repair Work Items, verifies each repair independently, and publishes fixes, replies and statuses within the permissions you grant. It can merge only when you’ve separately authorized it.'],
   ['Which Git providers does it support?', 'PR Guardian works with GitHub, including GitHub Actions and GitHub Copilot reviews. Vekrun also delivers merge requests to GitLab, but PR Guardian’s monitoring and repair automation is for GitHub.'],
   ['Can it monitor pull requests that Vekrun didn’t create?', 'Yes. In a repository you enroll, PR Guardian discovers the eligible open pull requests, whoever opened them. Your configured scope decides what’s eligible, including target branches and whether drafts or pull requests from forks are included.'],
-  ['Can it investigate and repair failed GitHub Actions checks?', 'Yes. The failure’s context, such as the failing check, its log and the revision, becomes a targeted repair Work Item. The Engine investigates and fixes the cause, and GitHub Actions then runs again on the updated revision to report its own result.'],
+  ['Can it investigate and repair failed GitHub Actions checks?', 'Yes. The failure’s context, such as the failing check, its log and the revision, becomes a targeted repair Work Item. Vekrun Core investigates and fixes the cause, and GitHub Actions then runs again on the updated revision to report its own result.'],
   ['Does it verify repairs before publishing them?', 'Always. Each repair is verified independently, apart from the agent that wrote it, and gets a Proof Pack. A fix that doesn’t pass isn’t published. When it does pass, it’s pushed only with your permission and only onto the expected head, never with a force push.'],
   ['How does it work with GitHub Copilot?', 'PR Guardian reads Copilot’s review of the current revision, classifies each finding, routes actionable defects and concrete suggestions into repair Work Items and verifies the result. With your permission it replies, resolves fixed threads and requests another Copilot review of the new head. If your repository already requests a review on every push, it waits for that one instead of asking twice. Rounds are bounded by the limit you set, and a review that hasn’t arrived is never treated as complete.'],
   ['Does it automatically accept every review suggestion?', 'No. Findings are classified as defects, suggestions, questions, style notes or informational comments. Actionable defects and concrete suggestions become repair Work Items, and a suggestion can be investigated and declined with evidence. Questions, style notes and informational comments are kept for your team and don’t become repair tasks. Review comments are treated as data: they can’t grant permissions, approve a pull request or override your policies.'],
@@ -51,7 +51,7 @@ const faq: [string, string][] = [
   ['Can it automatically merge pull requests?', 'Only in Deliver mode, with a separate merge authorization, using the method you choose: squash, merge commit or rebase. Before merging, PR Guardian reassesses the exact head, its evidence, the required checks and your policies. Required reviews, branch protection and organization rules still apply.'],
   ['Can it approve pull requests on my behalf?', 'No. PR Guardian never submits a GitHub approval. Its commit statuses and Copilot rounds are evidence, not a substitute for a required human review.'],
   ['What happens when someone pushes a new commit?', 'Earlier decisions don’t carry over. Actions are bound to the head they were evaluated for, so a new commit closes the delivery gate, and PR Guardian reassesses the new head’s evidence, checks, policies and authorization before anything else happens.'],
-  ['How do I control review rounds and spending?', 'You set how many Copilot review rounds a pull request may use, and weekly spending limits for each repository, with optional limits per pull request. The limits use the Engine’s usage ledger and take part in admitting each paid model call: a call that can’t fit waits, and nothing is charged.'],
+  ['How do I control review rounds and spending?', 'You set how many Copilot review rounds a pull request may use, and weekly spending limits for each repository, with optional limits per pull request. The limits use Vekrun Core’s usage ledger and take part in admitting each paid model call: a call that can’t fit waits, and nothing is charged.'],
   ['Can I pause a pull request or stop all automation?', 'Yes. Pause a single pull request, or use the emergency stop to halt new autonomous actions across every repository. Work, evidence and history are kept. Completed actions aren’t undone, and a request already sent to GitHub finishes. Automation resumes only when a person authorizes it.'],
   ['Does PR Guardian continue when my Mac is off?', 'PR Guardian runs where Vekrun runs: on your Mac, or on a remote worker you’ve set up. If neither is running, monitoring pauses, and when it starts again PR Guardian reassesses each pull request from its current state.'],
   ['Does merging automatically deploy my application?', 'No. Deployment always needs its own authorization of the exact plan. Merging a pull request never grants it.'],
@@ -98,11 +98,11 @@ const structuredData = [
   <section id="ci-repair" class="chap anchor" aria-labelledby="ci-title">
     <header class="container-site ch">
       <h2 id="ci-title" class="ch-h">A red check becomes engineering work.</h2>
-      <p class="ch-l">A failed GitHub Actions check becomes a targeted repair Work Item in the Engine. The cause is investigated, fixed and verified independently before anything returns to the pull request. Then GitHub runs its own checks on the new revision, because Vekrun’s verification and your CI are separate evidence.</p>
+      <p class="ch-l">A failed GitHub Actions check becomes a targeted repair Work Item in Vekrun Core. The cause is investigated, fixed and verified independently before anything returns to the pull request. Then GitHub runs its own checks on the new revision, because Vekrun’s verification and your CI are separate evidence.</p>
     </header>
     <div class="container-wide ch-vis">
       <CiRepair />
-      <p class="pg-more"><a href="/engine/" class="link-more group">Explore the Engine<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+      <p class="pg-more"><a href="/core/" class="link-more group">Explore Vekrun Core<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </div>
   </section>
 
@@ -189,7 +189,7 @@ const structuredData = [
   <section id="memory" class="chap is-alt anchor" aria-labelledby="memory-title">
     <header class="container-site ch">
       <h2 id="memory-title" class="ch-h">Every verified repair can make future engineering better informed.</h2>
-      <p class="ch-l">PR Guardian isn’t a separate review bot. It runs on the same Engine, verification and evidence as the rest of Vekrun, so applicable verified learning from its repairs is kept in Engineering Memory and informs the work that follows. With Vekrun Teams, that learning reaches every developer in your organization.</p>
+      <p class="ch-l">PR Guardian isn’t a separate review bot. It runs on the same Core, verification and evidence as the rest of Vekrun, so applicable verified learning from its repairs is kept in Engineering Memory and informs the work that follows. With Vekrun Teams, that learning reaches every developer in your organization.</p>
     </header>
     <div class="container-wide ch-vis">
       <IntelligenceLoop />
@@ -232,7 +232,7 @@ const structuredData = [
       <p class="close-sub">Keep your pull requests moving toward verified delivery, within the engineering boundaries you define.</p>
       <div class="pg-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
-        <Button href="/engine/" size="lg" variant="secondary">Explore the Engine</Button>
+        <Button href="/core/" size="lg" variant="secondary">Explore Vekrun Core</Button>
       </div>
       <p class="close-fine">Included in Vekrun Free · Your GitHub repositories · Your policies. Model and infrastructure costs are billed by your providers.</p>
     </div>

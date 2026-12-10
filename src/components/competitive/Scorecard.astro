@@ -39,7 +39,7 @@ const groups: Group[] = [
     { key: 'rollback', t: 'Rollback demonstrated', v: () => 'Yes', use: 'evidence', from: 'Disposable copy', about: 'The change was undone on a disposable copy, then the payment suite and the invariant were rerun and held. It shows the change can be undone under the tested conditions.' },
   ] },
   { t: 'For information', rows: [
-    { key: 'minutes', t: 'Execution duration', v: (c) => `${c.minutes} min`, use: 'info', from: 'Engine run', about: 'How long each candidate took to build and verify. Shown for information; it never decides the recommendation.' },
+    { key: 'minutes', t: 'Execution duration', v: (c) => `${c.minutes} min`, use: 'info', from: 'Core run', about: 'How long each candidate took to build and verify. Shown for information; it never decides the recommendation.' },
   ] },
 ];
 const rows = groups.flatMap((g) => g.rows);

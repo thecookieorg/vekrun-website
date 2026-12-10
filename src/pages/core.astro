@@ -1,15 +1,15 @@
 ---
 /**
- * Vekrun Engine: its own landing page. Not another coding agent, chat
+ * Vekrun Core: its own landing page. Not another coding agent, chat
  * interface or multi-agent orchestrator: an outcome-driven engineering
  * system. You define the outcome. Vekrun coordinates the engineering. You
  * review the evidence.
  *
  * One engineering run (src/data/factoryRun.ts), team billing for the customer
- * portal, goes through the hero, planning, Council, Engine Map, verification,
+ * portal, goes through the hero, planning, Council, Core Map, verification,
  * resume and delivery, so its criteria, Work Items, the failure verification
- * finds and its repair stay the same across the page. The personal Engine
- * is in Vekrun Free; connected Engines are part of Teams.
+ * finds and its repair stay the same across the page. The personal Vekrun Core
+ * is in Vekrun Free; connected Cores are part of Teams.
  */
 import Base from '@/layouts/Base.astro';
 import Button from '@/components/Button.astro';
@@ -51,35 +51,35 @@ const council = {
   ],
 };
 const faq: [string, string][] = [
-  ['What is the Vekrun Engine?', 'The part of Vekrun that turns an outcome into verified software. It plans the work, coordinates agents across parallel Work Items in isolated environments, verifies the result independently against the criteria you agreed, repairs what fails and delivers a pull request with its evidence.'],
-  ['How is it different from a coding agent?', 'A coding agent writes code in a session and tells you it’s done. The Engine coordinates the whole engineering process around agents like Claude Code and Codex: requirements, planning, dependencies, isolated execution, independent verification, repair and governed delivery. You get evidence, not a completion message.'],
+  ['What is the Vekrun Core?', 'The part of Vekrun that turns an outcome into verified software. It plans the work, coordinates agents across parallel Work Items in isolated environments, verifies the result independently against the criteria you agreed, repairs what fails and delivers a pull request with its evidence.'],
+  ['How is it different from a coding agent?', 'A coding agent writes code in a session and tells you it’s done. Vekrun Core coordinates the whole engineering process around agents like Claude Code and Codex: requirements, planning, dependencies, isolated execution, independent verification, repair and governed delivery. You get evidence, not a completion message.'],
   ['Can it work with my existing repository?', 'Yes. Vekrun reads your project’s configuration and prepares what it needs, such as runtimes, dependencies, databases, services and tests, for Rails, Laravel, Django, Next.js, Expo, Flutter, Cloudflare Workers and more. Native platforms that need tools like Xcode say so up front.'],
   ['Does every request require multiple agents?', 'No. The Coordinator sizes the work. A small fix takes a direct path with one agent and a focused check; complex work gets architecture analysis, clarifying questions, the Council and parallel Work Items only where they pay off.'],
   ['Can several Work Items run in parallel?', 'Yes. Independent Work Items run at the same time, each in its own isolated environment. Work that depends on others waits for its prerequisites, and everything integrates in dependency order.'],
-  ['Can I use Claude Code and Codex?', 'Yes. Connected coding agents like Claude Code and Codex can take roles in the Engine, alongside Vekrun’s own agent, model providers and local models. You choose who does what, within each role’s eligibility.'],
+  ['Can I use Claude Code and Codex?', 'Yes. Connected coding agents like Claude Code and Codex can take roles in Vekrun Core, alongside Vekrun’s own agent, model providers and local models. You choose who does what, within each role’s eligibility.'],
   ['How does Vekrun verify engineering work?', 'Independently. After the agents finish, Vekrun checks the integrated result against every acceptance criterion with tests, browser runs and an independent review, and records the evidence in a Proof Pack tied to the tested revision. Passing tests alone is never treated as a verified outcome.'],
   ['What happens when verification fails?', 'The outcome isn’t verified. The failure goes back to the Work Item responsible as a repair, the relevant checks run again, and only a revision that meets every required criterion is delivered.'],
   ['What happens if I close Vekrun or restart my Mac?', 'Local work stops while Vekrun is closed. When it opens again, the same Work Item continues from the step that stopped, reusing its plan, a compatible environment, collected commits and baseline results that still apply.'],
   ['Can I run engineering work on my own server?', 'Yes. With Work Anywhere, supported execution runs on a server you control, so heavier work happens away from your laptop while you follow it from your Mac.'],
   ['Can I control AI spending?', 'Yes. Set a budget for each goal. Confirmed spending and amounts reserved for calls awaiting their final price are always visible, and a paid call that wouldn’t safely fit is stopped before it runs. Usage covered by a subscription you already have is shown as included.'],
   ['Does Vekrun automatically merge or deploy software?', 'It merges only when you allow it. Vekrun opens a pull request or merge request with its evidence. On GitHub, PR Guardian can merge automatically when you’ve explicitly authorized it and your repository’s policies, branch protection and required checks permit it; otherwise merging follows your review. Deployment is separate: it’s prepared on its own and needs your approval of the exact plan. Merging a pull request never approves a deployment.'],
-  ['Is the Engine included in Vekrun Free?', 'Yes. The personal Engine is part of Vekrun Free, with your choice of AI. There’s no separate Engine subscription and no per-agent pricing. Connecting Engines across a team is part of Vekrun Teams.'],
+  ['Is Vekrun Core included in Vekrun Free?', 'Yes. The personal Vekrun Core is part of Vekrun Free, with your choice of AI. There’s no separate Core subscription and no per-agent pricing. Connecting every developer’s Vekrun Core across a team is part of Vekrun Teams.'],
 ];
-const description = 'Turn engineering requests into verified software with Vekrun’s Engine. Coordinate AI agents, parallel Work Items, isolated environments, independent verification and governed delivery.';
+const description = 'Turn engineering requests into verified software with Vekrun Core. Coordinate AI agents, parallel Work Items, isolated environments, independent verification and governed delivery.';
 const structuredData = [
-  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Vekrun Engine', url: `${site.url}/engine/`, description },
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Vekrun Core', url: `${site.url}/core/`, description },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Engine" fullTitle="Vekrun Engine — Outcome-Driven AI Software Engineering" image="/og/engine.png" structuredData={structuredData} description={description}>
+<Base title="Core" fullTitle="Vekrun Core — Outcome-Driven AI Software Engineering" image="/og/core.png" structuredData={structuredData} description={description}>
   <section class="af-hero" aria-labelledby="page-title">
     <div class="container-site af-hero-copy">
-      <p class="af-k">Vekrun Engine</p>
+      <p class="af-k">Vekrun Core</p>
       <h1 id="page-title" class="af-h1">Give it an outcome.<span>Get engineering, not just code.</span></h1>
       <p class="af-lede">Generating code is not delivering engineering. Someone still has to plan the work, check it, repair what fails and ship it. That someone shouldn’t be you, every time.</p>
       <div class="af-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
-        <Button href="#map" size="lg" variant="secondary">Explore the Engine</Button>
+        <Button href="#map" size="lg" variant="secondary">Explore Vekrun Core</Button>
       </div>
       <p class="af-trust">Your models · Your infrastructure · Your engineering standards</p>
     </div>
@@ -90,7 +90,7 @@ const structuredData = [
   <section id="intake" class="chap anchor" aria-labelledby="intake-title">
     <header class="container-site ch">
       <h2 id="intake-title" class="ch-h">Work comes from everywhere. It moves forward here.</h2>
-      <p class="ch-l">Start from a sentence, a ticket, a production error, a client’s Live Share comment, a Claude Code or Codex session, or a design. Its context arrives with it, next to your skills, references and attachments. You don’t restructure how you work; the Engine becomes where it all gets done.</p>
+      <p class="ch-l">Start from a sentence, a ticket, a production error, a client’s Live Share comment, a Claude Code or Codex session, or a design. Its context arrives with it, next to your skills, references and attachments. You don’t restructure how you work; Vekrun Core becomes where it all gets done.</p>
     </header>
     <div class="container-wide ch-vis">
       <IntakeHub />
@@ -203,7 +203,7 @@ const structuredData = [
   <section id="delivery" class="chap anchor" aria-labelledby="delivery-title">
     <header class="container-site ch">
       <h2 id="delivery-title" class="ch-h">Verified software. Ready for your review.</h2>
-      <p class="ch-l">The Engine doesn’t stop when the agents do. Verified work becomes a pull request or merge request with the evidence to review it, stays looked after on GitHub, and reaches deployment only with your separate approval.</p>
+      <p class="ch-l">Vekrun Core doesn’t stop when the agents do. Verified work becomes a pull request or merge request with the evidence to review it, stays looked after on GitHub, and reaches deployment only with your separate approval.</p>
     </header>
     <div class="container-wide ch-vis"><DeliveryFlow /></div>
   </section>
@@ -211,12 +211,12 @@ const structuredData = [
   <section id="memory" class="chap is-alt anchor" aria-labelledby="memory-title">
     <header class="container-site ch">
       <h2 id="memory-title" class="ch-h">Engineering that compounds.</h2>
-      <p class="ch-l"><b class="af-strong">The Engine creates engineering outcomes. Engineering Memory keeps what they teach.</b> Before work starts, the Engine recalls the code, decisions and verified lessons that apply; when it’s verified, the outcome joins Memory for the next request.</p>
+      <p class="ch-l"><b class="af-strong">Vekrun Core creates engineering outcomes. Engineering Memory keeps what they teach.</b> Before work starts, Vekrun Core recalls the code, decisions and verified lessons that apply; when it’s verified, the outcome joins Memory for the next request.</p>
     </header>
     <div class="container-wide ch-vis">
       <MemoryLoop more={{ href: '/engineering-memory/', t: 'Explore Engineering Memory' }} controls="end" />
       <div class="af-teams">
-        <p><b>Connected Engines with Vekrun Teams.</b> Each developer’s Engine runs on their own Mac; with Teams, what one proves and learns reaches everyone, and Work Items can be handed from one developer to another.</p>
+        <p><b>Connected Vekrun Cores with Vekrun Teams.</b> Each developer’s Vekrun Core runs on their own Mac; with Teams, what one proves and learns reaches everyone, and Work Items can be handed from one developer to another.</p>
         <p class="af-more"><a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href={teamsInterestMailto} class="link-more group">Register Teams interest<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
       </div>
     </div>
@@ -245,7 +245,7 @@ const structuredData = [
 
   <section class="close" aria-labelledby="close-title">
     <div class="container-site">
-      <p class="af-k">Vekrun Engine</p>
+      <p class="af-k">Vekrun Core</p>
       <h2 id="close-title" class="close-lines"><span>Stop coordinating agents.</span><span>Start directing engineering.</span><span>Ship with evidence.</span></h2>
       <p class="close-sub">One intelligent engineering workspace, from the outcome you define to the software you deliver.</p>
       <div class="af-cta">

@@ -161,7 +161,7 @@ export const footerColumns: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Product', href: '/product/' },
       { label: 'How It Works', href: '/how-it-works/' },
-      { label: 'Engine', href: '/engine/' },
+      { label: 'Vekrun Core', href: '/core/' },
       { label: 'Competitive Engineering', href: '/competitive-engineering/' },
       { label: 'Live Share', href: '/live-share/' },
       { label: 'Engineering Memory', href: '/engineering-memory/' },

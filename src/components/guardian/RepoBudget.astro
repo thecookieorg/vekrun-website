@@ -1,7 +1,7 @@
 ---
 /**
  * Autonomous engineering, predictable boundaries. acme/portal's weekly
- * budget fills as review and repair work is recorded in the Engine's usage
+ * budget fills as review and repair work is recorded in Vekrun Core's usage
  * ledger, with a reservation held for a call still running. A proposed paid
  * call is admitted only if its maximum cost fits every applicable limit: the
  * repository's, its pull request's and its Work Item's. Otherwise it's held
@@ -57,7 +57,7 @@ const fits = b.proposed.max <= remaining;
       <ul class="rb-notes">
         <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span><b>Subscription-included usage</b> is tracked separately: {b.included}.</span></li>
         <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span><b>{b.unknown} calls with unknown prices</b> are listed, never counted as $0.</span></li>
-        <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span>Repository, pull request and Work Item limits use the Engine’s usage ledger and all take part in admitting each paid call. Your providers’ own billing controls still apply, and provider subscriptions and infrastructure are billed by your providers.</span></li>
+        <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span>Repository, pull request and Work Item limits use Vekrun Core’s usage ledger and all take part in admitting each paid call. Your providers’ own billing controls still apply, and provider subscriptions and infrastructure are billed by your providers.</span></li>
       </ul>
     </div>
   </div>

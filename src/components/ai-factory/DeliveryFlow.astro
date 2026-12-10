@@ -3,7 +3,7 @@
  * Delivery is part of engineering: verified Work Items integrate in
  * dependency order, the delivery decision checks the required gates, and a
  * pull request (or GitLab merge request) opens with its Proof Pack. On GitHub,
- * PR Guardian keeps the loop going: a failed CI check returns to the Engine,
+ * PR Guardian keeps the loop going: a failed CI check returns to Vekrun Core,
  * the verified fix is pushed, and the check is reported as passed only once
  * external CI says so. Deployment is prepared separately and waits for its own
  * approval of the exact plan; merging never grants it.
@@ -25,14 +25,14 @@ const stations = [
 const gates: [string, string][] = [['All 6 criteria verified', 'ok'], ['Evidence matches the branch head', 'ok'], ['Branch protection respected', 'ok'], ['Your review and approval', 'warn']];
 const feed: { s: string; t: string }[] = [
   { s: 'fail', t: `GitHub Actions: ${ciFailure.check} failed on ${rev.opened}` },
-  { s: 'run', t: 'Returned to the Engine as a repair Work Item' },
+  { s: 'run', t: 'Returned to Vekrun Core as a repair Work Item' },
   { s: 'ok', t: `Fix verified independently, then pushed as ${rev.ciFix}` },
   { s: 'wait', t: `GitHub Actions running on ${rev.ciFix}…` },
   { s: 'ok', t: 'GitHub Actions passed' },
 ];
 const icon = { ok: Check, fail: X, run: RefreshCw, wait: Clock } as Record<string, typeof Check>;
 ---
-<figure class="df" data-delivery aria-label={`Verified Work Items integrate in dependency order, pass the delivery gates and open a pull request with its Proof Pack. On GitHub, PR Guardian returns a failed CI check to the Engine, pushes a verified fix and reports success once external CI passes. Deployment is prepared separately and waits for its own approval.`}>
+<figure class="df" data-delivery aria-label={`Verified Work Items integrate in dependency order, pass the delivery gates and open a pull request with its Proof Pack. On GitHub, PR Guardian returns a failed CI check to Vekrun Core, pushes a verified fix and reports success once external CI passes. Deployment is prepared separately and waits for its own approval.`}>
   <div class="pk-stage is-grid df-stage">
     <ol class="df-line">
       {stations.map((s, i) => (
