@@ -3,7 +3,7 @@
  * Delivery is part of engineering: verified Work Items integrate in
  * dependency order, the delivery decision checks the required gates, and a
  * pull request (or GitLab merge request) opens with its Proof Pack. On GitHub,
- * PR Guardian keeps the loop going: a failed CI check returns to the Factory,
+ * PR Guardian keeps the loop going: a failed CI check returns to the Engine,
  * the verified fix is pushed, and the check is reported as passed only once
  * external CI says so. Deployment is prepared separately and waits for its own
  * approval of the exact plan; merging never grants it.
@@ -12,7 +12,7 @@
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
-import { pr, revision } from '@/data/factoryRun';
+import { revision } from '@/data/factoryRun';
 import { ciFailure, rev } from '@/data/guardian';
 import { ShieldCheck, GitMerge, ListChecks, GitPullRequest, RefreshCw, Rocket, Check, X, Clock, UserCheck } from '@lucide/astro';
 
@@ -20,19 +20,19 @@ const stations = [
   { i: ShieldCheck, t: 'Verified Work Items', d: '4 of 4, independently checked' },
   { i: GitMerge, t: 'Integration', d: 'In dependency order, on one branch' },
   { i: ListChecks, t: 'Delivery decision', d: 'Required gates and approvals' },
-  { i: GitPullRequest, t: 'Pull or merge request', d: `${pr}, with its Proof Pack` },
+  { i: GitPullRequest, t: 'Pull or merge request', d: 'Opened with its Proof Pack' },
 ];
 const gates: [string, string][] = [['All 6 criteria verified', 'ok'], ['Evidence matches the branch head', 'ok'], ['Branch protection respected', 'ok'], ['Your review and approval', 'warn']];
 const feed: { s: string; t: string }[] = [
   { s: 'fail', t: `GitHub Actions: ${ciFailure.check} failed on ${rev.opened}` },
-  { s: 'run', t: 'Returned to the Factory as a repair Work Item' },
+  { s: 'run', t: 'Returned to the Engine as a repair Work Item' },
   { s: 'ok', t: `Fix verified independently, then pushed as ${rev.ciFix}` },
   { s: 'wait', t: `GitHub Actions running on ${rev.ciFix}…` },
   { s: 'ok', t: 'GitHub Actions passed' },
 ];
 const icon = { ok: Check, fail: X, run: RefreshCw, wait: Clock } as Record<string, typeof Check>;
 ---
-<figure class="df" data-delivery aria-label={`Verified Work Items integrate in dependency order, pass the delivery gates and open pull request ${pr} with its Proof Pack. On GitHub, PR Guardian returns a failed CI check to the Factory, pushes a verified fix and reports success once external CI passes. Deployment is prepared separately and waits for its own approval.`}>
+<figure class="df" data-delivery aria-label={`Verified Work Items integrate in dependency order, pass the delivery gates and open a pull request with its Proof Pack. On GitHub, PR Guardian returns a failed CI check to the Engine, pushes a verified fix and reports success once external CI passes. Deployment is prepared separately and waits for its own approval.`}>
   <div class="pk-stage is-grid df-stage">
     <ol class="df-line">
       {stations.map((s, i) => (

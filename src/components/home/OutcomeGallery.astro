@@ -7,13 +7,13 @@
  * request. The previews move only while on screen and never under reduced
  * motion. Demonstration data.
  */
-import { LayoutDashboard, Smartphone, Gauge, Bug, ArrowRight, GitPullRequest, Check } from '@lucide/astro';
+import { Bug, ArrowRight, GitPullRequest, Check } from '@lucide/astro';
 
 const outcomes = [
-  { k: 'saas', i: LayoutDashboard, t: 'Build a SaaS product', d: 'From requirements to a working application.' },
-  { k: 'mobile', i: Smartphone, t: 'Build mobile experiences', d: 'Implement and verify real application flows.' },
-  { k: 'improve', i: Gauge, t: 'Improve existing software', d: 'Make changes with measurable evidence.' },
-  { k: 'fix', i: Bug, t: 'Fix and deliver', d: 'Turn a reported problem into a reviewable change.' },
+  { k: 'saas', t: 'Build a SaaS dashboard', d: 'Turn billing requirements into a subscription dashboard.' },
+  { k: 'mobile', t: 'Build a mobile app', d: 'Build and test an order tracking flow.' },
+  { k: 'improve', t: 'Speed up a slow page', d: 'Compare invoice load times before and after a code change.' },
+  { k: 'fix', t: 'Fix a reported bug', d: 'Review a pull request that fixes the currency on invoices.' },
 ];
 const bars = [38, 52, 46, 64, 58, 76, 88];
 ---
@@ -48,14 +48,14 @@ const bars = [38, 52, 46, 64, 58, 76, 88];
           )}
           {o.k === 'fix' && (
             <div class="og-fix">
-              <span class="og-issue"><Bug class="h-3.5 w-3.5" /><span><b>#341</b> Invoices show the wrong currency</span></span>
+              <span class="og-issue"><Bug class="h-3.5 w-3.5" /><span><b>Issue</b> Invoices show the wrong currency</span></span>
               <span class="og-arrow"><ArrowRight class="h-4 w-4" /></span>
-              <span class="og-pr"><GitPullRequest class="h-3.5 w-3.5" /><span><b>PR #342</b> Use the account’s currency</span></span>
+              <span class="og-pr"><GitPullRequest class="h-3.5 w-3.5" /><span><b>Pull request</b> Use the account’s currency</span></span>
               <span class="og-ok"><Check class="h-3 w-3" />Reproduced, fixed, verified</span>
             </div>
           )}
         </div>
-        <h3><o.i class="h-4 w-4" aria-hidden="true" />{o.t}</h3>
+        <h3>{o.t}</h3>
         <p>{o.d}</p>
       </li>
     ))}
@@ -66,11 +66,9 @@ const bars = [38, 52, 46, 64, 58, 76, 88];
   .og-grid { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
   @media (min-width: 40rem) { .og-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 72rem) { .og-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .og-card { display: flex; flex-direction: column; padding: 0.9rem 0.9rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), transform 400ms var(--ease-out); }
-  .og-card:hover { border-color: var(--border-interactive); box-shadow: var(--glow-accent), 0 18px 48px -26px color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-3px); }
-  .og-view { display: grid; place-items: center; height: 11.5rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: radial-gradient(ellipse 80% 80% at 50% 100%, color-mix(in srgb, var(--accent) 8%, var(--background)) 0%, var(--background) 70%); overflow: hidden; }
-  .og-card h3 { margin: 1rem 0.2rem 0; display: flex; align-items: center; gap: 0.45rem; font-size: 1.05rem; font-weight: 630; color: var(--foreground); }
-  .og-card h3 :global(svg) { color: var(--accent-text); }
+  .og-card { min-width: 0; }
+  .og-view { display: grid; place-items: center; height: 11.5rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); overflow: hidden; }
+  .og-card h3 { margin: 1rem 0.2rem 0; font-size: 1.05rem; font-weight: 630; color: var(--foreground); }
   .og-card > p { margin: 0.35rem 0.2rem 0; font-size: 0.92rem; line-height: 1.5; color: var(--foreground-secondary); }
 
   /* SaaS dashboard */
@@ -127,8 +125,6 @@ const bars = [38, 52, 46, 64, 58, 76, 88];
   @keyframes og-in { 0%, 20% { opacity: 0; transform: translateY(6px); } 35%, 100% { opacity: 1; transform: none; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .og-card { transition: none; }
-    .og-card:hover { transform: none; }
     :global(.og.is-live) * { animation: none !important; }
   }
 </style>

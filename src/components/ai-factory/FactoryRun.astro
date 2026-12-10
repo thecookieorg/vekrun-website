@@ -1,6 +1,6 @@
 ---
 /**
- * The AI Factory page's signature: the team billing run on its Factory Map.
+ * The Engine page's signature: the team billing run on its Engine Map.
  * The outcome is planned while its environment is prepared; three independent
  * Work Items run at once and Team settings UI waits for the two it depends
  * on. Work integrates in dependency order, independent verification finds the
@@ -14,7 +14,7 @@
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
 import AgentMark from '@/components/ai-factory/AgentMark.astro';
-import { wiById, criteria, pr, revision, firstRevision, repo, agents, type AgentId } from '@/data/factoryRun';
+import { wiById, criteria, revision, firstRevision, repo, agents, type AgentId } from '@/data/factoryRun';
 import { ChevronLeft, ChevronRight, Network } from '@lucide/astro';
 
 // Stages of the run, as numbered by the beats in the script below.
@@ -72,8 +72,8 @@ const nodes: N[] = [
     { k: 'Sent to', v: [[-1, 'Waits for verification'], [B.repair, 'Seat permissions only; the rest stays as it was']] },
     { k: 'Result', v: [[-1, 'Reported after the repair'], [B.revised, 'Seat count locked in the invite, with a 20-invite test']] },
   ] },
-  { id: 'deliver', t: 'Delivery', x: 1125, y: 240, layer: 7, done: `PR ${pr} with its Proof Pack`, after: 'Verification', rows: [
-    { k: 'Pull request', v: [[-1, 'Opened once the outcome is verified'], [B.delivered, `${pr} on GitHub, from ${repo}`]] },
+  { id: 'deliver', t: 'Delivery', x: 1125, y: 240, layer: 7, done: 'Pull request with its Proof Pack', after: 'Verification', rows: [
+    { k: 'Pull request', v: [[-1, 'Opened once the outcome is verified'], [B.delivered, `On GitHub, from ${repo}`]] },
     { k: 'Evidence', v: [[-1, 'A Proof Pack for the verified revision'], [B.delivered, `Proof Pack on revision ${revision}`]] },
     always('Merge', 'Waits for your review and approval'),
   ] },
@@ -100,7 +100,7 @@ const sel = 'deliver';
 <div class="fr" data-factory-run>
   <div class="pk-stage is-grid fr-stage">
     <div class="fr-top">
-      <p class="fr-title"><span class="fr-ic"><Network class="h-4 w-4" aria-hidden="true" /></span><span><b>AI Factory Map</b><small>Team billing · {repo}</small></span></p>
+      <p class="fr-title"><span class="fr-ic"><Network class="h-4 w-4" aria-hidden="true" /></span><span><b>Engine Map</b><small>Team billing · {repo}</small></span></p>
       <p class="fr-counts">
         <span><b data-count="wi">4</b>/4 Work Items done</span>
         <span><b data-count="crit">6</b>/{criteria.length} criteria verified</span>
@@ -134,7 +134,7 @@ const sel = 'deliver';
     </div>
 
     <div class="fr-foot">
-      <p class="fr-say" data-say>The verified outcome becomes pull request {pr}, ready for your review with its Proof Pack.</p>
+      <p class="fr-say" data-say>The verified outcome becomes a pull request, ready for your review with its Proof Pack.</p>
       <div class="fr-insp pk-card" id="fr-insp">
         {nodes.map((n) => (
           <div class:list={['fr-card', n.id !== sel && 'is-off']} data-insp={n.id} inert={n.id !== sel}>
@@ -169,7 +169,7 @@ const sel = 'deliver';
 <script>
   import { createSequence, type Step } from '@/scripts/sequence';
   import { live } from '@/scripts/product';
-  import { pr, revision, firstRevision } from '@/data/factoryRun';
+  import { revision, firstRevision } from '@/data/factoryRun';
   type St = 'idle' | 'run' | 'wait' | 'done' | 'fail';
   type Beat = { t: number; say: string; focus: string; set: Record<string, [St, string]>; wi?: number; crit?: number };
   const beats: Beat[] = [
@@ -187,7 +187,7 @@ const sel = 'deliver';
     { t: 17200, focus: 'verify', say: `The repair is a new revision, ${revision}. Results from ${firstRevision} belong to that revision, so nothing is verified until it’s checked again.`, set: { repair: ['done', 'Seat limit enforced'], wi4: ['done', 'Repaired · 13 tests'], integrate: ['done', `Repair integrated · ${revision}`], verify: ['wait', 'New revision to check'] }, wi: 4, crit: 0 },
     { t: 18900, focus: 'verify', say: 'Verification re-tests the seat limit with 20 parallel invites, reruns the regressions and confirms the other criteria still apply.', set: { verify: ['run', `Checking ${revision}…`] } },
     { t: 20500, focus: 'verify', say: `All six criteria hold on revision ${revision}.`, set: { verify: ['done', `6 of 6 on ${revision}`] }, crit: 6 },
-    { t: 21700, focus: 'deliver', say: `The verified outcome becomes pull request ${pr}, ready for your review with its Proof Pack.`, set: { deliver: ['done', `PR ${pr} with its Proof Pack`] } },
+    { t: 21700, focus: 'deliver', say: 'The verified outcome becomes a pull request, ready for your review with its Proof Pack.', set: { deliver: ['done', 'Pull request with its Proof Pack'] } },
   ];
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-factory-run]')) {

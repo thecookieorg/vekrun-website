@@ -1,6 +1,6 @@
 ---
 /**
- * The homepage centrepiece: the AI Factory as an illustrative concept. One focal
+ * The homepage centrepiece: the Engine as an illustrative concept. One focal
  * Coordinator composer, projects on the left, jobs across several projects in the
  * middle, and the selected job's Proof Pack and Inbox request on the right.
  * Markup carries the final state (the new job ready for review); the script
@@ -24,13 +24,13 @@ const projects = [
 ];
 ---
 <figure class="fh" data-demo-root="factory" data-factory>
-  <Window title="Vekrun" crumbs={['AI Factory']} class="fh-win">
+  <Window title="Vekrun" crumbs={['Engine']} class="fh-win">
     <span slot="status" class="live"><i></i><span data-f-live>3 jobs running</span></span>
     <div class="fh-grid">
       <aside class="fh-nav" aria-label="Projects and places">
         <p class="fh-k">Places</p>
         <ul class="fh-places">
-          <li class="is-on">AI Factory</li>
+          <li class="is-on">Engine</li>
           <li>Board</li>
           <li>Inbox <span class="fh-count" data-f-inbox-count>1</span></li>
           <li>Memory</li>
@@ -77,12 +77,12 @@ const projects = [
             <li data-p="2"><span class="pill is-ok">pass</span><span>Browser check<small>checkout with a discount code</small></span></li>
             <li data-p="2" class="fh-shot" aria-hidden="true"><i></i><i></i><i></i><b>Total $42.10</b></li>
             <li data-p="3"><span class="pill is-ok">pass</span><span>Verifier<small>matches the goal on this revision</small></span></li>
-            <li data-p="3"><span class="pill is-info">draft</span><span>Pull request #482<small>evidence linked</small></span></li>
+            <li data-p="3"><span class="pill is-info">draft</span><span>Pull request<small>evidence linked</small></span></li>
           </ul>
         </div>
         <div class="fh-inbox" data-f-inbox>
           <p class="fh-side-k"><span>Inbox · needs you</span></p>
-          <p class="fh-inbox-t">Review PR #482 before it can merge</p>
+          <p class="fh-inbox-t">Review the pull request before it can merge</p>
           <p class="fh-inbox-why">Branch protection on main requires a person.</p>
           <p class="fh-inbox-acts" aria-hidden="true"><span>Open review</span><span>Ask a question</span></p>
         </div>

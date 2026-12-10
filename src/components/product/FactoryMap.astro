@@ -1,6 +1,6 @@
 ---
 /**
- * The AI Factory, as its Map: an outcome becomes an environment, a plan and
+ * The Engine, as its Map: an outcome becomes an environment, a plan and
  * Work Items. Independent Work Items run at the same time; one that depends
  * on others waits for them. Independent verification finds an unmet
  * criterion, sends it back for repair, re-checks it and only then delivers.
@@ -11,10 +11,10 @@
  * stages as a list with the same states. The markup is the finished run.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
-import { wiById, agents, pr, revision, firstRevision } from '@/data/factoryRun';
+import { wiById, agents, revision, firstRevision } from '@/data/factoryRun';
 import { Map as MapIcon, PanelsTopLeft, ListOrdered, MessagesSquare } from '@lucide/astro';
 
-// The same team billing run as the AI Factory page (src/data/factoryRun.ts).
+// The same team billing run as the Engine page (src/data/factoryRun.ts).
 const [w1, w2, w3, w4] = ['wi1', 'wi2', 'wi3', 'wi4'].map(wiById) as [ReturnType<typeof wiById>, ReturnType<typeof wiById>, ReturnType<typeof wiById>, ReturnType<typeof wiById>];
 
 type N = { id: string; t: string; x: number; y: number; done: string; info: [string, string][] };
@@ -28,7 +28,7 @@ const nodes: N[] = [
   { id: 'wi3', t: w3.t, x: 710, y: 137, done: 'Done · browser checked', info: [['Waited for', `${w1.t} and ${w2.t}`], ['Checked', 'In the browser at 3 screen sizes'], ['Screenshots', '6, attached to the evidence']] },
   { id: 'verify', t: 'Verification', x: 870, y: 200, done: '6 of 6 criteria verified', info: [['First pass', `5 of 6 on ${firstRevision}: the seat limit wasn’t enforced`], ['After repair', `6 of 6 on ${revision}`], ['Reviewer', 'A model from another AI developer']] },
   { id: 'repair', t: 'Repair', x: 870, y: 330, done: 'Seat limit fixed', info: [['Found by', 'Independent verification'], ['Sent to', 'Seat permissions'], ['Result', 'Re-checked and verified']] },
-  { id: 'deliver', t: 'Delivery', x: 1030, y: 200, done: `PR ${pr} with its Proof Pack`, info: [['Pull request', `${pr} on GitHub`], ['Evidence', `Proof Pack on revision ${revision}`], ['Merge', 'Waits for your review']] },
+  { id: 'deliver', t: 'Delivery', x: 1030, y: 200, done: 'Pull request with its Proof Pack', info: [['Pull request', 'On GitHub'], ['Evidence', `Proof Pack on revision ${revision}`], ['Merge', 'Waits for your review']] },
 ];
 const edges: [string, string, string?][] = [
   ['outcome', 'env'], ['env', 'plan'], ['plan', 'wi1'], ['plan', 'wi2'], ['plan', 'wi4'],
@@ -54,18 +54,18 @@ const timeline = [
   ['09:31', 'Team settings UI starts once its prerequisites are done'],
   ['09:48', 'Verification: 5 of 6, seat limit not enforced'],
   ['09:55', `Repaired revision ${revision} verified: 6 of 6`],
-  ['09:57', `PR ${pr} opened with its Proof Pack`],
+  ['09:57', 'Pull request opened with its Proof Pack'],
 ];
 const chat = [
   { who: 'You', t: 'Add team billing: seats, invoices and roles.' },
   { who: 'Coordinator', t: 'Four Work Items. The settings UI waits for the API and the migration; the rest start now.' },
   { who: 'Coordinator', t: 'Verification found the seat limit isn’t enforced on invite. Repairing it before anything is delivered.' },
-  { who: 'Coordinator', t: `All 6 criteria verified on ${revision}. PR ${pr} is ready for your review.` },
+  { who: 'Coordinator', t: `All 6 criteria verified on ${revision}. The pull request is ready for your review.` },
 ];
 const sel = 'verify';
 ---
 <div class="fm" data-factory-map>
-  <ul class="pk-tabs fm-views" role="tablist" aria-label="Factory perspectives">
+  <ul class="pk-tabs fm-views" role="tablist" aria-label="Engine perspectives">
     {views.map((v, i) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`fm-t-${v.key}`} aria-controls={`fm-p-${v.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-key={v.key}><v.i class="h-4 w-4" aria-hidden="true" />{v.t}</button></li>)}
   </ul>
 
@@ -135,7 +135,7 @@ const sel = 'verify';
     [9600, { wi3: ['done', 'Done · browser checked'], verify: ['run', 'Checking 6 criteria…'] }],
     [11200, { verify: ['fail', '5 of 6: seat limit not enforced'], repair: ['run', 'Repairing seat limit…'] }],
     [12900, { repair: ['done', 'Seat limit fixed'], wi4: ['done', 'Done · repaired once'], verify: ['run', 'Checking the new revision…'] }],
-    [14400, { verify: ['done', '6 of 6 criteria verified'], deliver: ['done', 'PR #512 with its Proof Pack'] }],
+    [14400, { verify: ['done', '6 of 6 criteria verified'], deliver: ['done', 'Pull request with its Proof Pack'] }],
   ];
   for (const root of document.querySelectorAll<HTMLElement>('[data-factory-map]')) {
     const map = root.querySelector<HTMLElement>('[data-run]')!;

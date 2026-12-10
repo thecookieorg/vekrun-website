@@ -189,7 +189,7 @@ const linkCls = (id: string) => ['ch-link', `is-${id}`, done.links.has(id) && 'i
     <div class="ch-tabs" role="group" aria-label="Scenarios">
       {scenarios.map((sc, n) => <button type="button" class="ch-tab" data-ch-tab={n} aria-pressed={n === 0 ? 'true' : 'false'}>{sc.tab}</button>)}
     </div>
-    <DemoControls />
+    <DemoControls demoName="integration demo" />
   </div>
   <div class="ch-caps">
     {scenarios.map((sc, n) => <p data-ch-cap={sc.key} class:list={[n === 0 && 'is-shown']} aria-hidden={n === 0 ? undefined : 'true'}>{sc.caption}</p>)}

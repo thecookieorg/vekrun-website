@@ -33,10 +33,10 @@ import { ChevronDown, ArrowRight } from '@lucide/astro';
 import '@/styles/product-kit.css';
 
 const chain = [
-  { t: 'Council', d: 'Challenges and refines the plan', href: '/ai-factory/#council' },
+  { t: 'Council', d: 'Challenges and refines the plan', href: '/engine/#council' },
   { t: 'Competitive Engineering', d: 'Builds and compares alternatives', here: true },
-  { t: 'AI Factory', d: 'Executes the engineering work', href: '/ai-factory/' },
-  { t: 'Proof Packs', d: 'Establish the evidence', href: '/ai-factory/#proof' },
+  { t: 'Engine', d: 'Executes the engineering work', href: '/engine/' },
+  { t: 'Proof Packs', d: 'Establish the evidence', href: '/engine/#proof' },
   { t: 'Engineering Memory', d: 'Keeps the decisions', href: '/engineering-memory/' },
   { t: 'PR Guardian', d: 'Looks after the delivered change', href: '/pr-guardian/' },
 ];
@@ -44,7 +44,7 @@ const faq: [string, string][] = [
   ['What is Competitive Engineering?', 'A way to make engineering decisions with evidence instead of predictions. Vekrun builds two or three materially different implementations of the same goal from the same commit, verifies each one independently against the same acceptance criteria, measures the trade-offs and lets you choose.'],
   ['How is it different from asking multiple AI agents for suggestions?', 'Suggestions are opinions about code that doesn’t exist. Competitive Engineering builds the code: every approach is implemented in its own environment, checked against the same requirements and compared on recorded evidence, so you’re choosing between working implementations, not arguments.'],
   ['Can I compare two or three approaches?', 'Yes. The Coordinator proposes two or three materially different approaches, differing in algorithms, data structures, architectural boundaries, query strategies or dependencies, not variable names.'],
-  ['Do the approaches start from the same code?', 'Yes. Every candidate starts from the same pinned Git commit and gets the same goal and acceptance criteria, agreed before any of them is built. Each runs as its own Factory Work Item and none can change another’s work.'],
+  ['Do the approaches start from the same code?', 'Yes. Every candidate starts from the same pinned Git commit and gets the same goal and acceptance criteria, agreed before any of them is built. Each runs as its own Engine Work Item and none can change another’s work.'],
   ['Can I use Claude Code and Codex?', 'Yes. Candidates can be built by Claude Code, Codex, Vekrun’s own agent or the models you choose, and one agent can build all of them. The competition is between approaches, not providers.'],
   ['How are implementations independently verified?', 'Each candidate is checked by Vekrun against every required criterion, with tests, concurrency and recovery checks and browser runs where they apply, and gets its own Proof Pack. An agent saying it’s done, or its own tests passing, is never treated as verification.'],
   ['Can Vekrun measure performance before and after a change?', 'Yes, when you ask. The same repeatable workload runs against the original code and each candidate, up to 30 times each. Every repetition records one timing, and p50 and p95 come from those timings. A behaviour invariant that holds on the original must stay unchanged, and a rollback is rehearsed on a disposable copy, where the invariant is checked again. Results hold for that workload and those conditions.'],
@@ -55,7 +55,7 @@ const faq: [string, string][] = [
   ['Can I control the total spending?', 'Yes. Set a spending limit for the whole comparison. Vekrun tracks recorded spending across every candidate and stops the ones still running when the limit is reached, keeping completed evidence. Calls with unknown prices are listed, never counted as free, and each Work Item’s own controls still apply.'],
   ['What happens to the alternatives?', 'They’re kept. When you choose a candidate, the decision is recorded in Engineering Memory with the comparison, the alternatives and their evidence, and your reasoning if you add it. You can also retain every approach, or take no recommendation: the comparison is recorded as complete, nothing is marked as selected and nothing moves to delivery.'],
   ['Does choosing an approach automatically merge the code?', 'No. Choosing records the decision. The chosen implementation continues through your usual review and delivery workflow, under the same permissions as any other change.'],
-  ['Is Competitive Engineering included in Vekrun Free?', 'Yes. It’s part of Vekrun Free with your choice of AI, with no separate subscription. Each candidate is a full Factory run, so model provider and execution costs, billed by your providers, grow with the number of approaches you build.'],
+  ['Is Competitive Engineering included in Vekrun Free?', 'Yes. It’s part of Vekrun Free with your choice of AI, with no separate subscription. Each candidate is a full Engine run, so model provider and execution costs, billed by your providers, grow with the number of approaches you build.'],
 ];
 const description = 'Build multiple engineering approaches from the same Git revision, independently verify each implementation, measure performance and compare the evidence with Vekrun.';
 const structuredData = [
@@ -68,7 +68,7 @@ const structuredData = [
     <div class="container-site ce-hero-copy">
       <p class="ce-k">Vekrun Competitive Engineering</p>
       <h1 id="page-title" class="ce-h1">One problem. Multiple solutions.<span>Let the evidence decide.</span></h1>
-      <p class="ce-lede">Build competing implementations from the same starting point. Verify them independently. Compare correctness, performance, cost and complexity. Choose the approach that earns its place in your codebase.</p>
+      <p class="ce-lede">Ask which approach is better and you get a confident opinion. Build both and you get an answer. The approach that goes into your codebase should have earned its place.</p>
       <div class="ce-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
         <Button href="#compete-film" size="lg" variant="secondary">See approaches compete</Button>
@@ -81,7 +81,6 @@ const structuredData = [
 
   <section id="problem" class="chap anchor" aria-labelledby="problem-title">
     <header class="container-site ch">
-      <p class="ch-n">Engineering decisions deserve more than opinions</p>
       <h2 id="problem-title" class="ch-h">What if you could build both approaches before deciding?</h2>
       <p class="ch-l">Ask which approach is better and you get a confident answer. Build it, and you learn its trade-offs once it’s in your codebase. Competitive Engineering turns the alternatives into real implementations you can verify, measure and compare first.</p>
     </header>
@@ -90,7 +89,6 @@ const structuredData = [
 
   <section id="fair" class="chap is-alt anchor" aria-labelledby="fair-title">
     <header class="container-site ch">
-      <p class="ch-n">Same starting point. Same rules.</p>
       <h2 id="fair-title" class="ch-h">A fair comparison begins before implementation.</h2>
       <p class="ch-l">Every candidate starts from the same pinned commit with the same goal and the same acceptance criteria, agreed before anything is built. The criteria describe behaviour you can observe, so none of them favours one design. Nobody declares a winner by changing the rules afterwards.</p>
     </header>
@@ -99,7 +97,6 @@ const structuredData = [
 
   <section id="approaches" class="chap anchor" aria-labelledby="approaches-title">
     <header class="container-site ch">
-      <p class="ch-n">Explore fundamentally different solutions</p>
       <h2 id="approaches-title" class="ch-h">Different approaches. Not different variable names.</h2>
       <p class="ch-l">The Coordinator proposes approaches that differ where it matters: algorithms, data structures, architectural boundaries, query strategies and dependencies. Use it for performance, reliability, refactoring, architecture and complex features, not just generating code.</p>
     </header>
@@ -108,19 +105,17 @@ const structuredData = [
 
   <section id="execution" class="chap is-alt anchor" aria-labelledby="execution-title">
     <header class="container-site ch">
-      <p class="ch-n">Build independently. Compare objectively.</p>
       <h2 id="execution-title" class="ch-h">Three isolated implementations. One engineering decision.</h2>
-      <p class="ch-l">Each candidate is its own Factory Work Item, with its own branch, environment and verification. They run at the same time when resources allow, your working copy stays exactly as it was, and no candidate can touch another’s work.</p>
+      <p class="ch-l">Each candidate is its own Engine Work Item, with its own branch, environment and verification. They run at the same time when resources allow, your working copy stays exactly as it was, and no candidate can touch another’s work.</p>
     </header>
     <div class="container-wide ch-vis">
       <IsolatedRuns />
-      <p class="ce-more"><a href="/ai-factory/" class="link-more group">Explore the AI Factory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+      <p class="ce-more"><a href="/engine/" class="link-more group">Explore the Engine<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </div>
   </section>
 
   <section id="correctness" class="chap anchor" aria-labelledby="correctness-title">
     <header class="container-site ch">
-      <p class="ch-n">Correctness comes before everything else</p>
       <h2 id="correctness-title" class="ch-h">The fastest solution is worthless if it doesn’t work.</h2>
       <p class="ch-l">Every candidate is checked independently against the same contract. A candidate can pass its own tests and still fail a required behaviour, and when it does, it can’t be recommended, however fast, cheap or small it is. Its evidence stays for you to learn from. Select any result to see the evidence behind it.</p>
     </header>
@@ -129,7 +124,6 @@ const structuredData = [
 
   <section id="scorecard" class="chap is-alt anchor" aria-labelledby="scorecard-title">
     <header class="container-site ch">
-      <p class="ch-n">Compare engineering evidence, not confidence</p>
       <h2 id="scorecard-title" class="ch-h">Every approach earns its scorecard.</h2>
       <p class="ch-l">Verification, spending, change size, architecture impact, measured run times, invariants, rollback rehearsals and duration, side by side for two or three candidates. No invented score out of 100: select a measurement to see where it comes from and whether it shapes the recommendation.</p>
     </header>
@@ -138,7 +132,6 @@ const structuredData = [
 
   <section id="simulation" class="chap anchor" aria-labelledby="simulation-title">
     <header class="container-site ch">
-      <p class="ch-n">Future Simulation</p>
       <h2 id="simulation-title" class="ch-h">Measure the consequences before committing to the change.</h2>
       <p class="ch-l">Don’t just ask whether an optimization will make your software faster. Measure it. When you ask, the same repeatable workload runs against the original code and every candidate, with an invariant that holds on the original and must stay unchanged, and a rollback rehearsed on a disposable copy. Let Vekrun draft the workload, or bring your own benchmark.</p>
     </header>
@@ -147,7 +140,6 @@ const structuredData = [
 
   <section id="priorities" class="chap is-alt anchor" aria-labelledby="priorities-title">
     <header class="container-site ch">
-      <p class="ch-n">The best solution depends on what matters to you</p>
       <h2 id="priorities-title" class="ch-h">Engineering is full of trade-offs. Make them explicit.</h2>
       <p class="ch-l">Choose a priority and see how the recommendation responds. Balanced recommends only a clear winner; lower cost and smaller changes resolve a trade-off your way. Every step of the reasoning is shown, and the final choice is always yours.</p>
     </header>
@@ -156,7 +148,6 @@ const structuredData = [
 
   <section id="no-winner" class="chap anchor" aria-labelledby="nowin-title">
     <header class="container-site ch">
-      <p class="ch-n">No forced winners. No false confidence.</p>
       <h2 id="nowin-title" class="ch-h">Sometimes the right answer is neither.</h2>
       <p class="ch-l">Plenty of tools have a confident answer for everything. Vekrun recognizes when the evidence doesn’t justify one: if nothing qualifies, there’s no recommendation, and if the trade-offs are real, the decision stays with you.</p>
     </header>
@@ -165,7 +156,6 @@ const structuredData = [
 
   <section id="revision" class="chap is-alt anchor" aria-labelledby="revision-title">
     <header class="container-site ch">
-      <p class="ch-n">Improve an approach using what the competition discovered</p>
       <h2 id="revision-title" class="ch-h">The first comparison can inform a better second attempt.</h2>
       <p class="ch-l">An approach that fails can still teach something. Before you decide, revise one candidate once: it’s rebuilt fresh from the same commit with the first round’s findings and verified again on its own. A controlled second attempt within your budget, not an endless optimization loop.</p>
     </header>
@@ -174,7 +164,6 @@ const structuredData = [
 
   <section id="spending" class="chap anchor" aria-labelledby="spending-title">
     <header class="container-site ch">
-      <p class="ch-n">You’re in control of the experiment</p>
       <h2 id="spending-title" class="ch-h">Explore alternatives without giving up control of spending.</h2>
       <p class="ch-l">Decide how much a technical decision is worth investigating: how many approaches, whether to measure performance and a spending limit for the whole comparison. When recorded spending reaches the limit, candidates still running stop, and everything already proven is kept.</p>
     </header>
@@ -183,19 +172,17 @@ const structuredData = [
 
   <section id="memory" class="chap is-alt anchor" aria-labelledby="memory-title">
     <header class="container-site ch">
-      <p class="ch-n">Keep the decision. Remember the alternatives.</p>
       <h2 id="memory-title" class="ch-h">Never have the same architectural debate twice.</h2>
       <p class="ch-l">Your choice becomes an approved decision in Engineering Memory, with the comparison, the alternatives you considered, their evidence and your reasoning. Future developers and every agent can see why the code is the way it is, and what was already tried.</p>
     </header>
     <div class="container-wide ch-vis">
       <DecisionMemory />
-      <p class="ce-more"><a href="/engineering-memory/" class="link-more group">Explore Engineering Memory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/ai-factory/#delivery" class="link-more group">How the AI Factory delivers<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
+      <p class="ce-more"><a href="/engineering-memory/" class="link-more group">Explore Engineering Memory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href="/engine/#delivery" class="link-more group">How the Engine delivers<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
     </div>
   </section>
 
   <section id="use-cases" class="chap anchor" aria-labelledby="uses-title">
     <header class="container-site ch">
-      <p class="ch-n">When should you use Competitive Engineering?</p>
       <h2 id="uses-title" class="ch-h">When there’s more than one good answer, and choosing wrong is expensive.</h2>
       <p class="ch-l">Most tasks need one well-verified implementation. Build alternatives when a decision has several plausible solutions and the cost of picking the wrong one is significant.</p>
     </header>
@@ -238,7 +225,7 @@ const structuredData = [
       <p class="close-sub">Make engineering decisions with independently verified implementations, not hypothetical recommendations.</p>
       <div class="ce-cta is-center">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
-        <Button href="/ai-factory/" size="lg" variant="secondary">Explore the AI Factory</Button>
+        <Button href="/engine/" size="lg" variant="secondary">Explore the Engine</Button>
       </div>
       <p class="close-fine">Included in Vekrun Free · Your choice of AI · Model and infrastructure costs are billed by your providers.</p>
     </div>
@@ -247,13 +234,13 @@ const structuredData = [
 
 <style>
   .anchor { scroll-margin-top: 5rem; }
-  .ce-hero { padding: clamp(2.25rem, 1.25rem + 2vw, 2.75rem) 0 clamp(3rem, 2rem + 3vw, 5rem); text-align: center; background: radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); }
-  .ce-k { margin: 0; font-size: 0.84rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+  .ce-hero { padding: clamp(2.25rem, 1.25rem + 2vw, 2.75rem) 0 clamp(3rem, 2rem + 3vw, 5rem); }
+  .ce-k { margin: 0; font-size: 0.95rem; font-weight: 450; color: var(--foreground-secondary); }
   /* Two lines on a laptop, so the film starts within the first screen. */
-  .ce-h1 { margin: 0.75rem auto 0; max-width: 72rem; font-size: clamp(2.6rem, 1.4rem + 3.4vw, 4.3rem); line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
-  .ce-h1 span { display: block; color: var(--accent-text); }
-  .ce-lede { margin: 1.1rem auto 0; max-width: 62rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.2rem); line-height: 1.55; color: var(--foreground-secondary); }
-  .ce-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+  .ce-h1 { margin: 0.75rem 0 0; max-width: 19ch; font-size: clamp(2.4rem, 1.3rem + 3.2vw, 4.1rem); line-height: 1; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; color: var(--foreground); }
+  .ce-h1 span { display: block; color: var(--foreground-secondary); }
+  .ce-lede { margin: 1.75rem 0 0; max-width: 40rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.2rem); line-height: 1.55; color: var(--foreground-secondary); }
+  .ce-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .ce-hero .ce-cta { margin-top: 1.4rem; }
   .ce-trust { margin: 0.85rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
   .ce-hero-vis { max-width: 72rem; margin-top: clamp(1.5rem, 1rem + 1.2vw, 1.85rem); text-align: left; }
@@ -261,8 +248,7 @@ const structuredData = [
   .ce-pos b { font-weight: 650; color: var(--foreground); }
   .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }
   .chap.is-alt { background: var(--bg-elevated, var(--surface)); }
-  .ch-n { margin: 0; font-size: 0.95rem; font-weight: 650; color: var(--accent-text); }
-  .ch-h { margin: 0.8rem 0 0; max-width: 54rem; font-size: clamp(2rem, 1.3rem + 3vw, 3.6rem); line-height: 1.05; font-weight: 700; letter-spacing: -0.04em; color: var(--foreground); text-wrap: balance; }
+  .ch-h { margin: 0; max-width: 54rem; font-size: clamp(2rem, 1.3rem + 3vw, 3.6rem); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; color: var(--foreground); text-wrap: balance; }
   .ch-l { margin: 1.1rem 0 0; max-width: 48rem; font-size: 1.15rem; line-height: 1.6; color: var(--foreground-secondary); }
   .ch-vis { margin-top: 3rem; }
   .ce-more { margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
@@ -278,9 +264,19 @@ const structuredData = [
   .ce-chain span { font-size: 0.76rem; line-height: 1.4; color: var(--foreground-secondary); }
   .ce-chain .is-here div { border-color: var(--accent); background: var(--accent-subtle); }
   .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
-  .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 700; letter-spacing: -0.045em; color: var(--foreground); }
+  .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 500; letter-spacing: -0.045em; color: var(--foreground); }
   .close-lines.is-quiet { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.2rem); }
   .close-lines span:last-child { color: var(--accent-text); }
   .close-sub { margin: 1.5rem auto 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
   .close-fine { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
+
+  /* Headline left, sentence and actions right, as on the homepage. */
+  @media (min-width: 64rem) {
+    .ce-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
+    .ce-hero .ce-k { grid-column: 1 / -1; }
+    .ce-hero .ce-h1 { grid-column: 1; grid-row: 2 / span 3; max-width: none; }
+    .ce-hero .ce-lede { grid-column: 2; grid-row: 2; align-self: end; margin-top: 0; }
+    .ce-hero .ce-cta { grid-column: 2; grid-row: 3; }
+    .ce-hero .ce-trust { grid-column: 2; grid-row: 4; }
+  }
 </style>

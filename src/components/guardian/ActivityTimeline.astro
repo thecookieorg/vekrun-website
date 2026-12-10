@@ -1,6 +1,6 @@
 ---
 /**
- * Every action has a history. PR Guardian's activity for #512, from discovery
+ * Every action has a history. PR Guardian's activity for the pull request, from discovery
  * to the delivery decision, as recorded entries rather than an agent
  * conversation. Select an entry to see its revision, Work Item, files,
  * evidence and the authorization behind it.
@@ -9,14 +9,14 @@
  * history with the delivery decision selected.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
-import { pr, repo, rev, ciFailure, repairs, rounds } from '@/data/guardian';
+import { repo, rev, ciFailure, repairs, rounds } from '@/data/guardian';
 import { History, ArrowRight } from '@lucide/astro';
 
 const [w5, w6] = repairs;
 const entries = [
-  { t: 'Pull request discovered', d: `Monitoring started under ${repo}’s scope and policy.`, rev: rev.opened, wi: '—', files: '—', ev: 'Opened by the AI Factory with its Proof Pack', auth: 'Repository enrolled by you' },
+  { t: 'Pull request discovered', d: `Monitoring started under ${repo}’s scope and policy.`, rev: rev.opened, wi: '—', files: '—', ev: 'Opened by the Engine with its Proof Pack', auth: 'Repository enrolled by you' },
   { t: 'CI failure detected', d: `${ciFailure.check} failed on the current revision.`, rev: rev.opened, wi: '—', files: ciFailure.test, ev: `GitHub Actions · ${ciFailure.message}`, auth: 'Reading checks needs no write permission' },
-  { t: 'Repair Work Item created', d: 'Open the Factory Map to inspect the engineering execution.', rev: rev.opened, wi: `${w5.n} · ${w5.t}`, files: w5.files.map((f) => f.p).join(', '), ev: 'Failure context attached to the Work Item', auth: 'Preparing isolated fixes is part of the mode' },
+  { t: 'Repair Work Item created', d: 'Open the Engine Map to inspect the engineering execution.', rev: rev.opened, wi: `${w5.n} · ${w5.t}`, files: w5.files.map((f) => f.p).join(', '), ev: 'Failure context attached to the Work Item', auth: 'Preparing isolated fixes is part of the mode' },
   { t: 'Independent verification completed', d: 'Proof Pack available for the repaired code.', rev: rev.ciFix, wi: w5.n, files: w5.files.map((f) => `${f.p} +${f.add} −${f.del}`).join(', '), ev: `${w5.tests} · Proof Pack`, auth: '—' },
   { t: 'Verified fix published', d: 'Pushed onto the expected head. No force push.', rev: `${rev.opened} → ${rev.ciFix}`, wi: w5.n, files: '2 files', ev: 'Proof Pack for the pushed revision', auth: 'Publish verified fixes · granted by you' },
   { t: 'GitHub checks completed', d: 'External CI passed on the revised commit.', rev: rev.ciFix, wi: '—', files: '—', ev: 'GitHub Actions · 3 of 3 checks passed', auth: '—' },
@@ -27,10 +27,10 @@ const entries = [
 const last = entries.length - 1;
 const field = [['rev', 'Revision'], ['wi', 'Work Item'], ['files', 'Files'], ['ev', 'Evidence'], ['auth', 'Authorization']] as const;
 ---
-<figure class="at" data-activity data-entries={JSON.stringify(entries)} aria-label={`PR Guardian's recorded activity for pull request ${pr}: ${entries.map((e) => e.t).join(', ')}.`}>
+<figure class="at" data-activity data-entries={JSON.stringify(entries)} aria-label={`PR Guardian's recorded activity for the pull request: ${entries.map((e) => e.t).join(', ')}.`}>
   <div class="pk-stage is-grid at-stage">
     <div class="at-left">
-      <p class="at-h"><History class="h-4 w-4" aria-hidden="true" /><span><b>PR Guardian activity</b><small>Pull request {pr}</small></span></p>
+      <p class="at-h"><History class="h-4 w-4" aria-hidden="true" /><span><b>PR Guardian activity</b><small>{repo}</small></span></p>
       <ol class="at-list">
         {entries.map((e, i) => (
           <li class="pk-in" data-e={i}>
@@ -46,7 +46,7 @@ const field = [['rev', 'Revision'], ['wi', 'Work Item'], ['files', 'Files'], ['e
       <dl class="at-dl">
         {field.map(([k, l]) => <div><dt>{l}</dt><dd data-i={k}>{entries[last]![k]}</dd></div>)}
       </dl>
-      <a class="at-more" href="/ai-factory/#map">Inspect Work Items in the Factory Map<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+      <a class="at-more" href="/engine/#map">Inspect Work Items in the Engine Map<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </section>
   </div>
   <DemoControls />

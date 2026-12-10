@@ -8,7 +8,7 @@
  * list. The markup is the delivered state; pulses flow while on screen.
  */
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
-import { workItems, wiById, pr, branch } from '@/data/factoryRun';
+import { workItems, wiById, branch } from '@/data/factoryRun';
 import { ShieldCheck, Lock } from '@lucide/astro';
 // The team billing run's four Work Items (src/data/factoryRun.ts), one lane each.
 const lanes = workItems.map((w, i) => ({ t: `${w.n} ${w.t}`, y: 48 + i * 48, after: w.after.length ? `after ${w.after.map((a) => wiById(a).n).join(' and ')}` : undefined }));
@@ -29,7 +29,7 @@ const lanes = workItems.map((w, i) => ({ t: `${w.n} ${w.t}`, y: 48 + i * 48, aft
     </li>
     <li class="gd-int"><span class="pk-k">Integration</span><b>{branch}</b><small>Merged in dependency order</small></li>
     <li class="gd-pr">
-      <p class="gd-pr-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>{pr} Team billing</b></p>
+      <p class="gd-pr-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>Team billing</b></p>
       <p class="gd-pr-s"><ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" />Proof Pack attached</p>
       <p class="gd-pr-s"><span class="pk-dot is-ok"></span>Checks passed</p>
     </li>

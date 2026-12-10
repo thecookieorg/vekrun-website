@@ -2,18 +2,19 @@
 /** Play/pause and replay for a scripted demo, plus an optional note. Pair with createSequence(). */
 import { Pause, Play, RotateCcw } from '@lucide/astro';
 import ConceptNotice from '@/components/ConceptNotice.astro';
-interface Props { notice?: string; class?: string }
-const { notice, class: className = '' } = Astro.props;
+interface Props { notice?: string; class?: string; demoName?: string }
+const { notice, class: className = '', demoName } = Astro.props;
 ---
 <div class:list={['mt-4 flex flex-col gap-3 sm:flex-row sm:items-start', notice ? 'sm:justify-between' : 'sm:justify-end', className]}>
   {notice && <ConceptNotice class="max-w-xl" text={notice} />}
   <div class="flex shrink-0 items-center gap-2" data-demo-controls>
-    <button type="button" class="demo-btn" data-demo-play aria-label="Pause or play the demonstration">
+    <button type="button" class="demo-btn" data-demo-play aria-label={demoName ? undefined : 'Pause or play the demonstration'}>
       <Play class="demo-icon-play h-3.5 w-3.5" aria-hidden="true" />
       <Pause class="demo-icon-pause h-3.5 w-3.5" aria-hidden="true" />
       <span class="demo-label-play">Play</span><span class="demo-label-pause">Pause</span>
+      {demoName && <span class="sr-only"> {demoName}</span>}
     </button>
-    <button type="button" class="demo-btn" data-demo-replay><RotateCcw class="h-3.5 w-3.5" aria-hidden="true" /> Replay</button>
+    <button type="button" class="demo-btn" data-demo-replay><RotateCcw class="h-3.5 w-3.5" aria-hidden="true" /> Replay{demoName && <span class="sr-only"> {demoName}</span>}</button>
   </div>
 </div>
 <style>

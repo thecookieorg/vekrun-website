@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 
 /* ===========================================================================
@@ -73,7 +73,7 @@
   --brand-tile-line: #393b47;
   --brand-cursor: #f0f0f3;
 
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --radius-sm: 6px;
@@ -224,7 +224,6 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    font-feature-settings: 'cv11', 'ss01';
     letter-spacing: -0.011em;
     scroll-behavior: smooth;
   }
@@ -248,7 +247,7 @@
   }
   a { color: inherit; text-decoration: none; }
   code, kbd, pre, samp { font-family: var(--font-mono); font-feature-settings: normal; }
-  h1, h2, h3, h4 { letter-spacing: -0.022em; text-wrap: balance; font-weight: 600; line-height: 1.15; }
+  h1, h2, h3, h4 { letter-spacing: -0.022em; text-wrap: balance; font-weight: 550; line-height: 1.15; }
   p { text-wrap: pretty; }
   img, svg { display: block; max-width: 100%; }
   button { font: inherit; color: inherit; }
@@ -266,10 +265,11 @@
   @media (min-width: 64rem) { padding-inline: 2.5rem; }
 }
 
-/* The wide container for product stages that need the room. */
+/* Kept as a name for product stages; same width as the page grid, so a
+   demonstration starts on the same left edge as the heading above it. */
 @utility container-wide {
   width: 100%;
-  max-width: 88rem;
+  max-width: 76rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
   @media (min-width: 40rem) { padding-inline: 2rem; }
@@ -286,57 +286,53 @@
 @utility measure-wide { max-width: 72ch; }
 
 .rule { border-top: 1px solid var(--border); }
+/* One ground: sections are separated by hairlines, not by alternating fills. */
+main > section.bg-bg-elevated { background: transparent; }
 
 /* ---------------------------------------------------------------------------
    Typography
    --------------------------------------------------------------------------- */
-/* Small section labels: a green marker and quiet uppercase text. */
+/* Small section labels: plain, quiet text above a heading. */
 @utility eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: 0.75rem;
+  font-size: 0.95rem;
   line-height: 1.4;
-  font-weight: 560;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 450;
   color: var(--foreground-secondary);
-  &::before { content: ''; flex: 0 0 auto; width: 0.4rem; height: 0.4rem; border-radius: 2px; background: var(--accent-text); }
 }
 
 @utility kicker {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: 0.75rem;
+  font-size: 0.95rem;
   line-height: 1.4;
-  font-weight: 560;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 450;
   color: var(--foreground-secondary);
-  &::before { content: ''; flex: 0 0 auto; width: 0.4rem; height: 0.4rem; border-radius: 2px; background: var(--accent-text); }
 }
 
 /* Type scale. Display is for page heroes only. */
 @utility display {
-  font-size: clamp(2.5rem, 1.45rem + 3.9vw, 4.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  font-weight: 640;
+  font-size: clamp(2.6rem, 1rem + 6vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-weight: 500;
 }
 
 @utility heading-1 {
   font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
   line-height: 1.05;
-  letter-spacing: -0.035em;
-  font-weight: 630;
+  letter-spacing: -0.04em;
+  font-weight: 500;
 }
 
 @utility heading-2 {
-  font-size: clamp(1.8rem, 1.35rem + 1.8vw, 2.65rem);
-  line-height: 1.1;
-  letter-spacing: -0.032em;
-  font-weight: 620;
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 500;
 }
 
 @utility heading-3 {

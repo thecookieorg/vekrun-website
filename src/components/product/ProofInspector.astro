@@ -3,7 +3,7 @@
  * A Proof Pack to explore: acceptance criteria, test results, screenshots,
  * the independent review, the tested revision and the gaps that remain, each
  * a tab. Reviewing this is the point: evidence instead of a completion
- * message. The screenshots tab uses a real capture from the Vekrun app.
+ * message.
  */
 import { ShieldCheck } from '@lucide/astro';
 const tabsList = [
@@ -19,7 +19,7 @@ import { criteria } from '@/data/factoryRun';
 <div class="pi" data-proof>
   <div class="pi-head">
     <span class="pi-ic"><ShieldCheck class="h-5 w-5" aria-hidden="true" /></span>
-    <div><b>Proof Pack · PR #512</b><small>Team billing · tested on <code>a41c9e2</code></small></div>
+    <div><b>Proof Pack</b><small>Team billing · tested on <code>a41c9e2</code></small></div>
     <span class="pk-badge is-ok">Outcome verified</span>
   </div>
   <ul class="pk-tabs pi-tabs" role="tablist" aria-label="Proof Pack sections">
@@ -38,10 +38,15 @@ import { criteria } from '@/data/factoryRun';
       </ul>
     </div>
     <div role="tabpanel" id="pi-p-shots" aria-labelledby="pi-t-shots" hidden>
-      <figure class="pi-shot">
-        <img src="/shots/browser-verified-960.webp" width="960" height="600" alt="The Vekrun desktop app's browser showing a page checked during verification" loading="lazy" decoding="async" />
-        <figcaption>Captured during verification, attached to the criterion it proves.</figcaption>
-      </figure>
+      <ul class="pi-list">
+        <li><span class="pk-dot is-ok"></span>Owner adds a seat<small>Seat management · desktop</small></li>
+        <li><span class="pk-dot is-ok"></span>Admin removes a seat<small>Seat management · desktop</small></li>
+        <li><span class="pk-dot is-ok"></span>Invite refused at the seat limit<small>Seat limit · desktop</small></li>
+        <li><span class="pk-dot is-ok"></span>Invoice lists the seat change<small>Invoices · desktop</small></li>
+        <li><span class="pk-dot is-ok"></span>Member cannot open billing<small>Access · desktop</small></li>
+        <li><span class="pk-dot is-ok"></span>Seat management on a phone<small>Seat management · phone</small></li>
+      </ul>
+      <p class="pi-note">Each capture is attached to the criterion it proves.</p>
     </div>
     <div role="tabpanel" id="pi-p-review" aria-labelledby="pi-t-review" hidden>
       <ul class="pi-list">
@@ -86,9 +91,6 @@ import { criteria } from '@/data/factoryRun';
   .pi-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.9rem; color: var(--foreground); animation: cd-in 350ms var(--ease-out); }
   .pi-list small { font-size: 0.76rem; text-align: right; color: var(--foreground-secondary); }
   @media (max-width: 36rem) { .pi-list li { grid-template-columns: auto minmax(0, 1fr); } .pi-list small { grid-column: 2; text-align: left; } }
-  .pi-shot { margin: 0; }
-  .pi-shot img { width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
-  .pi-shot figcaption { margin-top: 0.5rem; font-size: 0.8rem; color: var(--foreground-secondary); }
   .pi-dl { margin: 0; display: grid; gap: 0.5rem; }
   .pi-dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.9rem; }
   .pi-dl dt { color: var(--foreground-secondary); }

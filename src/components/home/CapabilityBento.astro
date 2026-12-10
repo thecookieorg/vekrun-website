@@ -35,7 +35,7 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
         </div>
         <span class="cb-cap">Change impact · 3 areas affected</span>
       </div>
-      <h3><Network class="h-4 w-4" aria-hidden="true" />Understand before changing.</h3>
+      <h3><Network class="h-4 w-4" aria-hidden="true" />Trace the impact of a change</h3>
       <p>Explore the architecture, trace dependencies and see what a change will touch before anything is written.</p>
       <a href="/product/#architecture" class="cb-more link-slide">Living Architecture<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </li>
@@ -45,7 +45,7 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
         {['Approach A', 'Approach B', 'Tests'].map((v, i) => <span class="cb-vm" style={`--i:${i}`}><b>VM {i + 1}</b><em>{v}</em><span class="cb-vbar"><i></i></span></span>)}
         <span class="cb-copy"><Check class="h-3 w-3" />Your working copy · untouched</span>
       </div>
-      <h3><Boxes class="h-4 w-4" aria-hidden="true" />Keep experiments isolated.</h3>
+      <h3><Boxes class="h-4 w-4" aria-hidden="true" />Build and test in isolation</h3>
       <p>Build and test in isolated environments without disturbing the project you’re working in.</p>
       <a href="/product/#environments" class="cb-more link-slide">Isolated environments<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </li>
@@ -56,9 +56,9 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
         <span class="cb-rbar"><i></i></span>
         <span class="cb-ticks">{[1, 2, 3, 4, 5, 6, 7].map((n) => <i style={`--n:${n}`}>{n}</i>)}</span>
       </div>
-      <h3><Pause class="h-4 w-4" aria-hidden="true" />Life interrupts. Work continues.</h3>
-      <p>Stop a Work Item and continue the same one later, from the step where it stopped, reusing completed work wherever it still fits.</p>
-      <a href="/product/#board" class="cb-more link-slide">The Factory board<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+      <h3><Pause class="h-4 w-4" aria-hidden="true" />Resume a stopped Work Item</h3>
+      <p>Continue from the step where the Work Item stopped. Vekrun reuses completed work where it still applies.</p>
+      <a href="/product/#board" class="cb-more link-slide">The Engine board<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </li>
 
     <li class="cb-card">
@@ -67,7 +67,7 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
         <span class="cb-bbar"><i></i></span>
         <span class="cb-blabel">Task budget · spend tracked as it happens</span>
       </div>
-      <h3><Wallet class="h-4 w-4" aria-hidden="true" />Know what AI costs.</h3>
+      <h3><Wallet class="h-4 w-4" aria-hidden="true" />Track model costs</h3>
       <p>Set spending limits per task and see what each one actually costs with the providers you use.</p>
       <a href="/pricing/" class="cb-more link-slide">Pricing and model costs<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </li>
@@ -78,8 +78,8 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
         <span class="cb-phone"><span class="cb-lines"><i></i><i></i><i></i></span><span class="cb-scan"></span></span>
         <span class="cb-seen"><Check class="h-3 w-3" />Checked in the browser and on a phone</span>
       </div>
-      <h3><MonitorSmartphone class="h-4 w-4" aria-hidden="true" />See what actually works.</h3>
-      <p>Inspect how the browser and mobile app behave, not just the source code behind them.</p>
+      <h3><MonitorSmartphone class="h-4 w-4" aria-hidden="true" />Check browser and mobile behavior</h3>
+      <p>Review how the app behaves in a browser or on a phone.</p>
       <span class="cb-links">
         <a href="/product/#browser" class="cb-more link-slide">Browser and mobile checks<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
         <a href="/live-share/" class="cb-more link-slide">Share what you’re building<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
@@ -92,8 +92,7 @@ const edges: [number, number][] = [[0, 1], [0, 2], [0, 3], [4, 2], [5, 1], [5, 3
   .cb-grid { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
   @media (min-width: 44rem) { .cb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cb-card.is-wide { grid-column: 1 / -1; } }
   @media (min-width: 68rem) { .cb-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .cb-card { grid-column: span 2; } .cb-card.is-wide { grid-column: span 4; } }
-  .cb-card { display: flex; flex-direction: column; padding: 1rem 1rem 1.3rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
-  .cb-card:hover { border-color: var(--border-interactive); box-shadow: var(--glow-accent); }
+  .cb-card { min-width: 0; display: flex; flex-direction: column; padding: 1rem 1rem 1.3rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
   .cb-card h3 { margin: 1.1rem 0.2rem 0; display: flex; align-items: center; gap: 0.45rem; font-size: 1.1rem; font-weight: 640; letter-spacing: -0.01em; color: var(--foreground); }
   .cb-card h3 :global(svg) { color: var(--accent-text); }
   .cb-card > p { margin: 0.4rem 0.2rem 0; font-size: 0.93rem; line-height: 1.5; color: var(--foreground-secondary); }

@@ -1,6 +1,6 @@
 ---
 /**
- * The AI Factory page's hero film: one request becomes an agreed outcome, a
+ * The Engine page's hero film: one request becomes an agreed outcome, a
  * dependency-aware plan and four Work Items. Three run in parallel while Team
  * settings UI waits for its prerequisites; the work integrates; independent
  * verification finds concurrent invites exceeding the seat limit and sends
@@ -13,7 +13,7 @@
 import DemoControls from '@/components/mock/DemoControls.astro';
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import AgentMark from '@/components/ai-factory/AgentMark.astro';
-import { request, workItems, criteria, pr, revision, repo } from '@/data/factoryRun';
+import { request, workItems, criteria, revision, repo } from '@/data/factoryRun';
 import { Sparkles, ShieldCheck, GitMerge, RotateCcw, FolderGit2, Users, ArrowRight } from '@lucide/astro';
 // Lanes in the order they finish, so the waiting Work Item sits last.
 const lanes = ['wi1', 'wi2', 'wi4', 'wi3'].map((id) => workItems.find((w) => w.id === id)!);
@@ -70,7 +70,7 @@ const lanes = ['wi1', 'wi2', 'wi4', 'wi3'].map((id) => workItems.find((w) => w.i
         </div>
       </section>
       <section class="fh-r pk-card pk-in" aria-label="Pull request">
-        <p class="fh-rk"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" />Pull request {pr}</p>
+        <p class="fh-rk"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" />Pull request</p>
         <p class="fh-rt">Add team billing with seats, invoices and permissions</p>
         <p class="fh-rs"><GitMerge class="h-3.5 w-3.5" aria-hidden="true" />4 Work Items · waits for your review</p>
       </section>

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { rev, repairs, rounds, maxRounds, findings, statuses, pulls, stateLabel, budget, ciFailure, actionsChecks, head } from '@/data/guardian';
-import { revision as factoryRevision, pr } from '@/data/factoryRun';
+import { revision as factoryRevision } from '@/data/factoryRun';
 
 describe('the PR Guardian scenario', () => {
-  it('continues the AI Factory’s pull request from the revision it delivered', () => {
-    expect(pr).toBe('#512');
+  it('continues the Engine’s pull request from the revision it delivered', () => {
     expect(rev.opened).toBe(factoryRevision);
     expect(ciFailure.on).toBe(rev.opened);
     expect(actionsChecks).toContain(ciFailure.check);

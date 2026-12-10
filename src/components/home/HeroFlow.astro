@@ -13,15 +13,15 @@
  * scene is shown at once. Demonstration data.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
-import { Sparkles, ListChecks, GitBranch, ShieldCheck, Rocket, Check, GitPullRequest, CircleDashed, Bot } from '@lucide/astro';
+import { MessageSquare, ListChecks, GitBranch, ShieldCheck, Check, GitPullRequest, CircleDashed, Bot } from '@lucide/astro';
 
 const request = 'Build a customer portal where our customers manage their subscription, invoices and payment details.';
 const steps = [
-  { k: 'request', t: 'Request', i: Sparkles },
+  { k: 'request', t: 'Request', i: MessageSquare },
   { k: 'plan', t: 'Plan', i: ListChecks },
   { k: 'build', t: 'Build', i: GitBranch },
   { k: 'verify', t: 'Verify', i: ShieldCheck },
-  { k: 'deliver', t: 'Deliver', i: Rocket },
+  { k: 'deliver', t: 'Deliver', i: GitPullRequest },
 ];
 const items = ['Sign-in and accounts', 'Subscription management', 'Invoices and receipts', 'Payment details'];
 const lanes = [
@@ -32,9 +32,10 @@ const lanes = [
 const checks = ['Sign-in and password reset', 'Change plan and cancel', 'Invoices match payments', 'Card update in checkout', 'Customers see only their data', 'Works on phones and desktops'];
 const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.00'], ['INV-0931', 'Sep 28', '$29.00']];
 ---
-<figure id="watch" class="hf scroll-mt-24" data-hero-flow data-scene="deliver" aria-label="A request becomes a verified customer portal with a pull request and evidence">
+<figure id="watch" class="hf scroll-mt-24" tabindex="-1" data-hero-flow data-scene="deliver" aria-labelledby="watch-title">
+  <figcaption id="watch-title" class="hf-caption">Customer portal demo</figcaption>
   <ol class="hf-track" aria-label="Steps">
-    {steps.map((s, i) => <li data-hf-step={s.k} style={`--i:${i}`} class={i === steps.length - 1 ? 'is-now' : 'is-done'}><s.i class="h-3.5 w-3.5" aria-hidden="true" /><span>{s.t}</span></li>)}
+    {steps.map((s, i) => <li data-hf-step={s.k} aria-current={i === steps.length - 1 ? 'step' : undefined} class={i === steps.length - 1 ? 'is-now' : 'is-done'}><s.i class="h-3.5 w-3.5" aria-hidden="true" /><span>{s.t}</span></li>)}
   </ol>
 
   <div class="hf-stage">
@@ -44,7 +45,7 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
     </section>
 
     <section class="hf-scene" data-hf-scene="plan" aria-hidden="true">
-      <p class="hf-chip"><Sparkles class="h-3.5 w-3.5" aria-hidden="true" />Customer portal</p>
+      <p class="hf-chip"><ListChecks class="h-3.5 w-3.5" aria-hidden="true" />Customer portal</p>
       <p class="hf-say">An engineering plan, ready for your approval</p>
       <ol class="hf-items">
         {items.map((t, i) => <li style={`--i:${i}`}><span class="hf-wi">WI-{21 + i}</span>{t}</li>)}
@@ -82,6 +83,20 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
 
     <section class="hf-scene is-on" data-hf-scene="deliver">
       <div class="hf-result">
+        <div class="hf-side">
+          <div class="hf-card hf-pop" style="--i:4" data-hf-pr>
+            <GitPullRequest class="h-4 w-4" aria-hidden="true" />
+            <span><b>Pull request · Customer portal</b><em>Ready for your review</em></span>
+          </div>
+          <div class="hf-card hf-pop" style="--i:5">
+            <ShieldCheck class="h-4 w-4" aria-hidden="true" />
+            <span><b>Outcome verified · Proof Pack 7f3a9c1</b><em>All 6 acceptance criteria passed on the tested revision</em></span>
+          </div>
+          <div class="hf-card is-quiet hf-pop" style="--i:6">
+            <CircleDashed class="h-4 w-4" aria-hidden="true" />
+            <span><b>1 not checked</b><em>Production load, outside the agreed scope</em></span>
+          </div>
+        </div>
         <div class="hf-app" aria-label="The customer portal Vekrun built">
           <div class="hf-app-bar" aria-hidden="true"><i></i><i></i><i></i><span>portal.acme.example</span></div>
           <div class="hf-app-body">
@@ -99,38 +114,29 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
             </div>
           </div>
         </div>
-        <div class="hf-side">
-          <div class="hf-card hf-pop" style="--i:4" data-hf-pr>
-            <GitPullRequest class="h-4 w-4" aria-hidden="true" />
-            <span><b>PR #128 · Customer portal</b><em>Ready for your review</em></span>
-          </div>
-          <div class="hf-card hf-pop" style="--i:5">
-            <ShieldCheck class="h-4 w-4" aria-hidden="true" />
-            <span><b>Outcome verified · Proof Pack 7f3a9c1</b><em>All 6 acceptance criteria passed on the tested revision</em></span>
-          </div>
-          <div class="hf-card is-quiet hf-pop" style="--i:6">
-            <CircleDashed class="h-4 w-4" aria-hidden="true" />
-            <span><b>1 not checked</b><em>Production load, outside the agreed scope</em></span>
-          </div>
-        </div>
       </div>
     </section>
   </div>
 
-  <div class="hf-foot"><DemoControls /></div>
+  <div class="hf-foot"><DemoControls demoName="customer portal demo" /></div>
 </figure>
 
 <style>
-  .hf { position: relative; margin: 0; padding: 1.25rem; border: 1px solid var(--border-interactive); border-radius: var(--radius-lg); background: radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, var(--surface) 70%); box-shadow: var(--glow-accent), 0 40px 90px -50px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .hf { position: relative; margin: 0; padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
   @media (min-width: 48rem) { .hf { padding: 1.75rem 2rem; } }
 
+  .hf-caption { margin-bottom: 0.65rem; font-size: 0.85rem; font-weight: 600; color: var(--foreground-secondary); }
   .hf-track { position: relative; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
-  .hf-track li { display: flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.45rem 0.3rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem; font-weight: 560; color: var(--foreground-secondary); background: var(--background); transition: color 400ms, border-color 400ms, background-color 400ms, box-shadow 400ms; }
+  .hf-track li { display: flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.45rem 0.3rem; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 560; color: var(--foreground-secondary); transition: color 400ms, background-color 400ms; }
   .hf-track li :global(svg) { flex-shrink: 0; }
-  @media (max-width: 30rem) { .hf-track li span { display: none; } }
-  .hf-track li.is-done { color: var(--foreground); border-color: var(--border-interactive); }
+  @media (max-width: 30rem) {
+    .hf { padding-inline: 0.75rem; }
+    .hf-track { gap: 0.2rem; }
+    .hf-track li { flex-direction: column; gap: 0.2rem; padding-inline: 0.1rem; font-size: 0.7rem; }
+  }
+  .hf-track li.is-done { color: var(--foreground); }
   .hf-track li.is-done :global(svg) { color: var(--accent-text); }
-  .hf-track li.is-now { color: var(--accent-foreground); background: var(--accent); border-color: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .hf-track li.is-now { color: var(--accent-foreground); background: var(--accent); }
   .hf-track li.is-now :global(svg) { color: var(--accent-foreground); }
 
   .hf-stage { margin-top: 1.5rem; display: grid; }
@@ -158,7 +164,7 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
   .hf-lanes { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
   .hf-lanes li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.25rem 0.75rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
   .hf-agent { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; color: var(--accent-text); }
-  .hf-lane-t { font-size: 0.9rem; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hf-lane-t { font-size: 0.9rem; color: var(--foreground); overflow-wrap: anywhere; }
   .hf-bar { grid-column: 1 / -1; height: 0.3rem; border-radius: 999px; background: var(--border); overflow: hidden; }
   .hf-bar i { display: block; height: 100%; width: var(--p, 100%); border-radius: inherit; background: var(--accent); transition: width 900ms var(--ease-out); }
 
@@ -176,7 +182,7 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
   .hf-count b { font-size: 1.4rem; font-weight: 660; color: var(--accent-text); font-variant-numeric: tabular-nums; }
 
   .hf-result { display: grid; gap: 1rem; }
-  @media (min-width: 52rem) { .hf-result { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: center; gap: 1.5rem; } }
+  @media (min-width: 52rem) { .hf-result { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-areas: 'portal result'; align-items: center; gap: 1.5rem; } .hf-app { grid-area: portal; } .hf-side { grid-area: result; } }
   .hf-app { border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--background); overflow: hidden; box-shadow: 0 20px 50px -30px rgb(0 0 0 / 0.45); }
   .hf-app-bar { display: flex; align-items: center; gap: 0.3rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); background: var(--surface); }
   .hf-app-bar i { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--border-strong); }
@@ -240,7 +246,12 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
       const n = order.indexOf(k);
       scenes.forEach((s) => { const on = s.dataset.hfScene === k; s.classList.toggle('is-on', on); s.setAttribute('aria-hidden', String(!on)); });
       // Earlier steps are done; the current one is lit, Deliver included, and stays lit at the end.
-      track.forEach((t, i) => { t.classList.toggle('is-done', i < n); t.classList.toggle('is-now', i === n); });
+      track.forEach((t, i) => {
+        t.classList.toggle('is-done', i < n);
+        t.classList.toggle('is-now', i === n);
+        if (i === n) t.setAttribute('aria-current', 'step');
+        else t.removeAttribute('aria-current');
+      });
     };
     const bar = (i: number, p: number) => bars[i]!.style.setProperty('--p', `${p}%`);
     let stopCount = () => {};
@@ -271,12 +282,12 @@ const invoices = [['INV-1042', 'Nov 28', '$49.00'], ['INV-0987', 'Oct 28', '$49.
       { t: typing.end + 19000, run: () => {} },
     ];
     const seq = createSequence(root, steps, {
-      // Plays once and stays on the finished portal; Replay or Watch it work run it again.
+      // Hold the finished portal until the visitor replays the demo.
       reset,
       onFinish: () => { caret.hidden = true; root.classList.remove('is-building'); scene('deliver'); count.textContent = '48'; bars.forEach((_, i) => bar(i, 100)); checks.forEach((c) => c.classList.add('is-pass')); },
     });
     whileSeen(root, (live) => root.classList.toggle('is-live', live));
-    // "Watch it work" replays the film from the request.
+    // The links to the demo replay it from the request.
     for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#watch"]')) {
       a.addEventListener('click', () => { if (!reducedMotion()) seq.replay(); });
     }

@@ -21,8 +21,8 @@ const steps = [
 
 type Rec = { from: number; kind: string; title: string; trust: 'verified' | 'inferred' | 'superseded'; trustLabel: string; src: string[]; rev: string; scope: string; restricted?: boolean };
 const records: Rec[] = [
-  { from: 1, kind: 'Decision', title: 'Payments are retried idempotently inside CheckoutService, never in controllers', trust: 'verified', trustLabel: 'Verified', src: ['app/services/checkout_service.rb', 'PR #412'], rev: 'a41c9e2', scope: 'Checkout team' },
-  { from: 1, kind: 'Decision', title: 'Retry failed charges from OrdersController', trust: 'superseded', trustLabel: 'Superseded', src: ['PR #187'], rev: '2f07b1d', scope: 'Checkout team' },
+  { from: 1, kind: 'Decision', title: 'Payments are retried idempotently inside CheckoutService, never in controllers', trust: 'verified', trustLabel: 'Verified', src: ['app/services/checkout_service.rb', 'Pull request'], rev: 'a41c9e2', scope: 'Checkout team' },
+  { from: 1, kind: 'Decision', title: 'Retry failed charges from OrdersController', trust: 'superseded', trustLabel: 'Superseded', src: ['Pull request'], rev: '2f07b1d', scope: 'Checkout team' },
   { from: 2, kind: 'Verified fix', title: 'Duplicate charges when a payment webhook arrives twice', trust: 'verified', trustLabel: 'Verified · Proof Pack', src: ['app/jobs/payment_webhook_job.rb:58', 'Incident 3104'], rev: '7d0b3f1', scope: 'Checkout team' },
   { from: 2, kind: 'Note', title: 'Refund webhooks probably share the same code path', trust: 'inferred', trustLabel: 'Inferred', src: ['app/jobs/refund_webhook_job.rb'], rev: '7d0b3f1', scope: 'Checkout team' },
   { from: 2, kind: 'Note', title: 'Card processor contract terms', trust: 'verified', trustLabel: 'Verified', src: ['Finance wiki'], rev: '—', scope: 'Billing only', restricted: true },

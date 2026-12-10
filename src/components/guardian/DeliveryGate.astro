@@ -1,7 +1,7 @@
 ---
 /**
  * The exact code that was verified is the exact code that gets delivered.
- * #512 is eligible for an authorized merge at b62f0d8: its Proof Pack, the
+ * The pull request is eligible for an authorized merge at b62f0d8: its Proof Pack, the
  * required GitHub checks, the repository's policies and the merge
  * authorization all apply to that head. Then a developer pushes e4a7c15. The
  * earlier decision doesn't carry over: the gate closes, and PR Guardian
@@ -11,7 +11,7 @@
  * final, reassessed state.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
-import { rev, pr } from '@/data/guardian';
+import { rev } from '@/data/guardian';
 import { ShieldCheck, GitCommitHorizontal, GitMerge, Lock, Rocket, Play } from '@lucide/astro';
 
 const gates = [
@@ -22,7 +22,7 @@ const gates = [
   { k: 'auth', t: 'Merge authorization active' },
 ];
 ---
-<figure class="dg" data-gate data-open="true" aria-label={`Pull request ${pr} is eligible for an authorized merge at ${rev.reviewFix}. When ${rev.pushed} is pushed, the gate closes; PR Guardian verifies ${rev.pushed}, waits for its checks and re-evaluates policy and authorization, and the gate opens again for ${rev.pushed}.`}>
+<figure class="dg" data-gate data-open="true" aria-label={`The pull request is eligible for an authorized merge at ${rev.reviewFix}. When ${rev.pushed} is pushed, the gate closes; PR Guardian verifies ${rev.pushed}, waits for its checks and re-evaluates policy and authorization, and the gate opens again for ${rev.pushed}.`}>
   <div class="pk-stage is-grid dg-stage">
     <div class="dg-revs">
       <section class="dg-card pk-card" data-verified data-s="ok" aria-label="Verified revision">

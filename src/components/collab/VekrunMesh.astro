@@ -14,8 +14,8 @@ type Mac = { id: string; who: string; init: string; start: string; end: string }
 const macs: Mac[] = [
   { id: 'ana', who: 'Ana', init: 'AR', start: 'Planning WI-12', end: 'Planning WI-15' },
   { id: 'marco', who: 'Marco', init: 'MB', start: 'Idle', end: 'Building WI-12' },
-  { id: 'priya', who: 'Priya', init: 'PS', start: 'Writing PR #418', end: 'Merging PR #418' },
-  { id: 'jonas', who: 'Jonas', init: 'JW', start: 'Council: retries', end: 'Reviewed PR #418' },
+  { id: 'priya', who: 'Priya', init: 'PS', start: 'Writing a PR', end: 'Merging the PR' },
+  { id: 'jonas', who: 'Jonas', init: 'JW', start: 'Council: retries', end: 'Reviewed the PR' },
   { id: 'lena', who: 'Lena', init: 'LK', start: 'Planning migration', end: 'Migrating, 1 of 3' },
   { id: 'kenji', who: 'Kenji', init: 'KT', start: 'Idle', end: 'Migrating, 2 of 3' },
   { id: 'sam', who: 'Sam', init: 'SO', start: 'Fixing flaky test', end: 'Migrating, 3 of 3' },
@@ -29,9 +29,9 @@ const pts = macs.map((_, i) => {
 const feed = [
   { k: 'join', t: 'Seven Vekruns, on seven Macs, joined checkout-v2.' },
   { k: 'hand', t: 'Ana’s Vekrun handed WI-12 to Marco’s, with its plan, decisions and evidence.' },
-  { k: 'review', t: 'Priya’s Vekrun asked Jonas’s for a review of PR #418.' },
+  { k: 'review', t: 'Priya’s Vekrun asked Jonas’s for a review of the pull request.' },
   { k: 'split', t: 'Lena split the payments migration across three Macs: hers, Kenji’s and Sam’s.' },
-  { k: 'ok', t: 'Jonas’s Vekrun approved PR #418, verified on 9c41a7e.' },
+  { k: 'ok', t: 'Jonas’s Vekrun approved the pull request, verified on 9c41a7e.' },
   { k: 'perm', t: 'Every Vekrun kept its own permissions, models and files throughout.' },
 ];
 ---

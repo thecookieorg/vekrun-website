@@ -1,7 +1,7 @@
 ---
 /**
  * Autonomous engineering, predictable boundaries. acme/portal's weekly
- * budget fills as review and repair work is recorded in the Factory's usage
+ * budget fills as review and repair work is recorded in the Engine's usage
  * ledger, with a reservation held for a call still running. A proposed paid
  * call is admitted only if its maximum cost fits every applicable limit: the
  * repository's, its pull request's and its Work Item's. Otherwise it's held
@@ -36,16 +36,16 @@ const fits = b.proposed.max <= remaining;
       <ol class="rb-ledger" aria-label="Recorded this week">
         {b.items.map((it, i) => <li class="pk-in" data-item={i}><span>{it.t}</span><b>{usd(it.usd)}</b></li>)}
         <li class="pk-in is-res" data-item-res><span>Running call · reserved until it settles</span><b>{usd(b.reserved)}</b></li>
-        <li class="is-res" data-item-call hidden><span>#{b.proposed.pr} · {b.proposed.t} · reserved before it starts</span><b>{usd(b.proposed.max)}</b></li>
+        <li class="is-res" data-item-call hidden><span>{b.proposed.t} · reserved before it starts</span><b>{usd(b.proposed.max)}</b></li>
       </ol>
     </div>
 
     <div class="rb-side">
       <section class="rb-call pk-card pk-in" data-call aria-live="polite" aria-label="Proposed paid model call">
         <p class="pk-k">Proposed paid model call</p>
-        <p class="rb-ct"><b>#{b.proposed.pr} · {b.proposed.t}</b><span>Up to {usd(b.proposed.max)}</span></p>
+        <p class="rb-ct"><b>{b.proposed.t}</b><span>Up to {usd(b.proposed.max)}</span></p>
         <ul class="rb-lim">
-          <li data-lim="pr" data-s="ok"><span>PR #{b.proposed.pr} limit</span><b>{usd(b.proposed.prSpent)} + {usd(b.proposed.max)} of {usd(b.prLimit)} · fits</b></li>
+          <li data-lim="pr" data-s="ok"><span>Pull request limit</span><b>{usd(b.proposed.prSpent)} + {usd(b.proposed.max)} of {usd(b.prLimit)} · fits</b></li>
           <li data-lim="wi" data-s="ok"><span>{b.proposed.wi} limit</span><b>{usd(b.proposed.max)} of {usd(b.proposed.wiLimit)} · fits</b></li>
           <li data-lim="repo" data-s={fits ? 'ok' : 'fail'}><span>Repository weekly limit</span><b data-lim-t>{usd(remaining)} left · {fits ? 'fits' : 'doesn’t fit'}</b></li>
         </ul>
@@ -57,7 +57,7 @@ const fits = b.proposed.max <= remaining;
       <ul class="rb-notes">
         <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span><b>Subscription-included usage</b> is tracked separately: {b.included}.</span></li>
         <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span><b>{b.unknown} calls with unknown prices</b> are listed, never counted as $0.</span></li>
-        <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span>Repository, pull request and Work Item limits use the Factory’s usage ledger and all take part in admitting each paid call. Your providers’ own billing controls still apply, and provider subscriptions and infrastructure are billed by your providers.</span></li>
+        <li><Info class="h-3.5 w-3.5" aria-hidden="true" /><span>Repository, pull request and Work Item limits use the Engine’s usage ledger and all take part in admitting each paid call. Your providers’ own billing controls still apply, and provider subscriptions and infrastructure are billed by your providers.</span></li>
       </ul>
     </div>
   </div>

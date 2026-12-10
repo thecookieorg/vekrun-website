@@ -1,6 +1,6 @@
 ---
 /**
- * The Factory's four perspectives on the team billing run: Map (Work Items,
+ * The Engine's four perspectives on the team billing run: Map (Work Items,
  * their dependencies and states, as the app's Project Delivery lists them),
  * Workspace (changed files, the diff, tests and the tools to inspect them),
  * Timeline (what happened, in order) and Conversation (the decisions and
@@ -8,7 +8,7 @@
  * moves the page. While on screen it cycles; choosing a view holds it.
  */
 import AgentMark from '@/components/ai-factory/AgentMark.astro';
-import { workItems, wiById, pr } from '@/data/factoryRun';
+import { workItems, wiById } from '@/data/factoryRun';
 import { Map as MapIcon, PanelsTopLeft, ListOrdered, MessagesSquare, SquareTerminal, FileDiff, Globe, FlaskConical } from '@lucide/astro';
 
 const views = [
@@ -28,7 +28,7 @@ const timeline: [string, string, string][] = [
   ['09:47', 'Verification: 5 of 6. Concurrent invites exceed the seat limit', 'fail'],
   ['09:48', 'WI-4 returned for repair', 'fail'],
   ['09:55', 'Re-checked on a41c9e2: 6 of 6 criteria verified', 'ok'],
-  ['09:57', `Pull request ${pr} opened with its Proof Pack`, 'ok'],
+  ['09:57', 'Pull request opened with its Proof Pack', 'ok'],
 ];
 const chat = [
   { who: 'You', t: 'Add team billing with per-seat subscriptions, invoices and permissions.' },
@@ -36,17 +36,17 @@ const chat = [
   { who: 'You', t: 'Yes, prorate to the day.' },
   { who: 'Council', t: 'Concurrent invites could exceed the seat limit. Added as an acceptance criterion.', tone: 'warn' },
   { who: 'Coordinator', t: 'Verification found that 20 invites sent at once can pass the limit. Seat permissions is being repaired; nothing else changes.', tone: 'fail' },
-  { who: 'Coordinator', t: `All 6 criteria verified. ${pr} is ready for your review.`, tone: 'ok' },
+  { who: 'Coordinator', t: 'All 6 criteria verified. The pull request is ready for your review.', tone: 'ok' },
 ];
 const sel: string = 'map';
 ---
 <div class="fv" data-factory-views>
-  <ul class="pk-tabs fv-tabs" role="tablist" aria-label="Factory perspectives">
+  <ul class="pk-tabs fv-tabs" role="tablist" aria-label="Engine perspectives">
     {views.map((v) => <li role="presentation"><button type="button" class="pk-tab" role="tab" id={`fv-t-${v.key}`} aria-controls={`fv-p-${v.key}`} aria-selected={v.key === sel ? 'true' : 'false'} tabindex={v.key === sel ? 0 : -1} data-key={v.key}><v.i class="h-4 w-4" aria-hidden="true" />{v.t}</button></li>)}
   </ul>
   <div class="pk-stage fv-stage">
     <div class="fv-win">
-      <p class="fv-bar" aria-hidden="true"><i></i><i></i><i></i><span>Team billing · AI Factory</span></p>
+      <p class="fv-bar" aria-hidden="true"><i></i><i></i><i></i><span>Team billing · Engine</span></p>
       <div class="fv-body">
         <div role="tabpanel" id="fv-p-map" aria-labelledby="fv-t-map" class:list={['fv-p', sel !== 'map' && 'is-off']} inert={sel !== 'map'}>
           <p class="fv-sum"><span><b>Done</b> Status</span><span><b>4 of 4</b> integrated</span><span><b>6 of 6</b> criteria</span><span><b>vekrun/team-billing</b> branch</span></p>

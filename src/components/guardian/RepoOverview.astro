@@ -46,7 +46,7 @@ const first = pulls[0]!;
           <li class="ro-row pk-in" data-pr={p.n} data-path={p.path.join(',')}>
             <button type="button" class="ro-b" aria-pressed={i === 0 ? 'true' : 'false'} data-pick={i}>
               <GitPullRequest class="h-4 w-4 ro-ic" aria-hidden="true" />
-              <span class="ro-n"><b>#{p.n} · {p.t}</b><small>{p.byVekrun ? 'Opened by the AI Factory' : `Opened by ${p.by}`}</small></span>
+              <span class="ro-n"><b>{p.t}</b><small>{p.byVekrun ? 'Opened by the Engine' : `Opened by ${p.by}`}</small></span>
               <span class="ro-st" data-s={final(p)} data-st>{stateLabel[final(p)]}</span>
             </button>
           </li>
@@ -54,9 +54,9 @@ const first = pulls[0]!;
       </ul>
 
       <section class="ro-ins pk-card" aria-live="polite" aria-label="Selected pull request" data-ins>
-        <p class="ro-ih"><b data-i="title">#{first.n} · {first.t}</b><span class="ro-st" data-s={final(first)} data-i="state">{stateLabel[final(first)]}</span></p>
+        <p class="ro-ih"><b data-i="title">{first.t}</b><span class="ro-st" data-s={final(first)} data-i="state">{stateLabel[final(first)]}</span></p>
         <dl class="ro-dl">
-          <div><dt>Opened by</dt><dd data-i="by">{first.byVekrun ? 'The AI Factory' : first.by}</dd></div>
+          <div><dt>Opened by</dt><dd data-i="by">{first.byVekrun ? 'The Engine' : first.by}</dd></div>
           <div><dt>Head</dt><dd><code data-i="head">{first.head}</code></dd></div>
           <div><dt>Now</dt><dd data-i="now">{first.now}</dd></div>
           <div><dt>Evidence</dt><dd data-i="evidence">{first.evidence}</dd></div>
@@ -66,7 +66,7 @@ const first = pulls[0]!;
     </div>
 
     <ul class="ro-out" aria-label="Open pull requests outside the scope">
-      {excluded.map((x) => <li><EyeOff class="h-3.5 w-3.5" aria-hidden="true" /><b>#{x.n} · {x.t}</b><span>{x.why}</span></li>)}
+      {excluded.map((x) => <li><EyeOff class="h-3.5 w-3.5" aria-hidden="true" /><b>{x.t}</b><span>{x.why}</span></li>)}
     </ul>
   </div>
   <DemoControls />
@@ -93,9 +93,9 @@ const first = pulls[0]!;
       const p = pulls[picked]!;
       const s = state.get(p.n) ?? null;
       const settled = s === p.path[p.path.length - 1];
-      q('[data-i="title"]').textContent = `#${p.n} · ${p.t}`;
+      q('[data-i="title"]').textContent = p.t;
       const st = q('[data-i="state"]'); st.dataset.s = s ?? 'idle'; st.textContent = s ? stateLabel[s] : 'Not discovered';
-      q('[data-i="by"]').textContent = p.byVekrun ? 'The AI Factory' : p.by;
+      q('[data-i="by"]').textContent = p.byVekrun ? 'The Engine' : p.by;
       q('[data-i="head"]').textContent = p.head;
       q('[data-i="now"]').textContent = settled ? p.now : 'Following this pull request…';
       q('[data-i="evidence"]').textContent = settled ? p.evidence : 'Collected as it happens';
