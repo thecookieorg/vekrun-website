@@ -1,15 +1,15 @@
 ---
 /**
- * Where Teams runs: Vekrun Cloud, managed by Vekrun, or self-hosted on the
- * customer's own infrastructure. Two cards with a small live topology each.
+ * Where Teams runs: hosted by Vekrun, or with Vekrun Custom
+ * on the customer's. Two cards with a small live topology each.
  * The Teams page adds who is responsible for what; the Pricing page shows
- * what each option includes and where to raise enterprise requirements.
+ * what each option includes and where to ask about Vekrun Custom.
  * The rows fill in once when they scroll into view; static without
  * JavaScript and under reduced motion.
  */
 import { Cloud, Server, Mail, Check } from '@lucide/astro';
 import Button from '@/components/Button.astro';
-import { teamsDeployments, enterpriseMailto } from '@/data/site';
+import { teamsDeployments, customMailto } from '@/data/site';
 
 interface Props {
   /** `teams` adds the responsibilities table; `pricing` lists what each option includes. */
@@ -21,13 +21,13 @@ type Who = 'vekrun' | 'you' | 'joint' | 'agreed';
 const rows: [string, [Who, string], [Who, string]][] = [
   ['Code and coding agents', ['you', 'Your developers’ Macs'], ['you', 'Your developers’ Macs']],
   ['Infrastructure ownership', ['vekrun', 'Vekrun'], ['you', 'You']],
-  ['Initial deployment', ['vekrun', 'Vekrun'], ['joint', 'Your team, with deployment assistance']],
-  ['Infrastructure costs', ['vekrun', 'Included in Teams'], ['you', 'You']],
-  ['Platform updates', ['vekrun', 'Automatic'], ['joint', 'Released by Vekrun, applied by your team']],
+  ['Initial deployment', ['vekrun', 'Vekrun'], ['joint', 'Vekrun, with your team']],
+  ['Infrastructure costs', ['vekrun', 'Included in Vekrun Teams'], ['you', 'You']],
+  ['Platform updates', ['vekrun', 'Automatic'], ['agreed', 'As agreed with you']],
   ['Network and access policies', ['vekrun', 'Vekrun'], ['you', 'You']],
-  ['Backups and recovery', ['vekrun', 'Vekrun'], ['you', 'You']],
+  ['Backups and recovery', ['vekrun', 'Vekrun'], ['agreed', 'As agreed with you']],
   ['Infrastructure monitoring', ['vekrun', 'Vekrun'], ['you', 'You']],
-  ['Application support', ['vekrun', 'Vekrun'], ['vekrun', 'Vekrun']],
+  ['Application support', ['vekrun', 'Standard support'], ['vekrun', 'Priority, with agreed response times']],
 ];
 // The hub at the top, three developer laptops below, in a 240 × 150 box.
 // Packets travel the dashed links both ways while the cards are on screen.
@@ -49,7 +49,7 @@ const link = (x: number) => `M120 52 L${x} 104`;
             <g class="dc-hub">
               <rect x="64" y="14" width="112" height="38" rx="10" />
               <path class="dc-glyph" d="M104 39h12a5 5 0 0 0 .8-9.9 7 7 0 0 0-13.4-1.6A5.8 5.8 0 0 0 104 39z" transform="translate(-28 0)" />
-              <text x="98" y="37">Vekrun Cloud</text>
+              <text x="98" y="37">Vekrun Teams</text>
             </g>
           ) : (
             <g class="dc-hub">
@@ -78,10 +78,10 @@ const link = (x: number) => `M120 52 L${x} 104`;
   {variant === 'pricing' ? (
     <div class="dc-ent">
       <div>
-        <h3>Have enterprise requirements?</h3>
-        <p>Talk to us about dedicated deployment, security requirements, custom SLAs and support agreements.</p>
+        <h3>Need your own infrastructure or company SSO?</h3>
+        <p>Vekrun Custom runs on your infrastructure or an agreed managed deployment, with corporate SSO, policies, audit exports, onboarding and private model work.</p>
       </div>
-      <Button href={enterpriseMailto} variant="secondary"><Mail class="h-4 w-4" aria-hidden="true" />Contact us</Button>
+      <Button href={customMailto} variant="secondary"><Mail class="h-4 w-4" aria-hidden="true" />Talk to us</Button>
     </div>
   ) : (<>
   <div class="dc-wrap" tabindex="0" role="region" aria-label="Who is responsible for what">
@@ -97,7 +97,7 @@ const link = (x: number) => `M120 52 L${x} 104`;
       </tbody>
     </table>
   </div>
-  <p class="dc-both">The same Teams experience either way. Self-hosting is arranged with Enterprise. Have enterprise requirements? <a href={enterpriseMailto} class="link-slide text-accent"><Mail class="inline h-3.5 w-3.5" aria-hidden="true" /> Talk to us</a> about dedicated deployment, security requirements, custom SLAs and support agreements.</p>
+  <p class="dc-both">The same Teams experience either way. Running on your infrastructure is part of Vekrun Custom, set out in an agreement. <a href={customMailto} class="link-slide text-accent"><Mail class="inline h-3.5 w-3.5" aria-hidden="true" /> Talk to us</a> about deployment, company SSO, support and private model work.</p>
   </>)}
 </div>
 

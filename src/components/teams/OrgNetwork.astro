@@ -3,7 +3,7 @@
  * The Teams hero: six developers, each running Vekrun and its Engine on
  * their own Mac, connected as one engineering organization. Proof Packs,
  * handoffs, safeguards and dependencies travel between machines through
- * Vekrun Cloud, the organization's shared intelligence, while each Engine
+ * Vekrun Teams, the organization's shared intelligence, while each Engine
  * keeps running on its own Mac. Hovering, focusing or pressing a developer
  * highlights their connection.
  *
@@ -55,7 +55,7 @@ const pts = devs.map((_, i) => {
 ---
 <figure class="on" data-orgnet aria-label="Example: six developers, each running Vekrun on their own Mac, working as one engineering organization">
   <div class="on-bar">
-    <p class="on-mode-say"><span class="on-live" aria-hidden="true"></span>Each Engine runs on its developer’s Mac. What they learn, decide and prove is shared through Vekrun Cloud.</p>
+    <p class="on-mode-say"><span class="on-live" aria-hidden="true"></span>Each Engine runs on its developer’s Mac. What they learn, decide and prove is shared through Vekrun Teams.</p>
   </div>
   <div class="on-grid">
     <div class="on-stage" data-stage style={`--w:${W};--h:${H}`}>
@@ -64,7 +64,7 @@ const pts = devs.map((_, i) => {
       </svg>
       <div class="on-hub" data-hub>
         <div class="on-hub-v">
-          <p class="on-hub-k"><Cloud class="h-3.5 w-3.5" aria-hidden="true" />Vekrun Cloud</p>
+          <p class="on-hub-k"><Cloud class="h-3.5 w-3.5" aria-hidden="true" />Vekrun Teams</p>
           <p class="on-hub-t">One shared intelligence</p>
           <p class="on-hub-s">Decisions, proof and knowledge</p>
         </div>
@@ -212,7 +212,7 @@ const pts = devs.map((_, i) => {
       });
     });
 
-    // A packet travels from one Mac to another through Vekrun Cloud.
+    // A packet travels from one Mac to another through Vekrun Teams.
     const travel = (k: string, label: string, from: string, to: string, onArrive: () => void) => {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (reducedMotion() || getComputedStyle(layer).display === 'none' || !w) { onArrive(); return; }

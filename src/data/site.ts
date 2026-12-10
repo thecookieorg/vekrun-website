@@ -18,7 +18,7 @@ export const site = {
   trust: ['Local-first', 'Download local AI models', 'Model-independent', 'Works with your stack', 'Free for individuals'],
   licence: {
     model: 'Proprietary',
-    summary: 'Vekrun is proprietary software. Vekrun Free costs nothing for individual developers. Vekrun Teams connects an engineering organization through Vekrun Cloud, hosted by Vekrun or, with Enterprise, on the organization’s own infrastructure.',
+    summary: 'Vekrun is proprietary software. Vekrun Free costs nothing for individual developers. Vekrun Teams connects an engineering organization on Vekrun’s infrastructure; Vekrun Custom runs it on the organization’s own.',
   },
   /**
    * Release facts. These must stay true: flip `downloadAvailable` only when a
@@ -52,182 +52,88 @@ const mailto = (subject: string, body?: string) =>
 export const earlyAccessMailto = mailto('Vekrun early access');
 
 /**
- * The Teams interest email. Every field is optional except the address the
- * visitor sends from; replying "unsubscribe" removes them.
+ * Vekrun Teams interest email. Every field is optional except the address
+ * the visitor sends from; replying "unsubscribe" removes them.
  */
 export const teamsInterestMailto = mailto(
   'Vekrun Teams interest',
   [
-    'I’m interested in Vekrun Teams. Email me about Teams availability. I can unsubscribe by replying "unsubscribe".',
+    'I’m interested in Vekrun Teams for my team. Email me about availability. I can unsubscribe by replying "unsubscribe".',
     '',
     'Number of developers:',
-    'Vekrun Cloud or self-hosted (or not sure):',
-    'What we want Teams for most:',
+    'What we want Vekrun for most:',
   ].join('\n'),
 );
 
 /**
- * Enterprise requirements: dedicated deployment, security requirements,
- * custom SLAs and support agreements. Enterprise is an arrangement around
- * Teams, not a plan. Same inbox, same rules as Teams interest.
+ * Vekrun Custom: deployment on the customer's infrastructure or an agreed
+ * managed environment, company identity, governance, onboarding, support and
+ * model work, set out in an agreement. Same inbox, same rules.
  */
-export const enterpriseMailto = mailto(
-  'Vekrun enterprise requirements',
+export const customMailto = mailto(
+  'Vekrun Custom',
   [
-    'I’d like to talk about enterprise requirements for Vekrun Teams. I can unsubscribe by replying "unsubscribe".',
+    'I’d like to talk about Vekrun Custom. I can unsubscribe by replying "unsubscribe".',
     '',
     'Number of developers:',
-    'Vekrun Cloud or self-hosted:',
-    'Security, SLA or support requirements:',
+    'Where Vekrun should run (our infrastructure or a managed deployment):',
+    'Identity, security, model or support requirements:',
   ].join('\n'),
 );
-
-export type Plan = {
-  key: 'free' | 'teams';
-  name: string;
-  price: string;
-  priceNote: string;
-  /** A short qualifier under the price. */
-  priceAlt?: string;
-  audience: string;
-  summary: string;
-  /** Internal flag for plans without a checkout; never shown as a status. */
-  planned: boolean;
-  status?: string;
-  /** A short line above the features, such as "Everything in Free, plus". */
-  lead?: string;
-  features: string[];
-  /** A line under the features. */
-  fine?: string;
-  cta: { label: string; href: string };
-  /** An optional second link, such as the plan's own page. */
-  more?: { label: string; href: string };
-};
-
-/**
- * Teams pricing: one price per developer per month. No base fee, no minimum
- * seats and no usage fees of any kind: customers bring their own models and
- * compute. The same price whether Teams runs on Vekrun Cloud or self-hosted.
- */
-export const teamsPricing = { perDeveloper: 49, currency: 'USD' } as const;
-
-/** Monthly Teams price in USD for a team of `developers` (at least 1). */
-export const teamsMonthly = (developers: number): number => Math.max(1, Math.floor(developers)) * teamsPricing.perDeveloper;
 
 export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 /**
- * Where Teams runs: one platform, your choice of infrastructure. Vekrun
- * Cloud is our managed hosting and comes with Teams; self-hosted runs the
- * same Teams experience on the customer's own infrastructure. Code and agent
- * execution stay on the developers' machines either way.
+ * Where Teams runs: hosted by Vekrun, or with Vekrun Custom on
+ * the customer's. Code and agent execution stay on the developers' machines
+ * either way.
  */
 export const teamsDeployments = [
   {
     key: 'hosted',
-    name: 'Vekrun Cloud',
-    plan: 'Included with Teams',
+    name: 'Hosted by Vekrun',
+    plan: '$49 a month, billed annually',
     line: 'We manage the platform. Your team focuses on building software.',
     points: ['Managed infrastructure', 'Automatic platform updates', 'No server maintenance', 'Shared organizational intelligence'],
   },
   {
     key: 'customer',
-    name: 'Self-hosted',
-    plan: 'Available with Enterprise',
+    name: 'Your infrastructure',
+    plan: 'With Vekrun Custom',
     line: 'Run Vekrun on your own infrastructure, inside your security perimeter.',
-    points: ['Your infrastructure and data', 'Your network and access policies', 'Dedicated environment', 'Deployment assistance available'],
+    points: ['Your infrastructure and data', 'Your network and access policies', 'Installed and configured with you', 'Agreed updates, backups and support'],
   },
 ] as const;
 
 /**
- * Two plans. Free is the complete individual engineering platform, not a
- * trial. Teams connects an engineering organization, per developer, on
- * Vekrun Cloud or self-hosted. Enterprise requirements are a conversation,
- * not a third plan.
- */
-export const plans: Plan[] = [
-  {
-    key: 'free',
-    name: 'Free',
-    price: '$0',
-    priceNote: 'forever',
-    audience: 'For individual developers',
-    summary: 'Your own AI engineering team, running on your machine.',
-    planned: false,
-    lead: 'Your complete personal engineering platform',
-    features: [
-      'Engine and Coordinator',
-      'Multi-model Council',
-      'Competitive Engineering',
-      'Personal Engineering Memory',
-      'Architecture Explorer and Time Machine',
-      'Change Impact Intelligence',
-      'Proof Packs and verification',
-      'PR automation and workflows',
-      'Live Share',
-      'Remote execution on your VPS',
-      'CLI and MCP integrations',
-      'Community support',
-    ],
-    cta: { label: 'Get Vekrun', href: '/download/' },
-  },
-  {
-    key: 'teams',
-    name: 'Teams',
-    price: usd(teamsPricing.perDeveloper),
-    priceNote: '/ developer / month',
-    priceAlt: 'USD · No minimum seats · No base fee',
-    audience: 'For engineering organizations',
-    summary: 'Your entire engineering team. One shared intelligence.',
-    planned: true,
-    lead: 'Everything in Free, plus',
-    features: [
-      'Connected Engines',
-      'Shared Engineering Memory',
-      'Cross-developer coordination',
-      'Shared verified Proof Packs',
-      'Organization-wide standards',
-      'Centralized safeguards and approvals',
-      'SSO and role-based access',
-      'AI spending policies',
-      'Shared remote worker pools',
-      'Cloud-hosted or self-hosted',
-      'Email support',
-    ],
-    fine: 'No per-agent, per-task or per-PR fees. Bring your own models and compute.',
-    cta: { label: 'Register Teams interest', href: teamsInterestMailto },
-    more: { label: 'Explore Vekrun Teams', href: '/teams/' },
-  },
-];
-
-/**
- * The pricing page: Individual is free, four organization plans are one flat
- * monthly price by size, and Enterprise is arranged. The organization plans
- * share the same capabilities and differ in how many members they cover.
- * The Teams page still prices per developer (`teamsPricing`) until it is
- * moved to these tiers.
+ * Three ways to buy, per organization, in USD. Free is the desktop app, the
+ * CLI, the VS Code extension, MCP for agents and every local workflow. Vekrun
+ * Teams is one price per organization, billed annually, hosted by us, with a money-back guarantee on the
+ * first year. Vekrun Custom is an agreement: the customer's infrastructure or
+ * an agreed managed deployment, company identity, governance, support and
+ * model work. Managed remote execution and model usage are billed separately.
  */
 export type PricingTier = {
-  key: 'individual' | 'tiny' | 'big' | 'scale' | 'massive' | 'enterprise';
+  key: 'free' | 'teams' | 'custom';
   name: string;
-  /** Monthly price in USD; `null` is arranged. */
+  /** Monthly price in USD; `null` is set by agreement. */
   monthly: number | null;
-  /** Members covered; `null` where no number applies. */
-  members: number | null;
-  size: string;
+  /** What is charged up front each year; `null` where there is no annual charge. */
+  annual: number | null;
+  who: string;
   line: string;
 };
 
 export const pricingTiers: PricingTier[] = [
-  { key: 'individual', name: 'Individual', monthly: 0, members: null, size: 'Personal use', line: 'All supported engineering disciplines. Bring your own models.' },
-  { key: 'tiny', name: 'Tiny', monthly: 49, members: 5, size: 'Up to 5 members', line: 'Small businesses, laboratories and engineering teams.' },
-  { key: 'big', name: 'Big', monthly: 149, members: 25, size: 'Up to 25 members', line: 'Departments and growing companies.' },
-  { key: 'scale', name: 'Scale', monthly: 399, members: 75, size: 'Up to 75 members', line: 'Multiple teams and cross-department adoption.' },
-  { key: 'massive', name: 'Massive', monthly: 999, members: 200, size: 'Up to 200 members', line: 'Company-wide engineering collaboration.' },
-  { key: 'enterprise', name: 'Enterprise', monthly: null, members: null, size: 'Larger organizations or special requirements', line: 'Dedicated infrastructure, self-hosting, contractual SLAs and advanced governance.' },
+  { key: 'free', name: 'Vekrun Free', monthly: 0, annual: null, who: 'For individual developers', line: 'The desktop app, the CLI, the VS Code extension and MCP for your agents, with every local engineering workflow and the models you choose.' },
+  { key: 'teams', name: 'Vekrun Teams', monthly: 49, annual: 588, who: 'For your organization', line: 'Your developers keep working on their own Macs. We host the shared memory and administration that connect them.' },
+  { key: 'custom', name: 'Vekrun Custom', monthly: null, annual: null, who: 'For your infrastructure and requirements', line: 'Deploy Vekrun with the identity, infrastructure and operating controls your company requires.' },
 ];
 
-export const planByKey = (k: Plan['key']) => plans.find((p) => p.key === k)!;
+export const tier = (k: PricingTier['key']) => pricingTiers.find((t) => t.key === k)!;
+
+/** Days after purchase in which the first annual Vekrun Teams subscription can be refunded in full. */
+export const moneyBackDays = 90;
 
 export type NavItem = { label: string; href: string };
 
