@@ -70,7 +70,7 @@ const structuredData = [
       <p class="em-lede">Every AI session starts from zero, and every lesson it learns leaves with it. What your team works out once should be there for every task that follows.</p>
       <div class="em-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
-        <Button href="#architecture" size="lg" variant="secondary">Explore Engineering Memory</Button>
+        <Button href="#architecture" size="lg" variant="secondary">See it in action</Button>
       </div>
       <p class="em-trust">Local-first · Semantic search · Evidence-backed knowledge</p>
     </div>
@@ -87,7 +87,7 @@ const structuredData = [
   </section>
 
   <section id="perspectives" class="chap is-alt anchor" aria-labelledby="persp-title">
-    <header class="container-site ch is-center">
+    <header class="container-site ch">
       <h2 id="persp-title" class="ch-h">See your software through the lens of the work you’re doing.</h2>
       <p class="ch-l">The same architecture answers very different engineering questions. Switch perspective and the map stays where it is: what matters lights up, the rest steps back, and the inspector explains why.</p>
     </header>
@@ -215,7 +215,7 @@ const structuredData = [
       <p class="em-k">Included in Vekrun Free</p>
       <h2 id="close-title" class="close-lines"><span>Know your software.</span><span>Remember what matters.</span><span>Never start from zero again.</span></h2>
       <p class="close-sub">Give your AI engineering team knowledge that grows alongside your software.</p>
-      <div class="em-cta is-center">
+      <div class="em-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
         <Button href="/teams/" size="lg" variant="secondary">Explore Vekrun Teams</Button>
       </div>
@@ -230,12 +230,12 @@ const structuredData = [
   .em-hero { padding: clamp(3rem, 8vw, 7rem) 0 clamp(3rem, 2rem + 3vw, 5rem); }
   .em-k { margin: 0; font-size: 0.95rem; font-weight: 450; color: var(--foreground-secondary); }
   .em-h1 { margin: 1rem 0 0; max-width: 19ch; font-size: clamp(2.5rem, 1.2rem + 4.4vw, 4.75rem); line-height: 0.98; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; color: var(--foreground); }
-  .em-h1 span { display: block; color: var(--foreground-secondary); }
+  .em-h1 span { display: block; text-wrap: balance; color: var(--foreground-secondary); }
   .em-lede { margin: 1.75rem 0 0; max-width: 40rem; font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem); line-height: 1.6; color: var(--foreground-secondary); }
   .em-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .em-trust { margin: 1.25rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
   /* Capped so the whole film fits on a laptop screen below the header. */
-  .em-hero-vis { max-width: 70rem; margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); text-align: left; }
+  .em-hero-vis { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); text-align: left; }
   .em-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 560; letter-spacing: -0.015em; color: var(--foreground-secondary); }
   .em-pos b { font-weight: 650; color: var(--foreground); }
   .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }
@@ -259,19 +259,19 @@ const structuredData = [
   .em-ic { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }
   .em-note { margin: 1.25rem 0 0; display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
   .em-note :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--accent-text); }
-  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); }
   .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 500; letter-spacing: -0.045em; color: var(--foreground); }
-  .close-lines span:last-child { color: var(--accent-text); }
-  .close-sub { margin: 1.5rem auto 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .close-lines span:last-child { color: var(--foreground-secondary); }
+  .close-sub { margin: 1.5rem 0 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
   .close-fine { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
   .close-tag { margin: 3rem 0 0; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.4rem); font-weight: 600; color: var(--foreground-secondary); }
-  .close-tag b { color: var(--accent-text); }
+  .close-tag b { color: var(--foreground); }
 
   /* Headline left, sentence and actions right, as on the homepage. */
   @media (min-width: 64rem) {
-    .em-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
+    .em-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
     .em-hero .em-k { grid-column: 1 / -1; }
-    .em-hero .em-h1 { grid-column: 1; grid-row: 2 / span 3; max-width: none; }
+    .em-hero .em-h1 { grid-column: 1; grid-row: 2 / span 3; align-self: start; max-width: none; font-size: clamp(2.6rem, 1rem + 2.5vw, 3.4rem); }
     .em-hero .em-lede { grid-column: 2; grid-row: 2; align-self: end; margin-top: 0; }
     .em-hero .em-cta { grid-column: 2; grid-row: 3; }
     .em-hero .em-trust { grid-column: 2; grid-row: 4; }

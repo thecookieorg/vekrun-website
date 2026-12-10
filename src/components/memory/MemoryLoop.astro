@@ -19,15 +19,16 @@ const stages = [
   { i: ShieldCheck, t: 'Independent verification', d: 'Checked against the request, with a Proof Pack: tests, screenshots and review.' },
   { i: BadgeCheck, t: 'Verified outcome', d: 'WI-214 joins the graph, linked to the code, tests and decision it touched.' },
 ];
-interface Props { more?: { href: string; t: string } }
-const { more = { href: '/engine/', t: 'Explore the Engine' } } = Astro.props;
+/** controls: under the ring ('loop'), or under the ring and record together, right-aligned ('end'). */
+interface Props { more?: { href: string; t: string }; controls?: 'loop' | 'end' }
+const { more = { href: '/engine/', t: 'Explore the Engine' }, controls = 'loop' } = Astro.props;
 const n = stages.length;
 const pos = stages.map((_, k) => { const a = (k / n) * Math.PI * 2 - Math.PI / 2; return { x: 50 + Math.cos(a) * 40, y: 50 + Math.sin(a) * 40 }; });
 const last = n - 1;
 const rec = [['Touched', 'billing_service.rb, invoices/renew.rb'], ['Checked by', 'Billing tests · Proof Pack 9c41a7e'], ['Followed', 'ADR-012 Billing owns its data'], ['Recalled by', 'WI-233 Annual plan upgrades']];
 ---
-<div class="ml-wrap">
-  <figure class="ml" data-mem-loop data-k={last} aria-label="A loop: Engineering Memory supplies relevant knowledge, the Engine executes, the result is verified independently, and the verified outcome joins Engineering Memory">
+<div class="ml-wrap" data-mem-loop data-k={last}>
+  <figure class="ml" aria-label="A loop: Engineering Memory supplies relevant knowledge, the Engine executes, the result is verified independently, and the verified outcome joins Engineering Memory">
     <div class="ml-ring">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ml-track" cx="50" cy="50" r="40" /><circle class="ml-orb" r="1.8" style="offset-path: path('M50 10 A40 40 0 1 1 49.99 10')" /></svg>
       <ol class="ml-st" role="tablist" aria-label="Stages">
@@ -43,7 +44,7 @@ const rec = [['Touched', 'billing_service.rb, invoices/renew.rb'], ['Checked by'
         {stages.map((s, k) => <div class="ml-card" data-card={k} hidden={k !== last}><p class="pk-k">{k + 1} of {n}</p><p class="ml-t">{s.t}</p><p class="ml-d">{s.d}</p></div>)}
       </div>
     </div>
-    <DemoControls />
+    {controls === 'loop' && <DemoControls />}
   </figure>
   <aside class="ml-rec" aria-label="The Work Item's record">
     <p class="pk-k">In the Memory Graph</p>
@@ -51,6 +52,7 @@ const rec = [['Touched', 'billing_service.rb, invoices/renew.rb'], ['Checked by'
     <dl>{rec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <a href={more.href} class="link-more group ml-more">{more.t}<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
   </aside>
+  {controls === 'end' && <DemoControls class="ml-end" />}
 </div>
 
 <script>
@@ -74,13 +76,14 @@ const rec = [['Touched', 'billing_service.rb, invoices/renew.rb'], ['Checked by'
 
 <style>
   .ml-wrap { display: grid; gap: 1.5rem; align-items: center; }
+  .ml-wrap :global(.ml-end) { grid-column: 1 / -1; margin-top: 0; }
   @media (min-width: 64rem) { .ml-wrap { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem; } }
   .ml { margin: 0; }
   .ml-ring { position: relative; width: min(100%, 36rem); margin-inline: auto; aspect-ratio: 1; }
   .ml-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .ml-track { fill: none; stroke: var(--accent-text); stroke-width: 0.45; stroke-dasharray: 1 1.6; opacity: 0.55; }
   .ml-orb { fill: var(--accent); opacity: 0; filter: drop-shadow(0 0 2px var(--accent)); }
-  :global(.ml[data-demo='playing']) .ml-orb { opacity: 1; animation: ml-orb 13s linear infinite; }
+  :global([data-mem-loop][data-demo='playing']) .ml-orb { opacity: 1; animation: ml-orb 13s linear infinite; }
   @keyframes ml-orb { from { offset-distance: 0%; } to { offset-distance: 100%; } }
   .ml-st { margin: 0; padding: 0; list-style: none; }
   .ml-st li { position: absolute; width: max-content; translate: -50% -50%; }

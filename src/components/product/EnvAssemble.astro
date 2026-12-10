@@ -56,8 +56,8 @@ const s0 = stacks[0]!;
       </li>
     </ul>
     <p class="ea-ready is-on" data-ready><span class="pk-badge is-ok">Ready</span> Engineering starts in a working environment.</p>
-    <DemoControls />
   </div>
+  <DemoControls />
 </div>
 
 <script>
@@ -85,7 +85,7 @@ const s0 = stacks[0]!;
       { t: 900 + parts.length * 650, run: () => ready.classList.add('is-on') },
     ];
     live(run);
-    const seq = createSequence(run, steps, { loopAfter: 6000, reset: () => { [...parts, pre, ready].forEach((p) => p.classList.remove('is-on')); } });
+    const seq = createSequence(root, steps, { loopAfter: 6000, reset: () => { [...parts, pre, ready].forEach((p) => p.classList.remove('is-on')); } });
     tabs(root.querySelector('[role="tablist"]')!, (key, byVisitor) => { fill(key); if (byVisitor) seq.replay(); });
   }
 </script>

@@ -90,7 +90,7 @@ const final = 4;
   .cd-grid { display: grid; gap: 1rem; }
   @media (min-width: 64rem) { .cd-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; align-items: center; } }
   .cd-seats { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.7rem; }
-  .cd-seat { padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); opacity: 0.35; transform: translateX(-6px); transition: opacity 450ms, transform 450ms var(--ease-out), border-color 300ms, box-shadow 300ms; }
+  .cd-seat { padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); opacity: 0.35; transform: translateY(4px); transition: opacity 450ms, transform 450ms var(--ease-out), border-color 300ms, box-shadow 300ms; }
   .cd-seat.is-on { opacity: 1; transform: none; }
   .cd-seat.is-now.is-ok { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
   .cd-seat.is-now.is-fail { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 12%, transparent); }

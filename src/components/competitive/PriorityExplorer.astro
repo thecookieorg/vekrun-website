@@ -9,7 +9,7 @@
  * Execution duration is shown and never used. The markup is Balanced.
  */
 import { secs, byId, clearlyLess, lines, usd } from '@/data/competition';
-import { ShieldCheck, Check, Minus, Award } from '@lucide/astro';
+import { ShieldCheck, Check, Equal, Award } from '@lucide/astro';
 
 const A = byId('A'), C = byId('C');
 type M = { k: string; t: string; a: number; c: number; fmt: (n: number) => string; win: 'A' | 'C' | null; uses: string[] };
@@ -60,7 +60,7 @@ const options = [
               <th scope="row">{m.t}</th>
               <td class:list={[m.win === 'A' && 'is-win']}>{m.fmt(m.a)}</td>
               <td class:list={[m.win === 'C' && 'is-win']}>{m.fmt(m.c)}</td>
-              <td class="px-r">{m.win ? <><Check class="h-3.5 w-3.5" aria-hidden="true" />{m.win} clearly {m.k === 'size' ? 'smaller' : m.k === 'p95' ? 'faster' : m.k === 'spend' ? 'cheaper' : 'better'}</> : <><Minus class="h-3.5 w-3.5" aria-hidden="true" />Equal</>}</td>
+              <td class="px-r">{m.win ? <><Check class="h-3.5 w-3.5" aria-hidden="true" />{m.win} clearly {m.k === 'size' ? 'smaller' : m.k === 'p95' ? 'faster' : m.k === 'spend' ? 'cheaper' : 'better'}</> : <><Equal class="h-3.5 w-3.5" aria-hidden="true" />Equal</>}</td>
             </tr>
           ))}
           <tr class="is-info">

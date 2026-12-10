@@ -6,7 +6,7 @@
  * 0.7.7, each result checked by an independent evaluator in a fresh VM. The
  * bars share one 110-second scale; the shaded part is the measured range.
  *
- * Below, how 0.7.13 removes waiting: stages that used to queue behind each
+ * Below, how Vekrun removes waiting: stages that used to queue behind each
  * other now overlap. The blocks show order and overlap, never durations, so
  * no stage is given a time the release notes don't state.
  */
@@ -52,7 +52,7 @@ const gains = ['VMs sized to the work', 'Tests spread across available CPU cores
       <div class="fb-lane">{before.map(([t, s, n]) => <span class="fb-blk is-old" style={`grid-column:${s} / span ${n}`}>{t}</span>)}</div>
     </div>
     <div class="fb-lane-set">
-      <p class="fb-lk">Vekrun 0.7.13</p>
+      <p class="fb-lk">With Vekrun</p>
       {after.map((lane) => <div class="fb-lane">{lane.map(([t, s, n, c]) => <span class:list={['fb-blk', c]} style={`grid-column:${s} / span ${n}`}>{t}</span>)}</div>)}
     </div>
     <ul class="fb-gains">{gains.map((g) => <li>{g}</li>)}</ul>
@@ -64,7 +64,7 @@ const gains = ['VMs sized to the work', 'Tests spread across available CPU cores
   for (const el of document.querySelectorAll<HTMLElement>('[data-factory-bench]')) {
     el.classList.add('is-armed');
     whileSeen(el.querySelector('.fb-bars')!, (on) => { if (on) el.classList.add('is-on'); }, { threshold: 0.4, motion: false });
-    whileSeen(el.querySelector('.fb-sched')!, (on) => { if (on) el.classList.add('is-sched'); }, { threshold: 0.4, motion: false });
+    whileSeen(el.querySelector('.fb-sched')!, (on) => { if (on) el.classList.add('is-sched'); }, { threshold: 0.1, motion: false });
   }
 </script>
 

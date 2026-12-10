@@ -36,7 +36,7 @@ const facts = [
   ['You choose what agents can touch', 'Each connection says what it can do, and you decide what agents may use.'],
 ];
 ---
-<Base title="Integrations" fullTitle="Integrations: models, coding agents and tools · Vekrun" description="Vekrun's native agent runs on OpenRouter, xAI, Ollama or LM Studio. Claude Code, Codex, Antigravity CLI and Grok Build are optional coding agents. Native integrations with GitHub, GitLab, Jira, Linear, Sentry, Notion, Figma, Slack and Obsidian, plus any MCP server you add.">
+<Base title="Integrations" image="/og/integrations.png" fullTitle="Integrations: models, coding agents and tools · Vekrun" description="Vekrun's native agent runs on OpenRouter, xAI, Ollama or LM Studio. Claude Code, Codex, Antigravity CLI and Grok Build are optional coding agents. Native integrations with GitHub, GitLab, Jira, Linear, Sentry, Notion, Figma, Slack and Obsidian, plus any MCP server you add.">
   <PageHero eyebrow="Integrations" title="AI should fit the way you already work." lede="You shouldn’t have to move your tickets, your repositories, your monitoring or your models to get help with engineering. Vekrun works with the trackers, Git hosts, monitoring, docs, servers, models and coding agents you already have, and reaches everything else through MCP.">
     <div slot="after" class="finder enter" style="--i: 4" data-finder hidden>
       <label class="finder-box"><Search class="h-4 w-4" aria-hidden="true" /><span class="sr-only">Search integrations</span><input type="search" placeholder="Search integrations, such as Grok, Jira or Hetzner" autocomplete="off" data-finder-q /></label>
@@ -163,7 +163,7 @@ const facts = [
   .grok li > p { margin: 0.45rem 0 0; font-size: 0.93rem; line-height: 1.55; color: var(--foreground-secondary); }
   .grok .grok-how { margin-top: auto !important; padding-top: 1rem; font-size: 0.85rem !important; color: var(--foreground) !important; }
   .grok li > p:nth-of-type(1) { margin-bottom: 1rem; }
-  .tiles li .tile-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tiles li .tile-n { min-width: 0; overflow-wrap: break-word; line-height: 1.25; }
   .tile-nt { display: grid; min-width: 0; }
   .tile-tag { font-size: 0.78rem; font-weight: 450; color: var(--foreground-secondary); }
   .tiles li.is-any { border-style: dashed; color: var(--foreground-secondary); }

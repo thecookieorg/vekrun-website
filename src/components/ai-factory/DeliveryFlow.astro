@@ -48,7 +48,7 @@ const icon = { ok: Check, fail: X, run: RefreshCw, wait: Clock } as Record<strin
       <section class="pk-card df-card" data-card="gates" aria-label="Delivery decision">
         <p class="df-ch"><ListChecks class="h-4 w-4" aria-hidden="true" /><b>Delivery decision</b></p>
         <ul class="df-gates">{gates.map(([t, s]) => <li class={`is-${s}`}><span class="pk-dot"></span>{t}</li>)}</ul>
-        <p class="df-cn">Tested on <code>{revision}</code>. Nothing merges without you.</p>
+        <p class="df-cn"><span>Tested on <code>{revision}</code>. Nothing merges without you.</span></p>
       </section>
 
       <section class="pk-card df-card" data-card="guardian" aria-label="PR Guardian on GitHub">

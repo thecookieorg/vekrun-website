@@ -29,7 +29,8 @@ const pending = entries.filter((e) => e.kind === 'pending').reduce((s, e) => s +
 const remaining = budget - confirmed - pending;
 const usd = (n: number) => `$${n.toFixed(2)}`;
 ---
-<figure class="sb pk-stage" data-spend data-budget={budget} aria-label={`A $${budget} budget: ${usd(confirmed)} confirmed, ${usd(pending)} reserved, ${usd(remaining)} remaining; a paid call that would exceed it is blocked`}>
+<figure class="sb" data-spend data-budget={budget} aria-label={`A $${budget} budget: ${usd(confirmed)} confirmed, ${usd(pending)} reserved, ${usd(remaining)} remaining; a paid call that would exceed it is blocked`}>
+  <div class="pk-stage sb-card">
   <div class="sb-head">
     <div><p class="pk-k">Goal budget · Team billing</p><p class="sb-total"><b>{usd(budget)}</b> authorized</p></div>
     <dl class="sb-sum">
@@ -52,6 +53,7 @@ const usd = (n: number) => `$${n.toFixed(2)}`;
       <em>Needs you</em>
     </li>
   </ul>
+  </div>
   <DemoControls />
 </figure>
 
@@ -96,7 +98,9 @@ const usd = (n: number) => `$${n.toFixed(2)}`;
   .sb-bar .is-pend { background: repeating-linear-gradient(135deg, var(--warning) 0 6px, color-mix(in srgb, var(--warning) 60%, transparent) 6px 12px); }
   .sb-list { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
   .sb-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); transition: opacity 400ms; }
-  .sb-list li.is-off { opacity: 0; }
+  /* Calls still to come show faintly, so the ledger never reads as an empty box. */
+  .sb-list li.is-off { opacity: 0.3; }
+  .sb-list li.sb-block.is-off { opacity: 0; }
   .sb-list span { display: grid; min-width: 0; }
   .sb-list b { font-size: 0.86rem; font-weight: 600; color: var(--foreground); }
   .sb-list small { font-size: 0.74rem; color: var(--foreground-secondary); }

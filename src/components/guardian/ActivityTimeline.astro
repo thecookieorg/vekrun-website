@@ -44,7 +44,7 @@ const field = [['rev', 'Revision'], ['wi', 'Work Item'], ['files', 'Files'], ['e
     <section class="at-ins pk-card" aria-live="polite" aria-label="Entry details">
       <p class="at-it" data-i="t">{entries[last]!.t}</p>
       <dl class="at-dl">
-        {field.map(([k, l]) => <div><dt>{l}</dt><dd data-i={k}>{entries[last]![k]}</dd></div>)}
+        {field.map(([k, l]) => <div hidden={entries[last]![k] === '—'}><dt>{l}</dt><dd data-i={k}>{entries[last]![k]}</dd></div>)}
       </dl>
       <a class="at-more" href="/engine/#map">Inspect Work Items in the Engine Map<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
     </section>
@@ -61,7 +61,8 @@ const field = [['rev', 'Revision'], ['wi', 'Work Item'], ['files', 'Files'], ['e
     const pick = (i: number) => {
       qa('[data-pick]').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
       q('[data-i="t"]').textContent = entries[i]!.t!;
-      for (const k of ['rev', 'wi', 'files', 'ev', 'auth']) q(`[data-i="${k}"]`).textContent = entries[i]![k]!;
+      // A step without a Work Item or files leaves those rows out rather than showing a dash.
+      for (const k of ['rev', 'wi', 'files', 'ev', 'auth']) { const dd = q(`[data-i="${k}"]`); dd.textContent = entries[i]![k]!; dd.parentElement!.hidden = entries[i]![k] === '—'; }
     };
     const items = qa('[data-e]');
     const steps: Step[] = items.map((e, i) => ({ t: 300 + i * 850, run: () => { e.classList.remove('is-hidden'); pick(i); } }));
@@ -91,6 +92,7 @@ const field = [['rev', 'Revision'], ['wi', 'Work Item'], ['files', 'Files'], ['e
   .at-it { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--foreground); }
   .at-dl { margin: 0; display: grid; gap: 0.5rem; }
   .at-dl div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.82rem; line-height: 1.45; }
+  .at-dl div[hidden] { display: none; }
   .at-dl dt { color: var(--foreground-secondary); } .at-dl dd { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
   .at-more { justify-self: start; display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; font-weight: 600; color: var(--accent-text); }
   .at-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
