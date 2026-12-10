@@ -25,6 +25,7 @@ const stages = [
 ];
 ---
 <figure class="wa" data-anywhere data-stage="5" aria-label={`${tag ? 'Example: a' : 'A'} Work Item runs on your own server and returns verified`}>
+  <div class="wa-card">
   <div class="wa-head">
     <span class="wa-k"><span class="wa-dot" aria-hidden="true"></span>build-01 · your server</span>
     {tag && <span class="wa-tag">Example</span>}
@@ -38,12 +39,14 @@ const stages = [
       </li>
     ))}
   </ol>
+  </div>
   <DemoControls />
 </figure>
 
 <style>
-  .wa { margin: 0; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-  @media (min-width: 48rem) { .wa { padding: 1.25rem; } }
+  .wa { margin: 0; }
+  .wa-card { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  @media (min-width: 48rem) { .wa-card { padding: 1.25rem; } }
   .wa-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
   .wa-k { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--foreground-secondary); }
   .wa-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-subtle); }

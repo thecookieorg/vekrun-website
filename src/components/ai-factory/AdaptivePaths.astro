@@ -88,6 +88,11 @@ const total = (k: Key) => stages.filter((s) => s.on[k]).length;
         s.setAttribute('aria-hidden', String(skip));
         for (const d of s.querySelectorAll<HTMLElement>('[data-d]')) d.hidden = d.dataset.d !== key;
       }
+      // The line ends at the last stage on this path, not at the bottom of the held height.
+      const steps = [...root.querySelectorAll<HTMLElement>('.ap-s')];
+      const last = steps.filter((x) => !x.classList.contains('is-skip')).at(-1)!;
+      const kept = steps.slice(0, steps.indexOf(last) + 1).reduce((h, x) => h + (x.classList.contains('is-skip') ? 0 : x.scrollHeight), 0);
+      path.style.setProperty('--ap-end', `${Math.max(16, path.offsetHeight - kept + last.scrollHeight / 2)}px`);
     };
     let select: (k: string, v?: boolean) => void = () => {};
     const seq = createSequence(root, ['simple', 'feature', 'complex'].map((k, i) => ({ t: 300 + i * 3800, run: () => select(k) })), { loopAfter: 5000, reset: () => {} });
@@ -115,7 +120,7 @@ const total = (k: Key) => stages.filter((s) => s.on[k]).length;
 
   /* The path: stages a request doesn't need fold away; the box keeps its full height. */
   .ap-path { position: relative; margin: 0; padding: 0; list-style: none; display: grid; align-content: start; }
-  .ap-path::before { content: ''; position: absolute; left: 1.05rem; top: 1rem; bottom: 1rem; border-left: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--border)); }
+  .ap-path::before { content: ''; position: absolute; left: 1.05rem; top: 1rem; bottom: var(--ap-end, 1rem); border-left: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--border)); transition: bottom 450ms var(--ease-out); }
   .ap-s { position: relative; display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: 0.75rem; align-items: center; max-height: 4rem; padding: 0.3rem 0; overflow: hidden; transition: max-height 450ms var(--ease-out), opacity 350ms, padding 450ms var(--ease-out); }
   .ap-s.is-skip { max-height: 0; padding-block: 0; opacity: 0; }
   .ap-ic { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)); background: var(--background); color: var(--accent-text); }

@@ -29,7 +29,7 @@ const rules = [
   </section>
 
   <section class="rule bg-bg-elevated py-14" aria-labelledby="live-share">
-    <div class="container-site prose-site max-w-3xl">
+    <div class="container-site prose-site [&>*]:max-w-3xl">
       <h2 id="live-share" class="!mt-0">Live Share goes through our gateway</h2>
       <p>Live Share relays the app you choose to share through a gateway Vekrun operates. (Vekrun Teams connects through Vekrun’s servers too; see below.) When you turn it on, your machine keeps an outgoing connection to a public gateway. The gateway serves your permanent HTTPS link, checks the password if you set one (keeping only its hash), and relays visitors to the single app you chose to share.</p>
       <p>Anyone with a public link can open it. Feedback from reviewers waits in your Review Inbox and starts no work until you approve it. What the gateway relays and keeps is listed on the <a href="/privacy/#live-share">privacy page</a>.</p>
@@ -37,7 +37,7 @@ const rules = [
   </section>
 
   <section class="rule py-14" aria-labelledby="shared">
-    <div class="container-site prose-site max-w-3xl">
+    <div class="container-site prose-site [&>*]:max-w-3xl">
       <h2 id="shared" class="!mt-0">Vekrun Teams: what it holds and who looks after it</h2>
       <p>Vekrun Teams connects an organization through Vekrun’s servers: shared engineering intelligence, collaboration and governance. Vekrun is local-first, so by default source code, credentials, development environments and their secrets, and coding agents stay on your developers’ Macs or the workers you run. Vekrun Teams holds organization membership and roles, shared decisions, Shared Engineering Memory as your sharing policies allow, Work Item status and Proof Pack results, plus screenshots, logs and artifacts people choose to share. Model providers and other services you connect receive what a job or action sends them, under your accounts.</p>
       <p>Access is managed by your organization, with roles and repository and project permissions. Revoking a member closes shared projects, memory and workers to them, and organizational actions are recorded in an audit trail. With Vekrun Custom, access also follows your identity provider through SSO and directory provisioning, with audit exports and retention controls.</p>
@@ -48,7 +48,7 @@ const rules = [
   </section>
 
   <section class="rule bg-bg-elevated pb-24 pt-14" aria-labelledby="report">
-    <div class="container-site prose-site max-w-3xl">
+    <div class="container-site prose-site [&>*]:max-w-3xl">
       <h2 id="report" class="!mt-0">Reporting a vulnerability</h2>
       {site.contact.securityEmail ? (
         <p>Please report privately, never in a public issue. Email <a href={`mailto:${site.contact.securityEmail}`}><strong>{site.contact.securityEmail}</strong></a> with steps to reproduce, your platform and the Vekrun version. You’ll hear back within seven days.</p>

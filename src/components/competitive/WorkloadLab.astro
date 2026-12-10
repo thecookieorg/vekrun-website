@@ -137,7 +137,7 @@ const yours = `script/benchmarks/webhook_burst.sh --runs ${workload.runs}`;
 <style>
   .wl { margin: 0; }
   .wl-grid { display: grid; gap: 1rem; }
-  @media (min-width: 62rem) { .wl-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr); align-items: start; } }
+  /* Stacked: the workload definition is far shorter than the measurements, so side by side it left a dead gap. */
   .wl-def { display: grid; gap: 0.75rem; align-content: start; }
   .wl-dh { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; color: var(--foreground); }
   .wl-dh :global(svg) { color: var(--accent-text); }

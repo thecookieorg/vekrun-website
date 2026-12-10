@@ -57,7 +57,7 @@ const structuredData = [
   </section>
 
   <section id="platforms" class="chap anchor" aria-labelledby="platforms-title">
-    <header class="container-site ch is-center">
+    <header class="container-site ch">
       <h2 id="platforms-title" class="ch-h">Your app shouldn’t be trapped on your development machine.</h2>
       <p class="ch-l">Web apps, iOS and Android apps, and desktop app windows, opened from the same link in any browser. Reviewers don’t install anything.</p>
     </header>
@@ -73,11 +73,11 @@ const structuredData = [
   </section>
 
   <section id="feedback-loop" class="chap anchor" aria-labelledby="loop-title">
-    <header class="container-site ch is-center">
+    <header class="container-site ch">
       <h2 id="loop-title" class="ch-h">Feedback doesn’t belong in a backlog. It belongs in the workflow.</h2>
       <p class="ch-l">Other tools collect feedback. Vekrun connects it to the engineering work that addresses it: investigated, built, verified and back on the same link for another look.</p>
     </header>
-    <div class="container-site ch-vis"><LsLoop /><p class="ls-more is-center"><a href="/engine/" class="link-more group">How the Engine does the work<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p></div>
+    <div class="container-site ch-vis"><LsLoop /><p class="ls-more"><a href="/engine/" class="link-more group">How the Engine does the work<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p></div>
   </section>
 
   <section id="progress" class="chap is-alt anchor" aria-labelledby="progress-title">
@@ -132,7 +132,7 @@ const structuredData = [
       <p class="ls-k">Included in Vekrun Free</p>
       <h2 id="close-title" class="close-lines"><span>Better feedback.</span><span>Better software.</span><span>Built together.</span></h2>
       <p class="close-sub">Start sharing what you’re building with Vekrun. No separate collaboration subscription required.</p>
-      <div class="ls-cta is-center">
+      <div class="ls-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
         <Button href="/product/" size="lg" variant="secondary">Explore the platform</Button>
       </div>
@@ -147,7 +147,7 @@ const structuredData = [
   .ls-hero { padding: clamp(3rem, 8vw, 7rem) 0 clamp(3rem, 2rem + 3vw, 5rem); }
   .ls-k { margin: 0; font-size: 0.95rem; font-weight: 450; color: var(--foreground-secondary); }
   .ls-h1 { margin: 1rem 0 0; max-width: 19ch; font-size: clamp(2.5rem, 1.2rem + 4.4vw, 4.75rem); line-height: 0.98; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; color: var(--foreground); }
-  .ls-h1 span { display: block; color: var(--foreground-secondary); }
+  .ls-h1 span { display: block; text-wrap: balance; color: var(--foreground-secondary); }
   .ls-lede { margin: 1.75rem 0 0; max-width: 40rem; font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem); line-height: 1.6; color: var(--foreground-secondary); }
   .ls-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .ls-trust { margin: 1.25rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
@@ -155,7 +155,6 @@ const structuredData = [
   .ls-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 620; letter-spacing: -0.015em; color: var(--foreground); }
   .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }
   .chap.is-alt { background: var(--bg-elevated, var(--surface)); }
-  .ch { max-width: none; }
   .ch.is-center { text-align: center; }
   .ch.is-center .ch-h, .ch.is-center .ch-l { margin-inline: auto; }
   .ch-h { margin: 0; max-width: 52rem; font-size: clamp(2rem, 1.3rem + 3vw, 3.6rem); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; color: var(--foreground); text-wrap: balance; }
@@ -163,19 +162,19 @@ const structuredData = [
   .ch-vis { margin-top: 3rem; }
   .ls-more { margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
   .ls-more.is-center { justify-content: center; }
-  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); }
   .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 500; letter-spacing: -0.045em; color: var(--foreground); }
-  .close-lines span:last-child { color: var(--accent-text); }
-  .close-sub { margin: 1.5rem auto 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .close-lines span:last-child { color: var(--foreground-secondary); }
+  .close-sub { margin: 1.5rem 0 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
   .close-fine { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
   .close-tag { margin: 3rem 0 0; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.4rem); font-weight: 600; color: var(--foreground-secondary); }
-  .close-tag b { color: var(--accent-text); }
+  .close-tag b { color: var(--foreground); }
 
   /* Headline left, sentence and actions right, as on the homepage. */
   @media (min-width: 64rem) {
-    .ls-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
+    .ls-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
     .ls-hero .ls-k { grid-column: 1 / -1; }
-    .ls-hero .ls-h1 { grid-column: 1; grid-row: 2 / span 3; max-width: none; }
+    .ls-hero .ls-h1 { grid-column: 1; grid-row: 2 / span 3; align-self: start; max-width: none; font-size: clamp(2.6rem, 1rem + 2.5vw, 3.4rem); }
     .ls-hero .ls-lede { grid-column: 2; grid-row: 2; align-self: end; margin-top: 0; }
     .ls-hero .ls-cta { grid-column: 2; grid-row: 3; }
     .ls-hero .ls-trust { grid-column: 2; grid-row: 4; }

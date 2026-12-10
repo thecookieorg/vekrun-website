@@ -1314,8 +1314,8 @@ test.describe('ai factory page', () => {
     expect(ld).toContain('FAQPage');
     expect(ld).toContain('"WebPage"');
     expect(ld).toContain('Vekrun Engine');
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/ai-factory\.png$/);
-    expect((await page.request.get('/og/ai-factory.png')).status()).toBe(200);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/engine\.png$/);
+    expect((await page.request.get('/og/engine.png')).status()).toBe(200);
     expect(await (await page.request.get('/sitemap-0.xml')).text()).toContain('https://vekrunapp.com/engine/');
     await page.goto('/product/');
     await expect(page.locator('#factory-map a[href="/engine/"]')).toHaveCount(1);
@@ -2203,6 +2203,7 @@ test.describe('pr guardian page', () => {
     await page.goto(url);
     const am = page.locator('[data-modes]');
     const may = am.locator('[data-may]');
+    await expect(may.locator('li'), 'opens on Approval with two typical opt-ins').toHaveText(['Publish verified fixes', 'Reply to review comments']);
     await am.getByRole('tab', { name: 'Observe' }).click();
     await expect(may).toHaveText('Nothing. Observe produces local reports only.');
     for (const k of ['publish', 'reply', 'resolve', 'copilot', 'statuses', 'merge']) await expect(am.locator(`[data-grant="${k}"]`), k).toBeDisabled();

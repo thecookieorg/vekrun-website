@@ -19,7 +19,7 @@ const w = repairs[1];
       <li><span class="il-i"><Logo size={18} wordmark={false} /></span><b>PR Guardian</b><small>Assesses and coordinates</small></li>
       <li><span class="il-i"><Factory class="h-4 w-4" aria-hidden="true" /></span><b>Engine</b><small>{w.n} · {w.t}</small></li>
       <li><span class="il-i"><ShieldCheck class="h-4 w-4" aria-hidden="true" /></span><b>Independent verification</b><small>Proof Pack · {rev.reviewFix}</small></li>
-      <li class="is-mem"><span class="il-i"><Brain class="h-4 w-4" aria-hidden="true" /></span><b>Engineering Memory</b><small>Accepting an invitation re-checks the seat limit</small></li>
+      <li class="is-mem"><span class="il-i"><Brain class="h-4 w-4" aria-hidden="true" /></span><b>Engineering Memory</b><small>Accepting an invitation re‑checks the seat limit</small></li>
     </ol>
     <p class="il-back" aria-hidden="true"><span>Informs future engineering work</span></p>
     <div class="il-say">
@@ -42,7 +42,8 @@ const w = repairs[1];
   .il { margin: 0; }
   .il-stage { display: grid; gap: 1rem; }
   .il-flow { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
-  @media (min-width: 60rem) { .il-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.4rem; } }
+  /* On desktop the tiles share rows, so every title and subtitle starts at the same height. */
+  @media (min-width: 60rem) { .il-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); gap: 0.25rem 1.4rem; } .il-flow li { grid-row: span 3; grid-template-rows: subgrid; align-items: start; } }
   .il-flow li { position: relative; display: grid; gap: 0.25rem; padding: 0.85rem 0.9rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: var(--radius-md); background: var(--background); }
   .il-flow li.is-mem { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--background)); }
   .il-i { display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 0.2rem; border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--accent-text); }

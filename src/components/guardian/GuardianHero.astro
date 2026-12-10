@@ -174,7 +174,13 @@ const last = repairs[1];
   .ghf-pt b { font-size: 0.92rem; color: var(--foreground); }
   .ghf-pt small { display: flex; align-items: center; gap: 0.3rem; font-size: 0.74rem; color: var(--foreground-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ghf-pt code, .ghf-er, .ghf-final code, .ghf-hist code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--foreground); }
-  @media (max-width: 39.99rem) { .ghf-pt small { flex-wrap: wrap; white-space: normal; } }
+  /* On a phone, text wraps instead of being cut off. */
+  @media (max-width: 39.99rem) {
+    .ghf-pt small { display: block; white-space: normal; }
+    .ghf-pt small svg { display: inline; vertical-align: -0.1em; margin-right: 0.25rem; }
+    .ghf-et, .ghf-live > span:last-child, .ghf-wh > span:last-child, .ghf-cause, .ghf-proof span { white-space: normal; overflow: visible; }
+    .ghf-hist { flex-wrap: wrap; white-space: normal; }
+  }
   .ghf-ph .pk-badge, .ghf-vh .pk-badge { flex-shrink: 0; white-space: nowrap; }
 
   .ghf-feed { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; }

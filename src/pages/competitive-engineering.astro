@@ -82,7 +82,7 @@ const structuredData = [
   <section id="problem" class="chap anchor" aria-labelledby="problem-title">
     <header class="container-site ch">
       <h2 id="problem-title" class="ch-h">What if you could build both approaches before deciding?</h2>
-      <p class="ch-l">Ask which approach is better and you get a confident answer. Build it, and you learn its trade-offs once it’s in your codebase. Competitive Engineering turns the alternatives into real implementations you can verify, measure and compare first.</p>
+      <p class="ch-l">Pick one on paper and you find out what it costs after it ships. Competitive Engineering builds each alternative for real, so you can verify, measure and compare them before anything reaches your codebase.</p>
     </header>
     <div class="container-wide ch-vis"><DecisionContrast /></div>
   </section>
@@ -140,7 +140,7 @@ const structuredData = [
 
   <section id="priorities" class="chap is-alt anchor" aria-labelledby="priorities-title">
     <header class="container-site ch">
-      <h2 id="priorities-title" class="ch-h">Engineering is full of trade-offs. Make them explicit.</h2>
+      <h2 id="priorities-title" class="ch-h">Engineering is full of trade‑offs. Make them explicit.</h2>
       <p class="ch-l">Choose a priority and see how the recommendation responds. Balanced recommends only a clear winner; lower cost and smaller changes resolve a trade-off your way. Every step of the reasoning is shown, and the final choice is always yours.</p>
     </header>
     <div class="container-wide ch-vis"><PriorityExplorer /></div>
@@ -223,7 +223,7 @@ const structuredData = [
       <p class="ce-k">Vekrun Competitive Engineering</p>
       <h2 id="close-title" class="close-lines"><span>Build alternatives.</span><span>Measure the trade-offs.</span><span>Choose with evidence.</span></h2>
       <p class="close-sub">Make engineering decisions with independently verified implementations, not hypothetical recommendations.</p>
-      <div class="ce-cta is-center">
+      <div class="ce-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
         <Button href="/engine/" size="lg" variant="secondary">Explore the Engine</Button>
       </div>
@@ -238,12 +238,12 @@ const structuredData = [
   .ce-k { margin: 0; font-size: 0.95rem; font-weight: 450; color: var(--foreground-secondary); }
   /* Two lines on a laptop, so the film starts within the first screen. */
   .ce-h1 { margin: 0.75rem 0 0; max-width: 19ch; font-size: clamp(2.4rem, 1.3rem + 3.2vw, 4.1rem); line-height: 1; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; color: var(--foreground); }
-  .ce-h1 span { display: block; color: var(--foreground-secondary); }
+  .ce-h1 span { display: block; text-wrap: balance; color: var(--foreground-secondary); }
   .ce-lede { margin: 1.75rem 0 0; max-width: 40rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.2rem); line-height: 1.55; color: var(--foreground-secondary); }
   .ce-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .ce-hero .ce-cta { margin-top: 1.4rem; }
   .ce-trust { margin: 0.85rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
-  .ce-hero-vis { max-width: 72rem; margin-top: clamp(1.5rem, 1rem + 1.2vw, 1.85rem); text-align: left; }
+  .ce-hero-vis { margin-top: clamp(1.5rem, 1rem + 1.2vw, 1.85rem); text-align: left; }
   .ce-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 560; letter-spacing: -0.015em; color: var(--foreground-secondary); }
   .ce-pos b { font-weight: 650; color: var(--foreground); }
   .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }
@@ -252,29 +252,31 @@ const structuredData = [
   .ch-l { margin: 1.1rem 0 0; max-width: 48rem; font-size: 1.15rem; line-height: 1.6; color: var(--foreground-secondary); }
   .ch-vis { margin-top: 3rem; }
   .ce-more { margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
-  .ce-remember { padding: clamp(4rem, 3rem + 4vw, 7rem) 0; border-top: 1px solid var(--border); text-align: center; }
+  .ce-remember { padding: clamp(4rem, 3rem + 4vw, 7rem) 0; border-top: 1px solid var(--border); }
   .ce-steps { margin: 1.25rem 0 0; font-size: 1.1rem; font-weight: 600; letter-spacing: 0.02em; color: var(--foreground-secondary); }
-  .ce-chain { margin: 2.5rem auto 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; max-width: 64rem; text-align: left; }
+  .ce-chain { margin: 2.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
   @media (min-width: 40rem) { .ce-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64rem) { .ce-chain { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-  .ce-chain a, .ce-chain div { display: grid; gap: 0.2rem; height: 100%; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); transition: border-color 200ms; }
+  .ce-chain li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  /* Each tile shares the row's title and description tracks, so a title that wraps doesn't push its description out of line. */
+  .ce-chain a, .ce-chain div { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-content: start; gap: 0.2rem; height: 100%; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); transition: border-color 200ms; }
   .ce-chain a:hover { border-color: var(--border-strong); }
   .ce-chain a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .ce-chain b { font-size: 0.86rem; color: var(--foreground); }
   .ce-chain span { font-size: 0.76rem; line-height: 1.4; color: var(--foreground-secondary); }
   .ce-chain .is-here div { border-color: var(--accent); background: var(--accent-subtle); }
-  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); }
   .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 500; letter-spacing: -0.045em; color: var(--foreground); }
   .close-lines.is-quiet { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.2rem); }
-  .close-lines span:last-child { color: var(--accent-text); }
-  .close-sub { margin: 1.5rem auto 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .close-lines span:last-child { color: var(--foreground-secondary); }
+  .close-sub { margin: 1.5rem 0 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
   .close-fine { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
 
   /* Headline left, sentence and actions right, as on the homepage. */
   @media (min-width: 64rem) {
-    .ce-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
+    .ce-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
     .ce-hero .ce-k { grid-column: 1 / -1; }
-    .ce-hero .ce-h1 { grid-column: 1; grid-row: 2 / span 3; max-width: none; }
+    .ce-hero .ce-h1 { grid-column: 1; grid-row: 2 / span 3; align-self: start; max-width: none; font-size: clamp(2.6rem, 1rem + 2.5vw, 3.4rem); }
     .ce-hero .ce-lede { grid-column: 2; grid-row: 2; align-self: end; margin-top: 0; }
     .ce-hero .ce-cta { grid-column: 2; grid-row: 3; }
     .ce-hero .ce-trust { grid-column: 2; grid-row: 4; }

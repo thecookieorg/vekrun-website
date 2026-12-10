@@ -71,7 +71,7 @@ const structuredData = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Engine" fullTitle="Vekrun Engine — Outcome-Driven AI Software Engineering" image="/og/ai-factory.png" structuredData={structuredData} description={description}>
+<Base title="Engine" fullTitle="Vekrun Engine — Outcome-Driven AI Software Engineering" image="/og/engine.png" structuredData={structuredData} description={description}>
   <section class="af-hero" aria-labelledby="page-title">
     <div class="container-site af-hero-copy">
       <p class="af-k">Vekrun Engine</p>
@@ -122,7 +122,7 @@ const structuredData = [
   </section>
 
   <section id="map" class="chap is-alt anchor" aria-labelledby="map-title">
-    <header class="container-site ch is-center">
+    <header class="container-site ch">
       <h2 id="map-title" class="ch-h">More work moving forward. Less work managing it.</h2>
       <p class="ch-l">Independent Work Items run at the same time. Dependent work waits for what it needs. Everything integrates in order, and when verification finds a gap, only the work responsible goes back. Open any stage to see its goal, agent, files and evidence.</p>
     </header>
@@ -214,7 +214,7 @@ const structuredData = [
       <p class="ch-l"><b class="af-strong">The Engine creates engineering outcomes. Engineering Memory keeps what they teach.</b> Before work starts, the Engine recalls the code, decisions and verified lessons that apply; when it’s verified, the outcome joins Memory for the next request.</p>
     </header>
     <div class="container-wide ch-vis">
-      <MemoryLoop more={{ href: '/engineering-memory/', t: 'Explore Engineering Memory' }} />
+      <MemoryLoop more={{ href: '/engineering-memory/', t: 'Explore Engineering Memory' }} controls="end" />
       <div class="af-teams">
         <p><b>Connected Engines with Vekrun Teams.</b> Each developer’s Engine runs on their own Mac; with Teams, what one proves and learns reaches everyone, and Work Items can be handed from one developer to another.</p>
         <p class="af-more"><a href="/teams/" class="link-more group">Explore Vekrun Teams<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a><a href={teamsInterestMailto} class="link-more group">Register Teams interest<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a></p>
@@ -248,7 +248,7 @@ const structuredData = [
       <p class="af-k">Vekrun Engine</p>
       <h2 id="close-title" class="close-lines"><span>Stop coordinating agents.</span><span>Start directing engineering.</span><span>Ship with evidence.</span></h2>
       <p class="close-sub">One intelligent engineering workspace, from the outcome you define to the software you deliver.</p>
-      <div class="af-cta is-center">
+      <div class="af-cta">
         <Button href={personalCta.href} size="lg">Get Vekrun</Button>
         <Button href="/teams/" size="lg" variant="secondary">Explore Vekrun Teams</Button>
       </div>
@@ -263,13 +263,13 @@ const structuredData = [
   .af-k { margin: 0; font-size: 0.95rem; font-weight: 450; color: var(--foreground-secondary); }
   /* Two lines on a laptop, so the film starts within the first screen. */
   .af-h1 { margin: 0.75rem 0 0; max-width: 19ch; font-size: clamp(2.4rem, 1.3rem + 3.2vw, 4.1rem); line-height: 1; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; color: var(--foreground); }
-  .af-h1 span { display: block; color: var(--foreground-secondary); }
+  .af-h1 span { display: block; text-wrap: balance; color: var(--foreground-secondary); }
   .af-lede { margin: 1.75rem 0 0; max-width: 40rem; font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem); line-height: 1.55; color: var(--foreground-secondary); }
   .af-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .af-hero .af-cta { margin-top: 1.4rem; }
   .af-trust { margin: 0.85rem 0 0; font-size: 0.92rem; color: var(--foreground-secondary); }
   /* Capped so the whole film fits on a laptop screen below the header. */
-  .af-hero-vis { max-width: 72rem; margin-top: clamp(1.5rem, 1rem + 1.2vw, 1.85rem); text-align: left; }
+  .af-hero-vis { margin-top: clamp(1.5rem, 1rem + 1.2vw, 1.85rem); text-align: left; }
   .af-pos { margin-top: 2.5rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem); font-weight: 560; letter-spacing: -0.015em; color: var(--foreground-secondary); }
   .af-pos b { font-weight: 650; color: var(--foreground); }
   .chap { padding: clamp(4.5rem, 3rem + 5vw, 8rem) 0; border-top: 1px solid var(--border); }
@@ -295,19 +295,19 @@ const structuredData = [
   .af-teams > p:first-child { margin: 0; max-width: 52rem; line-height: 1.6; color: var(--foreground-secondary); }
   .af-teams b { color: var(--foreground); }
   .af-teams .af-more { margin-top: 1rem; }
-  .af-remember { padding: clamp(4rem, 3rem + 4vw, 7rem) 0; border-top: 1px solid var(--border); text-align: center; }
-  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 100%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+  .af-remember { padding: clamp(4rem, 3rem + 4vw, 7rem) 0; border-top: 1px solid var(--border); }
+  .close { padding: clamp(5rem, 3rem + 6vw, 9rem) 0; border-top: 1px solid var(--border); }
   .close-lines { margin: 1rem 0 0; display: grid; font-size: clamp(2.2rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; font-weight: 500; letter-spacing: -0.045em; color: var(--foreground); }
   .close-lines.is-quiet { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.2rem); }
-  .close-lines span:last-child { color: var(--accent-text); }
-  .close-sub { margin: 1.5rem auto 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .close-lines span:last-child { color: var(--foreground-secondary); }
+  .close-sub { margin: 1.5rem 0 0; max-width: 38rem; font-size: 1.15rem; line-height: 1.55; color: var(--foreground-secondary); }
   .close-fine { margin: 1rem 0 0; font-size: 0.86rem; color: var(--foreground-secondary); }
 
   /* Headline left, sentence and actions right, as on the homepage. */
   @media (min-width: 64rem) {
-    .af-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
+    .af-hero > .container-site:first-child { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 3rem; }
     .af-hero .af-k { grid-column: 1 / -1; }
-    .af-hero .af-h1 { grid-column: 1; grid-row: 2 / span 3; max-width: none; }
+    .af-hero .af-h1 { grid-column: 1; grid-row: 2 / span 3; align-self: start; max-width: none; font-size: clamp(2.6rem, 1rem + 2.5vw, 3.4rem); }
     .af-hero .af-lede { grid-column: 2; grid-row: 2; align-self: end; margin-top: 0; }
     .af-hero .af-cta { grid-column: 2; grid-row: 3; }
     .af-hero .af-trust { grid-column: 2; grid-row: 4; }

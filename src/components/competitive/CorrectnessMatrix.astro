@@ -197,8 +197,8 @@ const optional = [
   .cm-oh { margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; align-items: baseline; font-size: 0.88rem; font-weight: 640; color: var(--foreground); }
   .cm-oh span { font-size: 0.76rem; font-weight: 500; color: var(--foreground-secondary); }
   .cm-opt dl { margin: 0.5rem 0 0; display: grid; gap: 0.35rem; }
-  .cm-opt dl div { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); gap: 0.35rem 1rem; align-items: center; font-size: 0.82rem; }
-  @media (max-width: 39.99rem) { .cm-opt dl div { grid-template-columns: repeat(3, auto); } .cm-opt dt { grid-column: 1 / -1; } }
+  .cm-opt dl div { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 7.5rem); gap: 0.35rem 1rem; align-items: center; font-size: 0.82rem; }
+  @media (max-width: 39.99rem) { .cm-opt dl div { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cm-opt dt { grid-column: 1 / -1; } }
   .cm-opt dt { color: var(--foreground); }
   .cm-opt dd { margin: 0; display: inline-flex; align-items: center; gap: 0.35rem; color: var(--foreground-secondary); }
   .cm-opt dd.is-none { font-style: italic; color: var(--foreground-muted); }

@@ -7,8 +7,9 @@
  * authorization of its own. Choosing a mode never grants a GitHub write by
  * itself, and nothing grants approval of a pull request.
  *
- * The markup is Approval with no writes granted, so the page reads the same
- * without JavaScript.
+ * The page opens on Approval with two typical opt-ins granted (publishing
+ * verified fixes and replying), in the markup too, so it reads the same
+ * without JavaScript. Switching modes clears every grant.
  */
 import { repo } from '@/data/guardian';
 import { Eye, UserCheck, Rocket, Check, Minus, Lock, GitMerge, Clock } from '@lucide/astro';
@@ -30,6 +31,8 @@ const writes = [
   { k: 'copilot', t: 'Request Copilot reviews', s: 'Unless your rules already request one' },
   { k: 'statuses', t: 'Publish commit statuses', s: 'vekrun/* statuses backed by evidence' },
 ];
+/** Granted when the page opens, as a typical Approval setup. */
+const opening = ['publish', 'reply'];
 ---
 <div class="am" data-modes data-mode="approval">
   <div class="pk-stage is-grid am-stage">
@@ -51,7 +54,7 @@ const writes = [
           ))}
           {writes.map((w) => (
             <li class="am-p is-write" data-write={w.k}>
-              <label class="am-pl"><input type="checkbox" data-grant={w.k} /><span class="am-pt">{w.t}<small>{w.s}</small></span></label>
+              <label class="am-pl"><input type="checkbox" data-grant={w.k} checked={opening.includes(w.k)} /><span class="am-pt">{w.t}<small>{w.s}</small></span></label>
               <span class="am-off" data-no hidden><Minus class="h-4 w-4" aria-hidden="true" />Not in Observe</span>
               <span class="am-opt" data-opt>Opt-in</span>
             </li>
@@ -69,7 +72,7 @@ const writes = [
 
       <aside class="am-sum pk-card" aria-live="polite" aria-label="What PR Guardian may do on GitHub">
         <p class="pk-k">On GitHub, PR Guardian may</p>
-        <ul class="am-may" data-may><li class="is-none">Read only. No GitHub writes granted.</li></ul>
+        <ul class="am-may" data-may>{writes.filter((w) => opening.includes(w.k)).map((w) => <li>{w.t}</li>)}</ul>
         <p class="am-scope"><Clock class="h-3.5 w-3.5" aria-hidden="true" /><span>Scoped to <code>{repo}</code> and time-limited. You renew or revoke it whenever you like.</span></p>
         <ul class="am-rules">
           <li><Lock class="h-3.5 w-3.5" aria-hidden="true" />PR Guardian never submits a GitHub approval on your behalf.</li>
@@ -101,12 +104,12 @@ const writes = [
       on.forEach((g) => add(label(g.dataset.grant!)));
       if (merge.checked) add(`Merge with ${method.selectedOptions[0]!.textContent!.toLowerCase()}, once every gate passes on the current head`, 'is-merge');
     };
-    const setMode = (mode: string) => {
+    const setMode = (mode: string, keep = false) => {
       root.dataset.mode = mode;
       const observe = mode === 'observe';
       qa('[data-lead]').forEach((l) => { l.hidden = l.dataset.lead !== mode; });
       // A new mode starts with no GitHub writes: choosing it grants nothing by itself.
-      grants.forEach((g) => { g.checked = false; g.disabled = observe; });
+      grants.forEach((g) => { if (!keep) g.checked = false; g.disabled = observe; });
       merge.disabled = mode !== 'deliver'; method.disabled = true;
       q('[data-merge-s]').textContent = mode === 'deliver' ? 'Needs its own authorization, separate from the others' : 'Only in Deliver, with its own authorization';
       q('[data-base="prepare"] [data-yes]').hidden = observe; q('[data-base="prepare"] [data-no]').hidden = !observe;
@@ -116,7 +119,7 @@ const writes = [
     grants.forEach((g) => g.addEventListener('change', () => { if (g === merge) method.disabled = !merge.checked; summary(); }));
     method.addEventListener('change', summary);
     tabs(q('[data-tabs]'), (k) => setMode(k));
-    setMode('approval');
+    setMode('approval', true);
   }
 </script>
 
