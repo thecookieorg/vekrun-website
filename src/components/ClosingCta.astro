@@ -9,10 +9,10 @@ interface Props { title: string; line?: string; class?: string }
 const { title, line = 'Vekrun Free runs the whole engineering workflow on your machine, with the models you choose.', class: className = '' } = Astro.props;
 ---
 <section class:list={['section-pad rule', className]} aria-labelledby="next-title">
-  <div class="container-site text-center">
-    <h2 id="next-title" class="heading-2 text-text">{title}</h2>
-    <p class="lede mx-auto mt-4 max-w-2xl">{line}</p>
-    <div class="mt-8 flex flex-wrap justify-center gap-3">
+  <div class="container-site">
+    <h2 id="next-title" class="display max-w-[16ch] text-text">{title}</h2>
+    <p class="lede mt-6 max-w-2xl">{line}</p>
+    <div class="mt-8 flex flex-wrap gap-3">
       <Button href={personalCta.href} size="lg">{personalCta.label}</Button>
       <Button href={pricingCta.href} size="lg" variant="secondary">{pricingCta.label}</Button>
     </div>

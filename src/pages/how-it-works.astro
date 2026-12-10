@@ -10,7 +10,6 @@ import Base from '@/layouts/Base.astro';
 import ClosingCta from '@/components/ClosingCta.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
-import Screenshot from '@/components/visuals/Screenshot.astro';
 import Council from '@/components/visuals/Council.astro';
 import ApprovalsDemo from '@/components/org/ApprovalsDemo.astro';
 import ProofPack from '@/components/factory/ProofPack.astro';
@@ -19,7 +18,7 @@ import { ArrowRight, Brain, Swords, Target, Ticket, FileText, Layers, Network, B
 
 const describe = [
   { i: Target, t: 'An outcome, not a prompt chain', d: 'Say what should be true when it’s done: “Saved carts work in the app and the API.”' },
-  { i: Ticket, t: 'Or start from a ticket', d: 'Issues from Jira, Linear or GitHub, and errors from Sentry or Honeybadger, become work for the Factory.' },
+  { i: Ticket, t: 'Or start from a ticket', d: 'Issues from Jira, Linear or GitHub, and errors from Sentry or Honeybadger, become work for the Engine.' },
   { i: FileText, t: 'With the context it needs', d: 'Vekrun reads the repository and Engineering Memory before it plans, so you don’t re-explain the project.' },
 ];
 const build = [
@@ -46,11 +45,11 @@ const git = [
 const remember = [
   { i: Brain, t: 'Engineering Memory', d: 'Decisions, conventions and evidence carry over to the next task, so nothing is explained twice.' },
   { i: Network, t: 'Living Architecture Intelligence', d: 'The map of your system and its history updates with your code, revision by revision.' },
-  { i: FlaskConical, t: 'Measured improvement', d: 'The Factory Improvement Lab tests whether a different setup actually produces better verified results.' },
+  { i: FlaskConical, t: 'Measured improvement', d: 'The Engine Improvement Lab tests whether a different setup actually produces better verified results.' },
 ];
 ---
-<Base title="How It Works" fullTitle="How Vekrun works: describe, plan, build, verify, deliver, remember · Vekrun" description="How Vekrun turns an outcome into verified software: a Council and Competitive Engineering plan it, the Factory builds Work Items in isolated environments, Proof Packs record the evidence, PR Guardian follows your Git rules, and Engineering Memory remembers." image="/og/how-it-works.png">
-  <PageHero eyebrow="How It Works" title="The workflow, step by step." lede="You describe the outcome and review the result. Here is what Vekrun does in between, who decides at each step, and the evidence you get." cta={{ label: 'Request early access', href: '/download/' }} secondary={{ label: 'Watch one request become software', href: '/#watch' }} />
+<Base title="How It Works" fullTitle="How Vekrun works: describe, plan, build, verify, deliver, remember · Vekrun" description="How Vekrun turns an outcome into verified software: a Council and Competitive Engineering plan it, the Engine builds Work Items in isolated environments, Proof Packs record the evidence, PR Guardian follows your Git rules, and Engineering Memory remembers." image="/og/how-it-works.png">
+  <PageHero eyebrow="How It Works" title="Verified Engineering, step by step." lede="You describe the outcome and review the result. Here is what Vekrun does in between, who decides at each step, and the evidence you get." cta={{ label: 'Request early access', href: '/download/' }} secondary={{ label: 'Watch one request become software', href: '/#watch' }} />
 
   <nav class="pnav" aria-label="On this page">
     <div class="container-site"><ul>{howSections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}</ul></div>
@@ -82,8 +81,7 @@ const remember = [
 
   <section id="factory" class="section-pad rule anchor" aria-labelledby="factory-title">
     <div class="container-site">
-      <SectionHeading id="factory-title" kicker="3 · Build" title="Big outcomes, delivered in pieces." lede="The Factory plans an outcome into Work Items, runs them in parallel where it can and integrates each one only once it’s proven." />
-      <div class="mt-12"><Screenshot name="project-delivery" alt="Project Delivery in the Vekrun desktop app: an online-store outcome planned into seven Work Items, each marked integrated and verified on its own commit, with dependencies and cost shown." caption="Project Delivery in the Vekrun desktop app. Seven Work Items, each proved on the commit it was integrated at." /></div>
+      <SectionHeading id="factory-title" kicker="3 · Build" title="Big outcomes, delivered in pieces." lede="The Engine plans an outcome into Work Items, runs them in parallel where it can and integrates each one only once it’s proven." />
       <ul class="pts pts-3">
         {build.map((t) => <li><t.i class="h-5 w-5 text-accent" aria-hidden="true" /><h3>{t.t}</h3><p>{t.d}</p></li>)}
       </ul>

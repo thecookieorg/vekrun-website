@@ -27,7 +27,7 @@ const mcp = [
 ];
 const grok = [
   { i: Bot, t: 'Grok Build, as a coding agent', who: 'Optional coding agent', d: 'xAI’s coding CLI. Vekrun runs it headlessly in an isolated environment for implementation, review or one side of a Competitive Engineering comparison. Vekrun keeps the plan, the permissions, the verification and the delivery.', how: 'Signs in through Grok Build’s own flow. Usage follows your xAI account.' },
-  { i: KeyRound, t: 'Grok models, directly through xAI', who: 'Model provider', d: 'Connect the xAI API and use Grok models with Vekrun’s native agent, the Council and the Factory, wherever your model choices and policies allow. Choose current models such as Grok 4.7; you’re never tied to one version.', how: 'An xAI API key, kept in your system keychain. Billed by xAI per use.' },
+  { i: KeyRound, t: 'Grok models, directly through xAI', who: 'Model provider', d: 'Connect the xAI API and use Grok models with Vekrun’s native agent, the Council and the Engine, wherever your model choices and policies allow. Choose current models such as Grok 4.7; you’re never tied to one version.', how: 'An xAI API key, kept in your system keychain. Billed by xAI per use.' },
   { i: Route, t: 'Grok models, through OpenRouter', who: 'Model provider', d: 'Already route models through OpenRouter? Pick a Grok model there and use it in Vekrun like any other OpenRouter model.', how: 'Your OpenRouter key. Billed by OpenRouter, under its pricing.' },
 ];
 const facts = [
@@ -37,7 +37,7 @@ const facts = [
 ];
 ---
 <Base title="Integrations" fullTitle="Integrations: models, coding agents and tools · Vekrun" description="Vekrun's native agent runs on OpenRouter, xAI, Ollama or LM Studio. Claude Code, Codex, Antigravity CLI and Grok Build are optional coding agents. Native integrations with GitHub, GitLab, Jira, Linear, Sentry, Notion, Figma, Slack and Obsidian, plus any MCP server you add.">
-  <PageHero eyebrow="Integrations" title="Your models, your tools. Vekrun coordinates them." lede="Vekrun’s own agent does the work with the models you connect; coding-agent CLIs are optional. Vekrun connects to your trackers, Git hosts, monitoring and docs, and to any MCP server you add.">
+  <PageHero eyebrow="Integrations" title="AI should fit the way you already work." lede="You shouldn’t have to move your tickets, your repositories, your monitoring or your models to get help with engineering. Vekrun works with the trackers, Git hosts, monitoring, docs, servers, models and coding agents you already have, and reaches everything else through MCP.">
     <div slot="after" class="finder enter" style="--i: 4" data-finder hidden>
       <label class="finder-box"><Search class="h-4 w-4" aria-hidden="true" /><span class="sr-only">Search integrations</span><input type="search" placeholder="Search integrations, such as Grok, Jira or Hetzner" autocomplete="off" data-finder-q /></label>
       <p class="finder-n" aria-live="polite" data-finder-n></p>
@@ -140,7 +140,7 @@ const facts = [
     </div>
   </section>
 
-  <ClosingCta title="Bring your tools. Vekrun does the coordinating." />
+  <ClosingCta title="Keep your tools. Change how the work gets done." />
 </Base>
 
 <style>

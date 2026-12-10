@@ -1,8 +1,8 @@
 /**
- * What happens to pull request #512 after the AI Factory opens it: the PR
- * Guardian page tells this one story. The Factory's run (factoryRun.ts)
+ * What happens to the pull request after the Engine opens it: the PR
+ * Guardian page tells this one story. The Engine's run (factoryRun.ts)
  * delivered team billing at a41c9e2 with its Proof Pack. GitHub Actions then
- * fails a leap-day proration test the Factory's checks didn't include; PR
+ * fails a leap-day proration test the Engine's checks didn't include; PR
  * Guardian opens a repair Work Item, verifies it and pushes 7d3e91f. Actions
  * passes on that revision, GitHub Copilot reviews it and finds a separate
  * defect (an invitation accepted after a downgrade can exceed the seat
@@ -17,12 +17,12 @@
  * Every section of the page reads its revisions, checks, findings, repairs
  * and decisions from here, so they agree wherever they appear.
  */
-import { repo, pr, branch, revision as opened, wiById } from './factoryRun';
+import { repo, branch, revision as opened, wiById } from './factoryRun';
 
-export { repo, pr, branch };
+export { repo, branch };
 export const title = 'Team billing';
 
-/** Revisions in order: opened by the Factory, repaired after CI, repaired after Copilot. */
+/** Revisions in order: opened by the Engine, repaired after CI, repaired after Copilot. */
 export const rev = {
   opened,
   ciFix: '7d3e91f',
@@ -45,7 +45,7 @@ export const ciFailure = {
 /** The checks GitHub Actions runs on every revision. */
 export const actionsChecks = ['Build', 'Billing tests', 'Integration tests'] as const;
 
-/** The repair Work Items PR Guardian opens, in the Factory's language. */
+/** The repair Work Items PR Guardian opens, in the Engine's language. */
 export const repairs = [
   {
     id: 'wi5', n: 'WI-5', t: 'Repair leap-day proration', agent: 'vekrun' as const,
@@ -74,7 +74,7 @@ export const repairs = [
 ] as const;
 export const seatWorkItem = wiById('wi4');
 
-/** Copilot review rounds on #512. Three are allowed for this repository. */
+/** Copilot review rounds on the pull request. Three are allowed for this repository. */
 export const maxRounds = 3;
 export const rounds = [
   { n: 1, on: rev.ciFix, result: '1 defect, 1 suggestion, 1 question, 1 style note, 1 informational comment' },
@@ -154,13 +154,13 @@ export const stateLabel: Record<PrState, string> = {
   'needs-you': 'Needs you', ready: 'Ready for delivery', stopped: 'Stopped', completed: 'Completed',
 };
 export const pulls: { n: number; t: string; by: string; byVekrun: boolean; path: PrState[]; now: string; evidence: string; next: string; head: string }[] = [
-  { n: 512, t: title, by: 'AI Factory', byVekrun: true, path: ['running', 'repairing', 'checks', 'review', 'ready'], now: `Copilot round 2 on ${rev.reviewFix}: review complete — no new actionable findings`, evidence: 'Proof Pack · 2 repair Work Items · checks passed', next: 'Merge when you authorize it', head: rev.reviewFix },
+  { n: 512, t: title, by: 'Engine', byVekrun: true, path: ['running', 'repairing', 'checks', 'review', 'ready'], now: `Copilot round 2 on ${rev.reviewFix}: review complete — no new actionable findings`, evidence: 'Proof Pack · 2 repair Work Items · checks passed', next: 'Merge when you authorize it', head: rev.reviewFix },
   { n: 513, t: 'Improve search', by: 'Marcus', byVekrun: false, path: ['running', 'checks'], now: 'GitHub Actions running on 91c04de', evidence: 'Local review complete · no findings', next: 'Wait for the required checks', head: '91c04de' },
   { n: 514, t: 'Payment retry protection', by: 'Priya', byVekrun: false, path: ['running', 'review', 'ready'], now: 'Checks passed · Copilot review of 5ab27e1 complete', evidence: 'Verification passed · 1 question left for Priya', next: 'Ready for your team’s review', head: '5ab27e1' },
   { n: 515, t: 'Authentication changes', by: 'Dana', byVekrun: false, path: ['running', 'needs-you'], now: 'Touches a protected path', evidence: 'Local review · 2 findings reported', next: 'A required human reviewer decides', head: 'c3f9e70' },
-  { n: 516, t: 'Invoice export', by: 'AI Factory', byVekrun: true, path: ['running', 'review', 'repairing'], now: 'Repairing a Copilot finding', evidence: 'WI-2 repair in verification', next: 'Publish the verified fix if authorized', head: '0d6b8a3' },
+  { n: 516, t: 'Invoice export', by: 'Engine', byVekrun: true, path: ['running', 'review', 'repairing'], now: 'Repairing a Copilot finding', evidence: 'WI-2 repair in verification', next: 'Publish the verified fix if authorized', head: '0d6b8a3' },
   { n: 510, t: 'Update the PDF renderer', by: 'Marcus', byVekrun: false, path: ['running', 'stopped'], now: 'Paused by you', evidence: 'Work and evidence kept', next: 'Resume when you choose', head: '48e1f2c' },
-  { n: 509, t: 'Audit log retention', by: 'AI Factory', byVekrun: true, path: ['running', 'ready', 'completed'], now: 'Merged with your authorization', evidence: 'Proof Pack · squash merge recorded', next: 'Nothing left to do', head: 'f17a3c9' },
+  { n: 509, t: 'Audit log retention', by: 'Engine', byVekrun: true, path: ['running', 'ready', 'completed'], now: 'Merged with your authorization', evidence: 'Proof Pack · squash merge recorded', next: 'Nothing left to do', head: 'f17a3c9' },
 ];
 /** Open pull requests outside this repository's PR Guardian scope. */
 export const excluded = [
@@ -187,5 +187,5 @@ export const budget = {
 };
 
 /** Where to go next in the rest of Vekrun. */
-export const factoryLink = '/ai-factory/';
+export const factoryLink = '/engine/';
 export const memoryLink = '/engineering-memory/';

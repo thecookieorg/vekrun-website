@@ -1,7 +1,7 @@
 ---
 /**
- * The PR Guardian page's hero film, continuing the AI Factory's story. The
- * Factory opens #512 at a41c9e2; GitHub Actions fails a billing test there.
+ * The PR Guardian page's hero film, continuing the Engine's story. The
+ * Engine opens the pull request at a41c9e2; GitHub Actions fails a billing test there.
  * The failure context travels into Vekrun, a repair Work Item investigates,
  * implements and verifies the fix, and the verified fix travels back as
  * 7d3e91f. Actions runs again on that revision and passes. Copilot then finds
@@ -15,12 +15,12 @@ import DemoControls from '@/components/mock/DemoControls.astro';
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import Logo from '@/components/Logo.astro';
 import AgentMark from '@/components/ai-factory/AgentMark.astro';
-import { pr, title, branch, rev, ciFailure, repairs, maxRounds } from '@/data/guardian';
+import { title, branch, rev, ciFailure, repairs, maxRounds } from '@/data/guardian';
 import { GitMerge, ShieldCheck, Search, Wrench, Upload, GitBranch, Check } from '@lucide/astro';
 
 type Who = 'vekrun' | 'actions' | 'copilot';
 const feed: { who: Who; tone: 'ok' | 'fail' | 'warn'; t: string; r: string }[] = [
-  { who: 'vekrun', tone: 'ok', t: 'AI Factory opened the pull request with its Proof Pack', r: rev.opened },
+  { who: 'vekrun', tone: 'ok', t: 'Engine opened the pull request with its Proof Pack', r: rev.opened },
   { who: 'actions', tone: 'fail', t: `${ciFailure.check} failed`, r: rev.opened },
   { who: 'vekrun', tone: 'ok', t: 'Verified fix pushed', r: rev.ciFix },
   { who: 'actions', tone: 'ok', t: 'All checks passed', r: rev.ciFix },
@@ -37,12 +37,12 @@ const stages = [
 ];
 const last = repairs[1];
 ---
-<figure id="guardian-film" class="ghf" data-gd-hero data-phase="done" aria-label={`Pull request ${pr} opens at ${rev.opened}. GitHub Actions fails ${ciFailure.check}; PR Guardian repairs it in ${repairs[0].n}, verifies it and pushes ${rev.ciFix}, where the checks pass. GitHub Copilot finds a defect; ${last.n} repairs it, verifies it and pushes ${rev.reviewFix}, replies and resolves the thread. The checks pass, a second Copilot review completes with no new actionable findings, and the pull request is ready for an authorized merge.`}>
+<figure id="guardian-film" class="ghf" data-gd-hero data-phase="done" aria-label={`The pull request opens at ${rev.opened}. GitHub Actions fails ${ciFailure.check}; PR Guardian repairs it in ${repairs[0].n}, verifies it and pushes ${rev.ciFix}, where the checks pass. GitHub Copilot finds a defect; ${last.n} repairs it, verifies it and pushes ${rev.reviewFix}, replies and resolves the thread. The checks pass, a second Copilot review completes with no new actionable findings, and the pull request is ready for an authorized merge.`}>
   <div class="pk-stage is-grid ghf-stage">
     <section class="ghf-pr pk-card" aria-label="Pull request on GitHub">
       <header class="ghf-ph">
         <IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" />
-        <p class="ghf-pt"><b>{pr} · {title}</b><small><GitBranch class="h-3 w-3" aria-hidden="true" />{branch} · head <code data-head>{rev.reviewFix}</code></small></p>
+        <p class="ghf-pt"><b>{title}</b><small><GitBranch class="h-3 w-3" aria-hidden="true" />{branch} · head <code data-head>{rev.reviewFix}</code></small></p>
         <span class="pk-badge is-ok" data-prs>Checks passed</span>
       </header>
       <ol class="ghf-feed">
@@ -67,7 +67,7 @@ const last = repairs[1];
     <section class="ghf-v pk-card" aria-label="Vekrun PR Guardian">
       <header class="ghf-vh">
         <span class="ghf-vm is-lg"><Logo size={24} wordmark={false} /></span>
-        <p class="ghf-pt"><b>PR Guardian</b><small>Watching {pr} · within your permissions</small></p>
+        <p class="ghf-pt"><b>PR Guardian</b><small>Watching {title} · within your permissions</small></p>
         <span class="pk-badge is-ok" data-gs>Ready</span>
       </header>
       <div class="ghf-wi" data-wi data-s="ok">

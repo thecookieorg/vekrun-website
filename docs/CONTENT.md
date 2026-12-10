@@ -66,18 +66,18 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   The homepage and Product `#memory`, Product `#architecture`, Teams
   `#shared-memory` and the footer link to it; `/features/engineering-memory/`
   redirects there.
-- `/ai-factory/` is the AI Factory's own landing page (components in
+- `/engine/` is the Engine's own landing page (components in
   `src/components/ai-factory/`). One engineering run in `src/data/factoryRun.ts`
   (team billing for `acme/portal`: six acceptance criteria, Work Items WI-1 to
-  WI-4, PR #512 on revision a41c9e2) runs through the hero, Council, Factory
+  WI-4, PR #512 on revision a41c9e2) runs through the hero, Council, Engine
   Map, verification, resume and delivery, and Product's ProofInspector reads
   the same criteria. Keep the story consistent: the Council's concurrent-invite
   objection becomes criterion 2, tests pass, verification fails that criterion,
   and only Seat permissions goes back for repair. The repair is a new revision
   (c58e1b4 → a41c9e2): earlier results belong to the revision they tested
   until shown to still apply, so the repaired revision is checked before the
-  6/6 verdict. The Factory Map inspector reveals each detail only from the
-  stage it becomes true; Product's Factory demos take Work Item names, agents,
+  6/6 verdict. The Engine Map inspector reveals each detail only from the
+  stage it becomes true; Product's Engine demos take Work Item names, agents,
   PR and revisions from `factoryRun.ts`. Never call tests passing
   "verified"; exceptions are never evidence. PR Guardian merges automatically
   only when explicitly authorized and repository policies, branch protection
@@ -88,8 +88,8 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   measurement (36–44 s vs 88–107 s in 0.7.7, four small Codex tasks on
   prepared projects, independent evaluator in a fresh VM) with its source; the
   0.7.13 schedule shows overlap, never stage durations. No Context Compiler
-  savings, no Factory subscription, no per-agent pricing. The personal Factory
-  is in Free; connected Factories are Teams. The homepage `#direct`, Product
+  savings, no Engine subscription, no per-agent pricing. The personal Engine
+  is in Free; connected Engines are Teams. The homepage `#direct`, Product
   `#factory-map`, Engineering Memory `#factory`, Live Share `#feedback-loop`,
   Teams `#platform` and the footer link to it; `/features/factory/` redirects
   there.
@@ -120,11 +120,11 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   deploys. The spending limit stops candidates still running and keeps
   finished evidence (`src/scripts/compareBudget.ts`); no billing guarantee.
   Numbers are representative customer-app data, never Vekrun benchmarks. The
-  homepage `#competitive`, Product `#competitive`, AI Factory `#council`,
+  homepage `#competitive`, Product `#competitive`, Engine `#council`,
   Engineering Memory `#sources`, How it works and the footer link to it;
   `/product/#competitive` stays.
 - `/pr-guardian/` is PR Guardian's own landing page (components in
-  `src/components/guardian/`). It continues the AI Factory's `acme/portal`
+  `src/components/guardian/`). It continues the Engine's `acme/portal`
   #512 from a41c9e2, and one scenario in `src/data/guardian.ts` runs through
   every section: GitHub Actions fails Billing tests, WI-5 repairs it as
   7d3e91f, Copilot finds a seat-limit defect, WI-6 repairs it as b62f0d8,
@@ -155,7 +155,7 @@ Show the product instead of describing it. Avoid "revolutionize", "seamlessly",
   round); an emergency stop
   never undoes completed actions; deployment needs its own authorization. No
   evidence appears before its stage. The homepage, Product `#guardian`, AI
-  Factory `#delivery`, Integrations (GitHub), Engineering Memory
+  Engine `#delivery`, Integrations (GitHub), Engineering Memory
   `#verified-learning`, Teams `#platform`, Competitive Engineering's chain and
   the footer link to it; `/product/#guardian` stays.
 
@@ -180,57 +180,69 @@ Example measurements (Competitive Engineering, experiments) carry a small
 independent, fully offline execution, or support for physical devices. See
 `docs/content-audit-2026-11-12.md` for claims still awaiting confirmation.
 
+## Messaging and look (2026-12-09)
+
+Every page argues before it sells: belief, then the mechanism (Verified
+Engineering), then Vekrun. Page headlines are beliefs, not feature names.
+The second line of a two-line headline is set in the secondary text colour,
+never in green. Heroes are left-aligned with the headline on the left and the
+sentence and actions on the right; there are no hero glows, no tracked
+capitals above headings and no alternating section backgrounds. Type is Geist
+at weight 500 for headings. On the landing pages with a hero film (Engine,
+Competitive Engineering, PR Guardian) the film must start within the first
+500px on a laptop, so those headlines stay short.
+
+The feature formerly called "AI Factory" is the **Engine** (`/engine/`;
+`/ai-factory/` redirects). Never write "AI Factory" or "Factory" in copy.
+Component and data file names still say Factory.
+
+Pricing (`pricingTiers` in `site.ts`): Individual $0; Tiny $49 up to 5
+members; Big $149 up to 25; Scale $399 up to 75; Massive $999 up to 200;
+Enterprise custom, which is where self-hosting, dedicated infrastructure,
+contractual SLAs and advanced governance live. Organization plans are one
+flat monthly price by size and share the same capabilities. "AI inference and
+managed compute are separate." Pricing appears only on `/pricing/` and the
+Teams, Product and Engineering Memory summaries, never on the homepage. The
+older `plans`, `teamsPricing` and `teamsMonthly` exports and the `PlanCards`
+and `TeamsCalc` components are no longer used by any page.
+
 ## Homepage
 
-The homepage answers a visitor's questions in order, told through one customer
-portal from request to review, and stays benefit-first (mechanisms such as the
-Council, Factory and Proof Packs are explained on Product and How it works):
+The homepage is short: five sections and a close. It educates first,
+demonstrates second and sells third; the hero, the assumptions and the method
+never name Vekrun, and an e2e test holds that line.
 
-1. The promise: "Your AI engineering team. From idea to proven software." with
-   the request-to-result film (`HeroFlow`). It plays once and stays on the
-   finished portal; Replay and "Watch it work" (`#watch`) play it again.
-2. A real outcome: four example outcomes (`OutcomeGallery`).
-3. A better way to work: eight manual handoffs against define-and-review
-   (`DirectDemo`).
-4. Proof, not promises: an agent's claim against independent verification that
-   catches and repairs a failure (`EvidenceDemo`), with a pointer to
-   Competitive Engineering on Product. Required acceptance criteria decide the
+1. The belief: "Code is not the outcome. Working systems are." Under it, a
+   ledger sets what an agent said (struck through) beside what checking found.
+   Its four lines retell `EvidenceDemo`; keep the two in step.
+2. Four assumptions, each struck through beside the belief that replaces it
+   (`beliefs` in `index.astro`). A struck line is always a claim that did not
+   survive checking; don't use strikethrough for anything else.
+3. The mechanism, named: Verified Engineering, as six stages (Understand,
+   Plan, Build, Verify, Deliver, Remember). It is the only category name;
+   "AI engineering platform" only describes Vekrun.
+4. One demonstration: `EvidenceDemo`. Required acceptance criteria decide the
    verdict: "Outcome verified" only when all of them pass, "Not verified"
    while one has failed. Additional checks are reported alongside, and work
    outside the agreed scope is listed as not checked.
-5. Intelligence that compounds: `KnowledgeCompounds` over six weeks and the
-   week-six recall (`MemoryRecall`).
-6. Built for real engineering: the capability bento (`CapabilityBento`).
-7. From one developer to an organization: the Teams network (`OrgNetwork`)
-   with registration of interest.
-8. Your AI, your rules: models, agents and machines (`ModelHub`), then
-   Connected engineering (`ConnectedHub`, `#connected`): project management
-   and production monitoring flow into Vekrun; pull requests, merge requests
-   and deployment targets flow out, with PR Guardian's return lane on GitHub.
-   Four scenarios (incident, feature request, PR Guardian, deployment) light
-   only the tools taking part. Copilot reviews and PR Guardian's loop are
-   GitHub only; GitLab shows merge requests. A deployment always stops at your
-   approval of the exact plan, and merging never approves one. Then the three
-   plans.
+5. The vehicle: Vekrun and the customer portal film (`HeroFlow`, which plays
+   once and holds on the finished portal; Replay and "Watch the demo" play it
+   again), with links to Product, Teams and Pricing.
 
-It closes on the four promises: Build more. Supervise less. Ship with evidence.
-Never start from zero again. Motion follows one language: branching paths for
-parallel work, a green sweep for evidence, amber for a person's decision, red
-returning to an earlier step for failure and repair, a growing network for
-knowledge. Homepage demos carry no Example labels (the owner removed them);
-each renders its final state without JavaScript, respects reduced motion and
-pauses off screen. No animation library is needed beyond
-`src/scripts/sequence.ts` and CSS. The hero holds each scene long enough to
-read (about 24 seconds in all), and the current step stays lit, Deliver
-included.
+The closing line is "Ship what you can prove." No prices and no plans.
+`OutcomeGallery`, `CapabilityBento`, `ConnectedHub`, `DirectDemo`,
+`MemoryRecall`, `ModelHub` and the stack strip are off the homepage; the
+component files are kept in `src/components/home/` unused. Each demo renders
+its final state without JavaScript, respects reduced motion and pauses off
+screen. No animation library is needed beyond `src/scripts/sequence.ts` and
+CSS.
 
 Playback rules in `sequence.ts`: a demo plays only while on screen in a visible
 tab; a finished loop waits until it is seen again; a visitor's pause holds
 until they press Play; counters use `tween()`, which advances only while the
 demo plays; CSS animations inside a demo are paused unless it is playing.
-Under reduced motion Play and Replay show the final state. Older anchors stay:
-`#demo` (hero film), `#journey` (workflow comparison), `#competitive` and
-`#team-memory`.
+Under reduced motion Play and Replay show the final state. `#demo` and
+`#watch` (the film) stay; the other old homepage anchors are gone.
 
 ## Integrations
 
@@ -257,15 +269,16 @@ separate Codex mark), white or black per theme. Slack (slack.com/media-kit) and
 Antigravity CLI (antigravity.google/press) use their full-colour icons, served
 unaltered as images because the files carry their own styles and ids.
 
-## Product concepts and screenshots
+## Product concepts
 
 Concept visuals in `src/components/` use demonstration data. They carry no
 "illustrative concept" notice (the owner removed them); a small "Example" or
 "Concept" tag on a mock that could pass for a working control is enough, except
 on the homepage, Product and Live Share, which carry no Example tags at all
-(shared components take `tag={false}` there). Real screenshots go in
-`public/shots/` as `{name}-1440.webp` and `{name}-960.webp` and are placed with
-`<Screenshot name="…" alt="…" />`.
+(shared components take `tag={false}` there). The site carries no
+screenshots of the app (removed 2026-12-09, when the app's interface changed);
+show the product with drawn mocks. Demonstrations never show a pull request or
+issue number: say "the pull request" or use its title.
 
 ## Retired routes
 

@@ -1,7 +1,7 @@
 ---
 /**
  * From code review to organizational intelligence. Review feedback on GitHub
- * becomes engineering work through PR Guardian and the AI Factory; it's
+ * becomes engineering work through PR Guardian and the Engine; it's
  * verified independently; and applicable verified learning from the repair
  * is kept in Engineering Memory, where later work can use it. A comment on
  * its own never becomes knowledge: only verified repairs can.
@@ -12,12 +12,12 @@ import { repairs, rev } from '@/data/guardian';
 import { Factory, ShieldCheck, Brain, ArrowRight } from '@lucide/astro';
 const w = repairs[1];
 ---
-<figure class="il" data-intel aria-label="GitHub review feedback goes to PR Guardian, becomes a repair Work Item in the AI Factory, is verified independently, and applicable verified learning is kept in Engineering Memory for future work.">
+<figure class="il" data-intel aria-label="GitHub review feedback goes to PR Guardian, becomes a repair Work Item in the Engine, is verified independently, and applicable verified learning is kept in Engineering Memory for future work.">
   <div class="pk-stage is-grid il-stage">
     <ol class="il-flow">
       <li><span class="il-i"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /></span><b>Pull request feedback</b><small>CI, Copilot and reviewers</small></li>
       <li><span class="il-i"><Logo size={18} wordmark={false} /></span><b>PR Guardian</b><small>Assesses and coordinates</small></li>
-      <li><span class="il-i"><Factory class="h-4 w-4" aria-hidden="true" /></span><b>AI Factory</b><small>{w.n} · {w.t}</small></li>
+      <li><span class="il-i"><Factory class="h-4 w-4" aria-hidden="true" /></span><b>Engine</b><small>{w.n} · {w.t}</small></li>
       <li><span class="il-i"><ShieldCheck class="h-4 w-4" aria-hidden="true" /></span><b>Independent verification</b><small>Proof Pack · {rev.reviewFix}</small></li>
       <li class="is-mem"><span class="il-i"><Brain class="h-4 w-4" aria-hidden="true" /></span><b>Engineering Memory</b><small>Accepting an invitation re-checks the seat limit</small></li>
     </ol>
@@ -27,7 +27,7 @@ const w = repairs[1];
       <p class="is-acc">Verified engineering work becomes reusable knowledge.</p>
     </div>
     <p class="il-links">
-      <a href="/ai-factory/" class="link-more group">Explore the AI Factory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
+      <a href="/engine/" class="link-more group">Explore the Engine<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
       <a href="/engineering-memory/" class="link-more group">Explore Engineering Memory<ArrowRight class="icon-nudge h-4 w-4" aria-hidden="true" /></a>
     </p>
   </div>

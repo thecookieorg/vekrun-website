@@ -1,7 +1,7 @@
 ---
 /**
- * Engineering Memory meets the AI Factory: one loop. Memory supplies the
- * relevant knowledge, the Factory executes, verification checks the result
+ * Engineering Memory meets the Engine: one loop. Memory supplies the
+ * relevant knowledge, the Engine executes, verification checks the result
  * independently, and the verified outcome joins Memory, linked to the code,
  * tests and decision it touched, ready for the next task. Beside the ring,
  * the Work Item's record shows those links and the next task that recalls it.
@@ -15,19 +15,19 @@ import { Brain, Sparkles, Boxes, ShieldCheck, BadgeCheck, ArrowRight } from '@lu
 const stages = [
   { i: Brain, t: 'Engineering Memory', d: 'Billing’s decisions, the verified webhook lesson and its tests, linked to the code.' },
   { i: Sparkles, t: 'Relevant knowledge', d: '“Add annual billing” recalls two files, one decision and one verified fix.' },
-  { i: Boxes, t: 'Factory execution', d: 'WI-214 changes billing_service.rb and invoices/renew.rb in parallel Work Items.' },
+  { i: Boxes, t: 'Engine execution', d: 'WI-214 changes billing_service.rb and invoices/renew.rb in parallel Work Items.' },
   { i: ShieldCheck, t: 'Independent verification', d: 'Checked against the request, with a Proof Pack: tests, screenshots and review.' },
   { i: BadgeCheck, t: 'Verified outcome', d: 'WI-214 joins the graph, linked to the code, tests and decision it touched.' },
 ];
 interface Props { more?: { href: string; t: string } }
-const { more = { href: '/ai-factory/', t: 'Explore the AI Factory' } } = Astro.props;
+const { more = { href: '/engine/', t: 'Explore the Engine' } } = Astro.props;
 const n = stages.length;
 const pos = stages.map((_, k) => { const a = (k / n) * Math.PI * 2 - Math.PI / 2; return { x: 50 + Math.cos(a) * 40, y: 50 + Math.sin(a) * 40 }; });
 const last = n - 1;
 const rec = [['Touched', 'billing_service.rb, invoices/renew.rb'], ['Checked by', 'Billing tests · Proof Pack 9c41a7e'], ['Followed', 'ADR-012 Billing owns its data'], ['Recalled by', 'WI-233 Annual plan upgrades']];
 ---
 <div class="ml-wrap">
-  <figure class="ml" data-mem-loop data-k={last} aria-label="A loop: Engineering Memory supplies relevant knowledge, the Factory executes, the result is verified independently, and the verified outcome joins Engineering Memory">
+  <figure class="ml" data-mem-loop data-k={last} aria-label="A loop: Engineering Memory supplies relevant knowledge, the Engine executes, the result is verified independently, and the verified outcome joins Engineering Memory">
     <div class="ml-ring">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ml-track" cx="50" cy="50" r="40" /><circle class="ml-orb" r="1.8" style="offset-path: path('M50 10 A40 40 0 1 1 49.99 10')" /></svg>
       <ol class="ml-st" role="tablist" aria-label="Stages">

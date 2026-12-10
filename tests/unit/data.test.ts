@@ -30,12 +30,12 @@ describe('plans and pricing', () => {
   it('keeps the complete personal engineering platform in Free', () => {
     const free = plans[0]!;
     expect(free.lead).toBe('Your complete personal engineering platform');
-    expect(free.features).toEqual(['AI Factory and Coordinator', 'Multi-model Council', 'Competitive Engineering', 'Personal Engineering Memory', 'Architecture Explorer and Time Machine', 'Change Impact Intelligence', 'Proof Packs and verification', 'PR automation and workflows', 'Live Share', 'Remote execution on your VPS', 'CLI and MCP integrations', 'Community support']);
+    expect(free.features).toEqual(['Engine and Coordinator', 'Multi-model Council', 'Competitive Engineering', 'Personal Engineering Memory', 'Architecture Explorer and Time Machine', 'Change Impact Intelligence', 'Proof Packs and verification', 'PR automation and workflows', 'Live Share', 'Remote execution on your VPS', 'CLI and MCP integrations', 'Community support']);
   });
   it('gives Teams everything in Free plus the organization, hosted or self-hosted', () => {
     const teams = plans[1]!;
     expect(teams.lead).toBe('Everything in Free, plus');
-    expect(teams.features).toEqual(['Connected AI Factories', 'Shared Engineering Memory', 'Cross-developer coordination', 'Shared verified Proof Packs', 'Organization-wide standards', 'Centralized safeguards and approvals', 'SSO and role-based access', 'AI spending policies', 'Shared remote worker pools', 'Cloud-hosted or self-hosted', 'Email support']);
+    expect(teams.features).toEqual(['Connected Engines', 'Shared Engineering Memory', 'Cross-developer coordination', 'Shared verified Proof Packs', 'Organization-wide standards', 'Centralized safeguards and approvals', 'SSO and role-based access', 'AI spending policies', 'Shared remote worker pools', 'Cloud-hosted or self-hosted', 'Email support']);
     expect(teams.more).toEqual({ label: 'Explore Vekrun Teams', href: '/teams/' });
   });
   it('lists nothing as coming', () => {
@@ -51,9 +51,9 @@ describe('plans and pricing', () => {
   });
   it('offers Teams on Vekrun Cloud or self-hosted, without naming its stack', () => {
     const all = JSON.stringify(teamsDeployments);
-    expect(all).not.toMatch(/Rust|PostgreSQL|Enterprise/);
+    expect(all).not.toMatch(/Rust|PostgreSQL/);
     expect(teamsDeployments.map((d) => d.name)).toEqual(['Vekrun Cloud', 'Self-hosted']);
-    expect(teamsDeployments.map((d) => d.plan)).toEqual(['Included with Teams', 'Available with Teams']);
+    expect(teamsDeployments.map((d) => d.plan)).toEqual(['Included with Teams', 'Available with Enterprise']);
     expect(teamsDeployments[0]!.points).toEqual(['Managed infrastructure', 'Automatic platform updates', 'No server maintenance', 'Shared organizational intelligence']);
     expect(teamsDeployments[1]!.points).toEqual(['Your infrastructure and data', 'Your network and access policies', 'Dedicated environment', 'Deployment assistance available']);
   });
@@ -199,7 +199,7 @@ describe('capabilities', () => {
     for (const c of comparisons) for (const k of ['before', 'after', 'beforeDetail', 'afterDetail'] as const) expect(c[k].length, `${c.id}.${k}`).toBeGreaterThan(10);
   });
   it('lists the Product chapters in order, with every older section kept as an anchor and no roadmap', () => {
-    expect(productSections.map((s) => s.label)).toEqual(['Explore', 'Think', 'Build', 'Prove', 'Deliver', 'Remember', 'Collaborate', 'Control']);
+    expect(productSections.map((s) => s.label)).toEqual(['Think', 'Build', 'Prove', 'Deliver', 'Remember', 'Collaborate', 'Control']);
     const all = [...productSections.map((s) => s.id), ...productSubAnchors];
     for (const a of ['collaborate', 'models', 'council', 'competitive', 'memory', 'live-share', 'browser', 'proof', 'production', 'delivery', 'work-anywhere', 'environments', 'voice', 'apps', 'stack', 'mobile', 'tools', 'architecture', 'board', 'experiments', 'improvement-lab', 'high-assurance', 'guardian', 'templates']) expect(all, a).toContain(a);
     expect(all).not.toContain('next');
@@ -219,7 +219,7 @@ describe('capabilities', () => {
 
 describe('positioning', () => {
   it('leads with the central message', () => {
-    expect(site.headline).toBe('Your AI engineering team. On your machine.');
+    expect(site.headline).toBe('The future of engineering is verified.');
     expect(site.subheadline).toBe('From idea to proven software.');
     expect(site.trust).toEqual(['Local-first', 'Download local AI models', 'Model-independent', 'Works with your stack', 'Free for individuals']);
   });

@@ -1,6 +1,6 @@
 ---
 /**
- * GitHub checks and Vekrun evidence, together. The checks panel for #512 at
+ * GitHub checks and Vekrun evidence, together. The checks panel for the pull request at
  * b62f0d8: GitHub Actions' own checks run first, then the five vekrun/*
  * commit statuses arrive, each pending until its evidence exists. They're
  * published only with the permission to publish commit statuses; without
@@ -48,7 +48,7 @@ const first = statuses[1];
         <p class="cp-it" data-i="t">{first.t}</p>
         <p class="cp-ie"><span>Evidence</span><b data-i="ev">{first.ev}</b></p>
         <p class="cp-iw" data-i="where">Published to GitHub on {rev.reviewFix}</p>
-        <a class="cp-more" href="/ai-factory/#proof">How Proof Packs record evidence<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
+        <a class="cp-more" href="/engine/#proof">How Proof Packs record evidence<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></a>
       </section>
       <p class="cp-note">Vekrun’s statuses sit alongside your GitHub Actions and repository rules. They don’t replace them, and they never replace a required human review: while one is outstanding, vekrun/policy reports pending.</p>
     </div>

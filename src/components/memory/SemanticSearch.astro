@@ -35,7 +35,7 @@ const qs: { key: string; q: string; exact: string; exactHits: string[]; results:
     key: 'checkout', q: 'Why did we change checkout?', exact: '“change checkout”', exactHits: ['web/src/checkout/ChangePlan.tsx'],
     results: [
       { k: 'decision', t: 'Billing owns its data', at: 'ADR-012', why: 'Order totals moved into BillingService', hl: 0, src: ['Decision: billing owns prices, totals and', 'invoices. Checkout asks billing; it no longer', 'calculates totals itself.'] },
-      { k: 'pr', t: 'Move order totals into BillingService', at: 'PR #388', why: 'The change that followed the decision', hl: 0, src: ['#388 Move order totals into BillingService', '12 files · Proof Pack attached · merged'] },
+      { k: 'pr', t: 'Move order totals into BillingService', at: 'Pull request', why: 'The change that followed the decision', hl: 0, src: ['Move order totals into BillingService', '12 files · Proof Pack attached · merged'] },
       { k: 'doc', t: 'Checkout redesign notes', at: 'Obsidian · Projects/Checkout.md', why: 'The team’s notes from the time', hl: 1, src: ['## Why', 'Totals disagreed between web and mobile.', 'One owner for money fixes that.'] },
     ],
   },

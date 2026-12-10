@@ -29,7 +29,7 @@ const caps: Cap[] = [
   { id: 'council', t: 'Council', x: 300, y: 190 },
   { id: 'compete', t: 'Competitive Engineering', x: 300, y: 290 },
   { id: 'env', t: 'Automatic environments', x: 500, y: 120 },
-  { id: 'factory', t: 'AI Factory', x: 500, y: 250 },
+  { id: 'factory', t: 'Engine', x: 500, y: 250 },
   { id: 'verify', t: 'Independent verification', x: 700, y: 90 },
   { id: 'browser', t: 'Previews and browser checks', x: 700, y: 190 },
   { id: 'proof', t: 'Proof Packs', x: 700, y: 290 },
@@ -41,7 +41,7 @@ const at = (id: string) => caps.find((c) => c.id === id)!;
 
 type Flow = { key: string; tab: string; line: string; steps: [string, string][]; more: [string, string] };
 const flows: Flow[] = [
-  { key: 'new-app', tab: 'Build a new application', line: 'Describe the product. Vekrun shapes the architecture, prepares the environment, builds in parallel and proves every screen works.', more: ['The AI Factory', '#factory-map'],
+  { key: 'new-app', tab: 'Build a new application', line: 'Describe the product. Vekrun shapes the architecture, prepares the environment, builds in parallel and proves every screen works.', more: ['The Engine', '#factory-map'],
     steps: [['coord', 'Turns your description into an outcome and a plan'], ['council', 'Challenges the architecture before it’s built'], ['env', 'Prepares the toolchain, services and tests'], ['factory', 'Builds independent Work Items in parallel'], ['verify', 'Checks every acceptance criterion'], ['browser', 'Exercises the running app on real screens'], ['proof', 'Collects the evidence'], ['pr', 'Delivers a reviewable pull request']] },
   { key: 'feature', tab: 'Implement a feature', line: 'In a mature codebase, Vekrun starts from what your team already knows and changes only what it should.', more: ['Architecture Intelligence', '#architecture'],
     steps: [['memory', 'Retrieves decisions and conventions that apply'], ['arch', 'Maps what the change will touch'], ['coord', 'Plans dependency-aware Work Items'], ['factory', 'Builds them in isolated environments'], ['verify', 'Verifies the outcome, not just the tests'], ['proof', 'Pins the evidence to the exact revision'], ['pr', 'Opens the pull request'], ['guardian', 'Keeps it healthy through review']] },

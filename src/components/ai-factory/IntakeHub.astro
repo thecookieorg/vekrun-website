@@ -3,7 +3,7 @@
  * One front door: engineering work arrives from a request typed in plain
  * language, a ticket, a production error, Live Share feedback, a coding agent
  * handing off through MCP, or a design and its documents. Choose a source and
- * its context flows into the Factory composer, alongside / skills, @
+ * its context flows into the Engine composer, alongside / skills, @
  * references and attachments, ready for you to start.
  *
  * Feedback from a Live Share guest arrives as a suggestion: only a developer
@@ -25,7 +25,7 @@ const sources: Src[] = [
     req: 'Fix the seat-limit error teams hit when inviting teammates.', chips: [['Error', 'Stack trace'], ['Release', '3f0d2aa'], ['Reference', '@invites_controller.rb:18']] },
   { key: 'liveshare', tab: 'Live Share feedback', i: Radio, logos: [], from: 'Live Share · client review', title: '“The seat count doesn’t update after I invite someone.”', body: ['Pinned on Billing settings, iPhone 15', 'Waiting for a developer to accept'],
     req: 'Update the seat count as soon as an invite is sent.', chips: [['Feedback', 'Pinned screenshot'], ['Page', '/settings/billing'], ['Device', 'iPhone 15']], guest: true },
-  { key: 'agents', tab: 'External agents', i: Bot, logos: [['claude-code', 'Claude Code', 'CC'], ['codex', 'Codex', 'Cx'], ['mcp', 'MCP', 'MC']], from: 'Claude Code · handed off through MCP', title: 'Continue team billing in the Factory', body: ['The plan and constraints from your session', '4 files already identified'],
+  { key: 'agents', tab: 'External agents', i: Bot, logos: [['claude-code', 'Claude Code', 'CC'], ['codex', 'Codex', 'Cx'], ['mcp', 'MCP', 'MC']], from: 'Claude Code · handed off through MCP', title: 'Continue team billing in the Engine', body: ['The plan and constraints from your session', '4 files already identified'],
     req: 'Take the team billing plan from my Claude Code session and build it.', chips: [['Handoff', 'Plan and constraints'], ['Files', '4 identified'], ['Agent', 'Claude Code']] },
   { key: 'designs', tab: 'Designs and specs', i: PenTool, logos: [['figma', 'Figma', 'Fi']], from: 'Figma · Team billing', title: 'Billing settings frame', body: ['Seats, plan and invoice history', 'With the spec it was designed against'],
     req: 'Build the billing settings from the Figma frame and the spec.', chips: [['Design', 'Billing settings frame'], ['Document', 'billing-spec.pdf'], ['Skill', '/design-system']] },
@@ -55,8 +55,8 @@ const chipIcon: Record<string, typeof Slash> = { Skill: Slash, Reference: AtSign
 
     <div class="ih-flow" aria-hidden="true"><span></span><span></span><span></span></div>
 
-    <div class="ih-comp pk-card" aria-label="The Factory composer">
-      <p class="ih-ch"><Sparkles class="h-4 w-4" aria-hidden="true" /><b>AI Factory</b></p>
+    <div class="ih-comp pk-card" aria-label="The Engine composer">
+      <p class="ih-ch"><Sparkles class="h-4 w-4" aria-hidden="true" /><b>Engine</b></p>
       <div class="ih-reqs">{sources.map((s, i) => <p class:list={['ih-req', i !== first && 'is-off']} data-req={s.key}>{s.req}</p>)}</div>
       <div class="ih-chips">
         {sources.map((s, i) => (

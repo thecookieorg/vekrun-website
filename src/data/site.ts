@@ -8,8 +8,8 @@ export const site = {
   domain: 'vekrunapp.com',
   url: 'https://vekrunapp.com',
   /** Category line, used in titles, the footer and structured data. */
-  tagline: 'Your AI engineering team. On your machine.',
-  headline: 'Your AI engineering team. On your machine.',
+  tagline: 'The future of engineering is verified.',
+  headline: 'The future of engineering is verified.',
   subheadline: 'From idea to proven software.',
   subheading: 'Describe what you want built. Vekrun plans the work, coordinates AI models, writes and tests code in isolated environments, and delivers results you can verify.',
   description:
@@ -133,7 +133,7 @@ export const teamsDeployments = [
   {
     key: 'customer',
     name: 'Self-hosted',
-    plan: 'Available with Teams',
+    plan: 'Available with Enterprise',
     line: 'Run Vekrun on your own infrastructure, inside your security perimeter.',
     points: ['Your infrastructure and data', 'Your network and access policies', 'Dedicated environment', 'Deployment assistance available'],
   },
@@ -156,7 +156,7 @@ export const plans: Plan[] = [
     planned: false,
     lead: 'Your complete personal engineering platform',
     features: [
-      'AI Factory and Coordinator',
+      'Engine and Coordinator',
       'Multi-model Council',
       'Competitive Engineering',
       'Personal Engineering Memory',
@@ -182,7 +182,7 @@ export const plans: Plan[] = [
     planned: true,
     lead: 'Everything in Free, plus',
     features: [
-      'Connected AI Factories',
+      'Connected Engines',
       'Shared Engineering Memory',
       'Cross-developer coordination',
       'Shared verified Proof Packs',
@@ -198,6 +198,33 @@ export const plans: Plan[] = [
     cta: { label: 'Register Teams interest', href: teamsInterestMailto },
     more: { label: 'Explore Vekrun Teams', href: '/teams/' },
   },
+];
+
+/**
+ * The pricing page: Individual is free, four organization plans are one flat
+ * monthly price by size, and Enterprise is arranged. The organization plans
+ * share the same capabilities and differ in how many members they cover.
+ * The Teams page still prices per developer (`teamsPricing`) until it is
+ * moved to these tiers.
+ */
+export type PricingTier = {
+  key: 'individual' | 'tiny' | 'big' | 'scale' | 'massive' | 'enterprise';
+  name: string;
+  /** Monthly price in USD; `null` is arranged. */
+  monthly: number | null;
+  /** Members covered; `null` where no number applies. */
+  members: number | null;
+  size: string;
+  line: string;
+};
+
+export const pricingTiers: PricingTier[] = [
+  { key: 'individual', name: 'Individual', monthly: 0, members: null, size: 'Personal use', line: 'All supported engineering disciplines. Bring your own models.' },
+  { key: 'tiny', name: 'Tiny', monthly: 49, members: 5, size: 'Up to 5 members', line: 'Small businesses, laboratories and engineering teams.' },
+  { key: 'big', name: 'Big', monthly: 149, members: 25, size: 'Up to 25 members', line: 'Departments and growing companies.' },
+  { key: 'scale', name: 'Scale', monthly: 399, members: 75, size: 'Up to 75 members', line: 'Multiple teams and cross-department adoption.' },
+  { key: 'massive', name: 'Massive', monthly: 999, members: 200, size: 'Up to 200 members', line: 'Company-wide engineering collaboration.' },
+  { key: 'enterprise', name: 'Enterprise', monthly: null, members: null, size: 'Larger organizations or special requirements', line: 'Dedicated infrastructure, self-hosting, contractual SLAs and advanced governance.' },
 ];
 
 export const planByKey = (k: Plan['key']) => plans.find((p) => p.key === k)!;
@@ -228,7 +255,7 @@ export const footerColumns: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Product', href: '/product/' },
       { label: 'How It Works', href: '/how-it-works/' },
-      { label: 'AI Factory', href: '/ai-factory/' },
+      { label: 'Engine', href: '/engine/' },
       { label: 'Competitive Engineering', href: '/competitive-engineering/' },
       { label: 'Live Share', href: '/live-share/' },
       { label: 'Engineering Memory', href: '/engineering-memory/' },
@@ -254,7 +281,6 @@ export const footerColumns: { title: string; items: NavItem[] }[] = [
 
 /** Sections of the Product page, used for its in-page index and for redirects. */
 export const productSections: { id: string; label: string }[] = [
-  { id: 'explore', label: 'Explore' },
   { id: 'think', label: 'Think' },
   { id: 'build', label: 'Build' },
   { id: 'prove', label: 'Prove' },

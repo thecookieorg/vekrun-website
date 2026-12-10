@@ -1,7 +1,7 @@
 ---
 /**
  * Every review response has evidence behind it. Two of Copilot's round-one
- * threads on #512. Fixed: the seat-limit defect gets its code change, its
+ * threads on the pull request. Fixed: the seat-limit defect gets its code change, its
  * independent verification and Proof Pack, the verified fix is published as
  * b62f0d8, the reply is posted and the thread resolved, all with permission.
  * Answered: the eager-loading suggestion is investigated, the measurement
@@ -13,7 +13,7 @@
 import DemoControls from '@/components/mock/DemoControls.astro';
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import Logo from '@/components/Logo.astro';
-import { pr, title, rev, repairs, findings, outcomeLabel, type Outcome } from '@/data/guardian';
+import { title, rev, repairs, findings, outcomeLabel, type Outcome } from '@/data/guardian';
 import { ShieldCheck, FileCheck2, GitCommitHorizontal, CheckCircle2, CircleDot, Gauge } from '@lucide/astro';
 
 const fix = findings.find((f) => f.kind === 'defect')!;
@@ -28,7 +28,7 @@ const outcomes: Outcome[] = ['fixing', 'fixed', 'answered', 'not-acted', 'open']
     <button type="button" class="pk-tab" data-mode-btn="answered" aria-pressed="false">Answered, not changed</button>
   </div>
   <div class="pk-stage is-grid rt-stage">
-    <p class="rt-pr"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>{pr} · {title}</b><span>Conversation</span></p>
+    <p class="rt-pr"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>{title}</b><span>Conversation</span></p>
 
     <section class="rt-c pk-card" aria-label="Review comment">
       <p class="rt-ch"><IntegrationLogo id="github-copilot" name="GitHub Copilot" monogram="Co" size="sm" /><b>GitHub Copilot</b><code data-c-file>{fix.file}:{fix.line}</code></p>

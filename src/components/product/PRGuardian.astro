@@ -34,7 +34,7 @@ const feed: F[] = [
 <figure class="pg" data-guardian data-tone="ok" aria-label="On a GitHub pull request, a failed CI check, a Copilot finding and a reviewer's comment each go back into Vekrun, are repaired and verified independently, and return to the pull request; merging waits for explicit authorization">
   <div class="pg-grid">
     <section class="pg-pr pk-stage" aria-label="Pull request on GitHub">
-      <p class="pg-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>#512 Team billing</b><span class="pk-badge is-ok" data-pr-state>All checks passed</span></p>
+      <p class="pg-h"><IntegrationLogo id="github" name="GitHub" monogram="GH" size="sm" /><b>Team billing</b><span class="pk-badge is-ok" data-pr-state>All checks passed</span></p>
       <ol class="pg-feed">
         {feed.map((f, i) => (
           <li class:list={[`is-${f.tone}`, 'is-on']} data-feed={i}>

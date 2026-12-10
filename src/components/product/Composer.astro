@@ -1,11 +1,11 @@
 ---
 /**
- * The Factory composer: a request in plain language picks up a skill, files,
+ * The Engine composer: a request in plain language picks up a skill, files,
  * an image, a Figma frame, a ticket, an MCP tool, a coding agent and a
  * workflow, and all of it becomes context and capability for the run.
  *
  * The markup is the composed request with everything attached; the script
- * types it, attaches each piece in turn and hands it to the Factory.
+ * types it, attaches each piece in turn and hands it to the Engine.
  */
 import IntegrationLogo from '@/components/brand/IntegrationLogo.astro';
 import DemoControls from '@/components/mock/DemoControls.astro';
@@ -25,7 +25,7 @@ const chips: Chip[] = [
   { k: 'Workflow', t: 'Feature with browser checks', i: Workflow },
 ];
 ---
-<figure class="cp" data-composer aria-label="A request in the Factory composer picks up a skill, a file reference, an image, a document, a Figma design, a ticket, an MCP tool, a coding agent and a workflow, and the Factory starts with all of it">
+<figure class="cp" data-composer aria-label="A request in the Engine composer picks up a skill, a file reference, an image, a document, a Figma design, a ticket, an MCP tool, a coding agent and a workflow, and the Engine starts with all of it">
   <div class="pk-stage is-grid cp-stage">
     <div class="cp-box pk-card">
       <ul class="cp-chips" aria-label="Attached to this request">
@@ -42,7 +42,7 @@ const chips: Chip[] = [
         <span class="cp-send" data-send><ArrowUp class="h-4 w-4" /></span>
       </div>
     </div>
-    <p class="cp-go is-on" data-go><span class="pk-badge is-ok">In the Factory</span> Every piece is available to the plan, the agents and verification.</p>
+    <p class="cp-go is-on" data-go><span class="pk-badge is-ok">In the Engine</span> Every piece is available to the plan, the agents and verification.</p>
   </div>
   <DemoControls />
 </figure>

@@ -10,7 +10,7 @@
  * Under reduced motion the final state is shown at once. Demonstration data.
  */
 import DemoControls from '@/components/mock/DemoControls.astro';
-import { Scale, TriangleAlert, ShieldCheck, Check, Sparkles, ListChecks } from '@lucide/astro';
+import { Scale, TriangleAlert, ShieldCheck, Check, MessageSquare, ListChecks } from '@lucide/astro';
 
 const recalls = [
   { k: 'decision', i: Scale, c: 'Decision · week 1', t: 'All billing changes go through BillingService, never straight to the payment provider.', s: 'ADR-3' },
@@ -20,7 +20,7 @@ const recalls = [
 ---
 <figure class="mr" data-recall aria-label="Six weeks later, Vekrun recalls a decision, a past failure and its verified fix before planning new work">
   <p class="mr-when">Week 6 · a new request</p>
-  <p class="mr-ask"><Sparkles class="h-4 w-4" aria-hidden="true" />“Add annual billing to the customer portal.”</p>
+  <p class="mr-ask"><MessageSquare class="h-4 w-4" aria-hidden="true" />“Add annual billing to the customer portal.”</p>
   <p class="mr-k">Before any code is written, Vekrun recalls:</p>
   <ul class="mr-list">
     {recalls.map((r, i) => (
@@ -31,8 +31,8 @@ const recalls = [
       </li>
     ))}
   </ul>
-  <p class="mr-plan is-on" data-mr-plan><ListChecks class="h-4 w-4" aria-hidden="true" />The plan starts with all three lessons applied. Nothing to re-explain.</p>
-  <div class="mr-foot"><DemoControls /></div>
+  <p class="mr-plan is-on" data-mr-plan><ListChecks class="h-4 w-4" aria-hidden="true" />Vekrun applies all three findings to the annual billing plan.</p>
+  <div class="mr-foot"><DemoControls demoName="Engineering Memory demo" /></div>
 </figure>
 
 <style>

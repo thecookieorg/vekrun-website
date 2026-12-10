@@ -11,9 +11,9 @@ import Logo from '@/components/Logo.astro';
 import { CircleStop, Pause, Play, GitBranch, Radio, Archive, Undo2, Send } from '@lucide/astro';
 
 const repos = [
-  { r: 'acme/portal', pr: '#512', t: 'Verifying repair' },
-  { r: 'acme/api', pr: '#88', t: 'Monitoring checks' },
-  { r: 'acme/billing', pr: '#41', t: 'Waiting for review' },
+  { r: 'acme/portal', t: 'Verifying repair' },
+  { r: 'acme/api', t: 'Monitoring checks' },
+  { r: 'acme/billing', t: 'Waiting for review' },
 ];
 ---
 <div class="es" data-estop data-state="active">
@@ -27,9 +27,9 @@ const repos = [
       {repos.map((x) => (
         <li class="es-row" data-repo={x.r} data-s="active">
           <GitBranch class="h-4 w-4 es-ic" aria-hidden="true" />
-          <p class="es-rn"><b>{x.r}</b><small><span>{x.pr}</span> · <span data-row-t data-t={x.t}>{x.t}</span></small></p>
+          <p class="es-rn"><b>{x.r}</b><small><span data-row-t data-t={x.t}>{x.t}</span></small></p>
           <span class="es-live" aria-hidden="true"><i></i></span>
-          <button type="button" class="es-pause" data-pause={x.r} aria-label={`Pause ${x.pr} in ${x.r}`}><Pause class="h-3.5 w-3.5" aria-hidden="true" /><span>Pause {x.pr}</span></button>
+          <button type="button" class="es-pause" data-pause={x.r} aria-label={`Pause ${x.r}`}><Pause class="h-3.5 w-3.5" aria-hidden="true" /><span>Pause</span></button>
         </li>
       ))}
     </ul>
