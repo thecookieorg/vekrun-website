@@ -1,33 +1,26 @@
 ---
 /**
- * Where Teams runs: hosted by Vekrun, or with Vekrun Custom
- * on the customer's. Two cards with a small live topology each.
- * The Teams page adds who is responsible for what; the Pricing page shows
- * what each option includes and where to ask about Vekrun Custom.
+ * Where Teams runs: hosted by Vekrun with Teams, or with Vekrun Enterprise on a
+ * dedicated deployment we manage or on the customer's infrastructure. Three
+ * cards with a small live topology each, then who is responsible for what.
  * The rows fill in once when they scroll into view; static without
  * JavaScript and under reduced motion.
  */
-import { Cloud, Server, Mail, Check } from '@lucide/astro';
-import Button from '@/components/Button.astro';
-import { teamsDeployments, customMailto } from '@/data/site';
-
-interface Props {
-  /** `teams` adds the responsibilities table; `pricing` lists what each option includes. */
-  variant?: 'teams' | 'pricing';
-}
-const { variant = 'teams' } = Astro.props;
+import { Cloud, Server, Mail } from '@lucide/astro';
+import { teamsDeployments, enterpriseMailto } from '@/data/site';
 
 type Who = 'vekrun' | 'you' | 'joint' | 'agreed';
-const rows: [string, [Who, string], [Who, string]][] = [
-  ['Code and coding agents', ['you', 'Your developers’ Macs'], ['you', 'Your developers’ Macs']],
-  ['Infrastructure ownership', ['vekrun', 'Vekrun'], ['you', 'You']],
-  ['Initial deployment', ['vekrun', 'Vekrun'], ['joint', 'Vekrun, with your team']],
-  ['Infrastructure costs', ['vekrun', 'Included in Vekrun Teams'], ['you', 'You']],
-  ['Platform updates', ['vekrun', 'Automatic'], ['agreed', 'As agreed with you']],
-  ['Network and access policies', ['vekrun', 'Vekrun'], ['you', 'You']],
-  ['Backups and recovery', ['vekrun', 'Vekrun'], ['agreed', 'As agreed with you']],
-  ['Infrastructure monitoring', ['vekrun', 'Vekrun'], ['you', 'You']],
-  ['Application support', ['vekrun', 'Standard support'], ['vekrun', 'Priority, with agreed response times']],
+type Cell = [Who, string];
+const rows: [string, Cell, Cell, Cell][] = [
+  ['Code and coding agents', ['you', 'Your developers’ Macs'], ['you', 'Your developers’ Macs'], ['you', 'Your developers’ Macs']],
+  ['Infrastructure ownership', ['vekrun', 'Vekrun, shared'], ['vekrun', 'Vekrun, dedicated to you'], ['you', 'You']],
+  ['Initial deployment', ['vekrun', 'Vekrun'], ['vekrun', 'Vekrun'], ['joint', 'Vekrun, with your team']],
+  ['Infrastructure costs', ['vekrun', 'Included in Teams'], ['agreed', 'In your agreement'], ['you', 'You']],
+  ['Platform updates', ['vekrun', 'Automatic'], ['agreed', 'Scheduled with you'], ['agreed', 'As agreed with you']],
+  ['Network and access policies', ['vekrun', 'Vekrun'], ['joint', 'Vekrun, to your requirements'], ['you', 'You']],
+  ['Backups and recovery', ['vekrun', 'Vekrun'], ['vekrun', 'Vekrun'], ['agreed', 'As agreed with you']],
+  ['Infrastructure monitoring', ['vekrun', 'Vekrun'], ['vekrun', 'Vekrun'], ['you', 'You']],
+  ['Application support', ['vekrun', 'Standard support'], ['agreed', 'Agreed support'], ['agreed', 'Agreed support']],
 ];
 // The hub at the top, three developer laptops below, in a 240 × 150 box.
 // Packets travel the dashed links both ways while the cards are on screen.
@@ -70,41 +63,30 @@ const link = (x: number) => `M120 52 L${x} 104`;
         <p class="dc-k">{d.key === 'hosted' ? <Cloud class="h-4 w-4" aria-hidden="true" /> : <Server class="h-4 w-4" aria-hidden="true" />}{d.plan}</p>
         <h3 id={`dc-${d.key}`}>{d.name}</h3>
         <p class="dc-line">{d.line}</p>
-        {variant === 'pricing' && <ul class="dc-pts" aria-label={`${d.name} includes`}>{d.points.map((t) => <li><Check class="h-4 w-4" aria-hidden="true" />{t}</li>)}</ul>}
       </article>
     ))}
   </div>
 
-  {variant === 'pricing' ? (
-    <div class="dc-ent">
-      <div>
-        <h3>Need your own infrastructure or company SSO?</h3>
-        <p>Vekrun Custom runs on your infrastructure or an agreed managed deployment, with corporate SSO, policies, audit exports, onboarding and private model work.</p>
-      </div>
-      <Button href={customMailto} variant="secondary"><Mail class="h-4 w-4" aria-hidden="true" />Talk to us</Button>
-    </div>
-  ) : (<>
   <div class="dc-wrap" tabindex="0" role="region" aria-label="Who is responsible for what">
     <table class="dc-t">
       <thead><tr><th scope="col">Responsibility</th>{teamsDeployments.map((d) => <th scope="col">{d.name}</th>)}</tr></thead>
       <tbody>
-        {rows.map(([k, a, b], i) => (
+        {rows.map(([k, ...cells], i) => (
           <tr style={`--i:${i}`}>
             <th scope="row">{k}</th>
-            {[a, b].map(([who, t]) => <td><span class:list={['dc-who', `is-${who}`]}>{t}</span></td>)}
+            {cells.map(([who, t]) => <td><span class:list={['dc-who', `is-${who}`]}>{t}</span></td>)}
           </tr>
         ))}
       </tbody>
     </table>
   </div>
-  <p class="dc-both">The same Teams experience either way. Running on your infrastructure is part of Vekrun Custom, set out in an agreement. <a href={customMailto} class="link-slide text-accent"><Mail class="inline h-3.5 w-3.5" aria-hidden="true" /> Talk to us</a> about deployment, company SSO, support and private model work.</p>
-  </>)}
+  <p class="dc-both">The same Teams capabilities in every deployment. Dedicated and customer-hosted deployments are part of Vekrun Enterprise, set out in an agreement. <a href={enterpriseMailto} class="link-slide text-accent"><Mail class="inline h-3.5 w-3.5" aria-hidden="true" /> Talk to us</a> about deployment, integration, support and private model work.</p>
 </div>
 
 <style>
   .dc { display: grid; gap: 1.5rem; }
   .dc-cards { display: grid; gap: 1rem; }
-  @media (min-width: 52rem) { .dc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) { .dc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .dc-p { position: relative; display: flex; flex-direction: column; padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), transform 400ms var(--ease-out); }
   .dc-p:hover { border-color: var(--border-interactive); box-shadow: var(--glow-accent), 0 18px 48px -24px color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-3px); }
   .dc-topo { display: block; width: 100%; max-width: 17rem; height: auto; margin: 0 auto 1.4rem; overflow: visible; }
@@ -131,21 +113,15 @@ const link = (x: number) => `M120 52 L${x} 104`;
   .dc-k { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--accent-text); }
   .dc-p h3 { margin: 0.4rem 0 0; font-size: 1.5rem; font-weight: 640; letter-spacing: -0.025em; color: var(--foreground); }
   .dc-line { margin: 0.5rem 0 0; font-size: 0.97rem; line-height: 1.55; color: var(--foreground-secondary); }
-  .dc-pts { margin: 1.2rem 0 0; padding: 1.2rem 0 0; border-top: 1px solid var(--border); list-style: none; display: grid; gap: 0.55rem; font-size: 0.95rem; color: var(--foreground); }
-  .dc-pts li { display: flex; gap: 0.55rem; align-items: flex-start; }
-  .dc-pts :global(svg) { flex-shrink: 0; margin-top: 0.2rem; color: var(--accent-text); }
   .dc-p.is-hosted .dc-k { color: var(--accent-text); }
-  .dc-p.is-customer .dc-k { color: var(--foreground-secondary); }
-  .dc-ent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.4rem 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-  .dc-ent h3 { margin: 0; font-size: 1.15rem; font-weight: 640; color: var(--foreground); }
-  .dc-ent p { margin: 0.35rem 0 0; max-width: 40rem; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .dc-p:not(.is-hosted) .dc-k { color: var(--foreground-secondary); }
 
   .dc-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
   .dc-wrap:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .dc-t { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.9rem; }
+  .dc-t { width: 100%; min-width: 44rem; border-collapse: collapse; font-size: 0.9rem; }
   .dc-t th, .dc-t td { padding: 0.75rem 1.1rem; text-align: left; vertical-align: middle; border-top: 1px solid var(--border); }
   .dc-t thead th { border-top: 0; font-size: 0.85rem; font-weight: 620; color: var(--foreground); }
-  .dc-t tbody th { width: 32%; font-weight: 560; color: var(--foreground-secondary); }
+  .dc-t tbody th { width: 25%; font-weight: 560; color: var(--foreground-secondary); }
   .dc-t tbody tr { transition: background-color 200ms; }
   .dc-t tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
   .dc-who { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.82rem; color: var(--foreground); }

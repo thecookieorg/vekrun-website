@@ -1,105 +1,168 @@
 ---
 /**
- * Pricing: Vekrun Free for individual developers, Vekrun Teams at one price
- * per organization billed annually and hosted by us, and Vekrun Custom
- * by agreement (`pricingTiers`). The money-back guarantee sits beside the
- * annual charge it covers. There is no checkout: Teams interest and Custom
- * requirements are emails to the team (`teamsInterestMailto`, `customMailto`).
+ * Pricing: Individual is free, Teams is billed monthly with two seats
+ * included and a monthly price for each further seat, and Enterprise is
+ * an agreement (`pricingTiers`, `teamsPlan`). The seat calculator sits right
+ * under the plans and uses the same `teamsPrice`. The money-back guarantee sits
+ * beside the plans it covers. There is no checkout: Teams interest and
+ * Enterprise requirements are emails to the team.
  *
- * Order: hero, the plans and the guarantee, what each plan includes,
- * questions, and the closing call to action.
+ * Order: hero, the plans, the seat calculator, what a team gains, where Vekrun
+ * runs, questions, and the closing call to action.
  */
 import Base from '@/layouts/Base.astro';
 import Button from '@/components/Button.astro';
-import { ChevronDown, ShieldCheck } from '@lucide/astro';
-import { site, pricingTiers, tier, moneyBackDays, teamsInterestMailto, customMailto, usd } from '@/data/site';
+import SeatCalculator from '@/components/pricing/SeatCalculator.astro';
+import { Check, ChevronDown, ShieldCheck, Brain, BookCopy, ShieldAlert, ChartLine } from '@lucide/astro';
+import { site, pricingTiers, tier, moneyBackDays, teamsInterestMailto, enterpriseMailto, usd, teamsPlan, teamsDeployments } from '@/data/site';
 
 const teams = tier('teams');
 const monthly = usd(teams.monthly!);
-const annual = usd(teams.annual!);
+const seat = usd(teamsPlan.seatMonthly);
+const seats = teamsPlan.includedSeats;
 
-const action = {
-  free: { label: 'Request early access', href: '/download/', aria: undefined },
-  teams: { label: 'Register interest', href: teamsInterestMailto, aria: 'Register interest in Vekrun Teams' },
-  custom: { label: 'Talk to us', href: customMailto, aria: 'Talk to us about Vekrun Custom' },
+const plans = {
+  individual: {
+    cta: { label: 'Request early access', href: '/download/', aria: undefined },
+    lead: 'Everything one developer needs:',
+    items: ['The desktop app, the CLI and the VS Code extension', 'MCP for the agents you already use', 'Planning, building and verification on your Mac', 'Personal Engineering Memory and Proof Packs', 'Competitive Engineering, PR Guardian and Live Share', 'Work Anywhere, on your own server or on Vekrun Cloud'],
+  },
+  teams: {
+    cta: { label: 'Request Teams access', href: teamsInterestMailto, aria: 'Request access to Vekrun Teams' },
+    lead: 'Everything in Individual, plus:',
+    items: ['Shared, approved Engineering Memory', 'A private, versioned catalog of skills, recipes and workflows', 'Organization identity, single sign-on through SAML or OIDC, and execution policies', 'Consistent verification standards with inspectable evidence', 'Cost visibility and controlled access to execution resources', 'Hosted and managed by Vekrun'],
+  },
+  enterprise: {
+    cta: { label: 'Talk to us', href: enterpriseMailto, aria: 'Talk to us about Vekrun Enterprise' },
+    lead: 'Everything in Teams, plus:',
+    items: ['A dedicated managed or customer-hosted deployment', 'Deployment, migration and rollout assistance', 'Agreed support and upgrade services', 'Optional private model evaluation, deployment and training'],
+  },
 } as const;
 
-const includes = [
-  { name: 'Vekrun Free', lead: 'Everything one developer needs to work this way.', items: ['The desktop app and the CLI', 'The VS Code extension', 'MCP for your agents', 'Planning, building and verification on your Mac', 'Proof Packs for every change', 'Personal Engineering Memory', 'Competitive Engineering', 'PR Guardian', 'Live Share', 'Work Anywhere on your own server', 'Community support'] },
-  { name: 'Vekrun Teams', lead: 'Everything in Free for every member, plus what makes them one organization. Your developers work on their own Macs; we host what connects them.', items: ['Organization setup and invitations inside Vekrun', 'Shared Engineering Memory, kept in sync', 'Member roles and device management', 'Shared, verified Proof Packs', 'Coordination and handoffs across developers', 'Organization-wide standards', 'Managed hosting, updates and backups', 'Standard support', `${moneyBackDays}-day money-back guarantee`] },
-  { name: 'Vekrun Custom', lead: 'Everything in Teams, deployed and governed the way your company requires.', items: ['Your infrastructure, or an agreed managed deployment', 'Corporate SSO with SAML or OIDC', 'Directory provisioning and group-to-role mapping', 'Policies for models, tools and where work runs', 'Audit exports and retention controls', 'Deployment, onboarding and team training', 'Priority support with agreed response times', 'Private model integration and evaluation', 'Scoped model fine-tuning'] },
+const gains = [
+  { i: Brain, t: 'Shared knowledge', d: 'Developers and supported agents start from approved project decisions and organizational knowledge, with sources, owners and access boundaries.' },
+  { i: BookCopy, t: 'Company workflows', d: 'Approved skills, recipes, templates and engineering configurations reach everyone, so people work with the setup your company already trusts.' },
+  { i: ShieldAlert, t: 'Consistent standards', d: 'Organization policies and verification requirements apply across supported workflows, from the first task a new developer runs.' },
+  { i: ChartLine, t: 'Visible results and costs', d: 'Inspect the checks that ran and the evidence behind delivered work, and see usage across projects and execution resources.' },
+];
+
+const layers = [
+  { t: 'The organization service', d: 'Membership, shared knowledge, workflows and policies. Hosted by Vekrun with Teams; dedicated or on your infrastructure with Enterprise.' },
+  { t: 'Engineering execution', d: 'Coding agents run on your developers’ Macs and on the workers you choose, whichever deployment you pick.' },
+  { t: 'Model endpoints', d: 'Requests go to the model providers or private endpoints you configure. They stay the same wherever Vekrun is hosted.' },
 ];
 
 const faq: [string, string][] = [
-  ['Is Vekrun Free really free?', 'Yes. The desktop app, the CLI, the VS Code extension, MCP for your agents and every local engineering workflow cost nothing for individual developers. You bring your own models.'],
-  ['How is Vekrun Teams priced?', `${monthly} a month for your whole organization, billed annually at ${annual}. One price for the organization, not per seat, with no per-agent, per-task or per-pull-request fees.`],
-  ['How does the money-back guarantee work?', `You pay ${annual} for the first year up front. If Vekrun Teams isn’t the right fit for your team, ask for a refund within ${moneyBackDays} days of purchase: you get the full ${annual} back and your subscription ends. After ${moneyBackDays} days there’s no refund, but you can cancel at any time; your subscription won’t renew, and Vekrun Teams keeps working until the end of the year you paid for. Vekrun Custom has its own terms, set in your agreement.`],
-  ['Who pays for AI models and compute?', 'Model usage is billed by the providers you choose. Managed remote execution is usage-based and billed separately. Running work on your own server with Work Anywhere costs nothing extra. None of these are covered by the money-back guarantee.'],
-  ['Can we run Vekrun on our own infrastructure?', 'Yes, with Vekrun Custom. We install and configure it on your infrastructure, connect it to your environment and agree updates, backups and support with you. Where model requests go still depends on the models you choose. Vekrun Teams runs on ours.'],
-  ['Do we need Vekrun Custom for SSO?', 'Corporate SSO and directory provisioning are part of Vekrun Custom, and you don’t have to run a server to get them: Custom can also run on an agreed managed deployment. Member roles, invitations and removing access are part of Vekrun Teams.'],
-  ['What does custom model training involve?', 'A defined engagement, not an open-ended project. We pick an engineering task you want to improve, build an evaluation set from examples you approve, measure your current model’s quality, cost and speed, and run the agreed experiments, including fine-tuning where it helps. You get the results and a recommendation for deployment.'],
+  [`What does the ${monthly} price include?`, `Every Teams capability for ${seats} people, hosted and managed by Vekrun, billed monthly.`],
+  ['How are additional seats charged?', `Each seat beyond the first ${seats} is ${seat} a month. Seats added partway through a month are prorated to your next billing date.`],
+  ['What counts as a paid seat?', 'A person using your organization’s engineering capabilities. Billing-only administrators and read-only viewers are free. AI agents, model profiles, devices and parallel runs never need a seat of their own, though the models and compute they use may carry separate charges.'],
+  ['How does the money-back guarantee work?', `If Vekrun Teams isn’t the right fit for your team, ask for a refund within ${moneyBackDays} days of your first payment: you get everything you’ve paid for Teams back and the subscription ends. After that, you can cancel at any time, and Teams keeps working until the end of the month you’ve paid for. Model-provider charges, remote execution and Enterprise services are outside the guarantee.`],
+  ['Are AI model usage and remote execution included?', 'No. Model usage is billed by the providers you choose, and managed remote execution is billed separately. Running work on your own server with Work Anywhere costs nothing extra.'],
+  ['Can we use our own model providers or private endpoints?', 'Yes. Teams and Enterprise connect the supported model providers and private model endpoints your organization uses.'],
+  ['Does Teams include SSO?', 'Yes. Teams includes single sign-on through SAML or OIDC, so developers sign in with the identity provider your company already runs.'],
+  ['Can we host Vekrun on our infrastructure? Is it the same product?', 'Yes, with Enterprise, which also offers a dedicated deployment managed by Vekrun. The core Teams capabilities are the same wherever you deploy; Enterprise adds the deployment, integration, rollout and support work, set out in your agreement.'],
+  ['Does Enterprise include custom model training?', 'It can, as an optional service with either deployment. We can evaluate models against representative tasks, select and optimize configurations, deploy private inference, prepare approved training data, run scoped fine-tuning or adaptation, and keep evaluating over time. Each engagement is scoped and priced separately, as are model hosting and compute.'],
+  ['How do we get started?', 'Individual developers can request early access today. For Teams, request access by email and we’ll set up your organization. For Enterprise, tell us how you want to deploy and we’ll scope an agreement with you.'],
 ];
 
 const structuredData = [
   {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.name, applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS', url: `${site.url}/pricing/`,
-    offers: pricingTiers.filter((t) => t.monthly !== null).map((t) => ({ '@type': 'Offer', name: t.name, price: String(t.annual ?? t.monthly), priceCurrency: 'USD' })),
+    offers: pricingTiers.filter((t) => t.monthly !== null).map((t) => ({ '@type': 'Offer', name: `Vekrun ${t.name}`, price: String(t.monthly), priceCurrency: 'USD' })),
   },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Pricing" fullTitle="Pricing · Vekrun" description={`Vekrun is free for individual developers. Vekrun Teams is ${monthly} a month per organization, billed annually at ${annual}, with a ${moneyBackDays}-day money-back guarantee. Vekrun Custom runs on your infrastructure.`} image="/og/pricing.png" structuredData={structuredData}>
+<Base title="Pricing" fullTitle="Pricing · Vekrun" description={`Vekrun is free for individual developers. Vekrun Teams is ${monthly} a month with ${seats} seats included and a ${moneyBackDays}-day money-back guarantee. Vekrun Enterprise adds a dedicated or customer-hosted deployment.`} image="/og/pricing.png" structuredData={structuredData}>
   <section class="pr-hero" aria-labelledby="page-title">
     <div class="container-site pr-hero-grid">
-      <h1 id="page-title" class="pr-h enter" style="--i: 0">One price for your whole organization.</h1>
-      <p class="pr-l enter" style="--i: 1">Vekrun is free for individual developers. Vekrun Teams brings your team together for {monthly} a month, billed annually, with a {moneyBackDays}-day money-back guarantee. Not per seat.</p>
+      <h1 id="page-title" class="pr-h enter" style="--i: 0">Bring your team’s knowledge to every build.</h1>
+      <p class="pr-l enter" style="--i: 1">Start free on your own. Give your team shared knowledge, approved workflows and consistent engineering standards. Choose the deployment and support your organization needs.</p>
     </div>
   </section>
 
   <section id="plans" class="pr-sec scroll-mt-16" aria-labelledby="plans-title">
     <div class="container-site">
       <h2 id="plans-title" class="sr-only">Plans</h2>
-      <ul class="tiers">
+      <ul class="plans">
         {pricingTiers.map((t) => {
-          const a = action[t.key];
+          const p = plans[t.key];
           return (
-            <li class="tier scroll-mt-24" data-tier={t.key} id={t.key === 'teams' ? 'teams' : undefined}>
-              <h3 class="tier-n">{t.name}</h3>
-              <div class="tier-p">
-                <p><b>{t.monthly === null ? 'Custom' : usd(t.monthly)}</b>{t.monthly !== null && <span>/mo</span>}</p>
-                {t.annual !== null && <p class="tier-y">Billed annually at {usd(t.annual)}</p>}
+            <li class:list={['plan', `is-${t.key}`, 'scroll-mt-24']} data-tier={t.key} id={t.key === 'teams' ? 'teams' : undefined} aria-labelledby={`plan-${t.key}`}>
+              <h3 id={`plan-${t.key}`} class="plan-n">{t.name}</h3>
+              <p class="plan-who">{t.who}</p>
+              <div class="plan-p">
+                {t.key === 'individual' && <p class="plan-amt"><b>Free</b><span>{usd(0)}</span></p>}
+                {t.key === 'teams' && <>
+                  <p class="plan-amt"><b>{monthly}</b><span>/ month</span></p>
+                  <p class="plan-bill">Includes {seats} seats.</p>
+                  <p class="plan-seat">Additional seats: {seat}/month each.</p>
+                </>}
+                {t.key === 'enterprise' && <>
+                  <p class="plan-amt"><b>Custom</b></p>
+                  <p class="plan-bill">Priced in an agreement.</p>
+                </>}
               </div>
-              <p class="tier-s">{t.who}</p>
-              <p class="tier-l">{t.line}</p>
-              <a href={a.href} class="link-more tier-a" aria-label={a.aria} data-teams-interest={t.key === 'teams' ? '' : undefined}>{a.label}</a>
+              <p class="plan-l">{t.line}</p>
+              <Button href={p.cta.href} variant={t.key === 'teams' ? 'primary' : 'secondary'} class="plan-a" aria-label={p.cta.aria} data-teams-interest={t.key === 'teams' ? '' : undefined}>{p.cta.label}</Button>
+              <p class="plan-lead">{p.lead}</p>
+              <ul class="plan-i">{p.items.map((i) => <li><Check class="h-4 w-4" aria-hidden="true" />{i}</li>)}</ul>
+              {t.key === 'teams' && <a href="/teams/" class="link-more plan-more">Explore Vekrun Teams</a>}
             </li>
           );
         })}
       </ul>
-      <div class="mbg" id="guarantee">
-        <ShieldCheck class="mbg-i h-5 w-5" aria-hidden="true" />
-        <div>
-          <p class="mbg-h">{moneyBackDays}-day money-back guarantee</p>
-          <p>If Vekrun Teams isn’t the right fit for your team, request a full refund of your first annual subscription within {moneyBackDays} days of purchase.</p>
-          <p class="mbg-n">Remote execution, model usage and separately purchased professional services are billed separately and are outside this guarantee.</p>
+      <div class="pr-under">
+        <div class="mbg" id="guarantee">
+          <ShieldCheck class="mbg-i h-5 w-5" aria-hidden="true" />
+          <div>
+            <p class="mbg-h">{moneyBackDays}-day money-back guarantee</p>
+            <p>If Vekrun Teams isn’t the right fit for your team, request a full refund within {moneyBackDays} days of your first payment.</p>
+            <p class="mbg-n">Model-provider charges, remote execution and Enterprise services are outside this guarantee.</p>
+          </div>
         </div>
+        <p class="tiers-note">Prices in US dollars. Model-provider charges and remote execution are separate from every plan. Teams and Enterprise start with an email; nothing is charged until you agree a subscription.</p>
       </div>
-      <p class="tiers-note">Prices in USD, per organization. Managed remote execution and model usage are separate. Early access is by email.</p>
     </div>
   </section>
 
-  <section id="compare" class="pr-sec scroll-mt-16" aria-labelledby="compare-title">
+  <section id="seats" class="pr-sec scroll-mt-16" aria-labelledby="seats-title">
+    <div class="container-site pr-split">
+      <div>
+        <h2 id="seats-title" class="pr-h2">Price your team.</h2>
+        <p class="pr-sub">Teams includes {seats} seats. Each additional seat is {seat} a month. Billing administrators, read-only viewers and AI agents don’t need a seat.</p>
+      </div>
+      <SeatCalculator />
+    </div>
+  </section>
+
+  <section id="value" class="pr-sec scroll-mt-16" aria-labelledby="value-title">
     <div class="container-site">
-      <h2 id="compare-title" class="pr-h2">What each plan includes</h2>
-      <div class="inc">
-        {includes.map((g) => (
-          <div>
-            <h3 class="inc-n">{g.name}</h3>
-            <p class="inc-l">{g.lead}</p>
-            <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
-            {g.name === 'Vekrun Teams' && <a href="/teams/" class="link-more inc-a">Explore Vekrun for teams</a>}
-          </div>
+      <h2 id="value-title" class="pr-h2 pr-h2-wide">Your company’s knowledge, workflows and engineering standards, available to every developer and supported agent.</h2>
+      <ul class="gains">
+        {gains.map((g) => <li><g.i class="gains-i h-5 w-5" aria-hidden="true" /><h3>{g.t}</h3><p>{g.d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="deployment" class="pr-sec scroll-mt-16" aria-labelledby="deploy-title">
+    <div class="container-site">
+      <h2 id="deploy-title" class="pr-h2">The same Teams capabilities, wherever you deploy.</h2>
+      <p class="pr-sub">Your code and data stay under your control on every plan.</p>
+      <ul class="deploy">
+        {teamsDeployments.map((d) => (
+          <li>
+            <p class="deploy-k">{d.plan}</p>
+            <h3>{d.name}</h3>
+            <p>{d.line}</p>
+          </li>
         ))}
+      </ul>
+      <div class="layers">
+        <h3 class="layers-h">Three things you choose separately</h3>
+        <dl>
+          {layers.map((l) => <div><dt>{l.t}</dt><dd>{l.d}</dd></div>)}
+        </dl>
       </div>
     </div>
   </section>
@@ -123,55 +186,83 @@ const structuredData = [
       <h2 id="go-title" class="pr-h">Ship what you can prove.</h2>
       <div class="mt-9 flex flex-wrap gap-3">
         <Button href="/download/" size="lg">Get Vekrun</Button>
-        <Button href={teamsInterestMailto} size="lg" variant="secondary" data-teams-interest>Register interest in Vekrun Teams</Button>
+        <Button href={teamsInterestMailto} size="lg" variant="secondary" data-teams-interest>Request Teams access</Button>
       </div>
-      <p class="mt-5 max-w-xl text-[0.85rem] leading-relaxed text-text-3">Registering interest opens an email to {site.earlyAccess.email} with optional questions filled in. Nothing is sent until you send it; reply “unsubscribe” to be removed. <a href="/privacy/" class="text-accent link-slide">Privacy</a></p>
-      <p class="mt-3 text-[0.9rem] text-text-2">Need your own infrastructure or company SSO? <a href={customMailto} class="text-accent link-slide">Talk to us about Vekrun Custom</a></p>
+      <p class="mt-5 max-w-xl text-[0.85rem] leading-relaxed text-text-3">Requesting access opens an email to {site.earlyAccess.email} with optional questions filled in. Nothing is sent until you send it; reply “unsubscribe” to be removed. <a href="/privacy/" class="text-accent link-slide">Privacy</a></p>
+      <p class="mt-3 text-[0.9rem] text-text-2">Need a dedicated deployment or your own infrastructure? <a href={enterpriseMailto} class="text-accent link-slide">Talk to us about Vekrun Enterprise</a></p>
     </div>
   </section>
 </Base>
 
 <style>
-  .pr-hero { padding-top: clamp(3rem, 8vw, 7rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .pr-hero { padding-top: clamp(3rem, 8vw, 7rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); }
   .pr-hero-grid { display: grid; gap: 1.5rem; }
-  .pr-h { margin: 0; max-width: 20ch; font-size: clamp(2.5rem, 1rem + 5.6vw, 5.5rem); line-height: 0.98; font-weight: 500; letter-spacing: -0.05em; color: var(--foreground); text-wrap: balance; }
-  .pr-l { margin: 0; max-width: 28rem; font-size: clamp(1.1rem, 1rem + 0.45vw, 1.3rem); line-height: 1.45; color: var(--foreground-secondary); }
+  @media (min-width: 64rem) { .pr-hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; gap: 3rem; } }
+  .pr-h { margin: 0; max-width: 18ch; font-size: clamp(2.5rem, 1rem + 4.6vw, 4.75rem); line-height: 0.98; font-weight: 500; letter-spacing: -0.05em; color: var(--foreground); text-wrap: balance; }
+  .pr-l { margin: 0; max-width: 30rem; font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem); line-height: 1.5; color: var(--foreground-secondary); }
 
-  .pr-sec { padding-block: clamp(3.5rem, 8vw, 6.5rem); border-top: 1px solid var(--border); }
+  .pr-sec { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--border); }
   #plans { padding-top: 0; border-top: 0; }
-  .pr-h2 { margin: 0; font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem); line-height: 1.02; font-weight: 500; letter-spacing: -0.04em; color: var(--foreground); }
+  .pr-h2 { margin: 0; max-width: 22ch; font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.1rem); line-height: 1.04; font-weight: 500; letter-spacing: -0.04em; color: var(--foreground); text-wrap: balance; }
+  .pr-h2-wide { max-width: 30ch; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem); }
+  .pr-sub { margin: 1rem 0 0; max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .pr-split { display: grid; gap: 2rem; }
+  @media (min-width: 60rem) { .pr-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 4rem; align-items: start; } }
 
-  /* One row per plan, sharing hairlines: name, price, size, who it suits, action. */
-  .tiers { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border-strong); }
-  .tier { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1.5rem; align-items: baseline; padding-block: 1.5rem; border-top: 1px solid var(--border-strong); }
-  .tier-n { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.025em; color: var(--foreground); }
-  .tier-p { margin: 0; display: grid; justify-items: end; gap: 0.2rem; font-variant-numeric: tabular-nums; }
-  .tier-p > p { margin: 0; display: flex; align-items: baseline; gap: 0.25rem; }
-  .tier-y { font-size: 0.85rem; color: var(--foreground-secondary); white-space: nowrap; }
-  .tier-p b { font-size: 1.75rem; font-weight: 500; letter-spacing: -0.03em; color: var(--foreground); }
-  .tier-p span { font-size: 0.95rem; color: var(--foreground-secondary); }
-  .tier-s { margin: 0; grid-column: 1 / -1; font-size: 1rem; color: var(--foreground); }
-  .tier-l { margin: 0; grid-column: 1 / -1; max-width: 34rem; font-size: 0.95rem; line-height: 1.5; color: var(--foreground-secondary); }
-  .tier-a { grid-column: 1 / -1; justify-self: start; margin-top: 0.5rem; min-height: 1.75rem; font-size: 0.95rem; }
-  @media (min-width: 64rem) {
-    .tier { grid-template-columns: 11rem 11rem 15rem minmax(0, 1fr) auto; gap: 2rem; padding-block: 1.75rem; }
-    .tier-s, .tier-l, .tier-a { grid-column: auto; margin-top: 0; }
-    .tier-p b { font-size: 2rem; }
-  }
-  .mbg { margin-top: 1.75rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; max-width: 46rem; }
+  /* Three plans side by side; Teams sits on a raised surface. */
+  .plans { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+  @media (min-width: 62rem) { .plans { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr); align-items: stretch; } }
+  .plan { display: flex; flex-direction: column; padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .plan.is-teams { border-color: var(--border-strong); background: var(--surface); }
+  @media (min-width: 62rem) { .plan.is-teams { padding: 2rem 1.9rem; margin-block: -0.5rem; } }
+  .plan-n { margin: 0; font-size: 1.4rem; font-weight: 500; letter-spacing: -0.025em; color: var(--foreground); }
+  .plan-who { margin: 0.25rem 0 0; font-size: 0.95rem; color: var(--foreground-secondary); }
+  .plan-p { margin-top: 1.4rem; font-variant-numeric: tabular-nums; }
+  @media (min-width: 62rem) { .plan-p { min-height: 6rem; } }
+  .plan-p p { margin: 0; }
+  .plan-amt { display: flex; align-items: baseline; gap: 0.45rem; flex-wrap: wrap; }
+  .plan-amt b { font-size: clamp(2.2rem, 1.6rem + 1.6vw, 2.75rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1; color: var(--foreground); }
+  .plan-amt span { font-size: 1rem; color: var(--foreground-secondary); }
+  .plan-p .plan-bill { margin-top: 0.7rem; font-size: 0.95rem; line-height: 1.45; color: var(--foreground); }
+  .plan-p .plan-seat { margin-top: 0.3rem; font-size: 0.9rem; line-height: 1.45; color: var(--foreground-secondary); }
+  .plan-l { margin: 1rem 0 0; font-size: 0.98rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .plan :global(.plan-a) { margin-top: 1.4rem; width: 100%; }
+  .plan-lead { margin: 1.6rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--foreground-secondary); }
+  .plan-i { margin: 0.75rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; font-size: 0.95rem; line-height: 1.45; color: var(--foreground); }
+  .plan-i li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; }
+  .plan-i :global(svg) { margin-top: 0.2rem; color: var(--accent-text); }
+  .plan-more { margin-top: 1.25rem; align-self: flex-start; font-size: 0.95rem; }
+
+  .pr-under { margin-top: 2rem; display: grid; gap: 1.25rem; }
+  @media (min-width: 62rem) { .pr-under { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 3rem; align-items: start; } }
+  .mbg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; }
   .mbg :global(.mbg-i) { margin-top: 0.15rem; color: var(--accent-text); }
   .mbg p { margin: 0; font-size: 0.98rem; line-height: 1.55; color: var(--foreground); }
-  .mbg .mbg-h { font-size: 1.15rem; font-weight: 500; letter-spacing: -0.015em; }
+  .mbg .mbg-h { font-size: 1.1rem; font-weight: 500; letter-spacing: -0.015em; }
   .mbg p + p { margin-top: 0.35rem; }
   .mbg .mbg-n { font-size: 0.88rem; color: var(--foreground-secondary); }
-  .faq { margin-top: clamp(2rem, 5vw, 3rem); max-width: 52rem; }
-  .tiers-note { margin: 1.25rem 0 0; max-width: 46rem; font-size: 0.88rem; color: var(--foreground-secondary); }
+  .tiers-note { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--foreground-secondary); }
 
-  .inc { margin-top: clamp(2rem, 5vw, 3.5rem); display: grid; gap: 2.5rem; }
-  @media (min-width: 56rem) { .inc { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; } }
-  .inc > div { padding-top: 1.25rem; border-top: 1px solid var(--border-strong); }
-  .inc-n { margin: 0; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; color: var(--foreground); }
-  .inc-l { margin: 0.4rem 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--foreground-secondary); }
-  .inc-a { margin-top: 1.25rem; font-size: 0.95rem; }
-  .inc ul { margin: 1.25rem 0 0; padding: 0 0 0 1.15em; list-style: disc; display: grid; gap: 0.5rem; font-size: 0.95rem; color: var(--foreground); }
+  .gains { margin: clamp(2rem, 5vw, 3rem) 0 0; padding: 0; list-style: none; display: grid; gap: 2rem; }
+  @media (min-width: 48rem) { .gains { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 3rem; } }
+  @media (min-width: 72rem) { .gains { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .gains li { padding-top: 1.25rem; border-top: 1px solid var(--border-strong); }
+  .gains :global(.gains-i) { color: var(--accent-text); }
+  .gains h3 { margin: 0.9rem 0 0; font-size: 1.15rem; font-weight: 500; letter-spacing: -0.02em; color: var(--foreground); }
+  .gains p { margin: 0.45rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
+
+  .deploy { margin: clamp(2rem, 5vw, 3rem) 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+  @media (min-width: 56rem) { .deploy { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .deploy li { padding: 1.4rem; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .deploy-k { margin: 0; font-size: 0.88rem; color: var(--accent-text); }
+  .deploy h3 { margin: 0.4rem 0 0; font-size: 1.15rem; font-weight: 500; letter-spacing: -0.02em; color: var(--foreground); }
+  .deploy h3 + p { margin: 0.45rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--foreground-secondary); }
+  .layers { margin-top: 2.5rem; }
+  .layers-h { margin: 0; font-size: 1rem; font-weight: 500; color: var(--foreground); }
+  .layers dl { margin: 1rem 0 0; display: grid; gap: 1.25rem; }
+  @media (min-width: 56rem) { .layers dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
+  .layers dt { font-size: 0.95rem; font-weight: 500; color: var(--foreground); }
+  .layers dd { margin: 0.3rem 0 0; font-size: 0.92rem; line-height: 1.55; color: var(--foreground-secondary); }
+
+  .faq { margin-top: clamp(2rem, 5vw, 3rem); max-width: 52rem; }
 </style>

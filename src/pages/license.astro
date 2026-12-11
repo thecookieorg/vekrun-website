@@ -1,17 +1,17 @@
 ---
-/** Licence: Vekrun is proprietary, all rights reserved. Not a contract. */
+/** Licence: all rights reserved, and what each plan is. Not a contract. */
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
 import { site } from '@/data/site';
 ---
-<Base title="Licence" fullTitle="Licence: Vekrun is proprietary software · Vekrun" description="Vekrun is proprietary software, all rights reserved. Vekrun Free costs nothing for individual developers; Vekrun Teams and Vekrun Custom are for engineering organizations.">
-  <PageHero eyebrow="Licence" title="Vekrun is proprietary software." lede={site.licence.summary} />
+<Base title="Licence" fullTitle="Licence · Vekrun" description="Vekrun and its source code are owned by Vekrun, all rights reserved. Vekrun is free for individual developers; Vekrun Teams and Vekrun Enterprise are for engineering organizations.">
+  <PageHero eyebrow="Licence" title="All rights reserved." lede={site.licence.summary} />
   <section class="rule pb-24 pt-14">
     <div class="container-site prose-site max-w-3xl text-[1.0625rem] leading-relaxed">
       <p class="!mt-0">Vekrun and its source code are owned by Vekrun. All rights reserved. The source code is not public.</p>
       <ul>
-        <li><strong>Vekrun Free</strong> costs nothing for individual developers. It isn’t a trial with hidden limits.</li>
-        <li><strong>Vekrun Teams</strong> and <strong>Vekrun Custom</strong> are for engineering organizations, priced on the <a href="/pricing/#teams" class="text-accent link-slide">Pricing page</a>. Their terms are shared with your organization when you register interest; Vekrun Custom’s are set out in your agreement.</li>
+        <li><strong>Individual</strong> is free for individual developers. It isn’t a trial with hidden limits.</li>
+        <li><strong>Teams</strong> and <strong>Enterprise</strong> are for engineering organizations, priced on the <a href="/pricing/#teams" class="text-accent link-slide">Pricing page</a>. Teams terms are shared with your organization when you request access; Enterprise terms are set out in your agreement.</li>
       </ul>
       <p>Tools and services you connect, such as model providers, optional coding agents and Git hosts, keep their own licences and terms.</p>
     </div>
