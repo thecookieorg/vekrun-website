@@ -1,0 +1,95 @@
+---
+/**
+ * The Teams seat calculator: total paid seats in, the monthly price out, from
+ * the same `teamsPrice` the plans use. Seats are
+ * whole numbers from two up, with no upper limit. Input that isn't one shows a
+ * message and the price for the nearest valid count; leaving the field puts
+ * that count in it. Informational only: it doesn't buy anything.
+ */
+import { Minus, Plus } from '@lucide/astro';
+import { teamsPlan, teamsPrice, usd } from '@/data/site';
+
+const start = teamsPrice(teamsPlan.includedSeats);
+const extra = (n: number) => n - teamsPlan.includedSeats;
+---
+<form class="sc" data-seats onsubmit="return false" aria-labelledby="sc-title">
+  <h3 id="sc-title" class="sr-only">Teams seat calculator</h3>
+  <div class="sc-in">
+    <label for="sc-seats">Total paid seats</label>
+    <div class="sc-step">
+      <button type="button" class="sc-b" data-step="-1" aria-label="Remove a seat" aria-controls="sc-seats" disabled><Minus class="h-4 w-4" aria-hidden="true" /></button>
+      <input id="sc-seats" type="number" inputmode="numeric" min={teamsPlan.includedSeats} step="1" value={start.seats} aria-describedby="sc-hint sc-err" />
+      <button type="button" class="sc-b" data-step="1" aria-label="Add a seat" aria-controls="sc-seats"><Plus class="h-4 w-4" aria-hidden="true" /></button>
+    </div>
+    <p id="sc-hint" class="sc-hint">{teamsPlan.includedSeats} seats included. Additional seats: {usd(teamsPlan.seatMonthly)}/month each.</p>
+    <p id="sc-err" class="sc-err" data-err hidden></p>
+  </div>
+  <dl class="sc-out" aria-live="polite">
+    <div><dt>Per month, whole team</dt><dd data-out="monthly">{usd(start.monthly)}</dd></div>
+  </dl>
+  <p class="sc-sum" data-out="sum">{teamsPlan.includedSeats} included seats at {usd(teamsPlan.monthly)} + {extra(start.seats)} additional seats at {usd(teamsPlan.seatMonthly)} each, per month.</p>
+</form>
+
+<style>
+  .sc { display: grid; gap: 1.5rem; padding: clamp(1.4rem, 3vw, 2rem); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  .sc-in label { display: block; font-size: 0.95rem; font-weight: 500; color: var(--foreground); }
+  .sc-step { margin-top: 0.6rem; display: inline-flex; align-items: stretch; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-sunk); }
+  .sc-b { display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; color: var(--foreground); border-radius: var(--radius-md); }
+  .sc-b:hover:not(:disabled) { background: var(--surface-hover); }
+  .sc-b:disabled { color: var(--foreground-secondary); opacity: 0.45; cursor: not-allowed; }
+  .sc-b:focus-visible, .sc-step input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .sc-step input { width: 5.5rem; border: 0; border-inline: 1px solid var(--border-strong); background: transparent; text-align: center; font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--foreground); -moz-appearance: textfield; appearance: textfield; }
+  .sc-step input::-webkit-inner-spin-button, .sc-step input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .sc-step input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--warning); }
+  .sc-hint, .sc-err { margin: 0.6rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--foreground-secondary); }
+  .sc-err { color: var(--warning); }
+  .sc-out { margin: 0; display: grid; gap: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .sc-out dt { font-size: 0.88rem; color: var(--foreground-secondary); }
+  .sc-out dd { margin: 0.3rem 0 0; font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem); font-weight: 500; letter-spacing: -0.03em; color: var(--foreground); }
+  .sc-out dd { color: var(--accent-text); }
+  .sc-sum { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--foreground-secondary); }
+</style>
+
+<script>
+  import { teamsPlan, teamsPrice, usd } from '@/data/site';
+
+  for (const root of document.querySelectorAll<HTMLFormElement>('[data-seats]')) {
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    const minus = root.querySelector<HTMLButtonElement>('[data-step="-1"]')!;
+    const err = root.querySelector<HTMLElement>('[data-err]')!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const min = teamsPlan.includedSeats;
+
+    // The count to price, and a message when the field doesn't hold a valid one.
+    const read = (): { seats: number; problem: string | null } => {
+      const raw = input.value.trim();
+      const n = Number(raw);
+      if (raw === '' || !Number.isFinite(n)) return { seats: min, problem: `Enter a number of seats, ${min} or more.` };
+      if (!Number.isInteger(n)) return { seats: teamsPrice(n).seats, problem: 'Seats are whole numbers.' };
+      if (n < min) return { seats: min, problem: `Teams starts at ${min} seats.` };
+      return { seats: n, problem: null };
+    };
+
+    const render = () => {
+      const { seats, problem } = read();
+      const p = teamsPrice(seats);
+      out('monthly').textContent = usd(p.monthly);
+      const extra = p.seats - min;
+      out('sum').textContent = `${min} included seats at ${usd(teamsPlan.monthly)} + ${extra} additional ${extra === 1 ? 'seat' : 'seats'} at ${usd(teamsPlan.seatMonthly)} each, per month.`;
+      err.hidden = !problem;
+      err.textContent = problem ? `${problem} Showing the price for ${p.seats} seats.` : '';
+      input.setAttribute('aria-invalid', String(Boolean(problem)));
+      minus.disabled = p.seats <= min;
+      return p.seats;
+    };
+
+    const set = (n: number) => { input.value = String(n); render(); };
+    input.addEventListener('input', render);
+    input.addEventListener('change', () => set(render()));
+    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      set(Math.max(min, render() + Number(b.dataset.step)));
+      if (b.disabled) input.focus();
+    }));
+    render();
+  }
+</script>

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { footerColumns, primaryNav, primaryCta, personalCta, pricingCta, productSections, productSubAnchors, howSections, site, pricingTiers, tier, moneyBackDays, teamsDeployments, teamsInterestMailto, customMailto, earlyAccessMailto } from '@/data/site';
+import { footerColumns, primaryNav, primaryCta, personalCta, pricingCta, productSections, productSubAnchors, howSections, site, pricingTiers, tier, moneyBackDays, teamsDeployments, teamsInterestMailto, enterpriseMailto, earlyAccessMailto, teamsPlan, teamsPrice, usd } from '@/data/site';
 import { comparisons, projectExamples } from '@/data/capabilities';
 import { toolGroups, platforms, allTools, stackRows, toolById, modelIds, agentIds, hostingProviders } from '@/data/integrations';
 import { redirects } from '../../astro.config.mjs';
@@ -16,29 +16,42 @@ const pageExists = (route: string) => {
 };
 
 describe('plans and pricing', () => {
-  it('offers Vekrun Free, Vekrun Teams and Vekrun Custom, and nothing called Enterprise', () => {
-    expect(pricingTiers.map((t) => t.name)).toEqual(['Vekrun Free', 'Vekrun Teams', 'Vekrun Custom']);
-    expect(JSON.stringify(pricingTiers)).not.toMatch(/Enterprise|self-host|per seat|per developer|Vekrun Cloud/i);
+  it('offers Individual, Teams and Enterprise, with no separate self-hosted plan', () => {
+    expect(pricingTiers.map((t) => t.name)).toEqual(['Individual', 'Teams', 'Enterprise']);
+    expect(JSON.stringify(pricingTiers)).not.toMatch(/self-host|Vekrun Cloud|Vekrun Custom/i);
   });
-  it('prices Vekrun Teams at $49 a month per organization, billed annually at $588', () => {
-    expect(tier('free')).toMatchObject({ monthly: 0, annual: null, who: 'For individual developers' });
-    expect(tier('teams')).toMatchObject({ name: 'Vekrun Teams', monthly: 49, annual: 588, who: 'For your organization' });
-    expect(tier('teams').annual).toBe(tier('teams').monthly! * 12);
-    expect(tier('free').line).toMatch(/desktop app, the CLI, the VS Code extension and MCP for your agents/);
-    expect(tier('custom')).toMatchObject({ monthly: null, annual: null, who: 'For your infrastructure and requirements' });
+  it('prices Teams at US$99 a month with two seats', () => {
+    expect(tier('individual')).toMatchObject({ monthly: 0, who: 'For individual developers' });
+    expect(tier('teams')).toMatchObject({ name: 'Teams', monthly: 99 });
+    expect(teamsPlan).toEqual({ monthly: 99, includedSeats: 2, seatMonthly: 49 });
+    expect(tier('enterprise')).toMatchObject({ monthly: null });
+    expect(usd(1226)).toBe('US$1,226');
   });
-  it('gives the first annual Cloud subscription a 90-day money-back guarantee', () => {
+  it('adds seats at US$49 a month each', () => {
+    const table: [number, number][] = [[2, 99], [3, 148], [4, 197], [5, 246], [10, 491], [15, 736], [25, 1226], [50, 2451]];
+    for (const [seats, monthly] of table) expect(teamsPrice(seats)).toEqual({ seats, monthly });
+    expect(usd(teamsPrice(25).monthly)).toBe('US$1,226');
+    expect(usd(teamsPrice(50).monthly)).toBe('US$2,451');
+  });
+  it('prices invalid seat counts as the nearest whole count of two or more, with no upper limit', () => {
+    expect(teamsPrice(0).seats).toBe(2);
+    expect(teamsPrice(1).seats).toBe(2);
+    expect(teamsPrice(-5).seats).toBe(2);
+    expect(teamsPrice(3.7).seats).toBe(3);
+    expect(teamsPrice(Number.NaN).seats).toBe(2);
+    expect(teamsPrice(1000)).toEqual({ seats: 1000, monthly: 99 + 49 * 998 });
+  });
+  it('gives Teams a 90-day money-back guarantee', () => {
     expect(moneyBackDays).toBe(90);
   });
   it('lists nothing as coming', () => {
     expect(JSON.stringify(pricingTiers)).not.toMatch(/coming|planned|\byet\b/i);
   });
-  it('runs Teams on Vekrun Teams or, with Vekrun Custom, on your infrastructure, without naming its stack', () => {
+  it('runs Teams hosted by Vekrun or, with Enterprise, dedicated or on your infrastructure, without naming its stack', () => {
     const all = JSON.stringify(teamsDeployments);
     expect(all).not.toMatch(/Rust|PostgreSQL/);
-    expect(teamsDeployments.map((d) => d.name)).toEqual(['Hosted by Vekrun', 'Your infrastructure']);
-    expect(teamsDeployments.map((d) => d.plan)).toEqual(['$49 a month, billed annually', 'With Vekrun Custom']);
-    expect(teamsDeployments[1]!.points).toEqual(['Your infrastructure and data', 'Your network and access policies', 'Installed and configured with you', 'Agreed updates, backups and support']);
+    expect(teamsDeployments.map((d) => d.name)).toEqual(['Hosted by Vekrun', 'Dedicated, managed by Vekrun', 'Your infrastructure']);
+    expect(teamsDeployments.map((d) => d.plan)).toEqual(['Teams', 'Enterprise', 'Enterprise']);
   });
 });
 
@@ -59,10 +72,10 @@ describe('email paths', () => {
     expect(body).toMatch(/Number of developers:/);
     expect(body).not.toMatch(/self-hosted/);
   });
-  it('asks about Vekrun Custom, with the same consent', () => {
-    expect(customMailto).toMatch(/^mailto:support@vekrunapp\.com\?subject=Vekrun%20Custom&body=/);
-    const body = decodeURIComponent(customMailto.split('body=')[1]!);
-    for (const k of ['unsubscribe', 'Number of developers:', 'Where Vekrun should run (our infrastructure or a managed deployment):', 'Identity, security, model or support requirements:']) expect(body).toContain(k);
+  it('asks about Vekrun Enterprise, with the same consent', () => {
+    expect(enterpriseMailto).toMatch(/^mailto:support@vekrunapp\.com\?subject=Vekrun%20Enterprise&body=/);
+    const body = decodeURIComponent(enterpriseMailto.split('body=')[1]!);
+    for (const k of ['unsubscribe', 'Number of developers:', 'Deployment (dedicated, managed by Vekrun, or on our infrastructure):', 'Identity, integration, support or private model requirements:']) expect(body).toContain(k);
   });
 });
 
@@ -196,9 +209,8 @@ describe('positioning', () => {
     expect(site.subheadline).toBe('From idea to proven software.');
     expect(site.trust).toEqual(['Local-first', 'Download local AI models', 'Model-independent', 'Works with your stack', 'Free for individuals']);
   });
-  it('is proprietary, never open source, and never says a coding-agent CLI is required', () => {
-    for (const v of [site.tagline, site.headline, site.subheading, site.description, site.licence.summary]) expect(v).not.toMatch(/open[- ]source|apache|10x|revolutioni[sz]e|future of coding/i);
+  it('is never open source or proprietary, and never says a coding-agent CLI is required', () => {
+    for (const v of [site.tagline, site.headline, site.subheading, site.description, site.licence.summary]) expect(v).not.toMatch(/open[- ]source|proprietary|apache|10x|revolutioni[sz]e|future of coding/i);
     expect(site.description).toMatch(/No coding-agent subscription required/);
-    expect(site.licence.model).toBe('Proprietary');
   });
 });

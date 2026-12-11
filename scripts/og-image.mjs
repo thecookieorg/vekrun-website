@@ -17,8 +17,8 @@ const images = [
   { file: 'competitive-engineering', kicker: 'Competitive Engineering', title: 'One problem. Multiple solutions.', sub: 'Let the evidence decide.' },
   { file: 'live-share', kicker: 'Live Share', title: 'Don’t send screenshots.', sub: 'Send the app.' },
   { file: 'pr-guardian', kicker: 'PR Guardian', title: 'Review shouldn’t be the bottleneck.', sub: 'Keep pull requests moving.' },
-  { file: 'teams', kicker: 'Vekrun Teams', title: 'Own the intelligence your team creates.', foot: '$49 a month for your whole organization, billed annually' },
-  { file: 'pricing', kicker: 'Pricing', title: 'One price for your whole organization.', foot: 'Free for developers · Vekrun Teams $49 a month, billed annually · 90-day money back' },
+  { file: 'teams', kicker: 'Vekrun Teams', title: 'Own the intelligence your team creates.', foot: 'US$99 a month · 2 seats included' },
+  { file: 'pricing', kicker: 'Pricing', title: 'Bring your team’s knowledge to every build.', foot: 'Individual free · Teams US$99 a month, 2 seats · Enterprise' },
   { file: 'integrations', kicker: 'Integrations', title: 'AI should fit the way you already work.' },
 ];
 

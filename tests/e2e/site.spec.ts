@@ -24,8 +24,8 @@ test.describe('every page', () => {
       // A marketing site: everything is presented as done. No "coming", "soon", "later" or "not available yet".
       await expect(page.locator('span[title][aria-hidden="true"] > span.font-mono'), 'every brand tile shows its official logo').toHaveCount(0);
       await expect(page.locator('body'), 'no coming-soon copy').not.toContainText(/coming soon|coming later|coming to|not (yet )?available|isn’t available|aren’t available|can’t be bought|no public download|will follow|\byet\b/i);
-      await expect(main).not.toContainText(/Vekrun is (free and )?open[- ]source|Apache License|AI-native terminal|Vekrun Personal/i);
-      await expect(main, 'no old plans or names').not.toContainText(/Peer to peer|Connected Desktops|Dedicated Coordinator|Cloud (plan|tier)|Cloud wishlist|\$99\b|\$199|Custom pricing|Customer-hosted|\bEnterprise\b|self-host|per developer|Vekrun Cloud/i);
+      await expect(main).not.toContainText(/Vekrun is (free and )?open[- ]source|proprietary|Apache License|AI-native terminal|Vekrun Personal/i);
+      await expect(main, 'no old plans or names').not.toContainText(/Peer to peer|Connected Desktops|Dedicated Coordinator|Cloud (plan|tier)|Cloud wishlist|\$199|\$149|Custom pricing|Vekrun Custom|for your whole organization|per organization|Not per seat|self-host|per developer/i);
       await expect(main).not.toContainText(/requires? (Claude Code|Codex)|(Claude Code|Codex) (is|are) required/i);
       await expect(page.getByRole('link', { name: purchase })).toHaveCount(0);
       await expect(page.getByRole('button', { name: purchase })).toHaveCount(0);
@@ -365,42 +365,83 @@ test.describe('product models and history', () => {
 });
 
 test.describe('pricing', () => {
-  test('lists Vekrun Free, Vekrun Teams at $49 a month billed annually, and Vekrun Custom', async ({ page }) => {
+  test('lists Individual, Teams at US$99 a month with two seats, and Enterprise', async ({ page }) => {
     await page.goto('/pricing/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('One price for your whole organization.');
-    const tiers = page.locator('#plans .tier');
-    await expect(tiers.locator('.tier-n')).toHaveText(['Vekrun Free', 'Vekrun Teams', 'Vekrun Custom']);
-    await expect(tiers.locator('.tier-p b')).toHaveText(['$0', '$49', 'Custom']);
-    await expect(tiers.locator('.tier-y')).toHaveText(['Billed annually at $588']);
-    await expect(tiers.locator('.tier-s')).toHaveText(['For individual developers', 'For your organization', 'For your infrastructure and requirements']);
-    await expect(page.locator('#plans')).toContainText('Prices in USD, per organization. Managed remote execution and model usage are separate.');
-    await expect(tiers.first().getByRole('link')).toHaveAttribute('href', '/download/');
-    await expect(page.getByRole('link', { name: 'Register interest in Vekrun Teams' }).first()).toHaveAttribute('href', /subject=Vekrun%20Teams%20interest/);
-    await expect(page.getByRole('link', { name: 'Talk to us about Vekrun Custom' }).first()).toHaveAttribute('href', /subject=Vekrun%20Custom/);
-    // No checkout, no per-seat price, no calculator, no Core and nothing called Enterprise.
-    await expect(page.locator('form, [data-teams-calc]')).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText(/per developer|AI Factor|Enterprise|self-host/i);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bring your team’s knowledge to every build.');
+    const plans = page.locator('#plans .plan');
+    await expect(plans.locator('.plan-n')).toHaveText(['Individual', 'Teams', 'Enterprise']);
+    await expect(plans.locator('.plan-amt b')).toHaveText(['Free', 'US$99', 'Custom']);
+    await expect(plans.nth(0).locator('.plan-amt')).toContainText('US$0');
+    await expect(plans.nth(1).locator('.plan-amt')).toHaveText('US$99/ month');
+    await expect(plans.nth(1).locator('.plan-bill')).toHaveText('Includes 2 seats.');
+    await expect(plans.nth(1).locator('.plan-seat')).toHaveText('Additional seats: US$49/month each.');
+    await expect(plans.nth(1)).toContainText('single sign-on through SAML or OIDC');
+    await expect(plans.nth(2)).toContainText('A dedicated managed or customer-hosted deployment');
+    await expect(plans.nth(2)).toContainText('Optional private model evaluation, deployment and training');
+    await expect(plans.first().getByRole('link')).toHaveAttribute('href', '/download/');
+    await expect(page.getByRole('link', { name: 'Request access to Vekrun Teams' })).toHaveAttribute('href', /subject=Vekrun%20Teams%20interest/);
+    await expect(page.getByRole('link', { name: 'Talk to us about Vekrun Enterprise' }).first()).toHaveAttribute('href', /subject=Vekrun%20Enterprise/);
+    // No checkout, no annual billing and no badges.
+    await expect(page.locator('main')).not.toContainText(/annual|US\$1,188|Most popular|Best value|AI Factor|self-host|Vekrun Custom/i);
     await expect(page.locator('#teams')).toHaveAttribute('data-tier', 'teams');
   });
 
-  test('puts the 90-day money-back guarantee beside the annual charge, with its scope', async ({ page }) => {
+  test('puts the 90-day money-back guarantee beside the plans, with its scope', async ({ page }) => {
     await page.goto('/pricing/');
-    await expect(page.locator('.pr-l')).toContainText('90-day money-back guarantee');
     const g = page.locator('#guarantee');
     await expect(g).toContainText('90-day money-back guarantee');
-    await expect(g).toContainText('request a full refund of your first annual subscription within 90 days of purchase');
-    await expect(g).toContainText('Remote execution, model usage and separately purchased professional services are billed separately and are outside this guarantee.');
+    await expect(g).toContainText('request a full refund within 90 days of your first payment');
+    await expect(g).toContainText('Model-provider charges, remote execution and Enterprise services are outside this guarantee.');
   });
 
-  test('says what each plan includes, with SSO and your own infrastructure in Vekrun Custom', async ({ page }) => {
+  test('the seat calculator prices a team from two seats up, and handles bad input', async ({ page }) => {
     await page.goto('/pricing/');
-    const inc = page.locator('#compare .inc > div');
-    await expect(inc.locator('.inc-n')).toHaveText(['Vekrun Free', 'Vekrun Teams', 'Vekrun Custom']);
-    await expect(inc.nth(1)).toContainText('Managed hosting, updates and backups');
-    await expect(inc.nth(1)).toContainText('Member roles and device management');
-    await expect(inc.nth(1)).not.toContainText('SSO');
-    for (const t of ['Your infrastructure, or an agreed managed deployment', 'Corporate SSO with SAML or OIDC', 'Audit exports and retention controls', 'Private model integration and evaluation', 'Scoped model fine-tuning']) await expect(inc.nth(2)).toContainText(t);
-    await expect(inc.nth(2)).toContainText('Everything in Teams, deployed and governed');
+    const calc = page.locator('[data-seats]');
+    const seats = calc.getByLabel('Total paid seats');
+    const monthly = calc.locator('[data-out="monthly"]');
+    await expect(seats).toHaveValue('2');
+    await expect(monthly).toHaveText('US$99');
+    await expect(calc.getByRole('button', { name: 'Remove a seat' })).toBeDisabled();
+    const table: [string, string][] = [['3', 'US$148'], ['4', 'US$197'], ['5', 'US$246'], ['10', 'US$491'], ['15', 'US$736'], ['25', 'US$1,226'], ['50', 'US$2,451']];
+    for (const [n, m] of table) {
+      await seats.fill(n);
+      await expect(monthly).toHaveText(m);
+    }
+    await calc.getByRole('button', { name: 'Add a seat' }).click();
+    await expect(seats).toHaveValue('51');
+    await calc.getByRole('button', { name: 'Remove a seat' }).click();
+    await expect(seats).toHaveValue('50');
+    // Bad input shows a message and the price for the nearest valid count.
+    const err = calc.locator('[data-err]');
+    await seats.fill('1');
+    await expect(err).toHaveText('Teams starts at 2 seats. Showing the price for 2 seats.');
+    await expect(seats).toHaveAttribute('aria-invalid', 'true');
+    await expect(monthly).toHaveText('US$99');
+    await seats.fill('3.5');
+    await expect(err).toHaveText('Seats are whole numbers. Showing the price for 3 seats.');
+    await seats.fill('');
+    await expect(err).toHaveText('Enter a number of seats, 2 or more. Showing the price for 2 seats.');
+    await seats.blur();
+    await expect(seats).toHaveValue('2');
+    await expect(err).toBeHidden();
+    await expect(seats).toHaveAttribute('aria-invalid', 'false');
+    // Keyboard: tab to the add button and press it.
+    await seats.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(seats).toHaveValue('3');
+    await expect(monthly).toHaveText('US$148');
+  });
+
+  test('explains what a team gains and that every deployment has the same Teams capabilities', async ({ page }) => {
+    await page.goto('/pricing/');
+    await expect(page.locator('#value h2')).toHaveText('Your company’s knowledge, workflows and engineering standards, available to every developer and supported agent.');
+    await expect(page.locator('#value .gains h3')).toHaveText(['Shared knowledge', 'Company workflows', 'Consistent standards', 'Visible results and costs']);
+    const d = page.locator('#deployment');
+    await expect(d.locator('h2')).toHaveText('The same Teams capabilities, wherever you deploy.');
+    await expect(d.locator('.deploy h3')).toHaveText(['Hosted by Vekrun', 'Dedicated, managed by Vekrun', 'Your infrastructure']);
+    await expect(d.locator('.layers dt')).toHaveText(['The organization service', 'Engineering execution', 'Model endpoints']);
+    await expect(d).toContainText('They stay the same wherever Vekrun is hosted.');
   });
 
   test('Teams interest is a real email with consent and an unsubscribe path', async ({ page }) => {
@@ -415,19 +456,21 @@ test.describe('pricing', () => {
     await expect(go.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy/');
   });
 
-  test('the FAQ covers the guarantee, compute, your infrastructure, SSO and model training, and matches its structured data', async ({ page }) => {
+  test('the FAQ covers seats, billing, the guarantee, compute, SSO, hosting and model training, and matches its structured data', async ({ page }) => {
     await page.goto('/pricing/');
     const faq = page.locator('.faq');
-    await expect(faq.locator('summary')).toHaveCount(7);
-    await expect(faq).toContainText('$49 a month for your whole organization, billed annually at $588');
-    await expect(faq).toContainText('you get the full $588 back and your subscription ends');
-    await expect(faq).toContainText('After 90 days there’s no refund, but you can cancel at any time');
-    await expect(faq).toContainText('Managed remote execution is usage-based and billed separately.');
-    await expect(faq).toContainText('Custom can also run on an agreed managed deployment');
-    await expect(faq).toContainText('A defined engagement, not an open-ended project.');
+    await expect(faq.locator('summary')).toHaveCount(10);
+    await expect(faq).toContainText('Every Teams capability for 2 people, hosted and managed by Vekrun, billed monthly.');
+    await expect(faq).toContainText('Each seat beyond the first 2 is US$49 a month.');
+    await expect(faq).toContainText('prorated to your next billing date');
+    await expect(faq).toContainText('Billing-only administrators and read-only viewers are free.');
+    await expect(faq).toContainText('Teams keeps working until the end of the month you’ve paid for');
+    await expect(faq).toContainText('Teams includes single sign-on through SAML or OIDC');
+    await expect(faq).toContainText('The core Teams capabilities are the same wherever you deploy');
+    await expect(faq).toContainText('Each engagement is scoped and priced separately, as are model hosting and compute.');
     const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? '{}')));
-    expect(ld.find((d) => d['@type'] === 'FAQPage').mainEntity).toHaveLength(7);
-    expect(ld.find((d) => d['@type'] === 'SoftwareApplication').offers.map((o: { name: string; price: string }) => [o.name, o.price])).toEqual([['Vekrun Free', '0'], ['Vekrun Teams', '588']]);
+    expect(ld.find((d) => d['@type'] === 'FAQPage').mainEntity).toHaveLength(10);
+    expect(ld.find((d) => d['@type'] === 'SoftwareApplication').offers.map((o: { name: string; price: string }) => [o.name, o.price])).toEqual([['Vekrun Individual', '0'], ['Vekrun Teams', '99']]);
   });
 
   test('the homepage sends visitors to Pricing and Teams instead of listing plans', async ({ page }) => {
@@ -472,23 +515,23 @@ test.describe('how it works', () => {
 });
 
 test.describe('teams', () => {
-  test('leads with shared intelligence and what the team gains, shows hosting and prices Vekrun Teams per organization', async ({ page }) => {
+  test('leads with shared intelligence and what the team gains, shows hosting and prices Vekrun Teams by seat', async ({ page }) => {
     await page.goto('/teams/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Own the intelligence your team creates. What one developer learns, everyone keeps.');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/teams\.png$/);
     const hero = page.locator('main').locator('section').first();
-    await expect(hero.getByRole('link', { name: 'Register Teams interest' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest/);
+    await expect(hero.getByRole('link', { name: 'Request Teams access' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Teams%20interest/);
     await expect(hero.getByRole('link', { name: 'See Teams pricing' })).toHaveAttribute('href', '#pricing');
     await expect(hero.locator('.hp b')).toHaveText(['Shared intelligence', 'Connected execution', 'Consistent verification', 'Local-first engineering']);
-    await expect(hero).toContainText('Your work stays on your Macs. What connects your team is hosted by us, or on your infrastructure with Vekrun Custom.');
+    await expect(hero).toContainText('Your work stays on your Macs. What connects your team is hosted by us, or dedicated or on your infrastructure with Vekrun Enterprise.');
     await expect(hero).toContainText('Vekrun Teams connects your developers, their AI agents, your engineering knowledge and your workflows into one engineering organization.');
-    await expect(hero).toContainText('$49 a month for your whole organization, billed annually. 90-day money-back guarantee.');
+    await expect(hero).toContainText('US$99 a month with 2 seats included. 90-day money-back guarantee.');
     await expect(page.locator('main h2')).toHaveText([
       'What a connected engineering organization can do.', 'Solved once. Known by everyone.', 'Finish in Toronto. Continue in Berlin.',
       'One engineering organization. Consistent standards.', 'Your engineering team. Wherever you are.',
       'Your engineering work runs on your machines. Your organization stays connected through Vekrun Teams.', 'A Mac goes offline. The team doesn’t.',
-      'Know exactly what’s shared.', 'Your developers. Your identities. Your access rules.', 'One pool of workers. Many developers.', 'Hosted by us. Or on your infrastructure.',
-      'One price for the whole organization.', 'Questions.', 'Bring your whole engineering organization.',
+      'Know exactly what’s shared.', 'Your developers. Your identities. Your access rules.', 'One pool of workers. Many developers.', 'The same Teams capabilities, wherever you deploy.',
+      'Pay for the people who build.', 'Questions.', 'Bring your whole engineering organization.',
     ]);
     await expect(page.locator('#platform .gains li')).toHaveText(['Less duplicated work', 'Shared organizational intelligence', 'Collaboration across time zones', 'Consistent engineering quality', 'Visibility into engineering progress', 'The AI coding agents your developers prefer', 'Connected engineering from anywhere']);
     await expect(page.locator('#architecture')).toContainText('Centralized coordination. Distributed execution.');
@@ -506,34 +549,34 @@ test.describe('teams', () => {
     await expect(page.locator('#offline h2')).toHaveText('A Mac goes offline. The team doesn’t.');
     await expect(page.locator('#offline')).toContainText('Conflicting decisions come to the team for review');
     const host = page.locator('#hosting');
-    await expect(host.getByRole('heading', { level: 2 })).toHaveText('Hosted by us. Or on your infrastructure.');
-    await expect(host.getByRole('heading', { level: 3 })).toHaveText(['Hosted by Vekrun', 'Your infrastructure']);
-    await expect(host).toContainText('$49 a month, billed annually');
-    await expect(host).toContainText('With Vekrun Custom');
+    await expect(host.getByRole('heading', { level: 2 })).toHaveText('The same Teams capabilities, wherever you deploy.');
+    await expect(host.getByRole('heading', { level: 3 })).toHaveText(['Hosted by Vekrun', 'Dedicated, managed by Vekrun', 'Your infrastructure']);
+    await expect(host.locator('.dc-k')).toHaveText(['Teams', 'Enterprise', 'Enterprise']);
+    await expect(host).toContainText('The same Teams capabilities in every deployment.');
     await expect(host.getByRole('row', { name: /Infrastructure ownership/ })).toContainText('Vekrun');
     await expect(host.getByRole('row', { name: /Backups and recovery/ })).toContainText('As agreed with you');
-    await expect(host.getByRole('row', { name: /Application support/ }).locator('td')).toHaveText(['Standard support', 'Priority, with agreed response times']);
-    await expect(host.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Custom/);
+    await expect(host.getByRole('row', { name: /Application support/ }).locator('td')).toHaveText(['Standard support', 'Agreed support', 'Agreed support']);
+    await expect(host.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^mailto:support@vekrunapp\.com\?subject=Vekrun%20Enterprise/);
     await expect(page.locator('body'), 'no Vekrun Teams internals').not.toContainText(/Rust|PostgreSQL/);
     for (const h of ['Every lesson becomes organizational intelligence.', 'More than shared docs or chat history.']) await expect(page.getByRole('heading', { name: h })).toBeVisible();
     await expect(page.locator('#shared-memory .better > li')).toHaveCount(4);
     await expect(page.locator('#sso')).toContainText('Microsoft Entra ID, Google Workspace, Okta');
-    await expect(page.locator('#sso')).toContainText('With Vekrun Custom, they sign in through the identity provider your company already runs.');
+    await expect(page.locator('#sso')).toContainText('With single sign-on, they sign in through the identity provider your company already runs.');
     const pricing = page.locator('#pricing');
-    await expect(pricing.locator('.tp-price')).toHaveText(/\$49\s*USD \/ month/);
-    await expect(pricing.locator('.tp-inc')).toHaveText('Billed annually at $588');
-    await expect(pricing.locator('.tp-extra')).toHaveText('One price for your organization. Model usage and managed remote execution are separate.');
-    await expect(pricing.locator('.tp-card')).toContainText('Managed hosting, updates and backups');
+    await expect(pricing.locator('.tp-price')).toHaveText(/US\$99\s*\/ month/);
+    await expect(pricing.locator('.tp-inc')).toHaveText('Includes 2 seats.');
+    await expect(pricing.locator('.tp-extra')).toHaveText('Additional seats: US$49/month each. Model usage and managed remote execution are separate.');
+    await expect(pricing.locator('.tp-card')).toContainText('Billing administrators and read-only viewers are free');
     await expect(pricing.locator('.tp-card')).toContainText('Standard support');
     await expect(pricing.locator('.tp-g')).toContainText('90-day money-back guarantee.');
     await expect(page.locator('main'), 'no terms page to point at').not.toContainText(/subscription terms/i);
     await expect(page.locator('#shared-memory .tc')).toContainText('Stop solving the same problems twice.');
     await expect(page.locator('#standards .tc a').first()).toHaveAttribute('href', /^mailto:/);
-    await expect(pricing.locator('.tp-ent h3')).toHaveText('Need your own infrastructure or company SSO?');
-    await expect(pricing.locator('.tp-ent')).toContainText('private model work, including scoped fine-tuning');
-    await expect(pricing.locator('.tp-ent').getByRole('link', { name: 'Talk to us about Vekrun Custom' })).toHaveAttribute('href', /subject=Vekrun%20Custom/);
-    await expect(pricing.getByRole('link', { name: 'Compare every plan' })).toHaveAttribute('href', '/pricing/#compare');
-    await expect(page.locator('main')).not.toContainText(/SOC 2|end-to-end encrypt|guarantee(d|s)? (security|correct)|uptime|data residency|99\.9|Enterprise brings|custom pricing/i);
+    await expect(pricing.locator('.tp-ent h3')).toHaveText('Need a dedicated deployment or your own infrastructure?');
+    await expect(pricing.locator('.tp-ent')).toContainText('optional private model evaluation, deployment and training');
+    await expect(pricing.locator('.tp-ent').getByRole('link', { name: 'Talk to us about Vekrun Enterprise' })).toHaveAttribute('href', /subject=Vekrun%20Enterprise/);
+    await expect(pricing.getByRole('link', { name: 'Price your team' })).toHaveAttribute('href', '/pricing/#seats');
+    await expect(page.locator('main')).not.toContainText(/SOC 2|end-to-end encrypt|guarantee(d|s)? (security|correct)|uptime|data residency|99\.9|Enterprise brings|custom pricing|Not per seat/i);
     await expect(page.locator('details.faq-i')).toHaveCount(10);
     const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? '{}')));
     expect(ld.find((d) => d['@type'] === 'FAQPage').mainEntity.length).toBe(10);
@@ -1100,7 +1143,7 @@ test.describe('engineering memory page', () => {
     await expect(page.locator('main')).not.toContainText(/\b(Example|Illustrative|Concept|coming soon|Planned)\b/);
     await expect(page.locator('#factory a[href="/core/"]')).toBeVisible();
     for (const h of ['/teams/', '/pricing/']) await expect(page.locator(`#teams a[href="${h}"]`)).toBeVisible();
-    await expect(page.locator('#teams')).toContainText('$49 a month for your whole organization, billed annually');
+    await expect(page.locator('#teams')).toContainText('US$99 a month with two seats included');
     await expect(page.locator('#teams').getByRole('link', { name: 'Bring Vekrun to your team' })).toHaveAttribute('href', /^mailto:/);
     for (const h of ['/security/', '/privacy/']) await expect(page.locator(`#privacy a[href="${h}"]`)).toBeVisible();
     await expect(page.locator('.faq-i')).toHaveCount(11);
